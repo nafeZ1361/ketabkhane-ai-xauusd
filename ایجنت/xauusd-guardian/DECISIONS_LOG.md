@@ -89,6 +89,21 @@ Append-only. One entry per decision that changes a contract, a rule, or the stac
 **Exit criteria:** before Phase 5, either restore index access or build a local wheelhouse, then recreate `.venv` hermetically and re-run the full suite.
 **Rollback:** delete `.venv\` and recreate.
 
+**Update 2026-11-22 — CLOSED-CANDIDATE (D-008 engineering evidence).** Root cause confirmed:
+`pip config` pins `global.index-url` to the dead mirror `https://mirror.runflare.com/pypi/simple`;
+`https://pypi.org/simple` answers normally. Closure built as: eight pinned distributions
+(direct + transitive; `Pygments` added — it was missing), an immutable offline wheelhouse at
+`C:\GuardianD008\wheelhouse` whose hashes are committed as `WHEELHOUSE.sha256` and
+`requirements-hashed.lock`, a fresh hermetic venv `C:\GuardianD008\venv-d008`
+(`include-system-site-packages = false`), and an install proved network-free with
+`PIP_NO_INDEX=1` plus an unreachable `PIP_INDEX_URL`. Verification: `pip check` clean, all
+eight versions exact, and the suite **361 passed** / `compileall` clean from that venv.
+Evidence: `evidence/d008-closure-*.txt` and `reports/D008-OFFLINE-CLOSURE.md`.
+**Status: CLOSED-CANDIDATE — not CLOSED**; independent Inspector PASS is still required.
+The wheelhouse is an operational read-only guard (file attribute), not an ACL boundary; the
+numpy wheel is 12.6 MB and stays outside the repository by the 5 MB rule. No trading, MT5
+order or account surface was touched.
+
 ## D-007 — Execution modes
 **Status:** ACCEPTED
 **Decision:** `DRY_RUN` (default) and `SIMULATED` allowed in Phase 1–4. `DEMO` is defined but rejected by the config loader until approval A-05 exists. No live mode is defined anywhere.

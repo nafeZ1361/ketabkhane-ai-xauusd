@@ -21,6 +21,17 @@ Last updated: 2026-11-21 (Phase 4 closure — ACCEPTED, D-024)
 | 10 Remediation | NOT STARTED | |
 | 11 DEMO readiness | NOT STARTED | order submission not authorized |
 
+## D-008 — offline dependency closure (2026-11-22)
+
+| Item | Result |
+|---|---|
+| Isolation | `.venv` و `C:\GuardianD008\venv-d008`: Python 3.11.8، `include-system-site-packages = false`، `sys.prefix != sys.base_prefix` |
+| Closure | ۸ توزیع دقیق (MetaTrader5, numpy, pytest, pluggy, iniconfig, packaging, colorama, Pygments) |
+| Wheelhouse | `C:\GuardianD008\wheelhouse` (۸ wheel، read-only) + `WHEELHOUSE.sha256` و `requirements-hashed.lock` در ریشهٔ پروژه |
+| Offline proof | نصب با `PIP_NO_INDEX=1` + `PIP_INDEX_URL=http://127.0.0.1:1/simple` از wheelها و `--require-hashes` |
+| Verify | `pip check` پاک؛ نسخه‌ها دقیق؛ سوییت **361 passed**؛ `compileall` exit 0 |
+| Status | **CLOSED-CANDIDATE** — منتظر بازرسی مستقل؛ PASS اعلام نمی‌شود |
+
 ## Approvals held
 
 - A-01 workspace creation — APPROVED (2026-11-04)
