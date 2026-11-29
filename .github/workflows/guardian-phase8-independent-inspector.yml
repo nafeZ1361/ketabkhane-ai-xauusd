@@ -9,6 +9,13 @@ on:
       - "ایجنت/xauusd-guardian/**"
       - ".github/guardian-inspector/phase8_inspector.py"
       - ".github/workflows/guardian-phase8-independent-inspector.yml"
+  pull_request:
+    branches:
+      - work/guardian-phase7-monitoring-20261129
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/guardian-inspector/phase8_inspector.py"
+      - ".github/workflows/guardian-phase8-independent-inspector.yml"
 
 permissions:
   contents: read
