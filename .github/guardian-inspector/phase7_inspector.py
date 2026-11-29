@@ -61,6 +61,7 @@ def static_scan(root: pathlib.Path):
         root / "scripts" / "monitor.py",
         root / "scripts" / "worker_supervisor.py",
         root / "src" / "guardian" / "firewall" / "worker_state.py",
+        root / "src" / "guardian" / "firewall" / "supervisor.py",
     ]
     findings = []
     for path in targets:
@@ -170,7 +171,7 @@ def main():
     focused = run(
         [python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "tests/unit/test_monitoring.py", "tests/unit/test_worker_state.py",
-         "tests/unit/test_firewall_worker.py"], root, timeout=600, env=dict(os.environ),
+         "tests/unit/test_firewall_worker.py", "tests/unit/test_worker_supervisor.py"], root, timeout=600, env=dict(os.environ),
     )
     result["checks"]["focused_monitoring"] = focused
     full = run(
@@ -201,8 +202,9 @@ def main():
             "PHASE7_PLAN.md", "DECISIONS_LOG.md", "PROJECT_STATE.md",
             "src/guardian/monitoring.py", "src/guardian/adapters/process_probe.py",
             "scripts/monitor.py", "scripts/worker_supervisor.py",
-            "src/guardian/firewall/worker_state.py", "tests/unit/test_monitoring.py",
-            "tests/unit/test_worker_state.py",
+            "src/guardian/firewall/worker_state.py", "src/guardian/firewall/supervisor.py",
+            "tests/unit/test_monitoring.py", "tests/unit/test_worker_state.py",
+            "tests/unit/test_worker_supervisor.py",
         ] if name in after_files
     }
     boundary = result["checks"]["filesystem_boundary"]
