@@ -8,6 +8,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -129,7 +130,7 @@ def mutation_probe(root: pathlib.Path, python: str, temp_root: pathlib.Path, *, 
             [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
             mutant, timeout=180, env=env,
         )
-        return {"detected": result["exit"] != 0, **result}
+        return {"detected": result["exit"] != 0 and "1 failed" in result["stdout"], **result}
 
 
 def main():
@@ -140,7 +141,7 @@ def main():
     args = parser.parse_args()
     root = pathlib.Path(args.project_root).resolve()
     output = pathlib.Path(args.output)
-    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON", "")
+    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON") or sys.executable
     temp_root = pathlib.Path(os.environ.get("INSPECTOR_TEMP", tempfile.gettempdir()))
     result = {
         "schema": "guardian-phase7-independent-inspection/v1",
