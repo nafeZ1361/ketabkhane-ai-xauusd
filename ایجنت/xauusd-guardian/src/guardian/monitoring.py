@@ -138,7 +138,7 @@ def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -
     assert md is not None
     feed = conn.execute(
         "SELECT run_id, status, finished_utc, started_utc, gaps FROM feed_runs "
-        "WHERE kind='bars' AND timeframe='M5' ORDER BY COALESCE(finished_utc, started_utc) DESC LIMIT 1"
+        "WHERE kind='bars' AND timeframe='M5' AND status <> 'QUARANTINED' ORDER BY COALESCE(finished_utc, started_utc) DESC LIMIT 1"
     ).fetchone()
     rows = conn.execute(
         "SELECT symbol,timeframe,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
@@ -231,8 +231,12 @@ def _signal_health(conn: sqlite3.Connection, now: datetime, latest_bar: datetime
             status, reason = "BLOCKED", "signal_count_mismatch"
         else:
             for row in signals:
-                if row["direction"] not in {"LONG", "SHORT", "FLAT"}:
+                if row["direction"] not in {"LONG", "SHORT"}:
                     raise ValueError("direction")
+                if (row["direction"], row["reason_code"]) not in {
+                    ("LONG", "CROSS_UP"), ("SHORT", "CROSS_DOWN")
+                }:
+                    raise ValueError("direction_reason")
                 strength = Decimal(str(row["strength"]))
                 if not strength.is_finite() or not Decimal(0) <= strength <= Decimal(1):
                     raise ValueError("strength")
@@ -324,16 +328,20 @@ def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric
         count = TamperEvidentAuditTrail(audit_path).verify()
         if count <= 0:
             raise AuditIntegrityError("empty")
-        rows = conn.execute("SELECT event_type,severity FROM audit_events ORDER BY id").fetchall()
+        rows = conn.execute("SELECT event_type,severity,message,payload FROM audit_events ORDER BY id").fetchall()
         if not rows:
             raise ValueError("audit events missing")
-        bad = any(any(marker in (str(r["event_type"]) + " " + str(r["severity"])).casefold()
-                       for marker in _BLOCKING_EVENT_MARKERS) for r in rows)
+        def is_blocking(row: sqlite3.Row) -> bool:
+            material = " ".join(str(row[key] or "") for key in ("event_type", "severity", "message", "payload")).casefold()
+            return any(marker in material for marker in _BLOCKING_EVENT_MARKERS)
+        bad = any(is_blocking(row) for row in rows)
         state, reason = ("BLOCKED", "safety_event_detected") if bad else ("HEALTHY", "ok")
         val = {"audit_records": count, "database_events": len(rows), "violations": int(bad)}
+        safe_events = [{"event_type": str(x["event_type"]), "severity": str(x["severity"])} for x in rows]
         return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
                        "Audit trail exists and verifies; critical/violation/execution-attempt events block",
-                       state, reason, val), {"audit_records": count, "events": [dict(x) for x in rows]}
+                       state, reason, val), {"audit_records": count, "events": safe_events,
+                       "event_digest": _digest([dict(x) for x in rows])}
     except Exception:
         return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
                        "Audit trail exists and verifies; critical/violation/execution-attempt events block",
