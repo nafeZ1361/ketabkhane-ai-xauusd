@@ -214,6 +214,7 @@ def _data_quality(
     feed = conn.execute(
         "SELECT run_id,status,finished_utc,started_utc,gaps FROM feed_runs "
         "WHERE symbol=? AND lower(kind)='bars' AND timeframe='M5' "
+        "AND status <> 'QUARANTINED' "
         "ORDER BY COALESCE(finished_utc,started_utc) DESC,run_id DESC LIMIT 1",
         (symbol,),
     ).fetchone()
