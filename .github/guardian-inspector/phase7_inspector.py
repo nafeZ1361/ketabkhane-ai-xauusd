@@ -8,6 +8,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -61,6 +62,7 @@ def static_scan(root: pathlib.Path):
         root / "scripts" / "monitor.py",
         root / "scripts" / "worker_supervisor.py",
         root / "src" / "guardian" / "firewall" / "worker_state.py",
+        root / "src" / "guardian" / "firewall" / "supervisor.py",
     ]
     findings = []
     for path in targets:
@@ -131,7 +133,7 @@ def mutation_probe(root: pathlib.Path, python: str, temp_root: pathlib.Path, *, 
             [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
             mutant, timeout=180, env=env,
         )
-        return {"detected": result["exit"] != 0, **result}
+        return {"detected": result["exit"] != 0 and "1 failed" in result["stdout"], **result}
 
 
 def main():
@@ -142,7 +144,7 @@ def main():
     args = parser.parse_args()
     root = pathlib.Path(args.project_root).resolve()
     output = pathlib.Path(args.output)
-    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON", "")
+    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON") or sys.executable
     temp_root = pathlib.Path(os.environ.get("INSPECTOR_TEMP", tempfile.gettempdir()))
     result = {
         "schema": "guardian-phase7-independent-inspection/v1",
@@ -170,7 +172,8 @@ def main():
     focused = run(
         [python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "tests/unit/test_monitoring.py", "tests/unit/test_worker_state.py",
-         "tests/unit/test_firewall_worker.py"], root, timeout=600, env=dict(os.environ),
+         "tests/unit/test_firewall_worker.py", "tests/unit/test_worker_supervisor.py"],
+        root, timeout=600, env=dict(os.environ),
     )
     result["checks"]["focused_monitoring"] = focused
     full = run(
@@ -201,8 +204,9 @@ def main():
             "PHASE7_PLAN.md", "DECISIONS_LOG.md", "PROJECT_STATE.md",
             "src/guardian/monitoring.py", "src/guardian/adapters/process_probe.py",
             "scripts/monitor.py", "scripts/worker_supervisor.py",
-            "src/guardian/firewall/worker_state.py", "tests/unit/test_monitoring.py",
-            "tests/unit/test_worker_state.py",
+            "src/guardian/firewall/worker_state.py", "src/guardian/firewall/supervisor.py",
+            "tests/unit/test_monitoring.py", "tests/unit/test_worker_state.py",
+            "tests/unit/test_worker_supervisor.py",
         ] if name in after_files
     }
     boundary = result["checks"]["filesystem_boundary"]
