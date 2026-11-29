@@ -124,7 +124,6 @@ def main() -> int:
 
     root = pathlib.Path(args.project_root).resolve()
     output = pathlib.Path(args.output)
-    python = str(pathlib.Path(sys.executable)) if False else None
     # The venv interpreter is supplied through the dedicated environment variable.
     python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON", "")
     temp_root = pathlib.Path(os.environ.get("INSPECTOR_TEMP", tempfile.gettempdir()))
@@ -206,5 +205,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import sys
     raise SystemExit(main())
