@@ -11,7 +11,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -50,7 +50,7 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def datetime_timezone_utc():
+def timezone.utc:
     from datetime import timezone
     return timezone.utc
 
@@ -186,7 +186,6 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("MONITORING_REPORT_INTEGRITY_FAILED")
         try:
             monitor_time = datetime.fromisoformat(request.monitoring_report.observed_at_utc.replace("Z", "+00:00"))
-            observed_time = request.observed_at_utc.astimezone(datetime.now().astimezone().tzinfo).astimezone()
             if monitor_time.tzinfo is None or monitor_time.utcoffset() is None:
                 return _blocked("MONITORING_REPORT_TIME_INVALID")
             age_seconds = (request.observed_at_utc.astimezone(datetime_timezone_utc()) - monitor_time.astimezone(datetime_timezone_utc())).total_seconds()
