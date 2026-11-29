@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -269,3 +270,78 @@ def test_sensitive_audit_payload_never_enters_report(monitor_inputs):
     rendered = json.dumps(report.to_dict()).lower()
     assert "hidden-secret" not in rendered
     assert "998877665544" not in rendered
+
+
+
+def test_report_integrity_rejects_changed_state_or_alert(monitor_inputs):
+    report = _run(monitor_inputs)
+    assert report.verify_integrity() is True
+    assert replace(report, overall_state="BLOCKED").verify_integrity() is False
+    assert replace(report, report_sha256="0" * 64).verify_integrity() is False
+
+
+def test_report_integrity_rejects_missing_metric(monitor_inputs):
+    report = _run(monitor_inputs)
+    mutated = replace(report, metrics=report.metrics[:-1])
+    assert mutated.verify_integrity() is False
+
+
+def test_malformed_feed_gap_counter_blocks_without_crashing(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE feed_runs SET gaps='not-an-integer' WHERE run_id='feed-monitor-1'")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "feed_telemetry_invalid"
+
+
+def test_malformed_signal_bar_count_blocks_without_crashing(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE signal_runs SET bars_seen='not-an-integer'")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "signal_health")
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "signal_telemetry_invalid"
+
+
+def test_old_feed_future_bars_do_not_contaminate_latest_feed(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO feed_runs(run_id,symbol,kind,timeframe,started_utc,finished_utc,status,gaps) "
+        "VALUES(?,?,?,?,?,?,?,?)",
+        ("old-feed", SYMBOL, "bars", "M5",
+         (NOW - timedelta(days=2)).isoformat(), (NOW - timedelta(days=2, minutes=-5)).isoformat(),
+         "OK", 0),
+    )
+    store = MarketStore(conn, quota_bytes=2_000_000_000)
+    store.upsert_bars("old-feed", [MarketBar(
+        symbol=SYMBOL, timeframe=Timeframe.M5, time_utc=NOW + timedelta(days=1),
+        open=4000, high=4001, low=3999, close=4000,
+    )])
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "HEALTHY"
+
+
+def test_unknown_os_pid_probe_state_blocks(monitor_inputs, monkeypatch):
+    monkeypatch.setattr(process_probe, "process_is_alive", lambda pid: None)
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "process_liveness")
+    assert metric.state == "BLOCKED"
+
+
+def test_zero_free_space_blocks_storage(monitor_inputs, monkeypatch):
+    usage = monitoring.shutil.disk_usage(monitor_inputs["db_path"].parent)
+    monkeypatch.setattr(
+        monitoring.shutil, "disk_usage",
+        lambda path: type(usage)(usage.total, usage.used, 0),
+    )
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "storage_health")
+    assert metric.state == "BLOCKED"
