@@ -185,6 +185,33 @@ def test_invalid_provenance_and_versions_fail_closed(integration_request, field,
     assert result.verify_integrity()
 
 
+@pytest.mark.parametrize(
+    "versions",
+    [
+        {**VERSIONS, "unexpected": 1},
+        {key: value for key, value in VERSIONS.items() if key != "config"},
+    ],
+)
+def test_unknown_or_missing_component_versions_fail_closed(integration_request, versions):
+    result = run_integration(replace(integration_request, component_versions=versions))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("COMPONENT_VERSION_SET_INVALID",)
+    assert result.backtest is None
+
+
+def test_policy_status_payload_is_not_accepted(integration_request):
+    request = FirewallRequest(
+        request_id="phase8-status-payload",
+        message_type="POLICY_STATUS",
+        issued_at_utc=NOW,
+        payload={"include_account": True},
+    )
+    result = run_integration(replace(integration_request, firewall_request=request))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("FIREWALL_STATUS_INPUT_INVALID",)
+
+
+
 def test_monitoring_integrity_failure_blocks_without_partial_backtest(integration_request):
     changed = replace(integration_request.monitoring_report, report_sha256="0" * 64)
     result = run_integration(replace(integration_request, monitoring_report=changed))
