@@ -4,6 +4,8 @@ import threading
 
 import pytest
 
+from scripts import worker_supervisor as supervisor_cli
+
 from guardian.firewall.ipc import AuthenticatedSession, recv_frame, send_frame
 from guardian.firewall.launcher import WorkerHandle
 from guardian.firewall.supervisor import (
@@ -91,3 +93,39 @@ def test_supervisor_publishes_verified_worker_pid_not_launcher_pid(tmp_path):
     finally:
         left.close()
         right.close()
+
+def test_supervisor_authenticates_before_publishing_running_state(monkeypatch, tmp_path):
+    events = []
+
+    class FakeLauncher:
+        def start(self):
+            events.append("start")
+            return object()
+
+        def shutdown(self, handle):
+            events.append("shutdown")
+
+    def heartbeat(handle):
+        events.append("heartbeat")
+
+    def publish(handle, path, *, state="RUNNING"):
+        events.append("publish:" + state)
+
+    def interrupt_sleep(_seconds):
+        events.append("sleep")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(supervisor_cli, "RestrictedWorkerLauncher", FakeLauncher)
+    monkeypatch.setattr(supervisor_cli, "send_authenticated_heartbeat", heartbeat)
+    monkeypatch.setattr(supervisor_cli, "publish_worker_state", publish)
+    monkeypatch.setattr(supervisor_cli.time, "sleep", interrupt_sleep)
+    monkeypatch.setattr(supervisor_cli.sys, "platform", "win32")
+
+    result = supervisor_cli.main(["--state", str(tmp_path / "worker-state.json")])
+
+    assert result == 0
+    assert events == [
+        "start", "heartbeat", "publish:RUNNING",
+        "sleep", "shutdown", "publish:STOPPED",
+    ]
+
