@@ -68,8 +68,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
           tar -xf $archive -C $snapshotRoot
           if ($LASTEXITCODE -ne 0) { throw "snapshot extraction failed" }
-          $guardian = Join-Path $snapshotRoot "ایجنت\xauusd-guardian"
-          if (-not (Test-Path (Join-Path $guardian "PHASE6_PLAN.md"))) { throw "Frozen Phase 6 plan missing" }
+          $planFile = Get-ChildItem -Path $snapshotRoot -Recurse -File -Filter "PHASE6_PLAN.md" | Select-Object -First 1
+          if (-not $planFile) {
+            Write-Host "Snapshot extraction contents:"
+            Get-ChildItem -Path $snapshotRoot -Force -Recurse | Select-Object -First 40 FullName
+            throw "Frozen Phase 6 plan missing"
+          }
+          $guardian = $planFile.Directory.FullName
+          Write-Host "Resolved frozen Guardian root: $guardian"
           "GUARDIAN_ROOT=$guardian" >> $env:GITHUB_ENV
           "GUARDIAN_SNAPSHOT=$snapshotRoot" >> $env:GITHUB_ENV
 
