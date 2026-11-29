@@ -77,10 +77,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "snapshot extraction failed" }
           # Move the archived tree out of its Persian Git path before invoking
           # Python/pip: Windows hosted runners use cp1252 by default.
-          $archivedGuardian = Join-Path $snapshotRoot "ایجنت\xauusd-guardian"
-          if (-not (Test-Path -LiteralPath (Join-Path $archivedGuardian "PHASE8_PLAN.md"))) {
-            throw "Frozen Phase 8 plan missing"
-          }
+          $planFile = Get-ChildItem -Path $snapshotRoot -Recurse -File -Filter "PHASE8_PLAN.md" | Select-Object -First 1
+          if (-not $planFile) { throw "Frozen Phase 8 plan missing" }
+          $archivedGuardian = $planFile.Directory.FullName
           $guardian = Join-Path $env:RUNNER_TEMP "guardian-p8-source"
           if (Test-Path -LiteralPath $guardian) { throw "ASCII snapshot destination already exists" }
           Move-Item -LiteralPath $archivedGuardian -Destination $guardian
