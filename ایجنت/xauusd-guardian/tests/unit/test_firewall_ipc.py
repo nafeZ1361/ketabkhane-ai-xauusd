@@ -1,5 +1,4 @@
 import json
-import socket
 import struct
 import time
 
@@ -50,21 +49,29 @@ def test_frame_size_is_bounded():
         a.encode({"data": "x" * 70000})
 
 
-def test_socket_frame_helpers():
-    left, right = socket.socketpair()
-    try:
-        right.settimeout(5.0)
-        frame = struct.pack("!I", 3) + b"abc"
-        send_frame(left, frame)
-        assert recv_frame(right) == b"abc"
+class _MemorySocket:
+    def __init__(self):
+        self.buffer = bytearray()
 
-        sender = AuthenticatedSession(b"k" * 32, b"n" * 16)
-        receiver = AuthenticatedSession(b"k" * 32, b"n" * 16)
-        send_frame(left, sender.encode({"type": "hello"}))
-        assert receiver.decode(recv_frame(right)) == {"type": "hello"}
-    finally:
-        left.close()
-        right.close()
+    def sendall(self, data):
+        self.buffer.extend(data)
+
+    def recv(self, size):
+        chunk = bytes(self.buffer[:size])
+        del self.buffer[:size]
+        return chunk
+
+
+def test_socket_frame_helpers():
+    transport = _MemorySocket()
+    frame = struct.pack("!I", 3) + b"abc"
+    send_frame(transport, frame)
+    assert recv_frame(transport) == b"abc"
+
+    sender = AuthenticatedSession(b"k" * 32, b"n" * 16)
+    receiver = AuthenticatedSession(b"k" * 32, b"n" * 16)
+    send_frame(transport, sender.encode({"type": "hello"}))
+    assert receiver.decode(recv_frame(transport)) == {"type": "hello"}
 
 
 def test_worker_security_is_fail_closed_off_windows():
