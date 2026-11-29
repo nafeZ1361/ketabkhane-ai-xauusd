@@ -158,8 +158,12 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
     assert first.verify_integrity()
     assert first.integration_id == second.integration_id
     assert first.report_sha256 == second.report_sha256
-    assert first.backtest["metrics"]["trade_count"] > 0
+    assert first.backtest["trade_count"] > 0
     assert "trades" not in first.backtest
+    assert not {
+        "gross_pnl_price_units", "net_pnl_price_units", "expectancy_price_units",
+        "profit_factor", "max_drawdown_price_units",
+    } & set(first.backtest)
     assert first.monitoring_input_sha256 == integration_request.monitoring_report.input_sha256
     assert first.kill_switch_state == "CLEAR"
     assert first.firewall_request["message_type"] == "POLICY_STATUS"
