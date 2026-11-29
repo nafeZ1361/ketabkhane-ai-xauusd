@@ -325,6 +325,10 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("KILL_SWITCH_GENERATION_INVALID")
         if ks.generation != request.expected_kill_switch_generation:
             return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
+        if type(request.expected_kill_switch_generation) is not int or request.expected_kill_switch_generation < 1:
+            return _blocked("KILL_SWITCH_EXPECTED_GENERATION_INVALID")
+        if ks.generation != request.expected_kill_switch_generation:
+            return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
         if ks.state != "CLEAR":
             return _blocked("KILL_SWITCH_ACTIVE")
 
@@ -395,6 +399,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
                 "version": ks.version,
                 "state": ks.state,
                 "generation": ks.generation,
+                "expected_generation": request.expected_kill_switch_generation,
                 "updated_at_utc": ks.updated_at_utc,
             },
         }
