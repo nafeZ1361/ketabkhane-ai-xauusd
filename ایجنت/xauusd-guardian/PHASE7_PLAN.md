@@ -1,6 +1,6 @@
 # PHASE 7 — MONITORING
 
-Status: PRE-REGISTERED / READY TO START — PHASE 6 ACCEPTED (2026-11-29)
+Status: **ACCEPTED — D-049 (2026-11-29); all nine criteria PASS**
 Authority: D-029. Implementation starts only after Phase 6 independent acceptance.
 
 ## Mission
@@ -49,3 +49,20 @@ No LIVE/DEMO activation, no order construction/submission, no account financial-
 
 ## Deliverables
 Monitoring domain/service, read-only CLI/report, alert contract, tests, failure-injection evidence, state/decision updates, independent inspection package.
+
+
+## Acceptance record — D-049 (2026-11-29)
+
+**Verdict: ACCEPTED.** All nine frozen Phase 7 acceptance criteria passed on the exact frozen source revision.
+
+- Target commit: `a5efe8e72f78a493fb9d5e82e50a7f1bc816f1f1`.
+- Independent workflow: `46291217363` — SUCCESS; freeze job `141435030665`; independent Inspector job `141435100562`.
+- Pinned independent Inspector: `d36826eca589056e77ca09242693dae55bcc6884`; distinct non-admin identity; source ACL read-only.
+- Source manifest: 270 files; SHA-256 `e94d0e0d1b30de3509ba9f0e17a43fbac6e077b25b3f058f17cec1cedda33255`; before/after identical.
+- Focused tests: 57/57; full Guardian suite: 625/625; compileall exit 0.
+- Static forbidden findings: 0. Stale-heartbeat and audit-integrity mutations: both detected. Filesystem probe: read allowed, write denied.
+- CI: `guardian-ci` run `46291220856` SUCCESS; Python 3.10/3.12 evidence gate run `46291220859` SUCCESS.
+- Evidence artifact: `15322630784`; archive SHA-256 `4d1ddf2076ebe32f7bdb7a560adc785f6d87acc770241735fd48671628f4c044`.
+- Inspector result JSON SHA-256: `ac80202c5d0534c052da27d597140f2198501554dbaa923a5cdfb71d8dd0728f`.
+
+The monitor is read-only with respect to SQLite and the audit trail. The separate Windows supervisor publishes authenticated worker heartbeat state; the monitor consumes it without modifying it. No broker/MT5 access, account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive cleanup, or PR merge was performed or authorized. PR #17 remains Draft/open/unmerged.
