@@ -2,13 +2,6 @@ name: Guardian Phase 8 Independent Inspector
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - work/guardian-phase8-integration-20261129
-    paths:
-      - "ایجنت/xauusd-guardian/**"
-      - ".github/guardian-inspector/phase8_inspector.py"
-      - ".github/workflows/guardian-phase8-independent-inspector.yml"
   pull_request:
     branches:
       - work/guardian-phase7-monitoring-20261129
@@ -22,8 +15,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: guardian-phase8-inspector-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: guardian-phase8-inspector-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   freeze:
