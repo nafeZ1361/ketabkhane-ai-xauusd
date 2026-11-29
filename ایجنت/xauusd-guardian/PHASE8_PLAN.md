@@ -50,3 +50,8 @@ The integration caller must supply one timezone-aware UTC observation instant an
 ### D-050 provenance completeness clarification (pre-acceptance)
 
 The final integration envelope exposes the complete backtest assumptions (BID/ASK fill convention, per-bar spread source, abstract-unit position model, commission model and terminal handling), the Phase 7 source-digest map (including the config-file digest), and runtime provenance (Python implementation/version, operating system and architecture). These values are covered by the canonical input and report hashes. No account identity or host-specific identifier is collected.
+
+
+### D-050 config-contract version pin
+
+The exact component-version allow-list includes a separately versioned configuration contract (`config=1`) in addition to Guardian, firewall, monitoring and integration schemas. A HEALTHY Phase 7 report must also carry a valid SHA-256 for the source configuration file; the monitor's strict settings loader remains the authority for parsing and rejecting unknown configuration fields.
