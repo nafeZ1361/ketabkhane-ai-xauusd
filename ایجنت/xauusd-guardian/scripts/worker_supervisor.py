@@ -11,15 +11,13 @@ import argparse
 import math
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from guardian.firewall.ipc import recv_frame, send_frame  # noqa: E402
 from guardian.firewall.launcher import RestrictedWorkerLauncher, WorkerHandle  # noqa: E402
-from guardian.firewall.worker_state import write_worker_state  # noqa: E402
+from guardian.firewall.supervisor import publish_worker_state, send_authenticated_heartbeat  # noqa: E402
 
 WORKER_REQUEST_LIMIT = 32
 HEARTBEATS_PER_WORKER = WORKER_REQUEST_LIMIT - 1
@@ -34,27 +32,6 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Worker-state JSON path consumed by scripts/monitor.py")
     parser.add_argument("--heartbeat-interval-seconds", type=float, default=5.0)
     return parser
-
-
-def _publish(handle: WorkerHandle, path: Path, state: str = "RUNNING") -> None:
-    if handle.worker_pid <= 0 or handle.integrity_rid < 0:
-        raise RuntimeError("worker identity telemetry is invalid")
-    write_worker_state(
-        path,
-        pid=handle.worker_pid,
-        state=state,
-        heartbeat_utc=datetime.now(timezone.utc),
-        restricted=True,
-        integrity_rid=handle.integrity_rid,
-        ipc_authenticated=True,
-    )
-
-
-def _heartbeat(handle: WorkerHandle) -> None:
-    send_frame(handle.socket, handle.session.encode({"type": "heartbeat"}))
-    response = handle.session.decode(recv_frame(handle.socket))
-    if response != {"type": "denied", "reason_code": HEARTBEAT_REASON}:
-        raise RuntimeError("worker heartbeat response did not match the no-execution contract")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -72,9 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             handle = launcher.start()
-            _publish(handle, args.state)
+            publish_worker_state(handle, args.state)
             for _ in range(HEARTBEATS_PER_WORKER):
-                _heartbeat(handle)
+                send_authenticated_heartbeat(handle)
                 _publish(handle, args.state)
                 time.sleep(interval)
             # The 32nd and final request is the authenticated shutdown.
@@ -84,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         if handle is not None:
             try:
                 launcher.shutdown(handle)
-                _publish(handle, args.state, state="STOPPED")
+                publish_worker_state(handle, args.state, state="STOPPED")
             except Exception:
                 return 2
         return 0
