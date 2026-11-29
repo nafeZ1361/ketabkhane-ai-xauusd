@@ -61,4 +61,4 @@ def test_guardian_source_has_no_order_api_calls():
                     violations.append(f"{path}:{node.lineno}:{node.func.attr}")
     assert violations == []
 
-# Evidence workflow trigger: artifact naming corrected before acceptance.
+# F6 boundary evidence is independently inspected on the frozen source.
