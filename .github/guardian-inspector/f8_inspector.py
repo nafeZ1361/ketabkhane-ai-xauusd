@@ -74,7 +74,7 @@ def main():
         pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
         return 1
 
-    probe = root / ".f8_adversarial_probe.py"
+    probe = root / "src" / ".f8_adversarial_probe.py"
     probe.write_text(
         "from pathlib import Path\n"
         "from tempfile import TemporaryDirectory\n"
@@ -102,9 +102,7 @@ def main():
         " assert 'balance' not in scrub_mapping({'balance':1,'safe':'ok'})\n",
         encoding="utf-8",
     )
-    probe_env = dict(os.environ)
-    probe_env["PYTHONPATH"] = str(root / "src")
-    code, out, err = run([python, str(probe)], root, env=probe_env)
+    code, out, err = run([python, str(probe)], root)
     result["checks"]["adversarial"] = {"exit": code, "stdout_tail": out[-3000:], "stderr_tail": err[-1500:]}
     probe.unlink(missing_ok=True)
     if code != 0:
