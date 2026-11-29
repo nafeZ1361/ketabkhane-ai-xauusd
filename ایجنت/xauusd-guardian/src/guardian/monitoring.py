@@ -60,6 +60,19 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _file_digest(path: Path) -> str:
+    if not path.is_file():
+        return "MISSING"
+    try:
+        digest = hashlib.sha256()
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(65536), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return "UNREADABLE"
+
+
 def _status_rank(status: str) -> int:
     return {"HEALTHY": 0, "DEGRADED": 1, "BLOCKED": 2}.get(status, 2)
 
@@ -507,9 +520,16 @@ def _storage_health(conn: sqlite3.Connection, db_path: Path, quota_bytes: int) -
                        "BLOCKED", "storage_probe_failed", {}), {"storage": "invalid"}
 
 
-def run_monitoring(*, db_path: str | Path, settings_path: str | Path,
-                   worker_state_path: str | Path, audit_path: str | Path,
-                   heartbeat_timeout_s: int, observed_at_utc: datetime) -> MonitoringReport:
+def run_monitoring(
+    *,
+    db_path: str | Path,
+    settings_path: str | Path,
+    worker_state_path: str | Path,
+    audit_path: str | Path,
+    heartbeat_timeout_s: int,
+    observed_at_utc: datetime,
+    symbol: str = DEFAULT_SYMBOL,
+) -> MonitoringReport:
     """Produce one deterministic monitoring report from read-only sources."""
     now = _utc(observed_at_utc)
     observed = now.isoformat()
@@ -517,6 +537,10 @@ def run_monitoring(*, db_path: str | Path, settings_path: str | Path,
     config = Path(settings_path)
     worker = Path(worker_state_path)
     audit = Path(audit_path)
+    if type(heartbeat_timeout_s) is not int or heartbeat_timeout_s <= 0:
+        raise MonitoringError("heartbeat_timeout_must_be_positive")
+    if not isinstance(symbol, str) or not symbol.strip():
+        raise MonitoringError("symbol_invalid")
     settings = load_settings(config)
     quota = int((settings.market_data.tick_quota_gb if settings.market_data else 0) * 1_000_000_000)
     if quota <= 0:
@@ -525,33 +549,96 @@ def run_monitoring(*, db_path: str | Path, settings_path: str | Path,
     try:
         metrics: list[Metric] = []
         snapshots: dict[str, Any] = {}
-        digests: dict[str, str] = {}
-        dq, snap = _data_quality(conn, settings, now)
-        metrics.append(dq); snapshots["data_quality"] = snap; digests["data_quality"] = _digest(snap)
-        latest_bar = None
+        source_digests: dict[str, str] = {}
+
+        dq, snapshot = _data_quality(conn, settings, now, symbol)
+        metrics.append(dq)
+        snapshots["data_quality"] = snapshot
+        source_digests["data_quality"] = _digest(snapshot)
+
+        latest_closed_bar = None
         try:
-            raw = snap.get("latest_closed_utc")
-            latest_bar = _parse_utc(raw, "latest_bar") if raw else None
+            raw = snapshot.get("latest_closed_utc")
+            latest_closed_bar = _parse_utc(raw, "latest_closed_bar") if raw else None
         except Exception:
-            pass
-        sh, snap = _signal_health(conn, now, latest_bar)
-        metrics.append(sh); snapshots["signal_health"] = snap; digests["signal_health"] = _digest(snap)
-        rc, snap = _risk_contract(config)
-        metrics.append(rc); snapshots["risk_contract"] = snap; digests["risk_contract"] = _digest(snap)
-        pl, snap = _worker_liveness(worker, now, heartbeat_timeout_s)
-        metrics.append(pl); snapshots["process_liveness"] = snap; digests["process_liveness"] = _digest(snap)
-        cs, snap = _clock_sync(conn, now)
-        metrics.append(cs); snapshots["clock_sync"] = snap; digests["clock_sync"] = _digest(snap)
-        sb, snap = _safety_boundary(conn, audit)
-        metrics.append(sb); snapshots["safety_boundary"] = snap; digests["safety_boundary"] = _digest(snap)
-        st, snap = _storage_health(conn, db, quota)
-        metrics.append(st); snapshots["storage_health"] = snap; digests["storage_health"] = _digest(snap)
-        overall = max((m.state for m in metrics), key=_status_rank)
-        alerts = tuple(_alert(m.name, m.state, m.reason_code, observed)
-                       for m in metrics if m.state != "HEALTHY")
-        safe_snapshot = scrub_mapping({"observed_at_utc": observed, "sources": snapshots})
-        return MonitoringReport(SCHEMA_VERSION, observed, overall, tuple(metrics), alerts,
-                                safe_snapshot, digests)
+            latest_closed_bar = None
+
+        sh, snapshot = _signal_health(conn, now, latest_closed_bar, symbol)
+        metrics.append(sh)
+        snapshots["signal_health"] = snapshot
+        source_digests["signal_health"] = _digest(snapshot)
+
+        rc, snapshot = _risk_contract(config)
+        metrics.append(rc)
+        snapshots["risk_contract"] = snapshot
+        source_digests["risk_contract"] = _digest(snapshot)
+
+        pl, snapshot = _worker_liveness(worker, now, heartbeat_timeout_s)
+        metrics.append(pl)
+        snapshots["process_liveness"] = snapshot
+        source_digests["process_liveness"] = _digest(snapshot)
+
+        cs, snapshot = _clock_sync(conn, now)
+        metrics.append(cs)
+        snapshots["clock_sync"] = snapshot
+        source_digests["clock_sync"] = _digest(snapshot)
+
+        sb, snapshot = _safety_boundary(conn, audit)
+        metrics.append(sb)
+        snapshots["safety_boundary"] = snapshot
+        source_digests["safety_boundary"] = _digest(snapshot)
+
+        st, snapshot = _storage_health(conn, db, quota)
+        metrics.append(st)
+        snapshots["storage_health"] = snapshot
+        source_digests["storage_health"] = _digest(snapshot)
+
+        source_digests.update({
+            "config_file": _file_digest(config),
+            "worker_state_file": _file_digest(worker),
+            "audit_trail_file": _file_digest(audit),
+            "database_observation": _digest(snapshots),
+        })
+        overall = max((metric.state for metric in metrics), key=_status_rank)
+        alert_map = {
+            alert.alert_id: alert
+            for alert in (
+                _alert(metric.name, metric.state, metric.reason_code, observed)
+                for metric in metrics if metric.state != "HEALTHY"
+            )
+        }
+        alerts = tuple(sorted(alert_map.values(), key=lambda alert: (alert.metric, alert.alert_id)))
+        safe_snapshot = scrub_mapping({
+            "observed_at_utc": observed,
+            "symbol": symbol,
+            "timeframe": "M5",
+            "heartbeat_timeout_seconds": heartbeat_timeout_s,
+            "sources": snapshots,
+        })
+        metric_values = [asdict(metric) for metric in metrics]
+        alert_values = [asdict(alert) for alert in alerts]
+        input_sha = _digest({
+            "observed_at_utc": observed,
+            "metrics": metric_values,
+            "input_snapshot": safe_snapshot,
+            "source_digests": source_digests,
+        })
+        report_sha = _digest({
+            "schema_version": SCHEMA_VERSION,
+            "observed_at_utc": observed,
+            "overall_state": overall,
+            "metrics": metric_values,
+            "alerts": alert_values,
+            "input_sha256": input_sha,
+            "source_digests": source_digests,
+        })
+        report = MonitoringReport(
+            SCHEMA_VERSION, observed, overall, tuple(metrics), alerts,
+            safe_snapshot, source_digests, input_sha, report_sha,
+        )
+        if not report.verify_integrity():
+            raise MonitoringError("report_integrity_verification_failed")
+        return report
     finally:
         conn.close()
 
