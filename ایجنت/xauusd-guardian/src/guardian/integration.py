@@ -288,6 +288,13 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("MONITORING_REPORT_INVALID")
         if not request.monitoring_report.verify_integrity():
             return _blocked("MONITORING_REPORT_INTEGRITY_FAILED")
+        snapshot = request.monitoring_report.input_snapshot
+        if (
+            not isinstance(snapshot, Mapping)
+            or snapshot.get("symbol") != request.backtest_spec.symbol
+            or snapshot.get("timeframe") != request.backtest_spec.timeframe.value
+        ):
+            return _blocked("MONITORING_SCOPE_MISMATCH")
         try:
             monitor_time = datetime.fromisoformat(request.monitoring_report.observed_at_utc.replace("Z", "+00:00"))
             if monitor_time.tzinfo is None or monitor_time.utcoffset() is None:
