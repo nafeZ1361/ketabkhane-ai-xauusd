@@ -689,3 +689,13 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Source manifest: 260 files, SHA-256 `4d2019c31b64967ace22337163a77c45cab585272d17124db18ddf33caa65702`. Evidence artifact `15320174199`, artifact digest `sha256:48d75edab89d70aa9904f50b90cae703a6cbb23b2d46b17868184d90df6b9423`; Inspector JSON SHA-256 `b664b2f77cbb2697758f3edb96eb17bd63365724ddede8d466db17576c1a0467`.
 - Phase 6 remains offline/read-only research. No account financial reads, broker/MT5 access, order construction/submission, DEMO/LIVE activation, profitability claim, or PR merge is authorized.
 - Phase 7's existing D-029 pre-registered plan is now unblocked. Phases 8–12 remain governed by their own plans, dependencies, and safety gates. PR #16 remains Draft/open/unmerged.
+
+## D-048 — Phase 7 telemetry and alert contract pre-registration (2026-11-29)
+
+- **Authority:** Phase 7 plan was already pre-registered under D-029 and became unblocked after D-047. This entry freezes its metric sources, types, units, validity rules, alert semantics and worker-state schema before implementation.
+- **Controlling detail:** `PHASE7_PLAN.md`, section “Frozen telemetry contract — D-048”. Seven metrics: data quality, signal health, risk contract, process liveness, clock sync, safety boundary, storage health.
+- **Clock:** one injected UTC observation time; alert timestamps share it. Heartbeat timeout is a required positive CLI input, never a silent default.
+- **Failure policy:** missing, malformed, stale, future, contradictory or unverified inputs are DEGRADED/BLOCKED, never HEALTHY. Missing worker-state producer/file blocks.
+- **Reproducibility:** canonical redacted input snapshot, source digests, deterministic report digest and stable deduplicated alert IDs.
+- **Safety:** SQLite and audit trail read-only; no account financial fields, broker/MT5 APIs, order construction/submission, DEMO/LIVE activation, new dependency, or destructive action.
+- **Status:** contract frozen; Phase 7 implementation may proceed. Acceptance still requires full suite, compileall, failure injection, evidence hashes and independent read-only Inspector PASS.
