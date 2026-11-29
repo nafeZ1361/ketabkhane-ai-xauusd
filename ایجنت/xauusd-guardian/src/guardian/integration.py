@@ -120,7 +120,7 @@ class IntegrationResult:
         if self.integration_id != self.input_sha256[:24]:
             return False
         if self.state == "BLOCKED" and (
-            not self.reason_codes or self.backtest is not None
+            not self.reason_codes or self.backtest is not None or self.backtest_spec is not None
             or self.monitoring_report_sha256 is not None
             or self.kill_switch_generation is not None
         ):
