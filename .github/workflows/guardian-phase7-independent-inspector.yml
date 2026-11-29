@@ -118,6 +118,11 @@ jobs:
           if ($sid -eq $runnerSid) { throw "Inspector identity equals runner identity" }
           if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
           $principal = "$env:COMPUTERNAME\$account"
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p7-venv"
+          icacls $env:RUNNER_TEMP /grant "${principal}:(X)"
+          if ($LASTEXITCODE -ne 0) { throw "Inspector temp traversal grant failed" }
+          icacls $venv /grant "${principal}:(OI)(CI)(RX)" /T
+          if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
           icacls $env:GUARDIAN_ROOT /inheritance:r /T
           if ($LASTEXITCODE -ne 0) { throw "Inherited ACL removal failed" }
           icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" "${principal}:(RX)" /T
