@@ -159,6 +159,10 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
     assert first.integration_id == second.integration_id
     assert first.report_sha256 == second.report_sha256
     assert first.backtest["metrics"]["trade_count"] > 0
+    assert "trades" not in first.backtest
+    assert first.monitoring_input_sha256 == integration_request.monitoring_report.input_sha256
+    assert first.kill_switch_state == "CLEAR"
+    assert first.firewall_request["message_type"] == "POLICY_STATUS"
     assert first.backtest_spec["fill_convention"].startswith("MT5 BID OHLC")
     assert first.backtest_spec["commission_model"].startswith("explicit price-unit")
     assert "config_file" in first.monitoring_source_digests
@@ -222,6 +226,26 @@ def test_historical_bar_schema_mismatch_blocks_before_backtest(integration_reque
     assert result.backtest is None
 
 
+def test_future_or_forming_historical_bar_blocks(integration_request):
+    bars = list(integration_request.bars)
+    bars[-1] = replace(bars[-1], time_utc=NOW)
+    result = run_integration(replace(integration_request, bars=tuple(bars)))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("HISTORICAL_BAR_NOT_CLOSED",)
+    assert result.backtest is None
+
+
+def test_stale_firewall_status_request_blocks(integration_request):
+    stale = replace(
+        integration_request.firewall_request,
+        issued_at_utc=NOW - timedelta(minutes=2),
+    )
+    result = run_integration(replace(integration_request, firewall_request=stale))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("FIREWALL_STATUS_REQUEST_STALE",)
+    assert result.backtest is None
+
+
 
 def test_monitoring_integrity_failure_blocks_without_partial_backtest(integration_request):
     changed = replace(integration_request.monitoring_report, report_sha256="0" * 64)
@@ -248,7 +272,7 @@ def test_missing_or_nonpositive_monitoring_age_limit_blocks(integration_request)
 def test_active_kill_switch_blocks_and_is_never_cleared(integration_request, tmp_path):
     store = KillSwitchStore(tmp_path / "active-switch.json")
     active = store.activate()
-    result = run_integration(replace(integration_request, kill_switch_state=active))
+    result = run_integration(replace(integration_request, kill_switch_state=active, expected_kill_switch_generation=active.generation))
     assert result.state == "BLOCKED"
     assert result.reason_codes == ("KILL_SWITCH_ACTIVE",)
     assert store.read().active is True
@@ -288,11 +312,13 @@ def test_create_once_evidence_is_idempotent_and_detects_collision(integration_re
     assert created is True
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     sidecar = Path(str(path) + ".sha256")
-    assert sidecar.read_text(encoding="ascii") == f"{digest}  {path.name}\\n"
+    assert sidecar.read_text(encoding="ascii") == f"{digest}  {path.name}\n"
     created_again, digest_again = write_evidence_once(path, first)
     assert created_again is False
     assert digest_again == digest
     assert path.read_bytes().endswith(b"\n")
+    persisted = json.loads(path.read_text(encoding="utf-8"))
+    assert "trades" not in persisted["backtest"]
 
     different = run_integration(replace(integration_request, software_revision="b" * 40))
     assert different.integration_id != first.integration_id
