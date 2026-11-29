@@ -97,8 +97,8 @@ jobs:
           Push-Location $env:GITHUB_WORKSPACE
           try {
             $target = "${{ needs.freeze.outputs.target_commit }}"
-            git show "${target}:ایجانت/xauusd-guardian/tests/unit/test_firewall_execution_disabled.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_execution_disabled.py") -Encoding utf8
-            git show "${target}:ایجانت/xauusd-guardian/src/guardian/firewall/policy.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "src\guardian\firewall\policy.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_execution_disabled.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_execution_disabled.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/src/guardian/firewall/policy.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "src\guardian\firewall\policy.py") -Encoding utf8
             if ($LASTEXITCODE -ne 0) { throw "Exact F6 source materialization failed" }
           } finally { Pop-Location }
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -166,7 +166,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: guardian-f6-inspector-evidence
-          path: ${{ runner.temp }}/f5-inspector*
+          path: ${{ runner.temp }}/f6-inspector*
           if-no-files-found: warn
           retention-days: 30
       - name: Remove Inspector identity
