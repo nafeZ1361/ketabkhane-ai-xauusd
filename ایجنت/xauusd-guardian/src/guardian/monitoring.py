@@ -5,7 +5,6 @@ state, or creates execution instructions. Unknown telemetry fails closed.
 """
 from __future__ import annotations
 
-import ctypes
 import hashlib
 import json
 import os
@@ -186,15 +185,15 @@ def _data_quality(
     feed = conn.execute(
         "SELECT run_id,status,finished_utc,started_utc,gaps FROM feed_runs "
         "WHERE symbol=? AND lower(kind)='bars' AND timeframe='M5' "
-        "ORDER BY COALESCE(finished_utc,started_utc) DESC LIMIT 1",
+        "ORDER BY COALESCE(finished_utc,started_utc) DESC,run_id DESC LIMIT 1",
         (symbol,),
     ).fetchone()
     rows_desc = conn.execute(
         "SELECT symbol,timeframe,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
-        "FROM bars WHERE symbol=? AND timeframe='M5' "
+        "FROM bars WHERE symbol=? AND timeframe='M5' AND run_id=? "
         "AND run_id NOT IN (SELECT run_id FROM feed_runs WHERE status='QUARANTINED') "
         "ORDER BY time_utc DESC LIMIT ?",
-        (symbol, 500),
+        (symbol, str(feed["run_id"]) if feed else "", 500),
     ).fetchall()
     rows = list(reversed(rows_desc))
     source = [{
@@ -259,18 +258,35 @@ def _data_quality(
     except Exception:
         status, reason = "BLOCKED", "bar_telemetry_invalid"
 
+    try:
+        gaps = int(feed["gaps"])
+        if gaps < 0:
+            raise ValueError("negative_gaps")
+    except (TypeError, ValueError, OverflowError):
+        gaps = -1
+        status, reason = "BLOCKED", "feed_telemetry_invalid"
+    closed_count = sum(1 for bar in bars if bar.time_utc + timedelta(minutes=5) <= now)
     value = {
         "status": status,
-        "bars": len([bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]),
+        "bars": closed_count,
         "latest_closed_utc": latest_closed.isoformat() if latest_closed else None,
         "feed_status": str(feed["status"]),
-        "gaps": int(feed["gaps"]),
+        "gaps": gaps,
     }
     return _metric(
         "data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
         "Latest symbol M5 feed must be completed; >=50 closed bars; session-aware gap/stale rules",
         status, reason, value,
-    ), {"feed": dict(feed), "bars": source, "latest_closed_utc": value["latest_closed_utc"]}
+    ), {
+        "feed": {
+            "status": str(feed["status"]),
+            "started_utc": str(feed["started_utc"]),
+            "finished_utc": str(feed["finished_utc"]),
+            "gaps": gaps,
+        },
+        "bars": source,
+        "latest_closed_utc": value["latest_closed_utc"],
+    }
 
 
 def _signal_health(
@@ -279,7 +295,7 @@ def _signal_health(
     run = conn.execute(
         "SELECT run_id,symbol,strategy_id,timeframe,from_utc,to_utc,bars_seen,signals,status,created_utc "
         "FROM signal_runs WHERE symbol=? AND strategy_id=? AND timeframe='M5' "
-        "ORDER BY created_utc DESC LIMIT 1",
+        "ORDER BY created_utc DESC,run_id DESC LIMIT 1",
         (symbol, ema_cross.SPEC.id),
     ).fetchone()
     if not run:
@@ -332,10 +348,17 @@ def _signal_health(
             latest_signal = _parse_utc(signals[-1]["bar_time_utc"], "signal_bar").isoformat()
         except Exception:
             latest_signal = None
+    try:
+        bars_seen = int(run["bars_seen"])
+        if bars_seen < 0:
+            raise ValueError("negative_bars_seen")
+    except (TypeError, ValueError, OverflowError):
+        bars_seen = -1
+        status, reason = "BLOCKED", "signal_telemetry_invalid"
     value = {
         "status": status,
         "signals": len(signals),
-        "bars_seen": int(run["bars_seen"]),
+        "bars_seen": bars_seen,
         "to_utc": str(run["to_utc"]),
         "strategy_id": str(run["strategy_id"]),
         "latest_signal_utc": latest_signal,
@@ -344,7 +367,28 @@ def _signal_health(
         "signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
         "Latest symbol EMA M5 run OK; >=50 bars; to_utc equals latest closed bar end; signal window/count/contracts agree",
         status, reason, value,
-    ), {"run": dict(run), "signals": [dict(row) for row in signals]}
+    ), {
+        "run": {
+            "symbol": str(run["symbol"]),
+            "strategy_id": str(run["strategy_id"]),
+            "timeframe": str(run["timeframe"]),
+            "from_utc": str(run["from_utc"]),
+            "to_utc": str(run["to_utc"]),
+            "bars_seen": bars_seen,
+            "signals": len(signals),
+            "status": str(run["status"]),
+            "created_utc": str(run["created_utc"]),
+        },
+        "signals": [
+            {
+                "direction": str(row["direction"]),
+                "strength": str(row["strength"]),
+                "reason_code": str(row["reason_code"]),
+                "bar_time_utc": str(row["bar_time_utc"]),
+            }
+            for row in signals
+        ],
+    }
 
 
 def _risk_contract(settings_path: Path) -> tuple[Metric, Any]:
@@ -363,34 +407,6 @@ def _risk_contract(settings_path: Path) -> tuple[Metric, Any]:
         return _metric("risk_contract", "TOML:[risk]", "percent/ratio/points/boolean", "%/ratio/points",
                        "Strict settings bounds; stop loss required; no account reads",
                        "BLOCKED", "risk_config_invalid", {}), {"risk": "invalid"}
-
-
-def _pid_exists(pid: int) -> bool:
-    """Probe PID liveness without sending a signal.
-
-    On Windows, os.kill(pid, 0) maps to a console control event and can interrupt
-    the monitoring process. OpenProcess/GetExitCodeProcess is a non-signalling probe.
-    """
-    if os.name == "nt":
-        from ctypes import wintypes
-
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
-        if not handle:
-            return False
-        try:
-            exit_code = wintypes.DWORD()
-            ok = kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))
-            return bool(ok) and exit_code.value == 259  # STILL_ACTIVE
-        finally:
-            kernel32.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-        return True
-    except PermissionError:
-        return True
-    except (ProcessLookupError, OSError):
-        return False
 
 
 def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric, Any]:
@@ -491,18 +507,22 @@ def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric
         bad = any(is_blocking(row) for row in rows)
         state, reason = ("BLOCKED", "safety_event_detected") if bad else ("HEALTHY", "ok")
         val = {"audit_records": count, "database_events": len(rows), "violations": int(bad)}
-        safe_events = [
-            {"event_type": str(row["event_type"]), "severity": str(row["severity"])}
-            for row in rows
-        ]
         return _metric(
             "safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
             "Audit chain exists and verifies; critical/violation/execution/order/account-read events block",
             state, reason, val,
         ), {
             "audit_records": count,
-            "events": safe_events,
-            "event_digest": _digest([dict(row) for row in rows]),
+            "event_count": len(rows),
+            "event_digest": _digest([
+                {
+                    "event_type": str(row["event_type"]),
+                    "severity": str(row["severity"]),
+                    "message": str(row["message"] or ""),
+                    "payload": str(row["payload"] or ""),
+                }
+                for row in rows
+            ]),
         }
     except Exception:
         return _metric(
