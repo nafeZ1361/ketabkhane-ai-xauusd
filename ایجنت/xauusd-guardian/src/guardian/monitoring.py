@@ -374,28 +374,47 @@ def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric,
         raise MonitoringError("heartbeat_timeout_must_be_positive")
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-        if type(raw) is not dict or set(raw) != _REQUIRED_WORKER_KEYS or raw["schema_version"] != 1:
+        if type(raw) is not dict or set(raw) != _REQUIRED_WORKER_KEYS:
             raise ValueError("schema")
+        if type(raw["schema_version"]) is not int or raw["schema_version"] != 1:
+            raise ValueError("schema_version")
         pid, rid = raw["pid"], raw["integrity_rid"]
         if type(pid) is not int or pid <= 0 or type(rid) is not int or rid < 0:
             raise ValueError("pid_or_rid")
         if type(raw["restricted"]) is not bool or type(raw["ipc_authenticated"]) is not bool:
             raise ValueError("boolean")
+        if raw["state"] != "RUNNING":
+            raise ValueError("state")
         heartbeat = _parse_utc(raw["heartbeat_utc"], "heartbeat")
         age = (now - heartbeat).total_seconds()
-        if age < 0 or age > timeout_s or raw["state"] != "RUNNING" or not raw["restricted"] or not raw["ipc_authenticated"]:
+        if age < 0 or age > timeout_s or not raw["restricted"] or not raw["ipc_authenticated"]:
             raise ValueError("worker_state")
-        if not _pid_exists(pid):
-            raise ProcessLookupError(pid)
-        value = {"pid": pid, "state": "RUNNING", "heartbeat_age_seconds": age,
-                 "restricted": True, "integrity_rid": rid, "ipc_authenticated": True}
-        return _metric("process_liveness", "worker-state-v1+OS-PID-probe", "PID/seconds/boolean/RID",
-                       "pid/seconds/boolean/RID", "PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
-                       "HEALTHY", "ok", value), {"worker_state": raw}
+        pid_alive = process_is_alive(pid)
+        if pid_alive is not True:
+            raise ValueError("process_not_confirmed_alive")
+        value = {
+            "pid": pid, "state": "RUNNING", "heartbeat_age_seconds": age,
+            "restricted": True, "integrity_rid": rid, "ipc_authenticated": True,
+            "process_alive": True,
+        }
+        clean_worker = {
+            "schema_version": 1, "pid": pid, "state": "RUNNING",
+            "heartbeat_utc": heartbeat.isoformat(), "restricted": True,
+            "integrity_rid": rid, "ipc_authenticated": True, "process_alive": True,
+        }
+        return _metric(
+            "process_liveness", "worker-state-v1+read-only OS PID probe", "PID/seconds/boolean/RID",
+            "pid/seconds/boolean/RID",
+            "exact schema v1; PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
+            "HEALTHY", "ok", value,
+        ), {"worker_state": clean_worker}
     except Exception:
-        return _metric("process_liveness", "worker-state-v1+OS-PID-probe", "PID/seconds/boolean/RID",
-                       "pid/seconds/boolean/RID", "PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
-                       "BLOCKED", "worker_state_missing_stale_or_invalid", {}), {"worker_state": "invalid"}
+        return _metric(
+            "process_liveness", "worker-state-v1+read-only OS PID probe", "PID/seconds/boolean/RID",
+            "pid/seconds/boolean/RID",
+            "exact schema v1; PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
+            "BLOCKED", "worker_state_missing_stale_or_invalid", {},
+        ), {"worker_state": "invalid"}
 
 
 def _clock_sync(conn: sqlite3.Connection, now: datetime) -> tuple[Metric, Any]:
@@ -428,24 +447,38 @@ def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric
         count = TamperEvidentAuditTrail(audit_path).verify()
         if count <= 0:
             raise AuditIntegrityError("empty")
-        rows = conn.execute("SELECT event_type,severity,message,payload FROM audit_events ORDER BY id").fetchall()
-        if not rows:
-            raise ValueError("audit events missing")
+        rows = conn.execute(
+            "SELECT event_type,severity,message,payload FROM audit_events ORDER BY id"
+        ).fetchall()
+
         def is_blocking(row: sqlite3.Row) -> bool:
-            material = " ".join(str(row[key] or "") for key in ("event_type", "severity", "message", "payload")).casefold()
+            material = " ".join(
+                str(row[key] or "") for key in ("event_type", "severity", "message", "payload")
+            ).casefold()
             return any(marker in material for marker in _BLOCKING_EVENT_MARKERS)
+
         bad = any(is_blocking(row) for row in rows)
         state, reason = ("BLOCKED", "safety_event_detected") if bad else ("HEALTHY", "ok")
         val = {"audit_records": count, "database_events": len(rows), "violations": int(bad)}
-        safe_events = [{"event_type": str(x["event_type"]), "severity": str(x["severity"])} for x in rows]
-        return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
-                       "Audit trail exists and verifies; critical/violation/execution-attempt events block",
-                       state, reason, val), {"audit_records": count, "events": safe_events,
-                       "event_digest": _digest([dict(x) for x in rows])}
+        safe_events = [
+            {"event_type": str(row["event_type"]), "severity": str(row["severity"])}
+            for row in rows
+        ]
+        return _metric(
+            "safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
+            "Audit chain exists and verifies; critical/violation/execution/order/account-read events block",
+            state, reason, val,
+        ), {
+            "audit_records": count,
+            "events": safe_events,
+            "event_digest": _digest([dict(row) for row in rows]),
+        }
     except Exception:
-        return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
-                       "Audit trail exists and verifies; critical/violation/execution-attempt events block",
-                       "BLOCKED", "audit_missing_invalid_or_violation", {}), {"audit": "invalid"}
+        return _metric(
+            "safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
+            "Audit chain exists and verifies; critical/violation/execution/order/account-read events block",
+            "BLOCKED", "audit_missing_invalid_or_violation", {},
+        ), {"audit": "invalid"}
 
 
 def _storage_health(conn: sqlite3.Connection, db_path: Path, quota_bytes: int) -> tuple[Metric, Any]:
