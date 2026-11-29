@@ -108,44 +108,61 @@ class IntegrationResult:
         }
 
     def verify_integrity(self) -> bool:
-        if type(self.schema_version) is not int or self.schema_version != INTEGRATION_SCHEMA_VERSION:
-            return False
-        if self.state not in {"RESEARCH_READY", "BLOCKED"}:
-            return False
-        if type(self.reason_codes) is not tuple or any(type(x) is not str for x in self.reason_codes):
-            return False
-        if not _SHA256.fullmatch(self.input_sha256) or not _SHA256.fullmatch(self.report_sha256):
-            return False
-        if self.integration_id != self.input_sha256[:24]:
-            return False
-        if self.state == "RESEARCH_READY":
-            if (
-                self.reason_codes
-                or type(self.software_revision) is not str or not _REVISION.fullmatch(self.software_revision)
-                or dict(self.component_versions) != EXPECTED_COMPONENT_VERSIONS
-                or type(self.backtest) is not dict or type(self.backtest_spec) is not dict
-                or type(self.monitoring_report_sha256) is not str
-                or not _SHA256.fullmatch(self.monitoring_report_sha256)
-                or type(self.monitoring_source_digests) is not dict
-                or not _SHA256.fullmatch(self.monitoring_source_digests.get("config_file", ""))
-                or self.firewall_reason_code != "POLICY_STATUS_ONLY"
-                or type(self.kill_switch_generation) is not int or self.kill_switch_generation < 1
-                or type(self.observed_at_utc) is not str
-                or type(self.runtime_provenance) is not dict
-                or not all(type(value) is str and value for value in self.runtime_provenance.values())
-            ):
-                return False
-        if self.state == "BLOCKED" and (
-            not self.reason_codes or self.backtest is not None or self.backtest_spec is not None
-            or self.monitoring_report_sha256 is not None or self.monitoring_source_digests
-            or self.kill_switch_generation is not None or self.firewall_reason_code is not None
-            or self.software_revision is not None or self.component_versions
-            or self.runtime_provenance or self.observed_at_utc is not None
-        ):
-            return False
         try:
+            if type(self.schema_version) is not int or self.schema_version != INTEGRATION_SCHEMA_VERSION:
+                return False
+            if type(self.state) is not str or self.state not in {"RESEARCH_READY", "BLOCKED"}:
+                return False
+            if type(self.reason_codes) is not tuple or any(type(x) is not str for x in self.reason_codes):
+                return False
+            if type(self.input_sha256) is not str or not _SHA256.fullmatch(self.input_sha256):
+                return False
+            if type(self.report_sha256) is not str or not _SHA256.fullmatch(self.report_sha256):
+                return False
+            if type(self.integration_id) is not str or self.integration_id != self.input_sha256[:24]:
+                return False
+
+            if self.state == "RESEARCH_READY":
+                required_spec = {
+                    "symbol", "strategy_id", "strategy_version", "timeframe", "point_size",
+                    "slippage_points", "commission_per_round_trip", "fill_convention",
+                    "spread_source", "position_model", "commission_model", "terminal_handling",
+                }
+                if (
+                    self.reason_codes
+                    or type(self.software_revision) is not str or not _REVISION.fullmatch(self.software_revision)
+                    or type(self.component_versions) is not dict or self.component_versions != EXPECTED_COMPONENT_VERSIONS
+                    or type(self.backtest) is not dict or type(self.backtest_spec) is not dict
+                    or set(self.backtest_spec) != required_spec
+                    or type(self.monitoring_report_sha256) is not str
+                    or not _SHA256.fullmatch(self.monitoring_report_sha256)
+                    or type(self.monitoring_source_digests) is not dict
+                    or not self.monitoring_source_digests
+                    or any(type(value) is not str or not _SHA256.fullmatch(value) for value in self.monitoring_source_digests.values())
+                    or type(self.runtime_provenance) is not dict
+                    or set(self.runtime_provenance) != {"python_implementation", "python_version", "operating_system", "architecture"}
+                    or not all(type(value) is str and value for value in self.runtime_provenance.values())
+                    or self.firewall_reason_code != "POLICY_STATUS_ONLY"
+                    or type(self.kill_switch_generation) is not int or self.kill_switch_generation < 1
+                    or type(self.observed_at_utc) is not str
+                ):
+                    return False
+                if not _SHA256.fullmatch(self.backtest.get("input_sha256", "")):
+                    return False
+                if not _SHA256.fullmatch(self.backtest.get("content_sha256", "")):
+                    return False
+            else:
+                if (
+                    len(self.reason_codes) != 1 or self.backtest is not None or self.backtest_spec is not None
+                    or self.monitoring_report_sha256 is not None or self.monitoring_source_digests
+                    or self.kill_switch_generation is not None or self.firewall_reason_code is not None
+                    or self.software_revision is not None or self.component_versions
+                    or self.runtime_provenance or self.observed_at_utc is not None
+                ):
+                    return False
+
             return _sha256(_canonical_bytes(self._material())) == self.report_sha256
-        except (TypeError, ValueError):
+        except Exception:
             return False
 
     def to_dict(self) -> dict[str, Any]:
