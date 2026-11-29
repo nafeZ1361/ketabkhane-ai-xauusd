@@ -1,6 +1,6 @@
 # Phase 5 F8 — Adversarial, Mutation, Regression and Full-Suite Verification
 
-Status: **PRE-REGISTERED — 0/8**
+Status: **ACCEPTED — 8/8 (D-045, 2026-11-29)**
 
 ## Mission
 
@@ -32,3 +32,18 @@ Final Inspector workflow registered on the F7 integration base; the adversarial 
 
 
 Harness syntax corrected and pinned at `ae463a143c07213df4524dd2bb8dba399903ef6d`; final acceptance rerun follows.
+
+
+## Independent acceptance record
+
+Exact inspected target: `f098952ed0de97127d2ab7d502599049033f03ae`.
+Independent workflow: `46282000073` (SUCCESS).
+Freeze job: `141406094904`.
+Independent Inspector job: `141406183161` (SUCCESS).
+Pinned harness: `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`.
+
+Results: all nine required focused suites present and passing (**183/0/0**); full Guardian suite **549/0/0**; compileall exit **0**; adversarial probes exit **0**; static forbidden execution findings **0**; policy mutation detected (exit 1); audit mutation detected (exit 1); Inspector verdict **PASS**. Inspector ran under a distinct temporary non-admin identity, verified against the runner identity, then removed after evidence upload.
+
+Evidence artifact: `15318457893`; artifact SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
+
+F8 is accepted for **8/8**. Phase 5 completion is **100/100**. This closes Phase 5 verification only; it does not authorize merge, DEMO activation, MT5 order submission, account financial reads, or LIVE trading.
