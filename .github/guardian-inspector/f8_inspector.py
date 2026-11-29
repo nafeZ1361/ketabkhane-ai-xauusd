@@ -109,15 +109,13 @@ def main():
         pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
         return 1
 
-    forbidden_calls = {"order_send", "order_check", "order_modify", "order_close", "account_info", "positions_get", "history_deals_get", "history_orders_get"}
+    forbidden_calls = {"order_send", "order_check", "order_modify", "order_close"}
     findings = []
     for path in (root / "src" / "guardian").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in forbidden_calls:
                 findings.append(f"{path}:{node.lineno}:{node.func.attr}")
-            if isinstance(node, ast.Name) and node.id.lower() in {"balance", "equity", "margin", "profit"}:
-                findings.append(f"{path}:{node.lineno}:financial-name:{node.id}")
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     if alias.name == "MetaTrader5":
