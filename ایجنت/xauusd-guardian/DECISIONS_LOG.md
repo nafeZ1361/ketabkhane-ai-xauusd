@@ -733,3 +733,8 @@ The component-version allow-list now includes `config=1`; a valid HEALTHY Phase 
 ### D-050 Kill Switch generation pin
 
 The integration request now carries an explicit expected Kill Switch generation. A mismatch or invalid expected generation blocks before the backtest; no safety-state mutation or recovery is performed.
+
+
+### D-050 cross-component scope binding
+
+Integration now rejects historical bars with an incompatible market schema and requires the verified Phase 7 monitoring snapshot to match the backtest symbol/timeframe exactly. Cross-scope composition blocks before computing or publishing a backtest result.
