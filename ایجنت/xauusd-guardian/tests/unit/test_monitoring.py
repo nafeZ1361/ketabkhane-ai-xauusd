@@ -429,3 +429,41 @@ def test_monitor_cli_writes_verified_json_markdown_and_sidecars(monitor_inputs, 
     second = subprocess.run(command, cwd=project_root, env=env, capture_output=True, text=True, check=False)
     assert second.returncode == 2
     assert output.read_bytes() == json_bytes
+
+
+def test_invalid_configuration_returns_complete_fail_closed_report(monitor_inputs, tmp_path):
+    config = tmp_path / "invalid-config.toml"
+    config.write_text("[risk\\ninvalid = true", encoding="utf-8")
+    monitor_inputs["settings_path"] = config
+    report = _run(monitor_inputs)
+    states = {metric.name: metric.state for metric in report.metrics}
+    assert set(states) == {
+        "data_quality", "signal_health", "risk_contract", "process_liveness",
+        "clock_sync", "safety_boundary", "storage_health",
+    }
+    assert states["data_quality"] == "BLOCKED"
+    assert states["risk_contract"] == "BLOCKED"
+    assert states["storage_health"] == "BLOCKED"
+    assert report.overall_state == "BLOCKED"
+
+
+def test_malformed_feed_gap_count_blocks_without_crashing(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE feed_runs SET gaps='not-an-integer'")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "BLOCKED"
+    assert metric.value["gaps"] is None
+
+
+def test_malformed_signal_bar_count_blocks_without_crashing(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE signal_runs SET bars_seen='not-an-integer'")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "signal_health")
+    assert metric.state == "BLOCKED"
+    assert metric.value["bars_seen"] is None
