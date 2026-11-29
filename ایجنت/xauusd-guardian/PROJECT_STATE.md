@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-11-29 (Phase 6 independently accepted; Phase 7 unblocked; Phase 5 100/100)
+Last updated: 2026-11-29 (Phase 7 independently accepted; Phase 6 accepted; Phase 5 100/100)
 
 ## Phase status
 
@@ -15,7 +15,7 @@ Last updated: 2026-11-29 (Phase 6 independently accepted; Phase 7 unblocked; Pha
 | 4b Monte Carlo | **ACCEPTED (2026-11-21, D-027; D-026 S11 PASS)** | `MONTE_CARLO.md`; `domain/risk/montecarlo.py` + `scripts/montecarlo.py` + 30 tests; suite **361/0/0**; independent S11 PASS on commit `701a4dd`; snapshot SHA-256 `0eadf45e…`; Inspector evidence SHA-256 `7735b6a5…`; registration: `DECISIONS_LOG.md` D-027. |
 | 5 Firewall | **F1 ACCEPTED — 10/10; F2 ACCEPTED — 12/12; F3 ACCEPTED — 12/12; F4 ACCEPTED — 15/15; F5 ACCEPTED — 15/15; F6 ACCEPTED — 15/15; F7 ACCEPTED — 13/13; F8 ACCEPTED — 8/8; Phase 5: 100/100** | D-034 / D-035 / D-036 / D-037 / D-039 / D-041 / D-042 / D-043 / D-044 / D-045. F5 exact target `de122c6da462b8b92cc29b768d8d99a297ac188d`; independent workflow `46278025391`, focused 13, full 527, compileall 0, static 0, mutation detected, harness `e5c9f39ddf3fd5b3dc736c997987bbd0c79f3033`, artifact `15316978067`. F6 exact target `7d90cfdf31e15677d922918a2c5d3a34b2af945f`; workflow `46279035100`, focused 9, full 544, compileall 0, static 0, mutation detected, harness `83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8`, artifact `15317119070`. F7 exact target `8288e95813d4812907f630df3e813de39901745b`; workflow `46280017465`, focused redaction 11 + audit 9, full 549, compileall 0, static 0, both mutations detected, harness `c0a2a6ca71fa7e9463ced183e44443e31bf36c1e`, artifact `15317543341`. F8 exact target `f098952ed0de97127d2ab7d502599049033f03ae`; workflow `46282000073` SUCCESS (Freeze `141406094904`, Inspector `141406183161`), focused 183, full 549, compileall 0, adversarial 0, static 0, policy and audit mutants detected, harness `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`, evidence artifact `15318457893` SHA-256 `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`. Phase 5 complete. PR #14 and PR #13 remain Draft/open/unmerged; PR #12, PR #11 and PR #8 unchanged. No DEMO execution, MT5 order, account financial reads, or LIVE action. |
 | 6 Backtest | **ACCEPTED — B1–B11 PASS; independent Inspector PASS** | D-046 / D-047; target `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`; workflow `46286994967`; focused 24, full 573, compileall 0, static 0, mutation detected; artifact `15320174199` |
-| 7 Monitoring | **PLAN PRE-REGISTERED (D-029/D-048); implementation IN PROGRESS** | `PHASE7_PLAN.md`; seven typed telemetry metrics; read-only; heartbeat timeout explicit; independent Inspector PASS required |
+| 7 Monitoring | **ACCEPTED — all nine criteria PASS; independent Inspector PASS** | D-048 / D-049; target `a5efe8e72f78a493fb9d5e82e50a7f1bc816f1f1`; workflow `46291217363`; focused 57, full 625, compileall 0, static 0, 2 mutations detected; manifest 270 files SHA-256 `e94d0e0d1b30de3509ba9f0e17a43fbac6e077b25b3f058f17cec1cedda33255`; artifact `15322630784` SHA-256 `4d1ddf2076ebe32f7bdb7a560adc785f6d87acc770241735fd48671628f4c044`; see `PHASE7_ACCEPTANCE_REPORT.md` |
 | 8 Integration | NOT STARTED | |
 | 9 Independent audit | NOT STARTED | |
 | 10 Remediation | NOT STARTED | |
