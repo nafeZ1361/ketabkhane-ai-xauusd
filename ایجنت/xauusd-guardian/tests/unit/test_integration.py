@@ -236,6 +236,8 @@ def test_create_once_evidence_is_idempotent_and_detects_collision(integration_re
     created, digest = write_evidence_once(path, first)
     assert created is True
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+    sidecar = Path(str(path) + ".sha256")
+    assert sidecar.read_text(encoding="ascii") == f"{digest}  {path.name}\\n"
     created_again, digest_again = write_evidence_once(path, first)
     assert created_again is False
     assert digest_again == digest
@@ -254,6 +256,21 @@ def test_evidence_writer_rejects_invalid_result_and_non_json_path(integration_re
     tampered = replace(result, report_sha256="f" * 64)
     with pytest.raises(IntegrationError):
         write_evidence_once(tmp_path / "bad.json", tampered)
+
+
+def test_component_crash_produces_one_blocked_envelope(integration_request, monkeypatch):
+    import guardian.integration as integration
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("private component detail must not leak")
+
+    monkeypatch.setattr(integration, "run_backtest", crash)
+    result = integration.run_integration(integration_request)
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("INTEGRATION_COMPONENT_FAILURE",)
+    assert result.backtest is None
+    assert "private component detail" not in json.dumps(result.to_dict())
+
 
 
 def test_integration_module_has_no_broker_network_or_order_surface():
