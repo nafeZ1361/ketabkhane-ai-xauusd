@@ -1,0 +1,308 @@
+"""Fail-closed composition of accepted Guardian research and safety contracts.
+
+Phase 8 only coordinates already accepted components. It has no broker,
+account, order, network, or execution capability. RESEARCH_READY is not
+permission to trade and does not activate DEMO/LIVE.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from guardian.contracts.firewall import (
+    FIREWALL_SCHEMA_VERSION,
+    FirewallRequest,
+)
+from guardian.contracts.market import MarketBar
+from guardian.contracts.schemas import SCHEMA_VERSION
+from guardian.domain.backtest import BacktestError, BacktestSpec, run_backtest
+from guardian.firewall.kill_switch import KillSwitchState
+from guardian.firewall.policy import PolicyContext, authorize_request
+from guardian.monitoring import MonitoringReport, SCHEMA_VERSION as MONITORING_SCHEMA_VERSION
+
+INTEGRATION_SCHEMA_VERSION = 1
+EXPECTED_COMPONENT_VERSIONS = {
+    "guardian": SCHEMA_VERSION,
+    "firewall": FIREWALL_SCHEMA_VERSION,
+    "monitoring": MONITORING_SCHEMA_VERSION,
+    "integration": INTEGRATION_SCHEMA_VERSION,
+}
+_REVISION = re.compile(r"^[0-9a-f]{40}$")
+
+
+class IntegrationError(RuntimeError):
+    """Integration evidence is invalid, conflicting, or cannot be persisted safely."""
+
+
+def _canonical_bytes(value: Mapping[str, Any]) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+    ).encode("utf-8")
+
+
+def _sha256(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class IntegrationRequest:
+    bars: Sequence[MarketBar]
+    backtest_spec: BacktestSpec
+    monitoring_report: MonitoringReport
+    firewall_request: FirewallRequest
+    policy_context: PolicyContext
+    kill_switch_state: KillSwitchState
+    software_revision: str
+    component_versions: Mapping[str, int]
+
+
+@dataclass(frozen=True, slots=True)
+class IntegrationResult:
+    schema_version: int
+    state: str
+    reason_codes: tuple[str, ...]
+    integration_id: str
+    input_sha256: str
+    report_sha256: str
+    software_revision: str | None
+    component_versions: Mapping[str, int]
+    observed_at_utc: str | None
+    backtest: Mapping[str, Any] | None
+    monitoring_report_sha256: str | None
+    firewall_reason_code: str | None
+    kill_switch_generation: int | None
+
+    def _material(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "state": self.state,
+            "reason_codes": list(self.reason_codes),
+            "integration_id": self.integration_id,
+            "input_sha256": self.input_sha256,
+            "software_revision": self.software_revision,
+            "component_versions": dict(self.component_versions),
+            "observed_at_utc": self.observed_at_utc,
+            "backtest": self.backtest,
+            "monitoring_report_sha256": self.monitoring_report_sha256,
+            "firewall_reason_code": self.firewall_reason_code,
+            "kill_switch_generation": self.kill_switch_generation,
+        }
+
+    def verify_integrity(self) -> bool:
+        if type(self.schema_version) is not int or self.schema_version != INTEGRATION_SCHEMA_VERSION:
+            return False
+        if self.state not in {"RESEARCH_READY", "BLOCKED"}:
+            return False
+        if type(self.reason_codes) is not tuple or any(type(x) is not str for x in self.reason_codes):
+            return False
+        if self.state == "RESEARCH_READY" and self.reason_codes:
+            return False
+        if self.state == "BLOCKED" and not self.reason_codes:
+            return False
+        try:
+            return _sha256(_canonical_bytes(self._material())) == self.report_sha256
+        except (TypeError, ValueError):
+            return False
+
+    def to_dict(self) -> dict[str, Any]:
+        value = self._material()
+        value["report_sha256"] = self.report_sha256
+        return value
+
+
+def _blocked(reason: str) -> IntegrationResult:
+    material = {
+        "schema_version": INTEGRATION_SCHEMA_VERSION,
+        "state": "BLOCKED",
+        "reason_codes": [reason],
+        "integration_id": _sha256(reason.encode("utf-8"))[:24],
+        "input_sha256": _sha256(reason.encode("utf-8")),
+        "software_revision": None,
+        "component_versions": {},
+        "observed_at_utc": None,
+        "backtest": None,
+        "monitoring_report_sha256": None,
+        "firewall_reason_code": None,
+        "kill_switch_generation": None,
+    }
+    return IntegrationResult(
+        schema_version=INTEGRATION_SCHEMA_VERSION,
+        state="BLOCKED",
+        reason_codes=(reason,),
+        integration_id=material["integration_id"],
+        input_sha256=material["input_sha256"],
+        report_sha256=_sha256(_canonical_bytes(material)),
+        software_revision=None,
+        component_versions={},
+        observed_at_utc=None,
+        backtest=None,
+        monitoring_report_sha256=None,
+        firewall_reason_code=None,
+        kill_switch_generation=None,
+    )
+
+
+def run_integration(request: IntegrationRequest) -> IntegrationResult:
+    """Compose a verified research result; every invalid or ambiguous input blocks."""
+    if type(request) is not IntegrationRequest:
+        return _blocked("INTEGRATION_INPUT_INVALID")
+
+    try:
+        versions = dict(request.component_versions)
+        if set(versions) != set(EXPECTED_COMPONENT_VERSIONS):
+            return _blocked("COMPONENT_VERSION_SET_INVALID")
+        for key, expected in EXPECTED_COMPONENT_VERSIONS.items():
+            value = versions[key]
+            if type(value) is not int or value != expected:
+                return _blocked("COMPONENT_VERSION_MISMATCH")
+
+        if type(request.software_revision) is not str or not _REVISION.fullmatch(request.software_revision):
+            return _blocked("SOFTWARE_REVISION_INVALID")
+        if type(request.backtest_spec) is not BacktestSpec:
+            return _blocked("BACKTEST_SPEC_INVALID")
+        if not isinstance(request.bars, Sequence) or isinstance(request.bars, (str, bytes)):
+            return _blocked("HISTORICAL_BARS_INVALID")
+
+        if type(request.monitoring_report) is not MonitoringReport:
+            return _blocked("MONITORING_REPORT_INVALID")
+        if not request.monitoring_report.verify_integrity():
+            return _blocked("MONITORING_REPORT_INTEGRITY_FAILED")
+        if request.monitoring_report.overall_state != "HEALTHY":
+            return _blocked("MONITORING_NOT_HEALTHY")
+
+        if type(request.kill_switch_state) is not KillSwitchState:
+            return _blocked("KILL_SWITCH_STATE_INVALID")
+        ks = request.kill_switch_state
+        if (
+            type(ks.version) is not int or ks.version != 1
+            or type(ks.generation) is not int or ks.generation < 1
+            or type(ks.state) is not str or ks.state not in {"ACTIVE", "CLEAR"}
+            or type(ks.updated_at_utc) is not str
+        ):
+            return _blocked("KILL_SWITCH_STATE_INVALID")
+        try:
+            stamp = datetime.fromisoformat(ks.updated_at_utc.replace("Z", "+00:00"))
+            if stamp.tzinfo is None or stamp.utcoffset() is None:
+                return _blocked("KILL_SWITCH_STATE_INVALID")
+        except (TypeError, ValueError):
+            return _blocked("KILL_SWITCH_STATE_INVALID")
+        if ks.state != "CLEAR":
+            return _blocked("KILL_SWITCH_ACTIVE")
+
+        if type(request.firewall_request) is not FirewallRequest or type(request.policy_context) is not PolicyContext:
+            return _blocked("FIREWALL_STATUS_INPUT_INVALID")
+        firewall = request.firewall_request
+        if firewall.message_type != "POLICY_STATUS" or dict(firewall.payload):
+            return _blocked("FIREWALL_STATUS_INPUT_INVALID")
+        decision = authorize_request(firewall, context=request.policy_context)
+        if not decision.allowed or decision.reason_code != "POLICY_STATUS_ONLY":
+            return _blocked("FIREWALL_STATUS_POLICY_DENIED")
+
+        backtest = run_backtest(request.bars, request.backtest_spec)
+        observed = request.monitoring_report.observed_at_utc
+        input_material = {
+            "schema_version": INTEGRATION_SCHEMA_VERSION,
+            "component_versions": versions,
+            "software_revision": request.software_revision,
+            "observed_at_utc": observed,
+            "backtest_input_sha256": backtest.input_sha256,
+            "backtest_content_sha256": backtest.content_sha256,
+            "backtest_spec": {
+                "symbol": request.backtest_spec.symbol,
+                "strategy_id": request.backtest_spec.strategy_id,
+                "strategy_version": request.backtest_spec.strategy_version,
+                "timeframe": request.backtest_spec.timeframe.value,
+                "point_size": format(request.backtest_spec.point_size, "f"),
+                "slippage_points": format(request.backtest_spec.slippage_points, "f"),
+                "commission_per_round_trip": format(request.backtest_spec.commission_per_round_trip, "f"),
+            },
+            "monitoring_report_sha256": request.monitoring_report.report_sha256,
+            "firewall_request": firewall.to_dict(),
+            "firewall_reason_code": decision.reason_code,
+            "kill_switch": {
+                "version": ks.version,
+                "state": ks.state,
+                "generation": ks.generation,
+                "updated_at_utc": ks.updated_at_utc,
+            },
+        }
+        input_sha = _sha256(_canonical_bytes(input_material))
+        integration_id = input_sha[:24]
+        backtest_value = backtest.as_dict()
+        material = {
+            "schema_version": INTEGRATION_SCHEMA_VERSION,
+            "state": "RESEARCH_READY",
+            "reason_codes": [],
+            "integration_id": integration_id,
+            "input_sha256": input_sha,
+            "software_revision": request.software_revision,
+            "component_versions": versions,
+            "observed_at_utc": observed,
+            "backtest": backtest_value,
+            "monitoring_report_sha256": request.monitoring_report.report_sha256,
+            "firewall_reason_code": decision.reason_code,
+            "kill_switch_generation": ks.generation,
+        }
+        result = IntegrationResult(
+            schema_version=INTEGRATION_SCHEMA_VERSION,
+            state="RESEARCH_READY",
+            reason_codes=(),
+            integration_id=integration_id,
+            input_sha256=input_sha,
+            report_sha256=_sha256(_canonical_bytes(material)),
+            software_revision=request.software_revision,
+            component_versions=versions,
+            observed_at_utc=observed,
+            backtest=backtest_value,
+            monitoring_report_sha256=request.monitoring_report.report_sha256,
+            firewall_reason_code=decision.reason_code,
+            kill_switch_generation=ks.generation,
+        )
+        if not result.verify_integrity():
+            return _blocked("INTEGRATION_REPORT_INTEGRITY_FAILED")
+        return result
+    except BacktestError:
+        return _blocked("BACKTEST_VALIDATION_FAILED")
+    except Exception:
+        # Do not echo exception details from untrusted component inputs.
+        return _blocked("INTEGRATION_COMPONENT_FAILURE")
+
+
+def write_evidence_once(path: str | os.PathLike[str], result: IntegrationResult) -> tuple[bool, str]:
+    """Create canonical evidence once; identical retries are no-ops, conflicts block."""
+    if type(result) is not IntegrationResult or not result.verify_integrity():
+        raise IntegrationError("integration result integrity check failed")
+    destination = Path(path)
+    if destination.suffix.lower() != ".json":
+        raise IntegrationError("evidence path must end in .json")
+    encoded = _canonical_bytes(result.to_dict()) + b"\n"
+    digest = _sha256(encoded)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        try:
+            existing = destination.read_bytes()
+        except OSError as exc:
+            raise IntegrationError("existing evidence cannot be read") from exc
+        if existing != encoded:
+            raise IntegrationError("evidence identity collision")
+        return False, digest
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except Exception as exc:
+        try:
+            destination.unlink()
+        except OSError:
+            pass
+        raise IntegrationError("evidence write failed") from exc
+    return True, digest
