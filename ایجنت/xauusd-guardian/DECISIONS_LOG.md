@@ -654,3 +654,18 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - F7 provides mandatory nested redaction plus a cryptographic append-only audit chain with sequence, previous-hash linkage, canonical record hashing and an explicit seal that makes tail deletion detectable. A sealed trail refuses further append.
 - Safety boundary unchanged: no order construction/submission, MT5 execution, account financial reads, DEMO activation, LIVE path, credentials or approval mutation.
 - F7 earns full **13/13**. F8 remains open. PR #13 remains Draft/open/unmerged; PR #12 remains Draft/open/unmerged; PR #11 and PR #8 unchanged.
+
+
+## D-045 — Phase 5 F8 final independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — F8 8/8. Phase 5 completion: 100/100.**
+
+- Exact inspected target: `f098952ed0de97127d2ab7d502599049033f03ae`.
+- Independent workflow: `46282000073` SUCCESS; Freeze job `141406094904`; Independent F8 Inspector job `141406183161` SUCCESS.
+- Pinned independent harness: `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`.
+- Nine required focused suites: **183/0/0**; full Guardian suite: **549/0/0**; compileall exit **0**; adversarial probe exit **0**; static forbidden execution findings **0**.
+- Mutation controls: execution-policy mutant detected (exit 1); audit-integrity mutant detected (exit 1).
+- Inspector verdict: **PASS**. Distinct temporary non-admin Inspector identity verified against runner identity and removed after evidence upload.
+- Evidence artifact: `15318457893`; ZIP SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
+- F8 closes the Phase 5 verification gates only. No merge, DEMO activation, MT5 order submission, account financial reads, credentials, or LIVE capability is authorized.
+- PR #14 remains Draft/open/unmerged; PR #13 remains Draft/open/unmerged; PR #12, PR #11 and PR #8 remain unchanged.
