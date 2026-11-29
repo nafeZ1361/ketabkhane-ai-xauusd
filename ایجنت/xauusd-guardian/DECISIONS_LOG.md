@@ -669,3 +669,12 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Evidence artifact: `15318457893`; ZIP SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
 - F8 closes the Phase 5 verification gates only. No merge, DEMO activation, MT5 order submission, account financial reads, credentials, or LIVE capability is authorized.
 - PR #14 remains Draft/open/unmerged; PR #13 remains Draft/open/unmerged; PR #12, PR #11 and PR #8 remain unchanged.
+
+## D-046 — Phase 6 deterministic historical backtest scope pre-registration (2026-11-29)
+
+- **Owner direction:** the owner instructed continuation of Guardian through final engineering completion. This entry registers the separate Phase 6 plan required by D-029; it does not derive or assign Phase 6 weights from prior phases.
+- **Controlling plan:** `PHASE6_PLAN.md`. The plan freezes a deterministic, offline, read-only historical backtest of the existing `ema_cross_v1` M5 strategy using stored bars and explicit caller-supplied spread/point-size/slippage/commission assumptions.
+- **Acceptance:** B1–B11 are mandatory. In particular, next-bar-only fills, closed-bar timing, no-lookahead, deterministic report hashing, quarantined-run exclusion, static safety checks, full suite/compileall, and a genuinely independent read-only Inspector PASS on the exact frozen snapshot are required.
+- **Non-authorization:** no optimization, ML, risk sizing, account financial reads, MT5 access, order construction/submission, DEMO/LIVE activation, new dependencies, destructive operations, or PR merge. No profitability claim is permitted.
+- **Dependencies:** Phase 7 remains gated on Phase 6 independent acceptance; Phases 8–11 retain their existing registered plans and dependency order. Phase 12 remains separately governed by D-030/A-09 and its own blockers.
+- **Status at registration:** plan registered; implementation and acceptance are NOT STARTED. The criteria are frozen before implementation and may only be changed by a new explicit owner decision, never silently edited after results are observed.
