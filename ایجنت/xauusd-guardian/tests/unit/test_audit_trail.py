@@ -57,10 +57,11 @@ def test_record_deletion_is_detected(tmp_path: Path):
     trail = TamperEvidentAuditTrail(path)
     trail.append("ONE", {})
     trail.append("TWO", {})
+    trail.seal()
     lines = path.read_text(encoding="utf-8").splitlines()
-    path.write_text(lines[0] + "\n", encoding="utf-8")
+    path.write_text("\n".join(lines[:2]) + "\n", encoding="utf-8")
     with pytest.raises(AuditIntegrityError):
-        trail.verify()
+        trail.verify(require_seal=True)
 
 
 def test_record_reordering_is_detected(tmp_path: Path):
@@ -90,3 +91,23 @@ def test_append_never_truncates_existing_records(tmp_path: Path):
     trail.append("ONE", {})
     trail.append("TWO", {})
     assert len(path.read_text(encoding="utf-8").splitlines()) == 2
+
+
+def test_sealed_trail_rejects_future_append(tmp_path: Path):
+    path = tmp_path / "audit.jsonl"
+    trail = TamperEvidentAuditTrail(path)
+    trail.append("ONE", {})
+    trail.seal()
+    with pytest.raises(AuditIntegrityError, match="sealed"):
+        trail.append("TWO", {})
+
+
+def test_seal_detects_tail_deletion(tmp_path: Path):
+    path = tmp_path / "audit.jsonl"
+    trail = TamperEvidentAuditTrail(path)
+    trail.append("ONE", {})
+    trail.seal()
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text(lines[0] + "\n", encoding="utf-8")
+    with pytest.raises(AuditIntegrityError, match="not sealed"):
+        trail.verify(require_seal=True)
