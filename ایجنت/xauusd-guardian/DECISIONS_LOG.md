@@ -728,3 +728,8 @@ The output manifest now exposes the full backtest cost/fill/position assumptions
 ### D-050 configuration contract pin
 
 The component-version allow-list now includes `config=1`; a valid HEALTHY Phase 7 report must include the 64-character SHA-256 of the source config file. Strict unknown-key/config parsing remains in the accepted Phase 7 settings loader.
+
+
+### D-050 Kill Switch generation pin
+
+The integration request now carries an explicit expected Kill Switch generation. A mismatch or invalid expected generation blocks before the backtest; no safety-state mutation or recovery is performed.
