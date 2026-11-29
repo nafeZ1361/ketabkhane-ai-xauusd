@@ -26,3 +26,6 @@ recomputable artifact hash, focused/full test exits, compileall, adversarial res
 static findings and mutation controls all verified.
 
 No F8 points until independent PASS.
+
+
+Final Inspector workflow registered on the F7 integration base; acceptance run will freeze the exact F8 branch head.
