@@ -29,3 +29,8 @@ modify, or close broker orders.
 6. No unrelated safety or execution scope is added.
 
 No F6 points until independent PASS.
+
+
+## CI corroboration
+
+Guardian CI run `46278432364` completed SUCCESS on the F6 branch; the full suite completed with **544 passed** and compileall exit 0. This is regression evidence only and does not substitute for independent acceptance.
