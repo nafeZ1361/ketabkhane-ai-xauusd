@@ -10,7 +10,7 @@ import hashlib
 import json
 import os
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -50,6 +50,11 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
+def datetime_timezone_utc():
+    from datetime import timezone
+    return timezone.utc
+
+
 @dataclass(frozen=True, slots=True)
 class IntegrationRequest:
     bars: Sequence[MarketBar]
@@ -60,6 +65,8 @@ class IntegrationRequest:
     kill_switch_state: KillSwitchState
     software_revision: str
     component_versions: Mapping[str, int]
+    observed_at_utc: datetime
+    monitoring_max_age_seconds: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +108,7 @@ class IntegrationResult:
             return False
         if type(self.reason_codes) is not tuple or any(type(x) is not str for x in self.reason_codes):
             return False
-        if self.state == "RESEARCH_READY" and self.reason_codes:
+        if self.state == "RESEARCH_READY" and (self.reason_codes or self.integration_id != self.input_sha256[:24]):
             return False
         if self.state == "BLOCKED" and not self.reason_codes:
             return False
@@ -169,10 +176,24 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         if not isinstance(request.bars, Sequence) or isinstance(request.bars, (str, bytes)):
             return _blocked("HISTORICAL_BARS_INVALID")
 
+        if type(request.observed_at_utc) is not datetime or request.observed_at_utc.tzinfo is None or request.observed_at_utc.utcoffset() is None:
+            return _blocked("INTEGRATION_CLOCK_INVALID")
+        if type(request.monitoring_max_age_seconds) is not int or request.monitoring_max_age_seconds <= 0:
+            return _blocked("MONITORING_MAX_AGE_INVALID")
         if type(request.monitoring_report) is not MonitoringReport:
             return _blocked("MONITORING_REPORT_INVALID")
         if not request.monitoring_report.verify_integrity():
             return _blocked("MONITORING_REPORT_INTEGRITY_FAILED")
+        try:
+            monitor_time = datetime.fromisoformat(request.monitoring_report.observed_at_utc.replace("Z", "+00:00"))
+            observed_time = request.observed_at_utc.astimezone(datetime.now().astimezone().tzinfo).astimezone()
+            if monitor_time.tzinfo is None or monitor_time.utcoffset() is None:
+                return _blocked("MONITORING_REPORT_TIME_INVALID")
+            age_seconds = (request.observed_at_utc.astimezone(datetime_timezone_utc()) - monitor_time.astimezone(datetime_timezone_utc())).total_seconds()
+            if age_seconds < 0 or age_seconds > request.monitoring_max_age_seconds:
+                return _blocked("MONITORING_REPORT_STALE")
+        except (TypeError, ValueError, OverflowError):
+            return _blocked("MONITORING_REPORT_TIME_INVALID")
         if request.monitoring_report.overall_state != "HEALTHY":
             return _blocked("MONITORING_NOT_HEALTHY")
 
@@ -205,12 +226,13 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("FIREWALL_STATUS_POLICY_DENIED")
 
         backtest = run_backtest(request.bars, request.backtest_spec)
-        observed = request.monitoring_report.observed_at_utc
+        observed = request.observed_at_utc.astimezone(datetime_timezone_utc()).isoformat()
         input_material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "component_versions": versions,
             "software_revision": request.software_revision,
-            "observed_at_utc": observed,
+            "observed_at_utc": request.observed_at_utc.astimezone(datetime_timezone_utc()).isoformat(),
+            "monitoring_max_age_seconds": request.monitoring_max_age_seconds,
             "backtest_input_sha256": backtest.input_sha256,
             "backtest_content_sha256": backtest.content_sha256,
             "backtest_spec": {
