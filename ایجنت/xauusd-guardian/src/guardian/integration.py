@@ -105,7 +105,17 @@ class IntegrationResult:
             return False
         if self.state == "RESEARCH_READY" and (self.reason_codes or self.integration_id != self.input_sha256[:24]):
             return False
-        if self.state == "BLOCKED" and not self.reason_codes:
+        if not re.fullmatch(r"[0-9a-f]{64}", self.input_sha256):
+            return False
+        if not re.fullmatch(r"[0-9a-f]{64}", self.report_sha256):
+            return False
+        if self.integration_id != self.input_sha256[:24]:
+            return False
+        if self.state == "BLOCKED" and (
+            not self.reason_codes or self.backtest is not None
+            or self.monitoring_report_sha256 is not None
+            or self.kill_switch_generation is not None
+        ):
             return False
         try:
             return _sha256(_canonical_bytes(self._material())) == self.report_sha256
@@ -300,25 +310,33 @@ def write_evidence_once(path: str | os.PathLike[str], result: IntegrationResult)
     encoded = _canonical_bytes(result.to_dict()) + b"\n"
     digest = _sha256(encoded)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
+    sidecar = Path(str(destination) + ".sha256")
+    sidecar_bytes = f"{digest}  {destination.name}\\n".encode("ascii")
+
+    def create_once(target: Path, payload: bytes) -> bool:
         try:
-            existing = destination.read_bytes()
-        except OSError as exc:
-            raise IntegrationError("existing evidence cannot be read") from exc
-        if existing != encoded:
-            raise IntegrationError("evidence identity collision")
-        return False, digest
-    try:
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(encoded)
-            stream.flush()
-            os.fsync(stream.fileno())
-    except Exception as exc:
+            descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            try:
+                existing = target.read_bytes()
+            except OSError as exc:
+                raise IntegrationError("existing evidence cannot be read") from exc
+            if existing != payload:
+                raise IntegrationError("evidence identity collision")
+            return False
         try:
-            destination.unlink()
-        except OSError:
-            pass
-        raise IntegrationError("evidence write failed") from exc
-    return True, digest
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception as exc:
+            try:
+                target.unlink()
+            except OSError:
+                pass
+            raise IntegrationError("evidence write failed") from exc
+        return True
+
+    created_json = create_once(destination, encoded)
+    create_once(sidecar, sidecar_bytes)
+    return created_json, digest
