@@ -60,3 +60,8 @@ The exact component-version allow-list includes a separately versioned configura
 ### D-050 safety-state generation pin
 
 The caller must provide the expected Kill Switch generation alongside the read-only state snapshot. The snapshot generation must exactly match this expected integer; missing, non-positive, mismatched or malformed generations block. The integration layer never activates, clears or recovers the switch.
+
+
+### D-050 cross-component scope binding
+
+The Phase 7 monitoring snapshot must identify the same symbol and timeframe as the Phase 6 backtest specification. A mismatch, missing field or unknown scope blocks before the backtest result is exposed. Historical bars must also carry the exact current market-contract schema version.
