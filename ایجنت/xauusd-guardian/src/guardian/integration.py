@@ -50,11 +50,6 @@ def _sha256(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def timezone.utc:
-    from datetime import timezone
-    return timezone.utc
-
-
 @dataclass(frozen=True, slots=True)
 class IntegrationRequest:
     bars: Sequence[MarketBar]
@@ -188,7 +183,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             monitor_time = datetime.fromisoformat(request.monitoring_report.observed_at_utc.replace("Z", "+00:00"))
             if monitor_time.tzinfo is None or monitor_time.utcoffset() is None:
                 return _blocked("MONITORING_REPORT_TIME_INVALID")
-            age_seconds = (request.observed_at_utc.astimezone(datetime_timezone_utc()) - monitor_time.astimezone(datetime_timezone_utc())).total_seconds()
+            age_seconds = (request.observed_at_utc.astimezone(timezone.utc) - monitor_time.astimezone(timezone.utc)).total_seconds()
             if age_seconds < 0 or age_seconds > request.monitoring_max_age_seconds:
                 return _blocked("MONITORING_REPORT_STALE")
         except (TypeError, ValueError, OverflowError):
@@ -225,12 +220,12 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("FIREWALL_STATUS_POLICY_DENIED")
 
         backtest = run_backtest(request.bars, request.backtest_spec)
-        observed = request.observed_at_utc.astimezone(datetime_timezone_utc()).isoformat()
+        observed = request.observed_at_utc.astimezone(timezone.utc).isoformat()
         input_material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "component_versions": versions,
             "software_revision": request.software_revision,
-            "observed_at_utc": request.observed_at_utc.astimezone(datetime_timezone_utc()).isoformat(),
+            "observed_at_utc": request.observed_at_utc.astimezone(timezone.utc).isoformat(),
             "monitoring_max_age_seconds": request.monitoring_max_age_seconds,
             "backtest_input_sha256": backtest.input_sha256,
             "backtest_content_sha256": backtest.content_sha256,
