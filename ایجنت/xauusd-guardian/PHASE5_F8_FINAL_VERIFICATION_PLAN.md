@@ -29,3 +29,6 @@ No F8 points until independent PASS.
 
 
 Final Inspector workflow registered on the F7 integration base; the adversarial probe environment was corrected and acceptance will freeze the exact F8 branch head.
+
+
+Harness syntax corrected and pinned at `ae463a143c07213df4524dd2bb8dba399903ef6d`; final acceptance rerun follows.
