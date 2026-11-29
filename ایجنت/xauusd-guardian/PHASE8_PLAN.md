@@ -40,3 +40,8 @@ Before implementation, the following composition boundary is frozen:
 ### D-050 implementation boundary
 
 The integration API is intentionally non-executing. `RESEARCH_READY` means only that the historical backtest result and operational telemetry were composed and verified under the frozen contracts; it is not a trading signal, permission to trade, DEMO readiness, or profitability claim. A failed component yields one BLOCKED envelope with stable reason codes and no partial-success status.
+
+
+### D-050 clock-freshness clarification (pre-acceptance)
+
+The integration caller must supply one timezone-aware UTC observation instant and a positive explicit maximum age for the Phase 7 report. The report timestamp must not be in the future and its age at that injected instant must not exceed the supplied bound. No implicit current-time lookup or hidden freshness default is permitted. This makes replay deterministic while preventing an old HEALTHY report from being treated as current.
