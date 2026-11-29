@@ -111,3 +111,5 @@ def test_seal_detects_tail_deletion(tmp_path: Path):
     path.write_text(lines[0] + "\n", encoding="utf-8")
     with pytest.raises(AuditIntegrityError, match="not sealed"):
         trail.verify(require_seal=True)
+
+# F7 acceptance run trigger after workflow registration.
