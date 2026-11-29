@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import quote
 
+from guardian.adapters.process_probe import process_is_alive
 from guardian.audit.trail import AuditIntegrityError, TamperEvidentAuditTrail
 from guardian.config.settings import ConfigError, Settings, load_settings
 from guardian.contracts.market import MarketBar, QualityStatus, Timeframe
@@ -31,7 +32,7 @@ _REQUIRED_WORKER_KEYS = {
     "schema_version", "pid", "state", "heartbeat_utc", "restricted",
     "integrity_rid", "ipc_authenticated",
 }
-_BLOCKING_EVENT_MARKERS = ("critical", "violation", "execution", "order", "trade", "breach")
+_BLOCKING_EVENT_MARKERS = ("critical", "violation", "execution_attempt", "order_submission", "account_financial_read", "broker_api_call", "trade_attempt")
 
 
 class MonitoringError(RuntimeError):
@@ -54,7 +55,7 @@ def _parse_utc(value: Any, field: str) -> datetime:
 
 
 def _digest(value: Any) -> str:
-    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str, ensure_ascii=False, allow_nan=False).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -92,6 +93,36 @@ class MonitoringReport:
     alerts: tuple[Alert, ...]
     input_snapshot: Mapping[str, Any]
     source_digests: Mapping[str, str]
+    input_sha256: str
+    report_sha256: str
+
+    def verify_integrity(self) -> bool:
+        metric_values = [asdict(metric) for metric in self.metrics]
+        alert_values = [asdict(alert) for alert in self.alerts]
+        expected_state = max((metric.state for metric in self.metrics), key=_status_rank, default="BLOCKED")
+        if expected_state != self.overall_state:
+            return False
+        if len({alert.alert_id for alert in self.alerts}) != len(self.alerts):
+            return False
+        if any(alert.observed_at_utc != self.observed_at_utc for alert in self.alerts):
+            return False
+        input_material = {
+            "observed_at_utc": self.observed_at_utc,
+            "metrics": metric_values,
+            "input_snapshot": self.input_snapshot,
+            "source_digests": self.source_digests,
+        }
+        expected_input = _digest(input_material)
+        report_material = {
+            "schema_version": self.schema_version,
+            "observed_at_utc": self.observed_at_utc,
+            "overall_state": self.overall_state,
+            "metrics": metric_values,
+            "alerts": alert_values,
+            "input_sha256": expected_input,
+            "source_digests": self.source_digests,
+        }
+        return expected_input == self.input_sha256 and _digest(report_material) == self.report_sha256
 
     def to_dict(self) -> dict[str, Any]:
         return scrub_mapping(asdict(self))
