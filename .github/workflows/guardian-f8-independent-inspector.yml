@@ -97,6 +97,13 @@ jobs:
           Push-Location $env:GITHUB_WORKSPACE
           try {
             $target = "${{ needs.freeze.outputs.target_commit }}"
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_contracts.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_contracts.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_policy.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_policy.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_risk.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_risk.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_kill_switch.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_kill_switch.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_execution_disabled.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_execution_disabled.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_ipc.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_ipc.py") -Encoding utf8
+            git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_firewall_worker.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_firewall_worker.py") -Encoding utf8
             git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_logging_redaction.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_logging_redaction.py") -Encoding utf8
             git show "${target}:ایجنت/xauusd-guardian/tests/unit/test_audit_trail.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "tests\unit\test_audit_trail.py") -Encoding utf8
             git show "${target}:ایجنت/xauusd-guardian/src/guardian/observability/logging_setup.py" | Set-Content -Path (Join-Path $env:GUARDIAN_ROOT "src\guardian\observability\logging_setup.py") -Encoding utf8
