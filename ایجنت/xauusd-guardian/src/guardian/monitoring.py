@@ -110,14 +110,39 @@ class MonitoringReport:
     report_sha256: str
 
     def verify_integrity(self) -> bool:
+        if self.schema_version != SCHEMA_VERSION:
+            return False
+        try:
+            if _parse_utc(self.observed_at_utc, "observed_at").isoformat() != self.observed_at_utc:
+                return False
+        except (TypeError, ValueError):
+            return False
         metric_values = [asdict(metric) for metric in self.metrics]
         alert_values = [asdict(alert) for alert in self.alerts]
-        expected_state = max((metric.state for metric in self.metrics), key=_status_rank, default="BLOCKED")
+        names = [metric.name for metric in self.metrics]
+        required = {
+            "data_quality", "signal_health", "risk_contract", "process_liveness",
+            "clock_sync", "safety_boundary", "storage_health",
+        }
+        if set(names) != required or len(names) != len(required):
+            return False
+        if any(
+            metric.state not in {"HEALTHY", "DEGRADED", "BLOCKED"}
+            or not all((metric.source, metric.value_type, metric.unit, metric.validity_rule, metric.reason_code))
+            for metric in self.metrics
+        ):
+            return False
+        expected_state = max((metric.state for metric in self.metrics), key=_status_rank)
         if expected_state != self.overall_state:
             return False
-        if len({alert.alert_id for alert in self.alerts}) != len(self.alerts):
-            return False
-        if any(alert.observed_at_utc != self.observed_at_utc for alert in self.alerts):
+        expected_alerts = tuple(sorted(
+            (
+                _alert(metric.name, metric.state, metric.reason_code, self.observed_at_utc)
+                for metric in self.metrics if metric.state != "HEALTHY"
+            ),
+            key=lambda alert: (alert.metric, alert.alert_id),
+        ))
+        if self.alerts != expected_alerts:
             return False
         input_material = {
             "observed_at_utc": self.observed_at_utc,
