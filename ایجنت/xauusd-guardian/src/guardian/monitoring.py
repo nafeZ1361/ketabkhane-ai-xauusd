@@ -219,10 +219,10 @@ def _data_quality(
     ).fetchone()
     rows_desc = conn.execute(
         "SELECT symbol,timeframe,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
-        "FROM bars WHERE symbol=? AND timeframe='M5' AND run_id=? "
+        "FROM bars WHERE symbol=? AND timeframe='M5' "
         "AND run_id NOT IN (SELECT run_id FROM feed_runs WHERE status='QUARANTINED') "
         "ORDER BY time_utc DESC LIMIT ?",
-        (symbol, str(feed["run_id"]) if feed else "", 500),
+        (symbol, 500),
     ).fetchall()
     rows = list(reversed(rows_desc))
     source = [{
