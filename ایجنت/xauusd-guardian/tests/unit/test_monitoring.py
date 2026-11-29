@@ -171,7 +171,7 @@ def test_critical_audit_event_blocks_without_exposing_message(monitor_inputs, pr
     conn = connect(monitor_inputs["db_path"])
     conn.execute(
         "INSERT INTO audit_events(created_utc,run_id,event_type,severity,message,payload) VALUES(?,?,?,?,?,?)",
-        (NOW.isoformat(), "monitor", "ORDER_EXECUTION_ATTEMPT", "CRITICAL",
+        (NOW.isoformat(), "monitor", "ORDER_EXECUTION_ATTEMPT token=must-not-leak", "CRITICAL",
          "password=do-not-leak", '{"token":"do-not-leak"}'),
     )
     conn.commit()
@@ -317,7 +317,7 @@ def test_malformed_signal_bar_count_blocks_without_crashing(monitor_inputs):
     assert metric.reason_code == "signal_telemetry_invalid"
 
 
-def test_old_feed_future_bars_do_not_contaminate_latest_feed(monitor_inputs):
+def test_future_bar_from_any_non_quarantined_feed_blocks(monitor_inputs):
     conn = connect(monitor_inputs["db_path"])
     conn.execute(
         "INSERT INTO feed_runs(run_id,symbol,kind,timeframe,started_utc,finished_utc,status,gaps) "
@@ -335,7 +335,8 @@ def test_old_feed_future_bars_do_not_contaminate_latest_feed(monitor_inputs):
     conn.close()
     report = _run(monitor_inputs)
     metric = next(x for x in report.metrics if x.name == "data_quality")
-    assert metric.state == "HEALTHY"
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "future_bar_timestamp"
 
 
 def test_unknown_os_pid_probe_state_blocks(monitor_inputs, monkeypatch):
