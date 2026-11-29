@@ -29,8 +29,10 @@ from guardian.firewall.policy import PolicyContext, authorize_request
 from guardian.monitoring import MonitoringReport, SCHEMA_VERSION as MONITORING_SCHEMA_VERSION
 
 INTEGRATION_SCHEMA_VERSION = 1
+CONFIG_SCHEMA_VERSION = 1
 EXPECTED_COMPONENT_VERSIONS = {
     "guardian": SCHEMA_VERSION,
+    "config": CONFIG_SCHEMA_VERSION,
     "firewall": FIREWALL_SCHEMA_VERSION,
     "monitoring": MONITORING_SCHEMA_VERSION,
     "integration": INTEGRATION_SCHEMA_VERSION,
@@ -252,6 +254,9 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "architecture": platform.machine(),
         }
         monitoring_digests = dict(request.monitoring_report.source_digests)
+        config_digest = monitoring_digests.get("config_file")
+        if type(config_digest) is not str or not _REVISION.fullmatch(config_digest):
+            return _blocked("CONFIG_PROVENANCE_MISSING")
         backtest_spec_value = {
             "symbol": request.backtest_spec.symbol,
             "strategy_id": request.backtest_spec.strategy_id,
