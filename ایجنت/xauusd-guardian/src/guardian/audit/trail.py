@@ -13,6 +13,7 @@ from guardian.observability.logging_setup import scrub_mapping
 
 
 GENESIS = "sha256:GENESIS"
+_SEAL_EVENT = "AUDIT_SEAL"
 _FIELDS = ("seq", "prev_hash", "ts_utc", "event", "payload", "record_sha256")
 
 
@@ -33,7 +34,7 @@ def _now_utc() -> str:
 
 
 class TamperEvidentAuditTrail:
-    """Append-only JSONL audit trail with a cryptographic hash chain."""
+    """Append-only JSONL audit trail with a cryptographic hash chain and seal."""
 
     def __init__(self, path: str | os.PathLike[str]) -> None:
         self.path = Path(path)
@@ -43,10 +44,14 @@ class TamperEvidentAuditTrail:
     def append(self, event: str, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
         if type(event) is not str or not event.strip():
             raise ValueError("event must be a non-empty string")
+        if event == _SEAL_EVENT:
+            raise ValueError("AUDIT_SEAL is reserved")
         if payload is not None and not isinstance(payload, Mapping):
             raise TypeError("payload must be a mapping")
         if self.path.exists():
             records = self._read_and_verify()
+            if records and records[-1]["event"] == _SEAL_EVENT:
+                raise AuditIntegrityError("audit trail is sealed")
             seq = len(records) + 1
             prev_hash = records[-1]["record_sha256"] if records else GENESIS
         else:
@@ -63,16 +68,28 @@ class TamperEvidentAuditTrail:
         }
         record = dict(base)
         record["record_sha256"] = _hash_record(base)
+        self._append_record(record)
+        return record
 
+    def seal(self) -> dict[str, Any]:
+        records = self._read_and_verify()
+        if records and records[-1]["event"] == _SEAL_EVENT:
+            return records[-1]
+        previous_hash = records[-1]["record_sha256"] if records else GENESIS
+        return self.append(_SEAL_EVENT, {"final_seq": len(records), "final_hash": previous_hash})
+
+    def verify(self, *, require_seal: bool = False) -> int:
+        records = self._read_and_verify()
+        if require_seal and (not records or records[-1]["event"] != _SEAL_EVENT):
+            raise AuditIntegrityError("audit trail is not sealed")
+        return len(records)
+
+    def _append_record(self, record: dict[str, Any]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8", newline="") as handle:
             handle.write(json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
-        return record
-
-    def verify(self) -> int:
-        return len(self._read_and_verify())
 
     def _read_and_verify(self) -> list[dict[str, Any]]:
         if not self.path.exists():
@@ -80,6 +97,7 @@ class TamperEvidentAuditTrail:
         records: list[dict[str, Any]] = []
         previous = GENESIS
         expected_seq = 1
+        sealed = False
         try:
             lines = self.path.read_text(encoding="utf-8").splitlines()
             for line in lines:
@@ -99,6 +117,13 @@ class TamperEvidentAuditTrail:
                     raise AuditIntegrityError("audit event invalid")
                 if not isinstance(value["payload"], dict):
                     raise AuditIntegrityError("audit payload invalid")
+                if sealed:
+                    raise AuditIntegrityError("audit records exist after seal")
+                if value["event"] == _SEAL_EVENT:
+                    payload = value["payload"]
+                    if payload.get("final_seq") != expected_seq - 1 or payload.get("final_hash") != previous:
+                        raise AuditIntegrityError("audit seal mismatch")
+                    sealed = True
                 records.append(value)
                 previous = value["record_sha256"]
                 expected_seq += 1
