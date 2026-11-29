@@ -1,11 +1,14 @@
 """Phase 7 monitoring: deterministic, read-only and fail-closed telemetry."""
 from __future__ import annotations
 
+import hashlib
 import json
-from dataclasses import replace
 import os
 import sqlite3
+import subprocess
+import sys
 from dataclasses import replace
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -395,3 +398,34 @@ def test_audit_snapshot_is_replayable_and_redacted(monitor_inputs):
     rendered = json.dumps(report.to_dict()).lower()
     assert "must-not-leak" not in rendered
     assert '"payload"' not in rendered
+
+
+
+def test_monitor_cli_writes_verified_json_markdown_and_sidecars(monitor_inputs, project_root, tmp_path):
+    output = tmp_path / "reports" / "monitor.json"
+    command = [
+        sys.executable,
+        str(project_root / "scripts" / "monitor.py"),
+        "--db", str(monitor_inputs["db_path"]),
+        "--config", str(monitor_inputs["settings_path"]),
+        "--worker-state", str(monitor_inputs["worker_state_path"]),
+        "--audit", str(monitor_inputs["audit_path"]),
+        "--heartbeat-timeout-seconds", str(monitor_inputs["heartbeat_timeout_s"]),
+        "--now-utc", monitor_inputs["observed_at_utc"].isoformat(),
+        "--output", str(output),
+    ]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(project_root / "src")
+    first = subprocess.run(command, cwd=project_root, env=env, capture_output=True, text=True, check=False)
+    assert first.returncode == 0, first.stderr
+    markdown = output.with_suffix(".md")
+    json_hash_file = Path(str(output) + ".sha256")
+    markdown_hash_file = Path(str(markdown) + ".sha256")
+    json_bytes = output.read_bytes()
+    markdown_bytes = markdown.read_bytes()
+    assert json_hash_file.read_text(encoding="ascii").split()[0] == hashlib.sha256(json_bytes).hexdigest()
+    assert markdown_hash_file.read_text(encoding="ascii").split()[0] == hashlib.sha256(markdown_bytes).hexdigest()
+    assert json.loads(json_bytes)["overall_state"] == "HEALTHY"
+    second = subprocess.run(command, cwd=project_root, env=env, capture_output=True, text=True, check=False)
+    assert second.returncode == 2
+    assert output.read_bytes() == json_bytes
