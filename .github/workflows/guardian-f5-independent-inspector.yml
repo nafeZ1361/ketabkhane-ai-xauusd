@@ -7,7 +7,7 @@ on:
       - work/guardian-phase5-f5-kill-switch-20261127
     paths:
       - "AGENTS.md"
-      - "ایجانت/xauusd-guardian/**"
+      - "ایجنت/xauusd-guardian/**"
       - ".github/guardian-inspector/**"
       - ".github/workflows/guardian-f5-independent-inspector.yml"
 
