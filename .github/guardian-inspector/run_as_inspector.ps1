@@ -21,6 +21,8 @@ $configPath = Join-Path $tempRoot "guardian-inspector-launch.json"
 $innerStdout = Join-Path $tempRoot "$LogName.stdout"
 $innerStderr = Join-Path $tempRoot "$LogName.stderr"
 $innerExit = Join-Path $tempRoot "$LogName.exit"
+$pycachePath = Join-Path $tempRoot "guardian-f6-pycache"
+New-Item -ItemType Directory -Force -Path $pycachePath | Out-Null
 $profilePath = Join-Path $env:SystemDrive "Users\$account"
 
 $launcher = @'
@@ -103,6 +105,7 @@ try {
         PYTHONUTF8 = "1"
         PYTHONIOENCODING = "utf-8"
         PYTHONDONTWRITEBYTECODE = "1"
+        PYTHONPYCACHEPREFIX = $pycachePath
         GITHUB_SHA = $TargetCommit
         RUNNER_OS = "Windows"
     }
