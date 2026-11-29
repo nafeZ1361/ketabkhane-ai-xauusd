@@ -212,6 +212,16 @@ def test_policy_status_payload_is_not_accepted(integration_request):
 
 
 
+def test_historical_bar_schema_mismatch_blocks_before_backtest(integration_request):
+    bars = list(integration_request.bars)
+    bars[0] = replace(bars[0], schema_version=999)
+    result = run_integration(replace(integration_request, bars=tuple(bars)))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("HISTORICAL_BAR_SCHEMA_MISMATCH",)
+    assert result.backtest is None
+
+
+
 def test_monitoring_integrity_failure_blocks_without_partial_backtest(integration_request):
     changed = replace(integration_request.monitoring_report, report_sha256="0" * 64)
     result = run_integration(replace(integration_request, monitoring_report=changed))
