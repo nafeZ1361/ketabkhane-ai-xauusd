@@ -9,6 +9,7 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -33,11 +34,11 @@ def manifest(root: Path) -> dict[str, str]:
     return values
 
 
-def run(command: list[str], root: Path, timeout: int) -> dict[str, Any]:
+def run(command: list[str], root: Path, timeout: int, env: dict[str, str] | None = None) -> dict[str, Any]:
     try:
         completed = subprocess.run(
             command, cwd=root, capture_output=True, text=True,
-            timeout=timeout, check=False,
+            timeout=timeout, check=False, env=env,
         )
         return {
             "exit_code": completed.returncode,
@@ -121,9 +122,26 @@ def main() -> int:
         raise SystemExit("Phase 8 integration module missing")
 
     before = manifest(root)
-    focused = run([sys.executable, "-m", "pytest", "-q", "-x", EXPECTED_TEST_MODULE], root, 300)
-    full = run([sys.executable, "-m", "pytest", "-q", "-x"], root, 900)
-    compile_result = run([sys.executable, "-m", "compileall", "-q", "src", "scripts", "tests"], root, 180)
+    # Pytest and compileall must never write bytecode/cache files into the
+    # Inspector's read-only source snapshot.
+    test_env = dict(os.environ)
+    test_env["PYTEST_ADDOPTS"] = "-p no:cacheprovider"
+    focused = run(
+        [sys.executable, "-m", "pytest", "-q", "-x", EXPECTED_TEST_MODULE],
+        root, 300, env=test_env,
+    )
+    full = run(
+        [sys.executable, "-m", "pytest", "-q", "-x"],
+        root, 900, env=test_env,
+    )
+    compile_env = dict(test_env)
+    pycache_root = args.output.parent / "guardian-p8-pycache"
+    pycache_root.mkdir(parents=True, exist_ok=True)
+    compile_env["PYTHONPYCACHEPREFIX"] = str(pycache_root)
+    compile_result = run(
+        [sys.executable, "-m", "compileall", "-q", "src", "scripts", "tests"],
+        root, 180, env=compile_env,
+    )
     findings = static_scan(root)
     readonly = readonly_probe(root)
     after = manifest(root)
