@@ -161,6 +161,7 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
     assert first.backtest_spec["fill_convention"].startswith("MT5 BID OHLC")
     assert first.backtest_spec["commission_model"].startswith("explicit price-unit")
     assert "config_file" in first.monitoring_source_digests
+    assert len(first.monitoring_source_digests["config_file"]) == 64
     assert first.runtime_provenance["python_version"]
     assert first.firewall_reason_code == "POLICY_STATUS_ONLY"
     assert first.kill_switch_generation == 1
@@ -171,7 +172,7 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
 @pytest.mark.parametrize(
     ("field", "value", "reason"),
     [
-        ("component_versions", {"guardian": True, "firewall": 1, "monitoring": 1, "integration": 1},
+        ("component_versions", {"guardian": True, "config": 1, "firewall": 1, "monitoring": 1, "integration": 1},
          "COMPONENT_VERSION_MISMATCH"),
         ("software_revision", "not-a-commit", "SOFTWARE_REVISION_INVALID"),
     ],
