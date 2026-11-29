@@ -5,6 +5,7 @@ import json
 from dataclasses import replace
 import os
 import sqlite3
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -345,3 +346,52 @@ def test_zero_free_space_blocks_storage(monitor_inputs, monkeypatch):
     report = _run(monitor_inputs)
     metric = next(x for x in report.metrics if x.name == "storage_health")
     assert metric.state == "BLOCKED"
+
+
+def test_report_integrity_detects_snapshot_tampering(monitor_inputs):
+    report = _run(monitor_inputs)
+    assert report.verify_integrity() is True
+    tampered = replace(report, input_snapshot={"forged": True})
+    assert tampered.verify_integrity() is False
+    tampered_hash = replace(report, report_sha256="0" * 64)
+    assert tampered_hash.verify_integrity() is False
+
+
+def test_negative_clock_mad_blocks(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE time_sync SET mad_ms=-0.5")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "clock_sync")
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "time_sync_invalid"
+
+
+def test_storage_probe_os_failure_blocks(monitor_inputs, monkeypatch):
+    def fail_disk_usage(*args, **kwargs):
+        raise OSError("disk probe unavailable")
+    monkeypatch.setattr(monitoring.shutil, "disk_usage", fail_disk_usage)
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "storage_health")
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "storage_probe_failed"
+
+
+def test_audit_snapshot_is_replayable_and_redacted(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO audit_events(created_utc,run_id,event_type,severity,message,payload) VALUES(?,?,?,?,?,?)",
+        (NOW.isoformat(), "monitor", "ORDER_EXECUTION_ATTEMPT", "CRITICAL",
+         "password=must-not-leak", '{"token":"must-not-leak"}'),
+    )
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    snapshot = report.input_snapshot["sources"]["safety_boundary"]
+    assert snapshot["chain_verified"] is True
+    assert snapshot["blocking_events"] == 1
+    assert any(event["blocking"] for event in snapshot["events"])
+    rendered = json.dumps(report.to_dict()).lower()
+    assert "must-not-leak" not in rendered
+    assert '"payload"' not in rendered
