@@ -10,6 +10,7 @@ import pytest
 
 from guardian.application.signal_service import SignalService
 from guardian.audit.trail import TamperEvidentAuditTrail
+from guardian.adapters import process_probe
 from guardian.contracts.market import FeedRun, MarketBar, Timeframe
 import guardian.monitoring as monitoring
 from guardian.monitoring import _open_readonly, run_monitoring
@@ -218,4 +219,53 @@ def test_windows_pid_probe_never_sends_console_signal(monkeypatch):
     def forbidden_signal(*args, **kwargs):
         raise AssertionError("os.kill must not be used on Windows")
     monkeypatch.setattr(os, "kill", forbidden_signal)
-    assert monitoring._pid_exists(os.getpid()) is True
+    assert process_probe.process_is_alive(os.getpid()) is True
+
+
+def test_dead_worker_process_blocks(monitor_inputs, monkeypatch):
+    monkeypatch.setattr(process_probe, "process_is_alive", lambda pid: False)
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "process_liveness")
+    assert metric.state == "BLOCKED"
+
+
+def test_malformed_worker_json_blocks(monitor_inputs):
+    monitor_inputs["worker_state_path"].write_text("{not-json", encoding="utf-8")
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "process_liveness")
+    assert metric.state == "BLOCKED"
+
+
+def test_storage_over_quota_blocks(monitor_inputs, tmp_path):
+    config = tmp_path / "tiny-quota.toml"
+    raw = monitor_inputs["settings_path"].read_text(encoding="utf-8")
+    config.write_text(raw.replace("tick_quota_gb = 2.0", "tick_quota_gb = 0.000000001"), encoding="utf-8")
+    monitor_inputs["settings_path"] = config
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "storage_health")
+    assert metric.state == "BLOCKED"
+
+
+def test_future_clock_sync_blocks(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE time_sync SET created_utc=?", ((NOW + timedelta(days=1)).isoformat(),))
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "clock_sync")
+    assert metric.state == "BLOCKED"
+
+
+def test_sensitive_audit_payload_never_enters_report(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO audit_events(created_utc,run_id,event_type,severity,message,payload) VALUES(?,?,?,?,?,?)",
+        (NOW.isoformat(), "monitor", "SAFE_EVENT", "INFO",
+         "token=hidden-secret", '{"account_id":"998877665544","password":"hidden-secret"}'),
+    )
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    rendered = json.dumps(report.to_dict()).lower()
+    assert "hidden-secret" not in rendered
+    assert "998877665544" not in rendered
