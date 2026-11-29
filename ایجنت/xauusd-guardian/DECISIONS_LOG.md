@@ -699,3 +699,17 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - **Reproducibility:** canonical redacted input snapshot, source digests, deterministic report digest and stable deduplicated alert IDs.
 - **Safety:** SQLite and audit trail read-only; no account financial fields, broker/MT5 APIs, order construction/submission, DEMO/LIVE activation, new dependency, or destructive action.
 - **Status:** contract frozen; Phase 7 implementation may proceed. Acceptance still requires full suite, compileall, failure injection, evidence hashes and independent read-only Inspector PASS.
+
+
+## D-050 — Phase 8 integration contract pre-registration (2026-11-29)
+
+**Status: FROZEN BEFORE IMPLEMENTATION.** The controlling scope is `PHASE8_PLAN.md`, section “Frozen integration contract — D-050”.
+
+- Compose only independently accepted Phase 5 firewall status policy and Kill Switch, Phase 6 deterministic offline backtest, and Phase 7 verified monitoring report.
+- Recompute backtest results from typed bars plus mandatory explicit cost assumptions; never accept supplied trade outcomes or persist simulated trades.
+- Require monitoring report integrity and HEALTHY status; require valid status-only firewall authorization and valid CLEAR Kill Switch state. Never mutate or recover safety state.
+- Exact allow-listed schema versions, strict type checks, pinned software revision and complete provenance are mandatory.
+- Stable integration ID/report digest is computed from canonical inputs; retries are deterministic. Evidence is create-once: identical retry is a no-op, conflicting content fails closed; no overwrite/delete.
+- Any malformed, missing, stale, degraded, blocked or incompatible component produces BLOCKED with no partial success.
+- **Non-authorization:** RESEARCH_READY is not a trading signal or permission. No MT5/broker, account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive action, or PR merge.
+- All ten Phase 8 acceptance criteria remain open until tests, full suite, compileall, source/evidence hashes and independent read-only Inspector PASS succeed on one exact frozen snapshot.
