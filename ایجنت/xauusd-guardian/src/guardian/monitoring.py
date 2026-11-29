@@ -164,31 +164,45 @@ def _calendar(settings: Settings) -> SessionCalendar:
     )
 
 
-def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -> tuple[Metric, Any]:
+def _data_quality(
+    conn: sqlite3.Connection, settings: Settings, now: datetime, symbol: str
+) -> tuple[Metric, Any]:
     md = settings.market_data
     assert md is not None
     feed = conn.execute(
-        "SELECT run_id, status, finished_utc, started_utc, gaps FROM feed_runs "
-        "WHERE kind='bars' AND timeframe='M5' AND status <> 'QUARANTINED' ORDER BY COALESCE(finished_utc, started_utc) DESC LIMIT 1"
+        "SELECT run_id,status,finished_utc,started_utc,gaps FROM feed_runs "
+        "WHERE symbol=? AND lower(kind)='bars' AND timeframe='M5' "
+        "ORDER BY COALESCE(finished_utc,started_utc) DESC LIMIT 1",
+        (symbol,),
     ).fetchone()
-    rows = conn.execute(
+    rows_desc = conn.execute(
         "SELECT symbol,timeframe,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
         "FROM bars WHERE symbol=? AND timeframe='M5' "
         "AND run_id NOT IN (SELECT run_id FROM feed_runs WHERE status='QUARANTINED') "
-        "ORDER BY time_utc",
-        (DEFAULT_SYMBOL,),
+        "ORDER BY time_utc DESC LIMIT ?",
+        (symbol, 500),
     ).fetchall()
+    rows = list(reversed(rows_desc))
     source = [dict(row) for row in rows]
     if not feed:
-        return _metric("data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
-                       "Latest non-quarantined M5 feed must be valid, warm, monotonic and fresh",
-                       "BLOCKED", "feed_run_missing", {"bars": len(rows)}), {"feed": None, "bars": source}
+        return _metric(
+            "data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
+            "Latest symbol M5 feed must be completed; >=50 closed bars; session-aware gap/stale rules",
+            "BLOCKED", "feed_run_missing", {"bars": len(rows)},
+        ), {"feed": None, "bars": source, "latest_closed_utc": None}
+
     status = "HEALTHY"
-    reasons: list[str] = []
-    if str(feed["status"]) not in {"OK", "DEGRADED"}:
-        status, reasons = "BLOCKED", ["feed_run_not_healthy"]
+    reason = "ok"
     bars: list[MarketBar] = []
+    latest_closed: datetime | None = None
     try:
+        feed_status = str(feed["status"]).upper()
+        started = _parse_utc(feed["started_utc"], "feed_started")
+        finished = _parse_utc(feed["finished_utc"], "feed_finished") if feed["finished_utc"] else None
+        if started > now or (finished is not None and finished > now):
+            status, reason = "BLOCKED", "feed_timestamp_future"
+        elif feed_status not in {"OK", "DEGRADED"} or finished is None:
+            status, reason = "BLOCKED", "feed_run_not_complete"
         for row in rows:
             bars.append(MarketBar(
                 symbol=row["symbol"], timeframe=Timeframe.M5,
@@ -198,12 +212,13 @@ def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -
                 spread_points=int(row["spread_points"]), real_volume=float(row["real_volume"]),
             ))
         if any(bar.time_utc > now for bar in bars):
-            status, reasons = "BLOCKED", ["future_bar_timestamp"]
+            status, reason = "BLOCKED", "future_bar_timestamp"
         closed_bars = [bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]
+        latest_closed = closed_bars[-1].time_utc if closed_bars else None
         if len(closed_bars) < ema_cross.SPEC.warmup_bars:
-            status, reasons = "BLOCKED", ["insufficient_warmup_bars"]
-        elif any(closed_bars[i].time_utc >= closed_bars[i+1].time_utc for i in range(len(closed_bars)-1)):
-            status, reasons = "BLOCKED", ["non_monotonic_bars"]
+            status, reason = "BLOCKED", "insufficient_warmup_bars"
+        elif any(closed_bars[i].time_utc >= closed_bars[i + 1].time_utc for i in range(len(closed_bars) - 1)):
+            status, reason = "BLOCKED", "non_monotonic_bars"
         else:
             quality = validate_bars(
                 closed_bars, calendar=_calendar(settings), now_utc=now,
@@ -212,75 +227,99 @@ def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -
                 min_bars_ratio=md.min_bars_per_day,
             )
             if quality.status in {QualityStatus.BLOCKED, QualityStatus.FAILED}:
-                status, reasons = "BLOCKED", ["bar_quality_blocked"]
-            elif quality.status is QualityStatus.DEGRADED or feed["status"] == "DEGRADED":
-                status, reasons = "DEGRADED", ["bar_quality_degraded"]
-        finished = _parse_utc(feed["finished_utc"], "feed_finished")
-        if finished > now:
-            status, reasons = "BLOCKED", ["feed_timestamp_future"]
-        if str(feed["status"]) == "RUNNING":
-            status, reasons = "BLOCKED", ["feed_run_incomplete"]
+                status, reason = "BLOCKED", "bar_quality_blocked"
+            elif quality.status is QualityStatus.DEGRADED or feed_status == "DEGRADED":
+                if status != "BLOCKED":
+                    status, reason = "DEGRADED", "bar_quality_degraded"
     except Exception:
-        status, reasons = "BLOCKED", ["bar_telemetry_invalid"]
-    closed = [bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]
+        status, reason = "BLOCKED", "bar_telemetry_invalid"
+
     value = {
-        "status": status, "bars": len(closed),
-        "latest_closed_utc": closed[-1].time_utc.isoformat() if closed else None,
-        "feed_status": str(feed["status"]), "gaps": int(feed["gaps"]),
+        "status": status,
+        "bars": len([bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]),
+        "latest_closed_utc": latest_closed.isoformat() if latest_closed else None,
+        "feed_status": str(feed["status"]),
+        "gaps": int(feed["gaps"]),
     }
-    return _metric("data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
-                   "Latest non-quarantined M5 feed must be valid, warm, monotonic and fresh",
-                   status, reasons[0] if reasons else "ok", value), {"feed": dict(feed), "bars": source,
-                   "latest_closed_utc": value["latest_closed_utc"]}
+    return _metric(
+        "data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
+        "Latest symbol M5 feed must be completed; >=50 closed bars; session-aware gap/stale rules",
+        status, reason, value,
+    ), {"feed": dict(feed), "bars": source, "latest_closed_utc": value["latest_closed_utc"]}
 
 
-def _signal_health(conn: sqlite3.Connection, now: datetime, latest_bar: datetime | None) -> tuple[Metric, Any]:
+def _signal_health(
+    conn: sqlite3.Connection, now: datetime, latest_closed_bar: datetime | None, symbol: str
+) -> tuple[Metric, Any]:
     run = conn.execute(
         "SELECT run_id,symbol,strategy_id,timeframe,from_utc,to_utc,bars_seen,signals,status,created_utc "
-        "FROM signal_runs WHERE strategy_id=? AND timeframe='M5' ORDER BY created_utc DESC LIMIT 1",
-        (ema_cross.SPEC.id,),
+        "FROM signal_runs WHERE symbol=? AND strategy_id=? AND timeframe='M5' "
+        "ORDER BY created_utc DESC LIMIT 1",
+        (symbol, ema_cross.SPEC.id),
     ).fetchone()
     if not run:
-        return _metric("signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
-                       "Latest EMA M5 run must be OK, warm and end at latest closed bar",
-                       "BLOCKED", "signal_run_missing", {}), None
-    signals = conn.execute(
-        "SELECT direction,strength,reason_code,bar_time_utc FROM signals WHERE run_id=? ORDER BY bar_time_utc",
-        (run["run_id"],),
-    ).fetchall()
+        return _metric(
+            "signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
+            "Latest EMA M5 run must be OK, warm and end at latest closed bar",
+            "BLOCKED", "signal_run_missing", {},
+        ), None
+
     status, reason = "HEALTHY", "ok"
+    signals: list[sqlite3.Row] = []
     try:
+        start = _parse_utc(run["from_utc"], "signal_from")
         end = _parse_utc(run["to_utc"], "signal_to")
         created = _parse_utc(run["created_utc"], "signal_created")
+        if latest_closed_bar is None:
+            raise ValueError("latest_closed_bar_missing")
+        signals = conn.execute(
+            "SELECT direction,strength,reason_code,bar_time_utc FROM signals "
+            "WHERE symbol=? AND timeframe='M5' AND strategy_id=? "
+            "AND bar_time_utc>=? AND bar_time_utc<? ORDER BY bar_time_utc",
+            (symbol, ema_cross.SPEC.id, start.isoformat(), end.isoformat()),
+        ).fetchall()
         if run["status"] != "OK" or int(run["bars_seen"]) < ema_cross.SPEC.warmup_bars:
             status, reason = "BLOCKED", "signal_run_invalid"
         elif end > now or created > now:
             status, reason = "BLOCKED", "signal_timestamp_future"
-        elif latest_bar is None or end != latest_bar + timedelta(minutes=5):
+        elif start >= end or end != latest_closed_bar + timedelta(minutes=5):
             status, reason = "BLOCKED", "signal_window_not_latest_closed_bar"
         elif int(run["signals"]) != len(signals):
             status, reason = "BLOCKED", "signal_count_mismatch"
         else:
             for row in signals:
-                if row["direction"] not in {"LONG", "SHORT"}:
-                    raise ValueError("direction")
-                if (row["direction"], row["reason_code"]) not in {
-                    ("LONG", "CROSS_UP"), ("SHORT", "CROSS_DOWN")
-                }:
-                    raise ValueError("direction_reason")
+                direction = str(row["direction"])
+                reason_code = str(row["reason_code"])
+                if (direction, reason_code) not in {("LONG", "CROSS_UP"), ("SHORT", "CROSS_DOWN")}:
+                    raise ValueError("signal_direction_or_reason_invalid")
                 strength = Decimal(str(row["strength"]))
                 if not strength.is_finite() or not Decimal(0) <= strength <= Decimal(1):
-                    raise ValueError("strength")
-                _parse_utc(row["bar_time_utc"], "signal_bar")
-                if row["reason_code"] not in {"CROSS_UP", "CROSS_DOWN"}:
-                    raise ValueError("reason")
+                    raise ValueError("signal_strength_invalid")
+                signal_time = _parse_utc(row["bar_time_utc"], "signal_bar")
+                if not start <= signal_time < end:
+                    raise ValueError("signal_outside_run_window")
     except Exception:
         status, reason = "BLOCKED", "signal_telemetry_invalid"
-    value = {"status": status, "signals": len(signals), "bars_seen": int(run["bars_seen"]),
-             "to_utc": str(run["to_utc"]), "strategy_id": str(run["strategy_id"])}
-    return _metric("signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
-                   "Latest EMA M5 run must be OK, warm and end at latest closed bar",
-                   status, reason, value), {"run": dict(run), "signals": [dict(x) for x in signals]}
+
+    latest_signal = None
+    if signals:
+        try:
+            latest_signal = _parse_utc(signals[-1]["bar_time_utc"], "signal_bar").isoformat()
+        except Exception:
+            latest_signal = None
+    value = {
+        "status": status,
+        "signals": len(signals),
+        "bars_seen": int(run["bars_seen"]),
+        "to_utc": str(run["to_utc"]),
+        "strategy_id": str(run["strategy_id"]),
+        "latest_signal_utc": latest_signal,
+    }
+    return _metric(
+        "signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
+        "Latest symbol EMA M5 run OK; >=50 bars; to_utc equals latest closed bar end; signal window/count/contracts agree",
+        status, reason, value,
+    ), {"run": dict(run), "signals": [dict(row) for row in signals]}
 
 
 def _risk_contract(settings_path: Path) -> tuple[Metric, Any]:
