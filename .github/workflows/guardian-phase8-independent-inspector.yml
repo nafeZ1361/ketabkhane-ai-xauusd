@@ -146,7 +146,7 @@ jobs:
           $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
           $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase8_inspector.py"
           $out = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json"
-          $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.exit-code.txt"
+          $exitFile = Join-Path $env:RUNNER_TEMP "guardian-p8-inspector.log.exit-code.txt"
           & $helper -Python $env:GUARDIAN_P8_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:RUNNER_TEMP -LogName "guardian-p8-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
           if (-not (Test-Path $exitFile)) { throw "Inspector exit evidence missing" }
           $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
