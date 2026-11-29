@@ -202,10 +202,15 @@ def _calendar(settings: Settings) -> SessionCalendar:
 
 
 def _data_quality(
-    conn: sqlite3.Connection, settings: Settings, now: datetime, symbol: str
+    conn: sqlite3.Connection, settings: Settings | None, now: datetime, symbol: str
 ) -> tuple[Metric, Any]:
+    if settings is None or settings.market_data is None:
+        return _metric(
+            "data_quality", "SQLite:feed_runs+bars+strict-config", "status/count/UTC", "bars/gaps/UTC",
+            "Strict market-data configuration must load before quality thresholds can be trusted",
+            "BLOCKED", "market_data_config_invalid", {},
+        ), {"feed": None, "bars": [], "latest_closed_utc": None}
     md = settings.market_data
-    assert md is not None
     feed = conn.execute(
         "SELECT run_id,status,finished_utc,started_utc,gaps FROM feed_runs "
         "WHERE symbol=? AND lower(kind)='bars' AND timeframe='M5' "
@@ -243,7 +248,9 @@ def _data_quality(
     reason = "ok"
     bars: list[MarketBar] = []
     latest_closed: datetime | None = None
+    gaps_value: int | None = None
     try:
+        gaps_value = int(feed["gaps"])
         feed_status = str(feed["status"]).upper()
         started = _parse_utc(feed["started_utc"], "feed_started")
         finished = _parse_utc(feed["finished_utc"], "feed_finished") if feed["finished_utc"] else None
@@ -331,7 +338,10 @@ def _signal_health(
 
     status, reason = "HEALTHY", "ok"
     signals: list[sqlite3.Row] = []
+    bars_seen_value: int | None = None
     try:
+        bars_seen_value = int(run["bars_seen"])
+        expected_signals = int(run["signals"])
         start = _parse_utc(run["from_utc"], "signal_from")
         end = _parse_utc(run["to_utc"], "signal_to")
         created = _parse_utc(run["created_utc"], "signal_created")
@@ -343,13 +353,13 @@ def _signal_health(
             "AND bar_time_utc>=? AND bar_time_utc<? ORDER BY bar_time_utc",
             (symbol, ema_cross.SPEC.id, start.isoformat(), end.isoformat()),
         ).fetchall()
-        if run["status"] != "OK" or int(run["bars_seen"]) < ema_cross.SPEC.warmup_bars:
+        if run["status"] != "OK" or bars_seen_value < ema_cross.SPEC.warmup_bars:
             status, reason = "BLOCKED", "signal_run_invalid"
         elif end > now or created > now:
             status, reason = "BLOCKED", "signal_timestamp_future"
         elif start >= end or end != latest_closed_bar + timedelta(minutes=5):
             status, reason = "BLOCKED", "signal_window_not_latest_closed_bar"
-        elif int(run["signals"]) != len(signals):
+        elif expected_signals != len(signals):
             status, reason = "BLOCKED", "signal_count_mismatch"
         else:
             for row in signals:
@@ -613,10 +623,16 @@ def run_monitoring(
         raise MonitoringError("heartbeat_timeout_must_be_positive")
     if not isinstance(symbol, str) or not symbol.strip():
         raise MonitoringError("symbol_invalid")
-    settings = load_settings(config)
-    quota = int((settings.market_data.tick_quota_gb if settings.market_data else 0) * 1_000_000_000)
-    if quota <= 0:
-        raise MonitoringError("storage_quota_missing")
+    try:
+        settings = load_settings(config)
+        quota = int((settings.market_data.tick_quota_gb if settings.market_data else 0) * 1_000_000_000)
+        if quota <= 0:
+            settings = None
+            quota = 0
+    except Exception:
+        # Preserve a seven-metric fail-closed report even when configuration is unreadable.
+        settings = None
+        quota = 0
     conn = _open_readonly(db)
     try:
         metrics: list[Metric] = []
