@@ -78,7 +78,7 @@ def static_scan(root: Path) -> list[str]:
     text = target.read_text(encoding="utf-8")
     if "os.O_EXCL" not in text or ".sha256" not in text:
         findings.append("create_once_hashed_evidence_missing")
-    for required in ("CONFIG_SCHEMA_VERSION", "config_file", "runtime_provenance", "backtest_spec"):
+    for required in ("CONFIG_SCHEMA_VERSION", "config_file", "runtime_provenance", "backtest_spec", "monitoring_max_age_seconds", "expected_kill_switch_generation", "HISTORICAL_BAR_SCHEMA_MISMATCH"):
         if required not in text:
             findings.append(f"provenance_contract_missing:{required}")
     if '"POLICY_STATUS"' not in text:
