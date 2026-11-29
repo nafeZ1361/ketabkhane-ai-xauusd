@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import py_compile
 import shutil
 import subprocess
 import tempfile
@@ -52,6 +53,23 @@ def source_manifest(root: pathlib.Path):
         entries[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     encoded = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest(), entries
+
+
+def compile_sources(root: pathlib.Path, temp_root: pathlib.Path):
+    output_root = temp_root / "guardian-p7-bytecode"
+    compiled = 0
+    try:
+        for source in sorted(root.rglob("*.py")):
+            relative = source.relative_to(root)
+            destination = output_root / (relative.as_posix() + ".pyc")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            py_compile.compile(
+                str(source), cfile=str(destination), doraise=True, optimize=0,
+            )
+            compiled += 1
+        return {"exit": 0, "compiled_files": compiled}
+    except Exception as exc:
+        return {"exit": 1, "compiled_files": compiled, "error_type": type(exc).__name__}
 
 
 def static_scan(root: pathlib.Path):
@@ -179,11 +197,7 @@ def main():
         root, timeout=1500, env=dict(os.environ),
     )
     result["checks"]["full_suite"] = full
-    compiled = run(
-        [python, "-m", "compileall", "-q", "src", "scripts", "tests"],
-        root, timeout=300, env=dict(os.environ),
-    )
-    result["checks"]["compileall"] = compiled
+    result["checks"]["compileall"] = compile_sources(root, temp_root)
     findings = static_scan(root)
     result["checks"]["static_scan"] = {"count": len(findings), "findings": findings}
     mutations = {
