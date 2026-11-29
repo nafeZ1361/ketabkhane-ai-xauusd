@@ -33,6 +33,8 @@ class WorkerHandle:
     session: AuthenticatedSession
     socket: socket.socket
     pid: int
+    worker_pid: int = 0
+    integrity_rid: int = 0
 
 
 class RestrictedWorkerLauncher:
@@ -124,7 +126,12 @@ class RestrictedWorkerLauncher:
             send_frame(conn, session.encode({"type": "ready"}))
             server.close()
             return WorkerHandle(
-                process=pi, session=session, socket=conn, pid=int(pi.dwProcessId)
+                process=pi,
+                session=session,
+                socket=conn,
+                pid=int(pi.dwProcessId),
+                worker_pid=int(worker_pid),
+                integrity_rid=int(hello["integrity_rid"]),
             )
         except Exception as exc:
             if conn is not None:
