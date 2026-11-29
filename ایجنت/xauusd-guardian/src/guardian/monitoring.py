@@ -1,0 +1,416 @@
+"""Read-only operational monitoring for Phase 7 (D-048).
+
+This module never opens a broker connection, writes to SQLite, mutates worker
+state, or creates execution instructions. Unknown telemetry fails closed.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+from typing import Any, Mapping
+from urllib.parse import quote
+
+from guardian.audit.trail import AuditIntegrityError, TamperEvidentAuditTrail
+from guardian.config.settings import ConfigError, Settings, load_settings
+from guardian.contracts.market import MarketBar, QualityStatus, Timeframe
+from guardian.domain.market.quality import validate_bars
+from guardian.domain.market.session import SessionCalendar
+from guardian.domain.strategy import ema_cross
+from guardian.observability.logging_setup import scrub_mapping
+
+SCHEMA_VERSION = 1
+DEFAULT_SYMBOL = "XAUUSD."
+_REQUIRED_WORKER_KEYS = {
+    "schema_version", "pid", "state", "heartbeat_utc", "restricted",
+    "integrity_rid", "ipc_authenticated",
+}
+_BLOCKING_EVENT_MARKERS = ("critical", "violation", "execution", "order", "trade", "breach")
+
+
+class MonitoringError(RuntimeError):
+    """Monitoring cannot produce a trustworthy report."""
+
+
+def _utc(value: datetime) -> datetime:
+    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise MonitoringError("observation clock must be timezone-aware")
+    return value.astimezone(timezone.utc)
+
+
+def _parse_utc(value: Any, field: str) -> datetime:
+    if type(value) is not str:
+        raise ValueError(f"{field}_invalid")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field}_naive")
+    return parsed.astimezone(timezone.utc)
+
+
+def _digest(value: Any) -> str:
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _status_rank(status: str) -> int:
+    return {"HEALTHY": 0, "DEGRADED": 1, "BLOCKED": 2}.get(status, 2)
+
+
+@dataclass(frozen=True, slots=True)
+class Alert:
+    alert_id: str
+    metric: str
+    severity: str
+    reason_code: str
+    observed_at_utc: str
+
+
+@dataclass(frozen=True, slots=True)
+class Metric:
+    name: str
+    source: str
+    value_type: str
+    unit: str
+    validity_rule: str
+    state: str
+    reason_code: str
+    value: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class MonitoringReport:
+    schema_version: int
+    observed_at_utc: str
+    overall_state: str
+    metrics: tuple[Metric, ...]
+    alerts: tuple[Alert, ...]
+    input_snapshot: Mapping[str, Any]
+    source_digests: Mapping[str, str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return scrub_mapping(asdict(self))
+
+
+def _alert(metric: str, severity: str, reason: str, observed: str) -> Alert:
+    key = hashlib.sha256(f"{metric}|{reason}|{severity}".encode()).hexdigest()[:16]
+    return Alert(f"mon-{key}", metric, severity, reason, observed)
+
+
+def _metric(name: str, source: str, value_type: str, unit: str, rule: str,
+            state: str, reason: str, value: Mapping[str, Any]) -> Metric:
+    return Metric(name, source, value_type, unit, rule, state, reason, scrub_mapping(dict(value)))
+
+
+def _open_readonly(path: Path) -> sqlite3.Connection:
+    if not path.is_file():
+        raise MonitoringError("database_missing")
+    uri = "file:" + quote(str(path.resolve()).replace("\\", "/"), safe="/:") + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True, timeout=2.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA query_only = ON")
+    return conn
+
+
+def _calendar(settings: Settings) -> SessionCalendar:
+    md = settings.market_data
+    if md is None:
+        raise MonitoringError("market_data_config_missing")
+    s = md.session
+    return SessionCalendar(
+        anchor=s.anchor,
+        week_open_weekday=s.week_open_weekday,
+        week_open_hour=s.week_open_hour,
+        week_close_weekday=s.week_close_weekday,
+        week_close_hour=s.week_close_hour,
+        break_start_hour=s.break_start_hour,
+        break_end_hour=s.break_end_hour,
+    )
+
+
+def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -> tuple[Metric, Any]:
+    md = settings.market_data
+    assert md is not None
+    feed = conn.execute(
+        "SELECT run_id, status, finished_utc, started_utc, gaps FROM feed_runs "
+        "WHERE kind='bars' AND timeframe='M5' ORDER BY COALESCE(finished_utc, started_utc) DESC LIMIT 1"
+    ).fetchone()
+    rows = conn.execute(
+        "SELECT symbol,timeframe,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
+        "FROM bars WHERE symbol=? AND timeframe='M5' "
+        "AND run_id NOT IN (SELECT run_id FROM feed_runs WHERE status='QUARANTINED') "
+        "ORDER BY time_utc",
+        (DEFAULT_SYMBOL,),
+    ).fetchall()
+    source = [dict(row) for row in rows]
+    if not feed:
+        return _metric("data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
+                       "Latest non-quarantined M5 feed must be valid, warm, monotonic and fresh",
+                       "BLOCKED", "feed_run_missing", {"bars": len(rows)}), {"feed": None, "bars": source}
+    status = "HEALTHY"
+    reasons: list[str] = []
+    if str(feed["status"]) not in {"OK", "DEGRADED"}:
+        status, reasons = "BLOCKED", ["feed_run_not_healthy"]
+    bars: list[MarketBar] = []
+    try:
+        for row in rows:
+            bars.append(MarketBar(
+                symbol=row["symbol"], timeframe=Timeframe.M5,
+                time_utc=_parse_utc(row["time_utc"], "bar_time"),
+                open=float(row["open"]), high=float(row["high"]), low=float(row["low"]),
+                close=float(row["close"]), tick_volume=int(row["tick_volume"]),
+                spread_points=int(row["spread_points"]), real_volume=float(row["real_volume"]),
+            ))
+        if len(bars) < ema_cross.SPEC.warmup_bars:
+            status, reasons = "BLOCKED", ["insufficient_warmup_bars"]
+        elif any(bars[i].time_utc >= bars[i+1].time_utc for i in range(len(bars)-1)):
+            status, reasons = "BLOCKED", ["non_monotonic_bars"]
+        else:
+            quality = validate_bars(
+                bars, calendar=_calendar(settings), now_utc=now,
+                gap_tolerance_bars=md.gap_tolerance_bars,
+                stale_after_bars=md.stale_after_bars,
+                min_bars_ratio=md.min_bars_per_day,
+            )
+            if quality.status in {QualityStatus.BLOCKED, QualityStatus.FAILED}:
+                status, reasons = "BLOCKED", ["bar_quality_blocked"]
+            elif quality.status is QualityStatus.DEGRADED or feed["status"] == "DEGRADED":
+                status, reasons = "DEGRADED", ["bar_quality_degraded"]
+        finished = _parse_utc(feed["finished_utc"], "feed_finished")
+        if finished > now:
+            status, reasons = "BLOCKED", ["feed_timestamp_future"]
+        if str(feed["status"]) == "RUNNING":
+            status, reasons = "BLOCKED", ["feed_run_incomplete"]
+    except Exception:
+        status, reasons = "BLOCKED", ["bar_telemetry_invalid"]
+    value = {
+        "status": status, "bars": len(rows), "latest_bar_utc": bars[-1].time_utc.isoformat() if bars else None,
+        "feed_status": str(feed["status"]), "gaps": int(feed["gaps"]),
+    }
+    return _metric("data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
+                   "Latest non-quarantined M5 feed must be valid, warm, monotonic and fresh",
+                   status, reasons[0] if reasons else "ok", value), {"feed": dict(feed), "bars": source}
+
+
+def _signal_health(conn: sqlite3.Connection, now: datetime, latest_bar: datetime | None) -> tuple[Metric, Any]:
+    run = conn.execute(
+        "SELECT run_id,symbol,strategy_id,timeframe,from_utc,to_utc,bars_seen,signals,status,created_utc "
+        "FROM signal_runs WHERE strategy_id=? AND timeframe='M5' ORDER BY created_utc DESC LIMIT 1",
+        (ema_cross.SPEC.id,),
+    ).fetchone()
+    if not run:
+        return _metric("signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
+                       "Latest EMA M5 run must be OK, warm and end at latest closed bar",
+                       "BLOCKED", "signal_run_missing", {}), None
+    signals = conn.execute(
+        "SELECT direction,strength,reason_code,bar_time_utc FROM signals WHERE run_id=? ORDER BY bar_time_utc",
+        (run["run_id"],),
+    ).fetchall()
+    status, reason = "HEALTHY", "ok"
+    try:
+        end = _parse_utc(run["to_utc"], "signal_to")
+        created = _parse_utc(run["created_utc"], "signal_created")
+        if run["status"] != "OK" or int(run["bars_seen"]) < ema_cross.SPEC.warmup_bars:
+            status, reason = "BLOCKED", "signal_run_invalid"
+        elif end > now or created > now:
+            status, reason = "BLOCKED", "signal_timestamp_future"
+        elif latest_bar is None or end != latest_bar + timedelta(minutes=5):
+            status, reason = "BLOCKED", "signal_window_not_latest_closed_bar"
+        elif int(run["signals"]) != len(signals):
+            status, reason = "BLOCKED", "signal_count_mismatch"
+        else:
+            for row in signals:
+                if row["direction"] not in {"LONG", "SHORT", "FLAT"}:
+                    raise ValueError("direction")
+                strength = Decimal(str(row["strength"]))
+                if not strength.is_finite() or not Decimal(0) <= strength <= Decimal(1):
+                    raise ValueError("strength")
+                _parse_utc(row["bar_time_utc"], "signal_bar")
+                if row["reason_code"] not in {"CROSS_UP", "CROSS_DOWN"}:
+                    raise ValueError("reason")
+    except Exception:
+        status, reason = "BLOCKED", "signal_telemetry_invalid"
+    value = {"status": status, "signals": len(signals), "bars_seen": int(run["bars_seen"]),
+             "to_utc": str(run["to_utc"]), "strategy_id": str(run["strategy_id"])}
+    return _metric("signal_health", "SQLite:signal_runs+signals", "status/count/UTC", "signals/UTC",
+                   "Latest EMA M5 run must be OK, warm and end at latest closed bar",
+                   status, reason, value), {"run": dict(run), "signals": [dict(x) for x in signals]}
+
+
+def _risk_contract(settings_path: Path) -> tuple[Metric, Any]:
+    try:
+        settings = load_settings(settings_path)
+        r = settings.risk
+        if not (0 < r.risk_percent <= 5 and 0 < r.min_effective_risk_ratio <= 1
+                and r.max_spread_points >= 0 and r.require_stop_loss is True):
+            raise ConfigError("risk contract outside accepted bounds")
+        value = {"risk_percent": r.risk_percent, "min_effective_risk_ratio": r.min_effective_risk_ratio,
+                 "max_spread_points": r.max_spread_points, "require_stop_loss": r.require_stop_loss}
+        return _metric("risk_contract", "TOML:[risk]", "percent/ratio/points/boolean", "%/ratio/points",
+                       "Strict settings bounds; stop loss required; no account reads",
+                       "HEALTHY", "ok", value), {"risk": value}
+    except Exception:
+        return _metric("risk_contract", "TOML:[risk]", "percent/ratio/points/boolean", "%/ratio/points",
+                       "Strict settings bounds; stop loss required; no account reads",
+                       "BLOCKED", "risk_config_invalid", {}), {"risk": "invalid"}
+
+
+def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric, Any]:
+    if type(timeout_s) is not int or timeout_s <= 0:
+        raise MonitoringError("heartbeat_timeout_must_be_positive")
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if type(raw) is not dict or set(raw) != _REQUIRED_WORKER_KEYS or raw["schema_version"] != 1:
+            raise ValueError("schema")
+        pid, rid = raw["pid"], raw["integrity_rid"]
+        if type(pid) is not int or pid <= 0 or type(rid) is not int or rid < 0:
+            raise ValueError("pid_or_rid")
+        if type(raw["restricted"]) is not bool or type(raw["ipc_authenticated"]) is not bool:
+            raise ValueError("boolean")
+        heartbeat = _parse_utc(raw["heartbeat_utc"], "heartbeat")
+        age = (now - heartbeat).total_seconds()
+        if age < 0 or age > timeout_s or raw["state"] != "RUNNING" or not raw["restricted"] or not raw["ipc_authenticated"]:
+            raise ValueError("worker_state")
+        os.kill(pid, 0)
+        value = {"pid": pid, "state": "RUNNING", "heartbeat_age_seconds": age,
+                 "restricted": True, "integrity_rid": rid, "ipc_authenticated": True}
+        return _metric("process_liveness", "worker-state-v1+OS-PID-probe", "PID/seconds/boolean/RID",
+                       "pid/seconds/boolean/RID", "PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
+                       "HEALTHY", "ok", value), {"worker_state": raw}
+    except Exception:
+        return _metric("process_liveness", "worker-state-v1+OS-PID-probe", "PID/seconds/boolean/RID",
+                       "pid/seconds/boolean/RID", "PID exists; RUNNING; heartbeat within explicit timeout; restricted and authenticated",
+                       "BLOCKED", "worker_state_missing_stale_or_invalid", {}), {"worker_state": "invalid"}
+
+
+def _clock_sync(conn: sqlite3.Connection, now: datetime) -> tuple[Metric, Any]:
+    row = conn.execute("SELECT created_utc,status,offset_ms,mad_ms,samples FROM time_sync ORDER BY created_utc DESC LIMIT 1").fetchone()
+    status, reason = "BLOCKED", "time_sync_missing"
+    value: dict[str, Any] = {}
+    if row:
+        try:
+            created = _parse_utc(row["created_utc"], "time_sync_created")
+            offset, mad, samples = float(row["offset_ms"]), float(row["mad_ms"]), int(row["samples"])
+            if created > now or not all(map(lambda x: x == x and abs(x) != float("inf"), (offset, mad))) or samples <= 0:
+                raise ValueError("invalid")
+            if row["status"] == "HIGH":
+                status, reason = "HEALTHY", "ok"
+            elif row["status"] == "LOW":
+                status, reason = "DEGRADED", "low_confidence"
+            else:
+                status, reason = "BLOCKED", "time_sync_unknown"
+            value = {"status": str(row["status"]), "offset_ms": offset, "mad_ms": mad,
+                     "samples": samples, "created_utc": created.isoformat()}
+        except Exception:
+            status, reason = "BLOCKED", "time_sync_invalid"
+    return _metric("clock_sync", "SQLite:time_sync", "status/milliseconds/count/UTC", "ms/samples/UTC",
+                   "Latest well-formed non-future HIGH is healthy; LOW degraded; missing/unknown blocks",
+                   status, reason, value), (dict(row) if row else None)
+
+
+def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric, Any]:
+    try:
+        count = TamperEvidentAuditTrail(audit_path).verify()
+        if count <= 0:
+            raise AuditIntegrityError("empty")
+        rows = conn.execute("SELECT event_type,severity FROM audit_events ORDER BY id").fetchall()
+        if not rows:
+            raise ValueError("audit events missing")
+        bad = any(any(marker in (str(r["event_type"]) + " " + str(r["severity"])).casefold()
+                       for marker in _BLOCKING_EVENT_MARKERS) for r in rows)
+        state, reason = ("BLOCKED", "safety_event_detected") if bad else ("HEALTHY", "ok")
+        val = {"audit_records": count, "database_events": len(rows), "violations": int(bad)}
+        return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
+                       "Audit trail exists and verifies; critical/violation/execution-attempt events block",
+                       state, reason, val), {"audit_records": count, "events": [dict(x) for x in rows]}
+    except Exception:
+        return _metric("safety_boundary", "JSONL-hash-chain+SQLite:audit_events", "boolean/count", "records/events",
+                       "Audit trail exists and verifies; critical/violation/execution-attempt events block",
+                       "BLOCKED", "audit_missing_invalid_or_violation", {}), {"audit": "invalid"}
+
+
+def _storage_health(conn: sqlite3.Connection, db_path: Path, quota_bytes: int) -> tuple[Metric, Any]:
+    try:
+        check = str(conn.execute("PRAGMA quick_check").fetchone()[0])
+        page_count = int(conn.execute("PRAGMA page_count").fetchone()[0])
+        page_size = int(conn.execute("PRAGMA page_size").fetchone()[0])
+        sizes = {suffix or "db": (db_path.stat().st_size if suffix == "" else
+                 (Path(str(db_path) + suffix).stat().st_size if Path(str(db_path) + suffix).exists() else 0))
+                 for suffix in ("", "-wal", "-shm")}
+        usage = sum(sizes.values())
+        free = shutil.disk_usage(db_path.parent).free
+        if check != "ok" or usage > quota_bytes or free <= 0:
+            state, reason = "BLOCKED", "storage_integrity_quota_or_space"
+        else:
+            state, reason = "HEALTHY", "ok"
+        value = {"quick_check": check, "page_count": page_count, "page_size": page_size,
+                 "db_bytes": sizes["db"], "wal_bytes": sizes["-wal"], "shm_bytes": sizes["-shm"],
+                 "usage_bytes": usage, "quota_bytes": quota_bytes, "free_bytes": free}
+        return _metric("storage_health", "SQLite-read-only+filesystem", "status/bytes/count", "bytes/pages",
+                       "quick_check=ok; usage within configured quota; free bytes positive",
+                       state, reason, value), {"storage": value}
+    except Exception:
+        return _metric("storage_health", "SQLite-read-only+filesystem", "status/bytes/count", "bytes/pages",
+                       "quick_check=ok; usage within configured quota; free bytes positive",
+                       "BLOCKED", "storage_probe_failed", {}), {"storage": "invalid"}
+
+
+def run_monitoring(*, db_path: str | Path, settings_path: str | Path,
+                   worker_state_path: str | Path, audit_path: str | Path,
+                   heartbeat_timeout_s: int, observed_at_utc: datetime) -> MonitoringReport:
+    """Produce one deterministic monitoring report from read-only sources."""
+    now = _utc(observed_at_utc)
+    observed = now.isoformat()
+    db = Path(db_path)
+    config = Path(settings_path)
+    worker = Path(worker_state_path)
+    audit = Path(audit_path)
+    settings = load_settings(config)
+    quota = int((settings.market_data.tick_quota_gb if settings.market_data else 0) * 1_000_000_000)
+    if quota <= 0:
+        raise MonitoringError("storage_quota_missing")
+    conn = _open_readonly(db)
+    try:
+        metrics: list[Metric] = []
+        snapshots: dict[str, Any] = {}
+        digests: dict[str, str] = {}
+        dq, snap = _data_quality(conn, settings, now)
+        metrics.append(dq); snapshots["data_quality"] = snap; digests["data_quality"] = _digest(snap)
+        latest_bar = None
+        try:
+            raw = snap["bars"][-1]["time_utc"] if snap.get("bars") else None
+            latest_bar = _parse_utc(raw, "latest_bar") if raw else None
+        except Exception:
+            pass
+        sh, snap = _signal_health(conn, now, latest_bar)
+        metrics.append(sh); snapshots["signal_health"] = snap; digests["signal_health"] = _digest(snap)
+        rc, snap = _risk_contract(config)
+        metrics.append(rc); snapshots["risk_contract"] = snap; digests["risk_contract"] = _digest(snap)
+        pl, snap = _worker_liveness(worker, now, heartbeat_timeout_s)
+        metrics.append(pl); snapshots["process_liveness"] = snap; digests["process_liveness"] = _digest(snap)
+        cs, snap = _clock_sync(conn, now)
+        metrics.append(cs); snapshots["clock_sync"] = snap; digests["clock_sync"] = _digest(snap)
+        sb, snap = _safety_boundary(conn, audit)
+        metrics.append(sb); snapshots["safety_boundary"] = snap; digests["safety_boundary"] = _digest(snap)
+        st, snap = _storage_health(conn, db, quota)
+        metrics.append(st); snapshots["storage_health"] = snap; digests["storage_health"] = _digest(snap)
+        overall = max((m.state for m in metrics), key=_status_rank)
+        alerts = tuple(_alert(m.name, m.state, m.reason_code, observed)
+                       for m in metrics if m.state != "HEALTHY")
+        safe_snapshot = scrub_mapping({"observed_at_utc": observed, "sources": snapshots})
+        return MonitoringReport(SCHEMA_VERSION, observed, overall, tuple(metrics), alerts,
+                                safe_snapshot, digests)
+    finally:
+        conn.close()
+
+
+def parse_observation_time(value: str | None) -> datetime:
+    """Parse caller-supplied replay clock; absence uses one current UTC instant."""
+    if value is None:
+        return datetime.now(timezone.utc)
+    return _parse_utc(value, "observed_at")
