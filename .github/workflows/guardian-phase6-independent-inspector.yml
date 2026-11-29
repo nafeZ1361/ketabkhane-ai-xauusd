@@ -1,0 +1,167 @@
+name: Guardian Phase 6 Independent Inspector
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/guardian-phase6-backtest-plan-20261129
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase6-independent-inspector.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: guardian-phase6-inspector-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  freeze:
+    name: Freeze exact Phase 6 source
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      target_commit: ${{ steps.freeze.outputs.target_commit }}
+      tree_sha: ${{ steps.freeze.outputs.tree_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: freeze
+        shell: pwsh
+        run: |
+          $head = (git rev-parse HEAD).Trim()
+          $tree = (git show -s --format=%T HEAD).Trim()
+          if ($head -ne "$env:GITHUB_SHA") { throw "Freeze HEAD mismatch" }
+          "target_commit=$head" >> $env:GITHUB_OUTPUT
+          "tree_sha=$tree" >> $env:GITHUB_OUTPUT
+          Write-Host "Frozen exact commit: $head"
+          Write-Host "Frozen tree: $tree"
+
+  inspect:
+    name: Independent Phase 6 inspection
+    needs: freeze
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.freeze.outputs.target_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify and archive exact frozen source
+        shell: pwsh
+        run: |
+          $head = (git rev-parse HEAD).Trim()
+          $tree = (git show -s --format=%T HEAD).Trim()
+          if ($head -ne "${{ needs.freeze.outputs.target_commit }}") { throw "Target commit mismatch" }
+          if ($tree -ne "${{ needs.freeze.outputs.tree_sha }}") { throw "Target tree mismatch" }
+          $snapshotRoot = Join-Path $env:RUNNER_TEMP "guardian-f6-snapshot"
+          New-Item -ItemType Directory -Force -Path $snapshotRoot | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "guardian-f6-source.tar"
+          git archive --format=tar --output=$archive "${{ needs.freeze.outputs.target_commit }}" "ایجنت/xauusd-guardian"
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
+          tar -xf $archive -C $snapshotRoot
+          if ($LASTEXITCODE -ne 0) { throw "snapshot extraction failed" }
+          $guardian = Join-Path $snapshotRoot "ایجنت\xauusd-guardian"
+          if (-not (Test-Path (Join-Path $guardian "PHASE6_PLAN.md"))) { throw "Frozen Phase 6 plan missing" }
+          "GUARDIAN_ROOT=$guardian" >> $env:GITHUB_ENV
+          "GUARDIAN_SNAPSHOT=$snapshotRoot" >> $env:GITHUB_ENV
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nafeZ1361/ketabkhane-ai-xauusd
+          ref: 17636b5082c45c454fa49b9c31462a9e1143704e
+          path: .guardian-inspector
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Create isolated verification environment
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-f6-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock")
+          if ($LASTEXITCODE -ne 0) { throw "pinned dependency installation failed" }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "GUARDIAN_F6_PYTHON=$python" >> $env:GITHUB_ENV
+
+      - name: Create distinct non-admin Inspector and read-only snapshot ACL
+        shell: pwsh
+        run: |
+          $account = "GuardianF6Inspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector identity equals runner identity" }
+          if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
+          $principal = "$env:COMPUTERNAME\$account"
+          icacls $env:GUARDIAN_ROOT /grant "${principal}:(OI)(CI)(RX)" /T
+          if ($LASTEXITCODE -ne 0) { throw "Read/execute ACL grant failed" }
+          icacls $env:GUARDIAN_ROOT /deny "${principal}:(W)(OI)(CI)" /T
+          if ($LASTEXITCODE -ne 0) { throw "Write-denial ACL failed" }
+          "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
+          "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+
+      - name: Run pinned Phase 6 Inspector under separate identity
+        shell: pwsh
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
+          $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase6_inspector.py"
+          $out = Join-Path $env:RUNNER_TEMP "guardian-f6-inspector-result.json"
+          $exitFile = Join-Path $env:RUNNER_TEMP "guardian-f6-inspector.log.exit-code.txt"
+          & $helper -Python $env:GUARDIAN_F6_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:RUNNER_TEMP -LogName "guardian-f6-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
+          if (-not (Test-Path $exitFile)) { throw "Inspector exit evidence missing" }
+          $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
+          if ($inspectionExit -ne 0) { throw "Independent Phase 6 inspection BLOCK (exit=$inspectionExit)" }
+          if (-not (Test-Path $out)) { throw "Inspector result missing" }
+
+      - name: Verify identity, harness pin and PASS verdict
+        shell: pwsh
+        run: |
+          if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
+          $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
+          if ($harnessHead -ne "17636b5082c45c454fa49b9c31462a9e1143704e") { throw "Pinned harness mismatch" }
+          $summary = Get-Content (Join-Path $env:RUNNER_TEMP "guardian-f6-inspector-result.json") -Raw | ConvertFrom-Json
+          if ($summary.verdict -ne "PASS") { throw "Independent Phase 6 Inspector verdict is not PASS" }
+          Write-Host "Independent Phase 6 inspection PASS"
+
+      - name: Upload Phase 6 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase6-independent-inspector
+          path: ${{ runner.temp }}/guardian-f6-inspector*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianF6Inspector" -ErrorAction SilentlyContinue) {
+            Remove-LocalUser -Name "GuardianF6Inspector"
+          }
