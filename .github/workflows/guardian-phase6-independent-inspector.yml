@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 17636b5082c45c454fa49b9c31462a9e1143704e
+          ref: dbeb65bfe1ff89f1c83483d6f64fb925a0cab529
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -121,10 +121,10 @@ jobs:
           if ($sid -eq $runnerSid) { throw "Inspector identity equals runner identity" }
           if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
           $principal = "$env:COMPUTERNAME\$account"
-          icacls $env:GUARDIAN_ROOT /grant "${principal}:(OI)(CI)(RX)" /T
-          if ($LASTEXITCODE -ne 0) { throw "Read/execute ACL grant failed" }
-          icacls $env:GUARDIAN_ROOT /deny "${principal}:(OI)(CI)(W)" /T
-          if ($LASTEXITCODE -ne 0) { throw "Write-denial ACL failed" }
+          icacls $env:GUARDIAN_ROOT /inheritance:r /T
+          if ($LASTEXITCODE -ne 0) { throw "Inherited ACL removal failed" }
+          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "${principal}:(OI)(CI)(RX)" /T
+          if ($LASTEXITCODE -ne 0) { throw "Read-only ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
@@ -145,12 +145,23 @@ jobs:
           if ($inspectionExit -ne 0) { throw "Independent Phase 6 inspection BLOCK (exit=$inspectionExit)" }
           if (-not (Test-Path $out)) { throw "Inspector result missing" }
 
+      - name: Hash independent Inspector evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $evidence = Get-ChildItem -Path $env:RUNNER_TEMP -File -Filter "guardian-f6-inspector*"
+          $lines = foreach ($file in $evidence) {
+            $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          if ($lines) { $lines | Set-Content -Path (Join-Path $env:RUNNER_TEMP "guardian-f6-inspector-evidence.sha256") -Encoding ascii }
+
       - name: Verify identity, harness pin and PASS verdict
         shell: pwsh
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "17636b5082c45c454fa49b9c31462a9e1143704e") { throw "Pinned harness mismatch" }
+          if ($harnessHead -ne "dbeb65bfe1ff89f1c83483d6f64fb925a0cab529") { throw "Pinned harness mismatch" }
           $summary = Get-Content (Join-Path $env:RUNNER_TEMP "guardian-f6-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "Independent Phase 6 Inspector verdict is not PASS" }
           Write-Host "Independent Phase 6 inspection PASS"
