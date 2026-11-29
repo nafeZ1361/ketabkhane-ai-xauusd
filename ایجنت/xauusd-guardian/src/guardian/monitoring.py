@@ -197,7 +197,18 @@ def _data_quality(
         (symbol, 500),
     ).fetchall()
     rows = list(reversed(rows_desc))
-    source = [dict(row) for row in rows]
+    source = [{
+        "symbol": str(row["symbol"]),
+        "timeframe": str(row["timeframe"]),
+        "time_utc": str(row["time_utc"]),
+        "open": str(row["open"]),
+        "high": str(row["high"]),
+        "low": str(row["low"]),
+        "close": str(row["close"]),
+        "tick_volume": str(row["tick_volume"]),
+        "spread_points": str(row["spread_points"]),
+        "real_volume": str(row["real_volume"]),
+    } for row in rows]
     if not feed:
         return _metric(
             "data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
@@ -450,9 +461,16 @@ def _clock_sync(conn: sqlite3.Connection, now: datetime) -> tuple[Metric, Any]:
                      "samples": samples, "created_utc": created.isoformat()}
         except Exception:
             status, reason = "BLOCKED", "time_sync_invalid"
+    source = None if row is None else {
+        "created_utc": str(row["created_utc"]),
+        "status": str(row["status"]),
+        "offset_ms": None if row["offset_ms"] is None else str(row["offset_ms"]),
+        "mad_ms": None if row["mad_ms"] is None else str(row["mad_ms"]),
+        "samples": str(row["samples"]),
+    }
     return _metric("clock_sync", "SQLite:time_sync", "status/milliseconds/count/UTC", "ms/samples/UTC",
                    "Latest well-formed non-future HIGH is healthy; LOW degraded; missing/unknown blocks",
-                   status, reason, value), (dict(row) if row else None)
+                   status, reason, value), source
 
 
 def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric, Any]:
