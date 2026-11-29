@@ -166,13 +166,16 @@ def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -
                 close=float(row["close"]), tick_volume=int(row["tick_volume"]),
                 spread_points=int(row["spread_points"]), real_volume=float(row["real_volume"]),
             ))
-        if len(bars) < ema_cross.SPEC.warmup_bars:
+        if any(bar.time_utc > now for bar in bars):
+            status, reasons = "BLOCKED", ["future_bar_timestamp"]
+        closed_bars = [bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]
+        if len(closed_bars) < ema_cross.SPEC.warmup_bars:
             status, reasons = "BLOCKED", ["insufficient_warmup_bars"]
-        elif any(bars[i].time_utc >= bars[i+1].time_utc for i in range(len(bars)-1)):
+        elif any(closed_bars[i].time_utc >= closed_bars[i+1].time_utc for i in range(len(closed_bars)-1)):
             status, reasons = "BLOCKED", ["non_monotonic_bars"]
         else:
             quality = validate_bars(
-                bars, calendar=_calendar(settings), now_utc=now,
+                closed_bars, calendar=_calendar(settings), now_utc=now,
                 gap_tolerance_bars=md.gap_tolerance_bars,
                 stale_after_bars=md.stale_after_bars,
                 min_bars_ratio=md.min_bars_per_day,
@@ -188,13 +191,16 @@ def _data_quality(conn: sqlite3.Connection, settings: Settings, now: datetime) -
             status, reasons = "BLOCKED", ["feed_run_incomplete"]
     except Exception:
         status, reasons = "BLOCKED", ["bar_telemetry_invalid"]
+    closed = [bar for bar in bars if bar.time_utc + timedelta(minutes=5) <= now]
     value = {
-        "status": status, "bars": len(rows), "latest_bar_utc": bars[-1].time_utc.isoformat() if bars else None,
+        "status": status, "bars": len(closed),
+        "latest_closed_utc": closed[-1].time_utc.isoformat() if closed else None,
         "feed_status": str(feed["status"]), "gaps": int(feed["gaps"]),
     }
     return _metric("data_quality", "SQLite:feed_runs+bars", "status/count/UTC", "bars/gaps/UTC",
                    "Latest non-quarantined M5 feed must be valid, warm, monotonic and fresh",
-                   status, reasons[0] if reasons else "ok", value), {"feed": dict(feed), "bars": source}
+                   status, reasons[0] if reasons else "ok", value), {"feed": dict(feed), "bars": source,
+                   "latest_closed_utc": value["latest_closed_utc"]}
 
 
 def _signal_health(conn: sqlite3.Connection, now: datetime, latest_bar: datetime | None) -> tuple[Metric, Any]:
@@ -383,7 +389,7 @@ def run_monitoring(*, db_path: str | Path, settings_path: str | Path,
         metrics.append(dq); snapshots["data_quality"] = snap; digests["data_quality"] = _digest(snap)
         latest_bar = None
         try:
-            raw = snap["bars"][-1]["time_utc"] if snap.get("bars") else None
+            raw = snap.get("latest_closed_utc")
             latest_bar = _parse_utc(raw, "latest_bar") if raw else None
         except Exception:
             pass
