@@ -158,6 +158,10 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
     assert first.integration_id == second.integration_id
     assert first.report_sha256 == second.report_sha256
     assert first.backtest["metrics"]["trade_count"] > 0
+    assert first.backtest_spec["fill_convention"].startswith("MT5 BID OHLC")
+    assert first.backtest_spec["commission_model"].startswith("explicit price-unit")
+    assert "config_file" in first.monitoring_source_digests
+    assert first.runtime_provenance["python_version"]
     assert first.firewall_reason_code == "POLICY_STATUS_ONLY"
     assert first.kill_switch_generation == 1
     assert first.observed_at_utc == NOW.isoformat()
