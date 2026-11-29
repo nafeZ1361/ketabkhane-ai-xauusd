@@ -624,3 +624,18 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Safety boundary unchanged: F5 is persistent safety state only; no order construction/submission, MT5 execution, account financial reads, DEMO activation, LIVE path or approval mutation.
 - Workflow defect corrected before acceptance: the F5 Inspector push path had an incorrect Guardian directory spelling, preventing the push-triggered independent workflow from firing. The path filter was corrected and the acceptance run then executed on the exact frozen target.
 - F5 earns full **15/15**. F6–F8 remain open. PR #11 remains Draft/open/unmerged; PR #8 and accepted F4 remain unchanged.
+
+
+## D-043 — Phase 5 F6 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — F6 15/15. Phase 5 progress: 79/100.**
+
+- Exact inspected target: `7d90cfdf31e15677d922918a2c5d3a34b2af945f`.
+- Independent workflow: `46279035100` SUCCESS; Freeze job `141397251419`; Independent F6 inspection job `141397313132`.
+- Pinned independent harness: `83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8`; Inspector identity was distinct from the runner and removed after evidence upload.
+- Focused F6 suite: **9/0/0**; full Guardian suite: **544/0/0**; compileall exit **0**.
+- Static forbidden execution findings: **0**; mutation control detected; independent Inspector verdict **PASS**.
+- Evidence artifact: `15317119070`; artifact SHA-256 `9e334e3fa6eae66b220da4219d5db1e2f75a0ef07e1f09fb10136763d0a769e6`; Inspector exit evidence **0**.
+- F6 verifies that Phase 5 has no order construction/submission capability: execution/LIVE operation names are denied, policy exposes no order API, and an independent AST scan finds no calls to order_send/order_check/order_modify/order_close in Guardian production code.
+- Safety boundary unchanged: no MT5 execution, account financial reads, DEMO activation, LIVE path, credentials, approval mutation or merge.
+- F6 earns full **15/15**. F7 and F8 remain open. PR #12 remains Draft/open/unmerged; PR #11 remains Draft/open/unmerged; PR #8 unchanged.
