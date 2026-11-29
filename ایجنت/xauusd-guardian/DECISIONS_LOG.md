@@ -723,3 +723,8 @@ Before acceptance, the Phase 8 request was tightened to require a caller-injecte
 ### D-050 provenance completeness clarification
 
 The output manifest now exposes the full backtest cost/fill/position assumptions, the verified Phase 7 source-digest map (including config digest), and non-identifying runtime provenance (Python implementation/version, OS and architecture). All are covered by canonical hashes. This records implementation detail for the already frozen provenance criterion.
+
+
+### D-050 configuration contract pin
+
+The component-version allow-list now includes `config=1`; a valid HEALTHY Phase 7 report must include the 64-character SHA-256 of the source config file. Strict unknown-key/config parsing remains in the accepted Phase 7 settings loader.
