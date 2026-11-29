@@ -75,8 +75,19 @@ class TamperEvidentAuditTrail:
         records = self._read_and_verify()
         if records and records[-1]["event"] == _SEAL_EVENT:
             return records[-1]
+        seq = len(records) + 1
         previous_hash = records[-1]["record_sha256"] if records else GENESIS
-        return self.append(_SEAL_EVENT, {"final_seq": len(records), "final_hash": previous_hash})
+        base = {
+            "seq": seq,
+            "prev_hash": previous_hash,
+            "ts_utc": _now_utc(),
+            "event": _SEAL_EVENT,
+            "payload": {"final_seq": len(records), "final_hash": previous_hash},
+        }
+        record = dict(base)
+        record["record_sha256"] = _hash_record(base)
+        self._append_record(record)
+        return record
 
     def verify(self, *, require_seal: bool = False) -> int:
         records = self._read_and_verify()
