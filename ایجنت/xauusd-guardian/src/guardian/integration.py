@@ -145,7 +145,11 @@ class IntegrationResult:
                     or type(self.component_versions) is not dict or self.component_versions != EXPECTED_COMPONENT_VERSIONS
                     or type(self.backtest) is not dict or type(self.backtest_spec) is not dict
                     or set(self.backtest_spec) != required_spec
-                    or "trades" in self.backtest
+                    or set(self.backtest) != {
+                        "symbol", "strategy", "timeframe", "bars_seen", "signals_seen",
+                        "trade_count", "wins", "losses", "breakeven", "win_rate",
+                        "input_sha256", "content_sha256", "units_notice",
+                    }
                     or type(self.monitoring_input_sha256) is not str
                     or not _SHA256.fullmatch(self.monitoring_input_sha256)
                     or type(self.monitoring_report_sha256) is not str
@@ -410,9 +414,25 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         }
         input_sha = _sha256(_canonical_bytes(input_material))
         integration_id = input_sha[:24]
-        backtest_value = backtest.as_dict()
-        # Commit to outcomes by digest, but never persist individual simulated trades.
-        backtest_value.pop("trades", None)
+        raw_backtest = backtest.as_dict()
+        raw_metrics = raw_backtest["metrics"]
+        # Persist only non-financial aggregate metadata and cryptographic
+        # commitments. Individual trades and P&L fields remain in-memory.
+        backtest_value = {
+            "symbol": raw_backtest["symbol"],
+            "strategy": raw_backtest["strategy"],
+            "timeframe": raw_backtest["timeframe"],
+            "bars_seen": raw_backtest["bars_seen"],
+            "signals_seen": raw_backtest["signals_seen"],
+            "trade_count": raw_metrics["trade_count"],
+            "wins": raw_metrics["wins"],
+            "losses": raw_metrics["losses"],
+            "breakeven": raw_metrics["breakeven"],
+            "win_rate": raw_metrics["win_rate"],
+            "input_sha256": raw_backtest["input_sha256"],
+            "content_sha256": raw_backtest["content_sha256"],
+            "units_notice": raw_backtest["units_notice"],
+        }
         material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "state": "RESEARCH_READY",
