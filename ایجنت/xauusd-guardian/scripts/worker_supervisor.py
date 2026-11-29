@@ -47,8 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             handle = launcher.start()
+            # Do not publish RUNNING/authenticated until the worker proves the
+            # authenticated no-execution heartbeat contract at least once.
+            send_authenticated_heartbeat(handle)
             publish_worker_state(handle, args.state)
-            for _ in range(HEARTBEATS_PER_WORKER):
+            for _ in range(HEARTBEATS_PER_WORKER - 1):
                 send_authenticated_heartbeat(handle)
                 publish_worker_state(handle, args.state)
                 time.sleep(interval)
