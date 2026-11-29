@@ -151,7 +151,7 @@ jobs:
             $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant()
             "$hash  $($file.Name)"
           }
-          if ($lines) { $lines | Set-Content -Path (Join-Path $env:RUNNER_TEMP "guardian-p7-inspector-evidence.sha256") -Encoding ascii
+          if ($lines) { $lines | Set-Content -Path (Join-Path $env:RUNNER_TEMP "guardian-p7-inspector-evidence.sha256") -Encoding ascii }
 
       - name: Verify Inspector independence, pin and PASS verdict
         shell: pwsh
