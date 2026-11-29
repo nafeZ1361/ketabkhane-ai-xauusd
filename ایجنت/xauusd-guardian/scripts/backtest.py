@@ -12,7 +12,6 @@ No MT5, account, order, network, or execution-process access.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sqlite3
 import subprocess
