@@ -550,14 +550,7 @@ def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric
             "audit_records": count,
             "event_count": len(rows),
             "blocking_events": sum(1 for row in rows if is_blocking(row)),
-            "events": [
-                {
-                    "event_type": str(row["event_type"]),
-                    "severity": str(row["severity"]),
-                    "blocking": is_blocking(row),
-                }
-                for row in rows
-            ],
+            "events": [{"blocking": is_blocking(row)} for row in rows],
             "event_digest": _digest([
                 {
                     "event_type": str(row["event_type"]),
