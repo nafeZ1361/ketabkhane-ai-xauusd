@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 975433f8c6e1220c12f75700ac40e354d47b31af
+          ref: c8ff551f15b07043a3e2628600d4993c778994de
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -166,7 +166,7 @@ jobs:
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "975433f8c6e1220c12f75700ac40e354d47b31af") { throw "Harness pin mismatch" }
+          if ($harnessHead -ne "c8ff551f15b07043a3e2628600d4993c778994de") { throw "Harness pin mismatch" }
           $summary = Get-Content (Join-Path $env:RUNNER_TEMP "f8-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "F8 Inspector verdict is not PASS" }
           Write-Host "F8 independent inspection PASS"
