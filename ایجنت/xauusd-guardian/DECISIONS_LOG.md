@@ -678,3 +678,14 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - **Non-authorization:** no optimization, ML, risk sizing, account financial reads, MT5 access, order construction/submission, DEMO/LIVE activation, new dependencies, destructive operations, or PR merge. No profitability claim is permitted.
 - **Dependencies:** Phase 7 remains gated on Phase 6 independent acceptance; Phases 8–11 retain their existing registered plans and dependency order. Phase 12 remains separately governed by D-030/A-09 and its own blockers.
 - **Status at registration:** plan registered; implementation and acceptance are NOT STARTED. The criteria are frozen before implementation and may only be changed by a new explicit owner decision, never silently edited after results are observed.
+
+## D-047 — Phase 6 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — Phase 6 B1–B11 PASS.**
+
+- Exact frozen target `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`; independent workflow `46286994967` SUCCESS (Freeze `141421790464`, Inspector `141421887187`).
+- Pinned Inspector harness `659a622d7aacbaec6d4aec6a12ea87e6cbc6b1bb`; distinct non-admin Inspector identity; source snapshot read-only and unchanged.
+- Focused tests 24/24; full Guardian suite 573/573; compileall exit 0; static forbidden findings 0; next-bar mutation detected (exit 1).
+- Source manifest: 260 files, SHA-256 `4d2019c31b64967ace22337163a77c45cab585272d17124db18ddf33caa65702`. Evidence artifact `15320174199`, artifact digest `sha256:48d75edab89d70aa9904f50b90cae703a6cbb23b2d46b17868184d90df6b9423`; Inspector JSON SHA-256 `b664b2f77cbb2697758f3edb96eb17bd63365724ddede8d466db17576c1a0467`.
+- Phase 6 remains offline/read-only research. No account financial reads, broker/MT5 access, order construction/submission, DEMO/LIVE activation, profitability claim, or PR merge is authorized.
+- Phase 7's existing D-029 pre-registered plan is now unblocked. Phases 8–12 remain governed by their own plans, dependencies, and safety gates. PR #16 remains Draft/open/unmerged.
