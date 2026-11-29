@@ -37,16 +37,30 @@ def main():
         "tests/unit/test_logging_redaction.py",
         "tests/unit/test_audit_trail.py",
     ]
+    missing = [rel for rel in focused_candidates if not (root / rel).is_file()]
+    result["checks"]["required_files"] = {"expected": focused_candidates, "missing": missing}
+    if missing:
+        pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
+        return 1
     focused = []
     for rel in focused_candidates:
-        if (root / rel).exists():
-            code, out, err = run([python, "-m", "pytest", "-q", rel], root)
-            focused.append({"test": rel, "exit": code, "stdout_tail": out[-3000:], "stderr_tail": err[-1500:]})
-            if code != 0:
-                result["checks"]["focused"] = focused
-                pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
-                return 1
+        code, out, err = run([python, "-m", "pytest", "-q", rel], root)
+        focused.append({"test": rel, "exit": code, "stdout_tail": out[-3000:], "stderr_tail": err[-1500:]})
+        if code != 0:
+            result["checks"]["focused"] = focused
+            pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
+            return 1
     result["checks"]["focused"] = focused
+    source_hashes = {}
+    for rel in focused_candidates + [
+        "src/guardian/firewall/policy.py",
+        "src/guardian/firewall/kill_switch.py",
+        "src/guardian/observability/logging_setup.py",
+        "src/guardian/audit/trail.py",
+    ]:
+        source_hashes[rel] = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+    result["checks"]["source_sha256"] = source_hashes
+    result["checks"]["target_commit"] = a.target_commit
 
     code, out, err = run([python, "-m", "pytest", "-q"], root)
     result["checks"]["full"] = {"exit": code, "stdout_tail": out[-5000:], "stderr_tail": err[-2000:]}
@@ -95,13 +109,15 @@ def main():
         pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
         return 1
 
-    forbidden_calls = {"order_send", "order_check", "order_modify", "order_close"}
+    forbidden_calls = {"order_send", "order_check", "order_modify", "order_close", "account_info", "positions_get", "history_deals_get", "history_orders_get"}
     findings = []
     for path in (root / "src" / "guardian").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in forbidden_calls:
                 findings.append(f"{path}:{node.lineno}:{node.func.attr}")
+            if isinstance(node, ast.Name) and node.id.lower() in {"balance", "equity", "margin", "profit"}:
+                findings.append(f"{path}:{node.lineno}:financial-name:{node.id}")
             if isinstance(node, ast.Import):
                 for alias in node.names:
                     if alias.name == "MetaTrader5":
