@@ -133,7 +133,9 @@ def mutation_probe(root: pathlib.Path, python: str, temp_root: pathlib.Path, *, 
             [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
             mutant, timeout=180, env=env,
         )
-        return {"detected": result["exit"] != 0 and "1 failed" in result["stdout"], **result}
+        test_name = test.rsplit("::", 1)[-1]
+        detected = result["exit"] != 0 and test_name in result["stdout"] and "AssertionError" in result["stdout"]
+        return {"detected": detected, **result}
 
 
 def main():
@@ -181,9 +183,12 @@ def main():
         root, timeout=1500, env=dict(os.environ),
     )
     result["checks"]["full_suite"] = full
+    compile_env = dict(os.environ)
+    compile_env["PYTHONPYCACHEPREFIX"] = str(temp_root / "guardian-p7-compile-pycache")
+    compile_env["PYTHONDONTWRITEBYTECODE"] = "1"
     compiled = run(
         [python, "-m", "compileall", "-q", "src", "scripts", "tests"],
-        root, timeout=300, env=dict(os.environ),
+        root, timeout=300, env=compile_env,
     )
     result["checks"]["compileall"] = compiled
     findings = static_scan(root)
