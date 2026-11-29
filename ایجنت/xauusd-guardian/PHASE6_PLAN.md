@@ -73,3 +73,19 @@ Phase 7 monitoring may consume only the backtest's validated, redacted run metad
 ## 8. Safety invariant
 
 Phase 6 is strictly offline and read-only with respect to market-data storage. It does not authorize DEMO or LIVE activity, account financial reads, credentials, order construction/submission, or any change to the Phase 5 firewall boundary.
+
+## 9. Acceptance record — D-047 (2026-11-29)
+
+**Status: ACCEPTED — all Phase 6 gates B1–B11 PASS.**
+
+- Exact frozen target: `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`.
+- Independent workflow: `46286994967` SUCCESS; Freeze job `141421790464`; Independent Inspector job `141421887187` SUCCESS.
+- Pinned Inspector harness: `659a622d7aacbaec6d4aec6a12ea87e6cbc6b1bb`; distinct non-admin identity; read boundary PASS; write boundary DENIED.
+- Focused backtest tests: **24/0/0**; full Guardian suite: **573/0/0**; compileall exit **0**.
+- Static forbidden execution findings: **0**.
+- Mutation control: next-bar timing mutant detected (expected test exit **1**).
+- Frozen source manifest: **260 files**, before/after SHA-256 `4d2019c31b64967ace22337163a77c45cab585272d17124db18ddf33caa65702`; source unchanged.
+- Evidence artifact: `15320174199`; GitHub artifact digest `sha256:48d75edab89d70aa9904f50b90cae703a6cbb23b2d46b17868184d90df6b9423`.
+- Inspector result JSON SHA-256: `b664b2f77cbb2697758f3edb96eb17bd63365724ddede8d466db17576c1a0467`; evidence sidecar SHA-256: `7057bef8720f722716f0053dd3a57f51623b5f8b524378892ef6469d73934905`.
+- Phase 6 is accepted as an offline historical research harness only. No profitability claim, account-currency result, R-multiple, risk sizing, DEMO/LIVE activation, MT5 access, order construction/submission, or account financial read is authorized.
+- PR #16 remains Draft/open/unmerged. Phase 7 is now unblocked under its existing pre-registered plan; later phases remain gated by their own dependency and independent acceptance rules.
