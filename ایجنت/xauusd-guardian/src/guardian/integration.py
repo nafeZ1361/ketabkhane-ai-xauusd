@@ -13,7 +13,7 @@ import platform
 import re
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -63,6 +63,7 @@ class IntegrationRequest:
     firewall_request: FirewallRequest
     policy_context: PolicyContext
     kill_switch_state: KillSwitchState
+    expected_kill_switch_generation: int
     software_revision: str
     component_versions: Mapping[str, int]
     observed_at_utc: datetime
@@ -83,10 +84,15 @@ class IntegrationResult:
     observed_at_utc: str | None
     backtest: Mapping[str, Any] | None
     backtest_spec: Mapping[str, Any] | None
+    monitoring_input_sha256: str | None
     monitoring_report_sha256: str | None
     monitoring_source_digests: Mapping[str, str]
+    firewall_request: Mapping[str, Any] | None
     firewall_reason_code: str | None
+    kill_switch_version: int | None
+    kill_switch_state: str | None
     kill_switch_generation: int | None
+    kill_switch_updated_at_utc: str | None
 
     def _material(self) -> dict[str, Any]:
         return {
@@ -101,10 +107,15 @@ class IntegrationResult:
             "observed_at_utc": self.observed_at_utc,
             "backtest": self.backtest,
             "backtest_spec": self.backtest_spec,
+            "monitoring_input_sha256": self.monitoring_input_sha256,
             "monitoring_report_sha256": self.monitoring_report_sha256,
             "monitoring_source_digests": dict(self.monitoring_source_digests),
+            "firewall_request": self.firewall_request,
             "firewall_reason_code": self.firewall_reason_code,
+            "kill_switch_version": self.kill_switch_version,
+            "kill_switch_state": self.kill_switch_state,
             "kill_switch_generation": self.kill_switch_generation,
+            "kill_switch_updated_at_utc": self.kill_switch_updated_at_utc,
         }
 
     def verify_integrity(self) -> bool:
@@ -134,6 +145,9 @@ class IntegrationResult:
                     or type(self.component_versions) is not dict or self.component_versions != EXPECTED_COMPONENT_VERSIONS
                     or type(self.backtest) is not dict or type(self.backtest_spec) is not dict
                     or set(self.backtest_spec) != required_spec
+                    or "trades" in self.backtest
+                    or type(self.monitoring_input_sha256) is not str
+                    or not _SHA256.fullmatch(self.monitoring_input_sha256)
                     or type(self.monitoring_report_sha256) is not str
                     or not _SHA256.fullmatch(self.monitoring_report_sha256)
                     or type(self.monitoring_source_digests) is not dict
@@ -142,8 +156,11 @@ class IntegrationResult:
                     or type(self.runtime_provenance) is not dict
                     or set(self.runtime_provenance) != {"python_implementation", "python_version", "operating_system", "architecture"}
                     or not all(type(value) is str and value for value in self.runtime_provenance.values())
+                    or type(self.firewall_request) is not dict
                     or self.firewall_reason_code != "POLICY_STATUS_ONLY"
+                    or self.kill_switch_version != 1 or self.kill_switch_state != "CLEAR"
                     or type(self.kill_switch_generation) is not int or self.kill_switch_generation < 1
+                    or type(self.kill_switch_updated_at_utc) is not str
                     or type(self.observed_at_utc) is not str
                 ):
                     return False
@@ -154,8 +171,10 @@ class IntegrationResult:
             else:
                 if (
                     len(self.reason_codes) != 1 or self.backtest is not None or self.backtest_spec is not None
-                    or self.monitoring_report_sha256 is not None or self.monitoring_source_digests
-                    or self.kill_switch_generation is not None or self.firewall_reason_code is not None
+                    or self.monitoring_input_sha256 is not None or self.monitoring_report_sha256 is not None or self.monitoring_source_digests
+                    or self.firewall_request is not None or self.kill_switch_version is not None
+                    or self.kill_switch_state is not None or self.kill_switch_generation is not None
+                    or self.kill_switch_updated_at_utc is not None or self.firewall_reason_code is not None
                     or self.software_revision is not None or self.component_versions
                     or self.runtime_provenance or self.observed_at_utc is not None
                 ):
@@ -184,10 +203,15 @@ def _blocked(reason: str) -> IntegrationResult:
         "observed_at_utc": None,
         "backtest": None,
         "backtest_spec": None,
+        "monitoring_input_sha256": None,
         "monitoring_report_sha256": None,
         "monitoring_source_digests": {},
+        "firewall_request": None,
         "firewall_reason_code": None,
+        "kill_switch_version": None,
+        "kill_switch_state": None,
         "kill_switch_generation": None,
+        "kill_switch_updated_at_utc": None,
     }
     return IntegrationResult(
         schema_version=INTEGRATION_SCHEMA_VERSION,
@@ -202,10 +226,15 @@ def _blocked(reason: str) -> IntegrationResult:
         observed_at_utc=None,
         backtest=None,
         backtest_spec=None,
+        monitoring_input_sha256=None,
         monitoring_report_sha256=None,
         monitoring_source_digests={},
+        firewall_request=None,
         firewall_reason_code=None,
+        kill_switch_version=None,
+        kill_switch_state=None,
         kill_switch_generation=None,
+        kill_switch_updated_at_utc=None,
     )
 
 
@@ -241,6 +270,18 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("INTEGRATION_CLOCK_INVALID")
         if type(request.monitoring_max_age_seconds) is not int or request.monitoring_max_age_seconds <= 0:
             return _blocked("MONITORING_MAX_AGE_INVALID")
+        observed_utc = request.observed_at_utc.astimezone(timezone.utc)
+        if not request.bars:
+            return _blocked("HISTORICAL_BARS_EMPTY")
+        for bar in request.bars:
+            if type(bar) is not MarketBar:
+                return _blocked("HISTORICAL_BAR_INVALID")
+            if bar.symbol != request.backtest_spec.symbol or bar.timeframe != request.backtest_spec.timeframe:
+                return _blocked("HISTORICAL_BAR_CONTRACT_MISMATCH")
+            if type(bar.time_utc) is not datetime or bar.time_utc.tzinfo is None or bar.time_utc.utcoffset() is None:
+                return _blocked("HISTORICAL_BAR_TIME_INVALID")
+            if bar.time_utc.astimezone(timezone.utc) + timedelta(minutes=5) > observed_utc:
+                return _blocked("HISTORICAL_BAR_NOT_CLOSED")
         if type(request.monitoring_report) is not MonitoringReport:
             return _blocked("MONITORING_REPORT_INVALID")
         if not request.monitoring_report.verify_integrity():
@@ -256,6 +297,13 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("MONITORING_REPORT_TIME_INVALID")
         if request.monitoring_report.overall_state != "HEALTHY":
             return _blocked("MONITORING_NOT_HEALTHY")
+        snapshot = request.monitoring_report.input_snapshot
+        if (
+            not isinstance(snapshot, Mapping)
+            or snapshot.get("symbol") != request.backtest_spec.symbol
+            or snapshot.get("timeframe") != request.backtest_spec.timeframe.value
+        ):
+            return _blocked("MONITORING_CONTEXT_MISMATCH")
 
         if type(request.kill_switch_state) is not KillSwitchState:
             return _blocked("KILL_SWITCH_STATE_INVALID")
@@ -273,6 +321,10 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
                 return _blocked("KILL_SWITCH_STATE_INVALID")
         except (TypeError, ValueError):
             return _blocked("KILL_SWITCH_STATE_INVALID")
+        if type(request.expected_kill_switch_generation) is not int or request.expected_kill_switch_generation < 1:
+            return _blocked("KILL_SWITCH_GENERATION_INVALID")
+        if ks.generation != request.expected_kill_switch_generation:
+            return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
         if ks.state != "CLEAR":
             return _blocked("KILL_SWITCH_ACTIVE")
 
@@ -281,6 +333,11 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         firewall = request.firewall_request
         if firewall.message_type != "POLICY_STATUS" or dict(firewall.payload):
             return _blocked("FIREWALL_STATUS_INPUT_INVALID")
+        if type(firewall.issued_at_utc) is not datetime or firewall.issued_at_utc.tzinfo is None or firewall.issued_at_utc.utcoffset() is None:
+            return _blocked("FIREWALL_STATUS_INPUT_INVALID")
+        firewall_age = (observed_utc - firewall.issued_at_utc.astimezone(timezone.utc)).total_seconds()
+        if firewall_age < 0 or firewall_age > request.monitoring_max_age_seconds:
+            return _blocked("FIREWALL_STATUS_REQUEST_STALE")
         decision = authorize_request(firewall, context=request.policy_context)
         if not decision.allowed or decision.reason_code != "POLICY_STATUS_ONLY":
             return _blocked("FIREWALL_STATUS_POLICY_DENIED")
@@ -294,6 +351,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "architecture": platform.machine(),
         }
         monitoring_digests = dict(request.monitoring_report.source_digests)
+        monitoring_input_sha = request.monitoring_report.input_sha256
         config_digest = monitoring_digests.get("config_file")
         if type(config_digest) is not str or not _SHA256.fullmatch(config_digest):
             return _blocked("CONFIG_PROVENANCE_MISSING")
@@ -311,6 +369,12 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "commission_model": "explicit price-unit commission per completed round trip",
             "terminal_handling": "open position closed at final available bar close",
         }
+        firewall_value = {
+            "request_id": firewall.request_id,
+            "message_type": firewall.message_type,
+            "issued_at_utc": firewall.issued_at_utc.astimezone(timezone.utc).isoformat(),
+            "payload_sha256": _sha256(_canonical_bytes(dict(firewall.payload))),
+        }
         input_material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "component_versions": versions,
@@ -322,8 +386,10 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "backtest_input_sha256": backtest.input_sha256,
             "backtest_content_sha256": backtest.content_sha256,
             "backtest_spec": backtest_spec_value,
+            "monitoring_input_sha256": monitoring_input_sha,
             "monitoring_report_sha256": request.monitoring_report.report_sha256,
-            "firewall_request": firewall.to_dict(),
+            "firewall_request": firewall_value,
+            "policy_context": {"phase": request.policy_context.phase, "account_mode": request.policy_context.account_mode},
             "firewall_reason_code": decision.reason_code,
             "kill_switch": {
                 "version": ks.version,
@@ -335,6 +401,8 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         input_sha = _sha256(_canonical_bytes(input_material))
         integration_id = input_sha[:24]
         backtest_value = backtest.as_dict()
+        # Commit to outcomes by digest, but never persist individual simulated trades.
+        backtest_value.pop("trades", None)
         material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "state": "RESEARCH_READY",
@@ -347,10 +415,15 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "observed_at_utc": observed,
             "backtest": backtest_value,
             "backtest_spec": backtest_spec_value,
+            "monitoring_input_sha256": monitoring_input_sha,
             "monitoring_report_sha256": request.monitoring_report.report_sha256,
             "monitoring_source_digests": monitoring_digests,
+            "firewall_request": firewall_value,
             "firewall_reason_code": decision.reason_code,
+            "kill_switch_version": ks.version,
+            "kill_switch_state": ks.state,
             "kill_switch_generation": ks.generation,
+            "kill_switch_updated_at_utc": ks.updated_at_utc,
         }
         result = IntegrationResult(
             schema_version=INTEGRATION_SCHEMA_VERSION,
@@ -365,10 +438,15 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             observed_at_utc=observed,
             backtest=backtest_value,
             backtest_spec=backtest_spec_value,
+            monitoring_input_sha256=monitoring_input_sha,
             monitoring_report_sha256=request.monitoring_report.report_sha256,
             monitoring_source_digests=monitoring_digests,
+            firewall_request=firewall_value,
             firewall_reason_code=decision.reason_code,
+            kill_switch_version=ks.version,
+            kill_switch_state=ks.state,
             kill_switch_generation=ks.generation,
+            kill_switch_updated_at_utc=ks.updated_at_utc,
         )
         if not result.verify_integrity():
             return _blocked("INTEGRATION_REPORT_INTEGRITY_FAILED")
@@ -391,7 +469,7 @@ def write_evidence_once(path: str | os.PathLike[str], result: IntegrationResult)
     digest = _sha256(encoded)
     destination.parent.mkdir(parents=True, exist_ok=True)
     sidecar = Path(str(destination) + ".sha256")
-    sidecar_bytes = f"{digest}  {destination.name}\\n".encode("ascii")
+    sidecar_bytes = f"{digest}  {destination.name}\n".encode("ascii")
     for target, expected in ((destination, encoded), (sidecar, sidecar_bytes)):
         if target.exists():
             try:
