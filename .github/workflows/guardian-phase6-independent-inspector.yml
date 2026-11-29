@@ -123,7 +123,7 @@ jobs:
           $principal = "$env:COMPUTERNAME\$account"
           icacls $env:GUARDIAN_ROOT /inheritance:r /T
           if ($LASTEXITCODE -ne 0) { throw "Inherited ACL removal failed" }
-          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "${principal}:(OI)(CI)(RX)" /T
+          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" "${principal}:(RX)" /T
           if ($LASTEXITCODE -ne 0) { throw "Read-only ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
