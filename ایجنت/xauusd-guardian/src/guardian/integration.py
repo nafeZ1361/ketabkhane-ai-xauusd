@@ -38,6 +38,7 @@ EXPECTED_COMPONENT_VERSIONS = {
     "integration": INTEGRATION_SCHEMA_VERSION,
 }
 _REVISION = re.compile(r"^[0-9a-f]{40}$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class IntegrationError(RuntimeError):
@@ -255,7 +256,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         }
         monitoring_digests = dict(request.monitoring_report.source_digests)
         config_digest = monitoring_digests.get("config_file")
-        if type(config_digest) is not str or not _REVISION.fullmatch(config_digest):
+        if type(config_digest) is not str or not _SHA256.fullmatch(config_digest):
             return _blocked("CONFIG_PROVENANCE_MISSING")
         backtest_spec_value = {
             "symbol": request.backtest_spec.symbol,
