@@ -713,3 +713,8 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Any malformed, missing, stale, degraded, blocked or incompatible component produces BLOCKED with no partial success.
 - **Non-authorization:** RESEARCH_READY is not a trading signal or permission. No MT5/broker, account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive action, or PR merge.
 - All ten Phase 8 acceptance criteria remain open until tests, full suite, compileall, source/evidence hashes and independent read-only Inspector PASS succeed on one exact frozen snapshot.
+
+
+### D-050 clarification — explicit integration clock and monitoring freshness
+
+Before acceptance, the Phase 8 request was tightened to require a caller-injected timezone-aware observation instant and a positive explicit maximum monitoring-report age. A future-dated or stale HEALTHY monitoring report blocks; no wall-clock lookup or hidden age default is used. This is a clarification of the existing stale/contradictory-input fail-closed requirement, not a relaxation of the frozen acceptance criteria.
