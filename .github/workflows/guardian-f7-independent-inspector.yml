@@ -9,7 +9,7 @@ on:
       - "AGENTS.md"
       - "ایجنت/xauusd-guardian/**"
       - ".github/guardian-inspector/**"
-      - ".github/workflows/guardian-f6-independent-inspector.yml"
+      - ".github/workflows/guardian-f7-independent-inspector.yml"
 
 permissions:
   contents: read
