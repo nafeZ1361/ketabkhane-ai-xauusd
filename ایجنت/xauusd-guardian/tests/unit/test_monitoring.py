@@ -11,6 +11,7 @@ import pytest
 from guardian.application.signal_service import SignalService
 from guardian.audit.trail import TamperEvidentAuditTrail
 from guardian.contracts.market import FeedRun, MarketBar, Timeframe
+import guardian.monitoring as monitoring
 from guardian.monitoring import _open_readonly, run_monitoring
 from guardian.storage.db import apply_migrations, connect
 from guardian.storage.market_store import MarketStore
@@ -209,3 +210,12 @@ def test_report_excludes_prohibited_financial_fields(monitor_inputs):
     rendered = json.dumps(_run(monitor_inputs).to_dict()).lower()
     for field in ('"balance"', '"equity"', '"margin"', '"profit"', '"account_id"', '"token"'):
         assert field not in rendered
+
+
+def test_windows_pid_probe_never_sends_console_signal(monkeypatch):
+    if os.name != "nt":
+        pytest.skip("Windows-specific process probe")
+    def forbidden_signal(*args, **kwargs):
+        raise AssertionError("os.kill must not be used on Windows")
+    monkeypatch.setattr(os, "kill", forbidden_signal)
+    assert monitoring._pid_exists(os.getpid()) is True
