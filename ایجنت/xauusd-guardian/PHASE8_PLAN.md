@@ -55,3 +55,8 @@ The final integration envelope exposes the complete backtest assumptions (BID/AS
 ### D-050 config-contract version pin
 
 The exact component-version allow-list includes a separately versioned configuration contract (`config=1`) in addition to Guardian, firewall, monitoring and integration schemas. A HEALTHY Phase 7 report must also carry a valid SHA-256 for the source configuration file; the monitor's strict settings loader remains the authority for parsing and rejecting unknown configuration fields.
+
+
+### D-050 safety-state generation pin
+
+The caller must provide the expected Kill Switch generation alongside the read-only state snapshot. The snapshot generation must exactly match this expected integer; missing, non-positive, mismatched or malformed generations block. The integration layer never activates, clears or recovers the switch.
