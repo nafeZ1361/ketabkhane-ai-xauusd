@@ -608,3 +608,19 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 **Decision:** F4 is accepted at 15/15; Phase 5 progress is 49/100. The boundary is a restricted Windows worker with authenticated replay-resistant loopback IPC, an anchored interpreter, one-shot stdin bootstrap and fail-closed lifecycle; it grants no execution authority and contains no order, MT5, account or LIVE path. No merge: PR #10 remains Draft/open/unmerged. PR #8 is unchanged. F5 is not started.
 
 **Limitations:** The worker has no execution capability by design (`F4_WORKER_NO_EXECUTION_CAPABILITY`); transport size bounds remain with the future caller gate. The F4 branch copy of `run_as_inspector.ps1` is unused by CI and still carries the environment-reset defect that was fixed in the pinned harness.
+
+
+## D-042 — Phase 5 F5 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — F5 15/15. Phase 5 progress: 64/100.**
+
+- Exact inspected target: `de122c6da462b8b92cc29b768d8d99a297ac188d`.
+- Independent workflow: `46278025391` SUCCESS; Freeze job `141393608327`; Independent F5 inspection job `141393686724`.
+- Pinned independent harness: `e5c9f39ddf3fd5b3dc736c997987bbd0c79f3033`.
+- Focused F5 suite: **13/0/0**; full Guardian suite: **527/0/0**; compileall exit 0.
+- Static forbidden findings: **0**; mutation control detected; independent Inspector verdict **PASS**; Inspector identity was distinct from the runner and removed after evidence upload.
+- Evidence artifact: `15316978067`; artifact digest `sha256:e85f63596034d0a4c89b409e4a6a3290232946b4c09f82ceebad567d9b7e6a5d`.
+- Source probe verified the current-generation recovery test and the corrected recovery rule: any integer generation that is not the current generation is classified as stale; non-integer recovery input remains invalid. Missing/corrupt/non-canonical state fails closed to ACTIVE; persistence is verified after atomic replacement.
+- Safety boundary unchanged: F5 is persistent safety state only; no order construction/submission, MT5 execution, account financial reads, DEMO activation, LIVE path or approval mutation.
+- Workflow defect corrected before acceptance: the F5 Inspector push path had an incorrect Guardian directory spelling, preventing the push-triggered independent workflow from firing. The path filter was corrected and the acceptance run then executed on the exact frozen target.
+- F5 earns full **15/15**. F6–F8 remain open. PR #11 remains Draft/open/unmerged; PR #8 and accepted F4 remain unchanged.
