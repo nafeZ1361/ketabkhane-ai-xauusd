@@ -144,9 +144,9 @@ jobs:
           $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
           $python = (Get-Command python).Source
           $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\f6_inspector.py"
-          $out = Join-Path $env:RUNNER_TEMP "f5-inspector-result.json"
-          $exitFile = Join-Path $env:RUNNER_TEMP "f5-inspector.log.exit-code.txt"
-          & $helper -Python $python -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:RUNNER_TEMP -LogName "f5-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
+          $out = Join-Path $env:RUNNER_TEMP "f6-inspector-result.json"
+          $exitFile = Join-Path $env:RUNNER_TEMP "f6-inspector.log.exit-code.txt"
+          & $helper -Python $python -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:RUNNER_TEMP -LogName "f6-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
           if (-not (Test-Path $exitFile)) { throw "Inspector exit evidence missing" }
           $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
           Write-Host "Inspector evidence exit: $inspectionExit"
@@ -158,7 +158,7 @@ jobs:
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
           if ($harnessHead -ne "83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8") { throw "Harness pin mismatch" }
-          $summary = Get-Content (Join-Path $env:RUNNER_TEMP "f5-inspector-result.json") -Raw | ConvertFrom-Json
+          $summary = Get-Content (Join-Path $env:RUNNER_TEMP "f6-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "F6 Inspector verdict is not PASS" }
           Write-Host "F6 independent inspection PASS"
       - name: Upload F6 evidence
