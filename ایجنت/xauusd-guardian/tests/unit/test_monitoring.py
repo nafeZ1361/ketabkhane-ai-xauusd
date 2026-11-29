@@ -472,3 +472,31 @@ def test_malformed_signal_bar_count_blocks_without_crashing(monitor_inputs):
     metric = next(x for x in report.metrics if x.name == "signal_health")
     assert metric.state == "BLOCKED"
     assert metric.value["bars_seen"] is None
+
+
+def test_latest_successful_feed_can_reuse_existing_stored_bars(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO feed_runs(run_id,symbol,kind,timeframe,started_utc,finished_utc,status,inserted,revised,gaps) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?)",
+        ("feed-monitor-2", SYMBOL, "bars", "M5",
+         (NOW - timedelta(minutes=4)).isoformat(),
+         (NOW - timedelta(minutes=3)).isoformat(), "OK", 0, 0, 0),
+    )
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "HEALTHY"
+    assert metric.value["bars"] == 60
+
+
+def test_negative_feed_gap_count_blocks(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE feed_runs SET gaps=-1")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "BLOCKED"
+    assert metric.value["gaps"] is None
