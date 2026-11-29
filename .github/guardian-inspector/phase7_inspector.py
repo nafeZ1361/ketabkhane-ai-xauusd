@@ -133,8 +133,7 @@ def mutation_probe(root: pathlib.Path, python: str, temp_root: pathlib.Path, *, 
             [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
             mutant, timeout=180, env=env,
         )
-        test_name = test.rsplit("::", 1)[-1]
-        detected = result["exit"] != 0 and test_name in result["stdout"] and "AssertionError" in result["stdout"]
+        detected = result["exit"] != 0 and ("FAILED " + test) in result["stdout"]
         return {"detected": detected, **result}
 
 
