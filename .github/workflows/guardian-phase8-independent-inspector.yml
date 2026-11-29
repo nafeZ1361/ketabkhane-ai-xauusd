@@ -126,8 +126,14 @@ jobs:
           if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
           $principal = "$env:COMPUTERNAME\$account"
           $venv = Join-Path $env:RUNNER_TEMP "guardian-p8-venv"
+          $inspectorTemp = Join-Path $env:RUNNER_TEMP "guardian-p8-inspector-temp"
+          New-Item -ItemType Directory -Force -Path $inspectorTemp | Out-Null
           icacls $env:RUNNER_TEMP /grant "${principal}:(X)"
           if ($LASTEXITCODE -ne 0) { throw "Inspector temp traversal grant failed" }
+          icacls $inspectorTemp /inheritance:r
+          if ($LASTEXITCODE -ne 0) { throw "Inspector scratch inheritance removal failed" }
+          icacls $inspectorTemp /grant:r "${principal}:(OI)(CI)(M)" "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" /T
+          if ($LASTEXITCODE -ne 0) { throw "Inspector scratch write ACL assignment failed" }
           icacls $venv /grant "${principal}:(OI)(CI)(RX)" /T
           if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
           icacls $env:GUARDIAN_ROOT /inheritance:r /T
@@ -138,7 +144,7 @@ jobs:
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
           "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
-          "INSPECTOR_TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$inspectorTemp" >> $env:GITHUB_ENV
           Write-Output "::add-mask::$password"
 
       - name: Run pinned Phase 8 Inspector under separate identity
