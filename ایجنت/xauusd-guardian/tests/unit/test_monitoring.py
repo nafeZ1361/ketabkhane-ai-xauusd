@@ -1,0 +1,211 @@
+"""Phase 7 monitoring: deterministic, read-only and fail-closed telemetry."""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from guardian.application.signal_service import SignalService
+from guardian.audit.trail import TamperEvidentAuditTrail
+from guardian.contracts.market import FeedRun, MarketBar, Timeframe
+from guardian.monitoring import _open_readonly, run_monitoring
+from guardian.storage.db import apply_migrations, connect
+from guardian.storage.market_store import MarketStore
+
+SYMBOL = "XAUUSD."
+START = datetime(2026, 11, 25, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 25, 13, 0, tzinfo=timezone.utc)
+
+
+def _bars(count=60):
+    values = [4000.0 + i * 0.1 for i in range(count)]
+    return [
+        MarketBar(
+            symbol=SYMBOL, timeframe=Timeframe.M5,
+            time_utc=START + timedelta(minutes=5 * i),
+            open=values[i], high=values[i] + 1, low=values[i] - 1,
+            close=values[i], tick_volume=10, spread_points=12,
+        )
+        for i in range(count)
+    ]
+
+
+@pytest.fixture()
+def monitor_inputs(tmp_path, project_root):
+    db_path = tmp_path / "guardian.sqlite3"
+    conn = connect(db_path)
+    apply_migrations(conn, project_root / "migrations")
+    store = MarketStore(conn, quota_bytes=2_000_000_000)
+    store.record_run_start(FeedRun(
+        run_id="feed-monitor-1", symbol=SYMBOL, kind="bars", timeframe=Timeframe.M5,
+        started_utc=NOW - timedelta(minutes=10),
+    ))
+    store.upsert_bars("feed-monitor-1", _bars())
+    conn.execute(
+        "UPDATE feed_runs SET status='OK',started_utc=?,finished_utc=?,gaps=0 WHERE run_id=?",
+        ((NOW - timedelta(minutes=10)).isoformat(), (NOW - timedelta(minutes=2)).isoformat(),
+         "feed-monitor-1"),
+    )
+    conn.commit()
+    SignalService(conn).run(now=NOW)
+    conn.execute(
+        "UPDATE signal_runs SET created_utc=?",
+        ((NOW - timedelta(minutes=1)).isoformat(),),
+    )
+    conn.execute(
+        "INSERT INTO time_sync(created_utc,status,offset_ms,mad_ms,samples) VALUES(?,?,?,?,?)",
+        ((NOW - timedelta(minutes=1)).isoformat(), "HIGH", -40.0, 1.0, 12),
+    )
+    conn.execute(
+        "INSERT INTO audit_events(created_utc,run_id,event_type,severity,message,payload) VALUES(?,?,?,?,?,?)",
+        ((NOW - timedelta(minutes=1)).isoformat(), "monitor", "MONITOR_HEALTHY", "INFO", "ok", "{}"),
+    )
+    conn.commit()
+    conn.close()
+
+    worker = tmp_path / "worker-state.json"
+    worker.write_text(json.dumps({
+        "schema_version": 1, "pid": os.getpid(), "state": "RUNNING",
+        "heartbeat_utc": (NOW - timedelta(seconds=30)).isoformat(),
+        "restricted": True, "integrity_rid": 8192, "ipc_authenticated": True,
+    }), encoding="utf-8")
+    audit = tmp_path / "audit.jsonl"
+    TamperEvidentAuditTrail(audit).append("MONITOR_HEALTHY", {"status": "ok"})
+    return {
+        "db_path": db_path,
+        "settings_path": project_root / "configs" / "config.toml",
+        "worker_state_path": worker,
+        "audit_path": audit,
+        "heartbeat_timeout_s": 300,
+        "observed_at_utc": NOW + timedelta(minutes=1),
+    }
+
+
+def _run(inputs):
+    return run_monitoring(**inputs)
+
+
+def test_complete_telemetry_is_healthy_and_typed(monitor_inputs):
+    report = _run(monitor_inputs)
+    assert report.overall_state == "HEALTHY"
+    assert {m.name for m in report.metrics} == {
+        "data_quality", "signal_health", "risk_contract", "process_liveness",
+        "clock_sync", "safety_boundary", "storage_health",
+    }
+    assert all(m.source and m.value_type and m.unit and m.validity_rule for m in report.metrics)
+    assert report.alerts == ()
+
+
+def test_replay_is_deterministic_and_uses_one_clock(monitor_inputs):
+    first = _run(monitor_inputs).to_dict()
+    second = _run(monitor_inputs).to_dict()
+    assert first == second
+    observed = first["observed_at_utc"]
+    assert all(alert["observed_at_utc"] == observed for alert in first["alerts"])
+
+
+def test_database_connection_is_read_only(monitor_inputs):
+    conn = _open_readonly(monitor_inputs["db_path"])
+    try:
+        with pytest.raises(sqlite3.OperationalError):
+            conn.execute("DELETE FROM bars")
+    finally:
+        conn.close()
+
+
+def test_missing_worker_state_blocks_with_deterministic_alert(monitor_inputs):
+    monitor_inputs["worker_state_path"].unlink()
+    first = _run(monitor_inputs)
+    second = _run(monitor_inputs)
+    assert first.overall_state == "BLOCKED"
+    a = next(x for x in first.alerts if x.metric == "process_liveness")
+    b = next(x for x in second.alerts if x.metric == "process_liveness")
+    assert a.alert_id == b.alert_id
+    assert a.reason_code == "worker_state_missing_stale_or_invalid"
+
+
+def test_stale_worker_heartbeat_blocks(monitor_inputs):
+    state = json.loads(monitor_inputs["worker_state_path"].read_text())
+    state["heartbeat_utc"] = (NOW - timedelta(hours=1)).isoformat()
+    monitor_inputs["worker_state_path"].write_text(json.dumps(state))
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "process_liveness")
+    assert metric.state == "BLOCKED"
+
+
+def test_unknown_worker_state_key_blocks(monitor_inputs):
+    state = json.loads(monitor_inputs["worker_state_path"].read_text())
+    state["balance"] = 12345
+    monitor_inputs["worker_state_path"].write_text(json.dumps(state))
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "process_liveness")
+    assert metric.state == "BLOCKED"
+    assert "balance" not in json.dumps(report.to_dict()).lower()
+
+
+def test_tampered_audit_trail_blocks(monitor_inputs):
+    path = monitor_inputs["audit_path"]
+    raw = path.read_text().replace('"MONITOR_HEALTHY"', '"TAMPERED"')
+    path.write_text(raw)
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "safety_boundary")
+    assert metric.state == "BLOCKED"
+
+
+def test_critical_audit_event_blocks_without_exposing_message(monitor_inputs, project_root):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO audit_events(created_utc,run_id,event_type,severity,message,payload) VALUES(?,?,?,?,?,?)",
+        (NOW.isoformat(), "monitor", "ORDER_EXECUTION_ATTEMPT", "CRITICAL",
+         "password=do-not-leak", '{"token":"do-not-leak"}'),
+    )
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "safety_boundary")
+    rendered = json.dumps(report.to_dict()).lower()
+    assert metric.state == "BLOCKED"
+    assert "do-not-leak" not in rendered
+    assert "password" not in rendered
+
+
+def test_low_clock_confidence_is_degraded(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute("UPDATE time_sync SET status='LOW'")
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "clock_sync")
+    assert metric.state == "DEGRADED"
+    assert report.overall_state == "DEGRADED"
+
+
+def test_future_market_bar_blocks(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    future = MarketBar(
+        symbol=SYMBOL, timeframe=Timeframe.M5, time_utc=NOW + timedelta(minutes=10),
+        open=4000, high=4001, low=3999, close=4000,
+    )
+    store = MarketStore(conn, quota_bytes=2_000_000_000)
+    store.upsert_bars("feed-monitor-1", [future])
+    conn.commit()
+    conn.close()
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "BLOCKED"
+    assert metric.reason_code == "future_bar_timestamp"
+
+
+def test_invalid_heartbeat_timeout_is_rejected(monitor_inputs):
+    monitor_inputs["heartbeat_timeout_s"] = 0
+    with pytest.raises(Exception, match="heartbeat_timeout_must_be_positive"):
+        _run(monitor_inputs)
+
+
+def test_report_excludes_prohibited_financial_fields(monitor_inputs):
+    rendered = json.dumps(_run(monitor_inputs).to_dict()).lower()
+    for field in ('"balance"', '"equity"', '"margin"', '"profit"', '"account_id"', '"token"'):
+        assert field not in rendered
