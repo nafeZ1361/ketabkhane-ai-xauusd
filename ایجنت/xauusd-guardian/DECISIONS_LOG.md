@@ -699,3 +699,19 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - **Reproducibility:** canonical redacted input snapshot, source digests, deterministic report digest and stable deduplicated alert IDs.
 - **Safety:** SQLite and audit trail read-only; no account financial fields, broker/MT5 APIs, order construction/submission, DEMO/LIVE activation, new dependency, or destructive action.
 - **Status:** contract frozen; Phase 7 implementation may proceed. Acceptance still requires full suite, compileall, failure injection, evidence hashes and independent read-only Inspector PASS.
+
+
+## D-049 — Phase 7 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — all nine Phase 7 criteria PASS.**
+
+- Exact frozen target: `a5efe8e72f78a493fb9d5e82e50a7f1bc816f1f1`.
+- Independent workflow `46291217363` SUCCESS; Freeze `141435030665`; Inspector `141435100562`.
+- Pinned Inspector harness `d36826eca589056e77ca09242693dae55bcc6884`; distinct non-admin identity; read-only ACL verified (read allowed/write denied).
+- Source manifest: 270 files; SHA-256 `e94d0e0d1b30de3509ba9f0e17a43fbac6e077b25b3f058f17cec1cedda33255`; before/after equal.
+- Focused 57/57; full suite 625/625; compileall 0; static forbidden findings 0; stale-heartbeat and audit-integrity mutation probes both detected; source unchanged.
+- CI: `guardian-ci` `46291220856` SUCCESS; cross-version gate `46291220859` SUCCESS (Python 3.10 and 3.12).
+- Evidence artifact `15322630784`, digest `sha256:4d1ddf2076ebe32f7bdb7a560adc785f6d87acc770241735fd48671628f4c044`; Inspector result JSON SHA-256 `ac80202c5d0534c052da27d597140f2198501554dbaa923a5cdfb71d8dd0728f`.
+- Operational outputs: seven typed metrics; deterministic alerts and report digests; redacted input snapshot; JSON/Markdown reports and SHA-256 sidecars; atomic worker-state producer and authenticated restricted-worker heartbeat supervisor.
+- Safety confirmation: monitor SQLite/audit inputs are read-only; no MT5/broker/account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive cleanup, or merge occurred. PR #17 remains Draft/open/unmerged.
+- Phase 8 Integration is the next registered phase; this decision accepts Phase 7 only and does not authorize Phase 12 DEMO execution.
