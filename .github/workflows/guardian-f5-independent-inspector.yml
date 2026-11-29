@@ -145,11 +145,13 @@ jobs:
           $python = (Get-Command python).Source
           $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\f5_inspector.py"
           $out = Join-Path $env:RUNNER_TEMP "f5-inspector-result.json"
+          $exitFile = Join-Path $env:RUNNER_TEMP "f5-inspector.log.exit-code.txt"
           & $helper -Python $python -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:RUNNER_TEMP -LogName "f5-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
-          $inspectionExit = $LASTEXITCODE
+          if (-not (Test-Path $exitFile)) { throw "Inspector exit evidence missing" }
+          $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
+          Write-Host "Inspector evidence exit: $inspectionExit"
           if ($inspectionExit -ne 0) { throw "Independent F5 inspection BLOCK (exit=$inspectionExit)" }
           if (-not (Test-Path $out)) { throw "Independent F5 inspector produced no result" }
-          Copy-Item $out (Join-Path $env:RUNNER_TEMP "f5-inspector-result.json") -Force
       - name: Verify independence and verdict
         shell: pwsh
         run: |
