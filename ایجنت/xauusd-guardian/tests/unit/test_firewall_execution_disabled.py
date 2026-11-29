@@ -40,6 +40,7 @@ def _request(operation: str) -> FirewallRequest:
 def test_all_execution_operations_are_disabled(operation: str):
     decision = authorize_request(_request(operation), context=CONTEXT)
     assert decision.allowed is False
+    assert decision.reason_code in {"DEMO_EXECUTION_DISABLED_IN_PHASE_5", "LIVE_MODE_PROHIBITED"}
 
 
 def test_execution_boundary_does_not_construct_or_submit_orders():
