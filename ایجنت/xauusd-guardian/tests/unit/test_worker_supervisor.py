@@ -126,6 +126,7 @@ def test_supervisor_authenticates_before_publishing_running_state(monkeypatch, t
     assert result == 0
     assert events == [
         "start", "heartbeat", "publish:RUNNING",
-        "sleep", "shutdown", "publish:STOPPED",
+        "heartbeat", "publish:RUNNING", "sleep",
+        "shutdown", "publish:STOPPED",
     ]
 
