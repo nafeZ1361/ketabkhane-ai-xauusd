@@ -72,6 +72,15 @@ def static_scan(root: pathlib.Path) -> list[str]:
     return findings
 
 
+def read_boundary_probe(root: pathlib.Path) -> dict[str, object]:
+    target = root / "pyproject.toml"
+    try:
+        content = target.read_bytes()
+        return {"read_allowed": True, "bytes": len(content)}
+    except OSError as exc:
+        return {"read_allowed": False, "detail": repr(exc)}
+
+
 def write_boundary_probe(root: pathlib.Path) -> dict[str, object]:
     probe = root / ".phase6-inspector-write-probe"
     try:
@@ -145,6 +154,7 @@ def main() -> int:
 
     manifest_before, files_before = source_manifest(root)
     result["checks"]["manifest_before"] = {"sha256": manifest_before, "file_count": len(files_before)}
+    result["checks"]["read_boundary"] = read_boundary_probe(root)
     result["checks"]["write_boundary"] = write_boundary_probe(root)
 
     focused = run(
@@ -191,7 +201,8 @@ def main() -> int:
 
     checks = result["checks"]
     passed = (
-        checks["write_boundary"]["write_denied"]
+        checks["read_boundary"]["read_allowed"]
+        and checks["write_boundary"]["write_denied"]
         and checks["source_unchanged"]
         and not findings
         and mutation["detected"]
