@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import quote
 
-from guardian.adapters.process_probe import process_is_alive
+from guardian.adapters import process_probe
 from guardian.audit.trail import AuditIntegrityError, TamperEvidentAuditTrail
 from guardian.config.settings import ConfigError, Settings, load_settings
 from guardian.contracts.market import MarketBar, QualityStatus, Timeframe
@@ -413,7 +413,7 @@ def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric,
         age = (now - heartbeat).total_seconds()
         if age < 0 or age > timeout_s or not raw["restricted"] or not raw["ipc_authenticated"]:
             raise ValueError("worker_state")
-        pid_alive = process_is_alive(pid)
+        pid_alive = process_probe.process_is_alive(pid)
         if pid_alive is not True:
             raise ValueError("process_not_confirmed_alive")
         value = {
