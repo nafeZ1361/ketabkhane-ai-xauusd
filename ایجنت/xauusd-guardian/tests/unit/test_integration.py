@@ -142,6 +142,7 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
         firewall_request=firewall_request,
         policy_context=PolicyContext(phase=5, account_mode="DEMO"),
         kill_switch_state=clear_state,
+        expected_kill_switch_generation=clear_state.generation,
         software_revision="a" * 40,
         component_versions=VERSIONS,
         observed_at_utc=NOW,
@@ -251,6 +252,14 @@ def test_active_kill_switch_blocks_and_is_never_cleared(integration_request, tmp
     assert result.state == "BLOCKED"
     assert result.reason_codes == ("KILL_SWITCH_ACTIVE",)
     assert store.read().active is True
+
+
+def test_stale_kill_switch_generation_blocks(integration_request):
+    result = run_integration(replace(integration_request, expected_kill_switch_generation=99))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("KILL_SWITCH_GENERATION_MISMATCH",)
+    assert result.backtest is None
+
 
 
 def test_firewall_execution_operation_is_denied(integration_request):
