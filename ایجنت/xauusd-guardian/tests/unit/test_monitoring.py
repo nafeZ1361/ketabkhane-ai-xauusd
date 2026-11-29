@@ -106,7 +106,12 @@ def test_complete_telemetry_is_healthy_and_typed(monitor_inputs):
     assert report.alerts == ()
 
 
-def test_replay_is_deterministic_and_uses_one_clock(monitor_inputs):
+def test_replay_is_deterministic_and_uses_one_clock(monitor_inputs, monkeypatch):
+    # Disk free space is an input observation; freeze it to compare exact replay.
+    monkeypatch.setattr(
+        monitoring.shutil, "disk_usage",
+        lambda path: SimpleNamespace(total=10_000_000, used=2_000_000, free=8_000_000),
+    )
     first = _run(monitor_inputs).to_dict()
     second = _run(monitor_inputs).to_dict()
     assert first == second
