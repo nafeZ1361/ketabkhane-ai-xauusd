@@ -639,3 +639,18 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - F6 verifies that Phase 5 has no order construction/submission capability: execution/LIVE operation names are denied, policy exposes no order API, and an independent AST scan finds no calls to order_send/order_check/order_modify/order_close in Guardian production code.
 - Safety boundary unchanged: no MT5 execution, account financial reads, DEMO activation, LIVE path, credentials, approval mutation or merge.
 - F6 earns full **15/15**. F7 and F8 remain open. PR #12 remains Draft/open/unmerged; PR #11 remains Draft/open/unmerged; PR #8 unchanged.
+
+
+## D-044 — Phase 5 F7 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — F7 13/13. Phase 5 progress: 92/100.**
+
+- Exact inspected target: `8288e95813d4812907f630df3e813de39901745b`.
+- Independent workflow: `46280017465` SUCCESS; Freeze job `141400468591`; Independent F7 inspection job `141400549683`.
+- Pinned independent harness: `c0a2a6ca71fa7e9463ced183e44443e31bf36c1e`; Inspector identity was distinct from the runner and removed after evidence upload.
+- Focused redaction suite: **11/0/0**; focused audit-trail suite: **9/0/0**; full Guardian suite: **549/0/0**; compileall exit **0**.
+- Static forbidden execution findings: **0**; redaction mutation detected; audit-integrity mutation detected; independent Inspector verdict **PASS**.
+- Evidence artifact: `15317543341`; artifact SHA-256 `212d0bbb8555c168aeb1622c730a7b80e652a8b4d7764e9523d764455199b59c`.
+- F7 provides mandatory nested redaction plus a cryptographic append-only audit chain with sequence, previous-hash linkage, canonical record hashing and an explicit seal that makes tail deletion detectable. A sealed trail refuses further append.
+- Safety boundary unchanged: no order construction/submission, MT5 execution, account financial reads, DEMO activation, LIVE path, credentials or approval mutation.
+- F7 earns full **13/13**. F8 remains open. PR #13 remains Draft/open/unmerged; PR #12 remains Draft/open/unmerged; PR #11 and PR #8 unchanged.
