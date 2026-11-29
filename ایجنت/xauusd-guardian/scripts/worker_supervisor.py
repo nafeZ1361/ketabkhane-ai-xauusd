@@ -21,8 +21,6 @@ from guardian.firewall.supervisor import publish_worker_state, send_authenticate
 
 WORKER_REQUEST_LIMIT = 32
 HEARTBEATS_PER_WORKER = WORKER_REQUEST_LIMIT - 1
-HEARTBEAT_REASON = "F4_WORKER_NO_EXECUTION_CAPABILITY"
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -52,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
             publish_worker_state(handle, args.state)
             for _ in range(HEARTBEATS_PER_WORKER):
                 send_authenticated_heartbeat(handle)
-                _publish(handle, args.state)
+                publish_worker_state(handle, args.state)
                 time.sleep(interval)
             # The 32nd and final request is the authenticated shutdown.
             launcher.shutdown(handle)
@@ -69,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         if handle is not None:
             try:
                 launcher.shutdown(handle)
-                _publish(handle, args.state, state="STOPPED")
+                publish_worker_state(handle, args.state, state="STOPPED")
             except Exception:
                 pass
         print(f"worker supervisor blocked: {type(exc).__name__}", file=sys.stderr)
