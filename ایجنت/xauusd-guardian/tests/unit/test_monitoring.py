@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import hashlib
+import hashlib
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 import subprocess
 import sys
 from dataclasses import replace
@@ -524,3 +527,49 @@ def test_negative_feed_gap_count_blocks(monitor_inputs):
     metric = next(x for x in report.metrics if x.name == "data_quality")
     assert metric.state == "BLOCKED"
     assert metric.value["gaps"] is None
+
+
+def test_monitor_cli_writes_hashed_json_and_markdown_reports(monitor_inputs, project_root, tmp_path):
+    output = tmp_path / "reports" / "monitor.json"
+    command = [
+        sys.executable,
+        str(project_root / "scripts" / "monitor.py"),
+        "--db", str(monitor_inputs["db_path"]),
+        "--config", str(monitor_inputs["settings_path"]),
+        "--worker-state", str(monitor_inputs["worker_state_path"]),
+        "--audit", str(monitor_inputs["audit_path"]),
+        "--heartbeat-timeout-seconds", str(monitor_inputs["heartbeat_timeout_s"]),
+        "--now-utc", monitor_inputs["observed_at_utc"].isoformat(),
+        "--output", str(output),
+    ]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stderr
+    markdown = output.with_suffix(".md")
+    json_sidecar = output.with_suffix(".json.sha256")
+    markdown_sidecar = output.with_suffix(".md.sha256")
+    assert output.is_file() and markdown.is_file()
+    assert json_sidecar.is_file() and markdown_sidecar.is_file()
+    json_hash = hashlib.sha256(output.read_bytes()).hexdigest()
+    markdown_hash = hashlib.sha256(markdown.read_bytes()).hexdigest()
+    assert json_sidecar.read_text(encoding="ascii").strip() == f"{json_hash}  {output.name}"
+    assert markdown_sidecar.read_text(encoding="ascii").strip() == f"{markdown_hash}  {markdown.name}"
+    assert json.loads(output.read_text(encoding="utf-8"))["overall_state"] == "HEALTHY"
+
+
+def test_monitor_cli_never_overwrites_existing_report(monitor_inputs, project_root, tmp_path):
+    output = tmp_path / "existing.json"
+    output.write_text('{"owner":"preserve"}', encoding="utf-8")
+    command = [
+        sys.executable,
+        str(project_root / "scripts" / "monitor.py"),
+        "--db", str(monitor_inputs["db_path"]),
+        "--config", str(monitor_inputs["settings_path"]),
+        "--worker-state", str(monitor_inputs["worker_state_path"]),
+        "--audit", str(monitor_inputs["audit_path"]),
+        "--heartbeat-timeout-seconds", str(monitor_inputs["heartbeat_timeout_s"]),
+        "--now-utc", monitor_inputs["observed_at_utc"].isoformat(),
+        "--output", str(output),
+    ]
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert result.returncode == 2
+    assert output.read_text(encoding="utf-8") == '{"owner":"preserve"}'
