@@ -196,6 +196,28 @@ def test_low_clock_confidence_is_degraded(monitor_inputs):
     assert report.overall_state == "DEGRADED"
 
 
+
+def test_newer_quarantined_feed_is_excluded(monitor_inputs):
+    conn = connect(monitor_inputs["db_path"])
+    conn.execute(
+        "INSERT INTO feed_runs(run_id,symbol,kind,timeframe,started_utc,finished_utc,status,gaps) "
+        "VALUES(?,?,?,?,?,?,?,?)",
+        (
+            "quarantined-newer", SYMBOL, "bars", "M5",
+            (NOW - timedelta(minutes=1)).isoformat(), NOW.isoformat(),
+            "QUARANTINED", 0,
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    report = _run(monitor_inputs)
+    metric = next(x for x in report.metrics if x.name == "data_quality")
+    assert metric.state == "HEALTHY"
+    assert metric.reason_code == "ok"
+
+
+
 def test_future_market_bar_blocks(monitor_inputs):
     conn = connect(monitor_inputs["db_path"])
     future = MarketBar(
