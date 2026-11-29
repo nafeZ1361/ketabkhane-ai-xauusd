@@ -718,3 +718,8 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 ### D-050 clarification — explicit integration clock and monitoring freshness
 
 Before acceptance, the Phase 8 request was tightened to require a caller-injected timezone-aware observation instant and a positive explicit maximum monitoring-report age. A future-dated or stale HEALTHY monitoring report blocks; no wall-clock lookup or hidden age default is used. This is a clarification of the existing stale/contradictory-input fail-closed requirement, not a relaxation of the frozen acceptance criteria.
+
+
+### D-050 provenance completeness clarification
+
+The output manifest now exposes the full backtest cost/fill/position assumptions, the verified Phase 7 source-digest map (including config digest), and non-identifying runtime provenance (Python implementation/version, OS and architecture). All are covered by canonical hashes. This records implementation detail for the already frozen provenance criterion.
