@@ -47,3 +47,6 @@ Results: all nine required focused suites present and passing (**183/0/0**); ful
 Evidence artifact: `15318457893`; artifact SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
 
 F8 is accepted for **8/8**. Phase 5 completion is **100/100**. This closes Phase 5 verification only; it does not authorize merge, DEMO activation, MT5 order submission, account financial reads, or LIVE trading.
+
+
+Final harness pin fixed to independently verified commit `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`; prior run proved the harness verdict PASS but failed only at workflow pin verification.
