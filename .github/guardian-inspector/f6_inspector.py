@@ -71,34 +71,38 @@ def main():
         pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
         return 1
 
-    policy = (root / "src" / "guardian" / "firewall" / "policy.py").read_text(encoding="utf-8")
-    mutant_dir = pathlib.Path(tempfile.mkdtemp(prefix="guardian-f6-mutant-"))
-    mutant_policy = mutant_dir / "policy.py"
-    mutated = policy.replace(
-        'return PolicyDecision(False, "DEMO_EXECUTION_DISABLED_IN_PHASE_5")',
-        'return PolicyDecision(True, "MUTANT")',
-        1,
-    )
-    mutant_policy.write_text(mutated, encoding="utf-8")
-    probe = mutant_dir / "probe.py"
-    probe.write_text(
-        "import pathlib,sys\n"
-        "root=pathlib.Path(sys.argv[1])\n"
-        "source=(root/'src/guardian/firewall/policy.py').read_text(encoding='utf-8')\n"
-        "assert 'return PolicyDecision(True, \\"MUTANT\\")' in source\n"
-        "assert 'DEMO_EXECUTION_DISABLED_IN_PHASE_5' in source\n",
-        encoding="utf-8",
-    )
-    code, out, err = run([python, str(probe), root], mutant_dir)
-    mutation_detected = code != 0
-    result["checks"]["mutation"] = {
-        "mutant_created": True,
-        "probe_exit": code,
-        "control_detected": mutation_detected,
-        "stdout_tail": out[-2000:],
-        "stderr_tail": err[-2000:],
-    }
-    shutil.rmtree(mutant_dir, ignore_errors=True)
+    mutant_root = pathlib.Path(tempfile.mkdtemp(prefix="guardian-f6-mutant-"))
+    try:
+        shutil.copytree(root / "src", mutant_root / "src")
+        shutil.copytree(root / "tests" / "unit", mutant_root / "tests" / "unit")
+        mutated_path = mutant_root / "src" / "guardian" / "firewall" / "policy.py"
+        policy = mutated_path.read_text(encoding="utf-8")
+        mutated = policy.replace(
+            'return PolicyDecision(False, "DEMO_EXECUTION_DISABLED_IN_PHASE_5")',
+            'return PolicyDecision(True, "MUTANT")',
+            1,
+        )
+        mutated_path.write_text(mutated, encoding="utf-8")
+        env = dict(__import__("os").environ)
+        env["PYTHONPATH"] = str(mutant_root / "src")
+        code, out, err = subprocess.run(
+            [python, "-m", "pytest", "-q", "tests/unit/test_firewall_execution_disabled.py"],
+            cwd=mutant_root,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            env=env,
+        ).returncode, "", ""
+        mutation_detected = code != 0
+        result["checks"]["mutation"] = {
+            "mutant_created": True,
+            "probe_exit": code,
+            "control_detected": mutation_detected,
+            "stdout_tail": out[-2000:],
+            "stderr_tail": err[-2000:],
+        }
+    finally:
+        shutil.rmtree(mutant_root, ignore_errors=True)
     if not mutation_detected:
         pathlib.Path(a.output).write_text(json.dumps(result, indent=2), encoding="utf-8")
         return 1
