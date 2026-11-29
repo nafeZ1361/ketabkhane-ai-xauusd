@@ -143,7 +143,7 @@ class KillSwitchStore:
         current = self.read()
         if current.active is False:
             return current
-        if type(expected_generation) is not int or expected_generation < 1:
+        if type(expected_generation) is not int:
             raise KillSwitchError("invalid recovery generation")
         if current.generation != expected_generation:
             raise KillSwitchError("stale recovery generation")
