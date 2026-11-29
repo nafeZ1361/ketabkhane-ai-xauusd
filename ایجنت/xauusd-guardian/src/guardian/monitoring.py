@@ -383,11 +383,11 @@ def _signal_health(
         except Exception:
             latest_signal = None
     try:
-        bars_seen = int(run["bars_seen"])
+        bars_seen: int | None = int(run["bars_seen"])
         if bars_seen < 0:
             raise ValueError("negative_bars_seen")
     except (TypeError, ValueError, OverflowError):
-        bars_seen = -1
+        bars_seen = None
         status, reason = "BLOCKED", "signal_telemetry_invalid"
     value = {
         "status": status,
