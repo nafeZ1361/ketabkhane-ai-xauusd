@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -74,9 +76,11 @@ class IntegrationResult:
     report_sha256: str
     software_revision: str | None
     component_versions: Mapping[str, int]
+    runtime_provenance: Mapping[str, str]
     observed_at_utc: str | None
     backtest: Mapping[str, Any] | None
     monitoring_report_sha256: str | None
+    monitoring_source_digests: Mapping[str, str]
     firewall_reason_code: str | None
     kill_switch_generation: int | None
 
@@ -89,9 +93,11 @@ class IntegrationResult:
             "input_sha256": self.input_sha256,
             "software_revision": self.software_revision,
             "component_versions": dict(self.component_versions),
+            "runtime_provenance": dict(self.runtime_provenance),
             "observed_at_utc": self.observed_at_utc,
             "backtest": self.backtest,
             "monitoring_report_sha256": self.monitoring_report_sha256,
+            "monitoring_source_digests": dict(self.monitoring_source_digests),
             "firewall_reason_code": self.firewall_reason_code,
             "kill_switch_generation": self.kill_switch_generation,
         }
@@ -137,9 +143,11 @@ def _blocked(reason: str) -> IntegrationResult:
         "input_sha256": _sha256(reason.encode("utf-8")),
         "software_revision": None,
         "component_versions": {},
+        "runtime_provenance": {},
         "observed_at_utc": None,
         "backtest": None,
         "monitoring_report_sha256": None,
+        "monitoring_source_digests": {},
         "firewall_reason_code": None,
         "kill_switch_generation": None,
     }
@@ -152,9 +160,11 @@ def _blocked(reason: str) -> IntegrationResult:
         report_sha256=_sha256(_canonical_bytes(material)),
         software_revision=None,
         component_versions={},
+        runtime_provenance={},
         observed_at_utc=None,
         backtest=None,
         monitoring_report_sha256=None,
+        monitoring_source_digests={},
         firewall_reason_code=None,
         kill_switch_generation=None,
     )
@@ -231,9 +241,18 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
 
         backtest = run_backtest(request.bars, request.backtest_spec)
         observed = request.observed_at_utc.astimezone(timezone.utc).isoformat()
+        runtime = {
+            "python_implementation": sys.implementation.name,
+            "python_version": platform.python_version(),
+            "operating_system": platform.system(),
+            "architecture": platform.machine(),
+        }
+        monitoring_digests = dict(request.monitoring_report.source_digests)
         input_material = {
             "schema_version": INTEGRATION_SCHEMA_VERSION,
             "component_versions": versions,
+            "runtime_provenance": runtime,
+            "monitoring_source_digests": monitoring_digests,
             "software_revision": request.software_revision,
             "observed_at_utc": request.observed_at_utc.astimezone(timezone.utc).isoformat(),
             "monitoring_max_age_seconds": request.monitoring_max_age_seconds,
@@ -247,6 +266,11 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
                 "point_size": format(request.backtest_spec.point_size, "f"),
                 "slippage_points": format(request.backtest_spec.slippage_points, "f"),
                 "commission_per_round_trip": format(request.backtest_spec.commission_per_round_trip, "f"),
+                "fill_convention": "MT5 BID OHLC; buys pay BID+spread+slippage; sells receive BID-slippage",
+                "spread_source": "per-bar spread_points",
+                "position_model": "one abstract unit; no leverage or account compounding",
+                "commission_model": "explicit price-unit commission per completed round trip",
+                "terminal_handling": "open position closed at final available bar close",
             },
             "monitoring_report_sha256": request.monitoring_report.report_sha256,
             "firewall_request": firewall.to_dict(),
@@ -269,9 +293,11 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "input_sha256": input_sha,
             "software_revision": request.software_revision,
             "component_versions": versions,
+            "runtime_provenance": runtime,
             "observed_at_utc": observed,
             "backtest": backtest_value,
             "monitoring_report_sha256": request.monitoring_report.report_sha256,
+            "monitoring_source_digests": monitoring_digests,
             "firewall_reason_code": decision.reason_code,
             "kill_switch_generation": ks.generation,
         }
@@ -284,9 +310,11 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             report_sha256=_sha256(_canonical_bytes(material)),
             software_revision=request.software_revision,
             component_versions=versions,
+            runtime_provenance=runtime,
             observed_at_utc=observed,
             backtest=backtest_value,
             monitoring_report_sha256=request.monitoring_report.report_sha256,
+            monitoring_source_digests=monitoring_digests,
             firewall_reason_code=decision.reason_code,
             kill_switch_generation=ks.generation,
         )
