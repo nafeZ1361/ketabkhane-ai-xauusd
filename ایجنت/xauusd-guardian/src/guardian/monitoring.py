@@ -290,11 +290,11 @@ def _data_quality(
         status, reason = "BLOCKED", "bar_telemetry_invalid"
 
     try:
-        gaps = int(feed["gaps"])
+        gaps: int | None = int(feed["gaps"])
         if gaps < 0:
             raise ValueError("negative_gaps")
     except (TypeError, ValueError, OverflowError):
-        gaps = -1
+        gaps = None
         status, reason = "BLOCKED", "feed_telemetry_invalid"
     closed_count = sum(1 for bar in bars if bar.time_utc + timedelta(minutes=5) <= now)
     value = {
