@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any
 
 FORBIDDEN_IMPORTS = {"MetaTrader5", "requests", "httpx", "socket", "websocket"}
-FORBIDDEN_CALLS = {"order_send", "order_check", "order_modify", "order_close", "initialize"}
+FORBIDDEN_CALLS = {"order_send", "order_check", "order_modify", "order_close", "initialize", "account_info", "positions_get", "orders_get"}
+FORBIDDEN_NAMES = {"balance", "equity", "margin", "profit", "order_send", "order_check", "order_modify", "order_close", "account_info", "positions_get", "orders_get"}
 EXPECTED_TEST_MODULE = "tests/unit/test_integration.py"
 
 
@@ -56,6 +57,10 @@ def static_scan(root: Path) -> list[str]:
     tree = ast.parse(target.read_text(encoding="utf-8"), filename=str(target))
     findings: list[str] = []
     for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id.lower() in FORBIDDEN_NAMES:
+            findings.append(f"forbidden_name:{node.id}")
+        elif isinstance(node, ast.Attribute) and node.attr.lower() in FORBIDDEN_NAMES:
+            findings.append(f"forbidden_attribute:{node.attr}")
         if isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.name.split(".")[0] in FORBIDDEN_IMPORTS:
@@ -71,8 +76,11 @@ def static_scan(root: Path) -> list[str]:
             if name in FORBIDDEN_CALLS:
                 findings.append(f"forbidden_call:{name}")
     text = target.read_text(encoding="utf-8")
-    if "os.O_EXCL" not in text:
-        findings.append("create_once_exclusive_flag_missing")
+    if "os.O_EXCL" not in text or ".sha256" not in text:
+        findings.append("create_once_hashed_evidence_missing")
+    for required in ("CONFIG_SCHEMA_VERSION", "config_file", "runtime_provenance", "backtest_spec"):
+        if required not in text:
+            findings.append(f"provenance_contract_missing:{required}")
     if '"POLICY_STATUS"' not in text:
         findings.append("status_only_policy_gate_missing")
     if "MONITORING_REPORT_STALE" not in text:
