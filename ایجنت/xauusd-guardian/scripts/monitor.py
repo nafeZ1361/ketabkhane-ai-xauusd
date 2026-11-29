@@ -42,8 +42,10 @@ def main(argv: list[str] | None = None) -> int:
         if not report.verify_integrity():
             raise MonitoringError("report_integrity_verification_failed")
         payload = report.to_dict()
-        rendered = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\\n"
+        rendered = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
         if args.output is not None:
+            if args.output.suffix.lower() != ".json":
+                raise MonitoringError("report_output_must_be_json")
             markdown_path = args.output.with_suffix(".md")
             json_hash_path = Path(str(args.output) + ".sha256")
             markdown_hash_path = Path(str(markdown_path) + ".sha256")
@@ -80,15 +82,15 @@ def main(argv: list[str] | None = None) -> int:
                 "The redacted input snapshot and source digests are embedded in report JSON for independent replay.",
                 "",
             ])
-            markdown = "\\n".join(markdown_lines)
+            markdown = "\n".join(markdown_lines)
             json_bytes = rendered.encode("utf-8")
             markdown_bytes = markdown.encode("utf-8")
             args.output.write_bytes(json_bytes)
             markdown_path.write_bytes(markdown_bytes)
             json_hash = hashlib.sha256(json_bytes).hexdigest()
             markdown_hash = hashlib.sha256(markdown_bytes).hexdigest()
-            json_hash_path.write_text(f"{json_hash}  {args.output.name}\\n", encoding="ascii")
-            markdown_hash_path.write_text(f"{markdown_hash}  {markdown_path.name}\\n", encoding="ascii")
+            json_hash_path.write_text(f"{json_hash}  {args.output.name}\n", encoding="ascii")
+            markdown_hash_path.write_text(f"{markdown_hash}  {markdown_path.name}\n", encoding="ascii")
         print(rendered, end="")
         return {"HEALTHY": 0, "DEGRADED": 1, "BLOCKED": 2}[report.overall_state]
     except Exception as exc:
