@@ -106,6 +106,7 @@ try {
         PYTHONIOENCODING = "utf-8"
         PYTHONDONTWRITEBYTECODE = "1"
         PYTHONPYCACHEPREFIX = $pycachePath
+        GUARDIAN_INSPECTOR_PYTHON = $Python
         GITHUB_SHA = $TargetCommit
         RUNNER_OS = "Windows"
     }
