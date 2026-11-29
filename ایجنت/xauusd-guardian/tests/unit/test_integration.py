@@ -247,6 +247,18 @@ def test_stale_firewall_status_request_blocks(integration_request):
 
 
 
+def test_monitoring_symbol_and_timeframe_must_match_backtest(integration_request):
+    foreign_bars = tuple(replace(bar, symbol="EURUSD") for bar in integration_request.bars)
+    foreign_spec = replace(integration_request.backtest_spec, symbol="EURUSD")
+    result = run_integration(replace(
+        integration_request, bars=foreign_bars, backtest_spec=foreign_spec
+    ))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("MONITORING_SCOPE_MISMATCH",)
+    assert result.backtest is None
+
+
+
 def test_monitoring_integrity_failure_blocks_without_partial_backtest(integration_request):
     changed = replace(integration_request.monitoring_report, report_sha256="0" * 64)
     result = run_integration(replace(integration_request, monitoring_report=changed))
