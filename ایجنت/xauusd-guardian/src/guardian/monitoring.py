@@ -5,6 +5,7 @@ state, or creates execution instructions. Unknown telemetry fails closed.
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
 import os
@@ -340,6 +341,34 @@ def _risk_contract(settings_path: Path) -> tuple[Metric, Any]:
                        "BLOCKED", "risk_config_invalid", {}), {"risk": "invalid"}
 
 
+def _pid_exists(pid: int) -> bool:
+    """Probe PID liveness without sending a signal.
+
+    On Windows, os.kill(pid, 0) maps to a console control event and can interrupt
+    the monitoring process. OpenProcess/GetExitCodeProcess is a non-signalling probe.
+    """
+    if os.name == "nt":
+        from ctypes import wintypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            exit_code = wintypes.DWORD()
+            ok = kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))
+            return bool(ok) and exit_code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except (ProcessLookupError, OSError):
+        return False
+
+
 def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric, Any]:
     if type(timeout_s) is not int or timeout_s <= 0:
         raise MonitoringError("heartbeat_timeout_must_be_positive")
@@ -356,7 +385,8 @@ def _worker_liveness(path: Path, now: datetime, timeout_s: int) -> tuple[Metric,
         age = (now - heartbeat).total_seconds()
         if age < 0 or age > timeout_s or raw["state"] != "RUNNING" or not raw["restricted"] or not raw["ipc_authenticated"]:
             raise ValueError("worker_state")
-        os.kill(pid, 0)
+        if not _pid_exists(pid):
+            raise ProcessLookupError(pid)
         value = {"pid": pid, "state": "RUNNING", "heartbeat_age_seconds": age,
                  "restricted": True, "integrity_rid": rid, "ipc_authenticated": True}
         return _metric("process_liveness", "worker-state-v1+OS-PID-probe", "PID/seconds/boolean/RID",
