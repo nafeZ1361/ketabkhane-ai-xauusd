@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - work/guardian-phase5-f8-final-verification-20261129
+      - work/guardian-phase5-final-closure-20261129
     paths:
       - "AGENTS.md"
       - "ایجنت/xauusd-guardian/**"
