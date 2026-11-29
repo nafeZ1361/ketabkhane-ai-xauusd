@@ -82,21 +82,53 @@ $securePassword = ConvertTo-SecureString $password -AsPlainText -Force
 $credential = [System.Management.Automation.PSCredential]::new("$env:COMPUTERNAME\$account", $securePassword)
 
 $originalEnvironment = [Environment]::GetEnvironmentVariables("Process")
+# Capture required OS values before clearing the inherited runner environment.
+$systemRoot = $env:SystemRoot
+$computerName = $env:COMPUTERNAME
+$systemDrive = $env:SystemDrive
+$allUsersProfile = $env:ALLUSERSPROFILE
+$programData = $env:ProgramData
+$programFiles = $env:ProgramFiles
+$programFilesX86 = [Environment]::GetEnvironmentVariable("ProgramFiles(x86)", "Process")
+$programW6432 = $env:ProgramW6432
+$commonProgramFiles = $env:CommonProgramFiles
+$commonProgramFilesX86 = [Environment]::GetEnvironmentVariable("CommonProgramFiles(x86)", "Process")
+$commonProgramW6432 = $env:CommonProgramW6432
+$publicProfile = $env:PUBLIC
+$osName = $env:OS
+$processorArchitecture = $env:PROCESSOR_ARCHITECTURE
+$processorIdentifier = $env:PROCESSOR_IDENTIFIER
+$processorCount = $env:NUMBER_OF_PROCESSORS
 try {
     foreach ($key in @($originalEnvironment.Keys)) {
         [Environment]::SetEnvironmentVariable([string]$key, $null, "Process")
     }
     $minimal = @{
-        SystemRoot = $env:SystemRoot
-        WINDIR = $env:SystemRoot
-        COMSPEC = "$env:SystemRoot\System32\cmd.exe"
+        SystemRoot = $systemRoot
+        WINDIR = $systemRoot
+        COMSPEC = "$systemRoot\System32\cmd.exe"
         PATHEXT = ".COM;.EXE;.BAT;.CMD"
-        PATH = "$(Split-Path -Parent $Python);$env:SystemRoot\System32;$env:SystemRoot"
+        PATH = "$(Split-Path -Parent $Python);$systemRoot\System32;$systemRoot\System32\Wbem;$systemRoot\System32\WindowsPowerShell\v1.0;$systemRoot"
         USERNAME = $account
-        USERDOMAIN = $env:COMPUTERNAME
+        USERDOMAIN = $computerName
+        COMPUTERNAME = $computerName
+        SystemDrive = $systemDrive
+        ALLUSERSPROFILE = $allUsersProfile
+        ProgramData = $programData
+        ProgramFiles = $programFiles
+        "ProgramFiles(x86)" = $programFilesX86
+        ProgramW6432 = $programW6432
+        CommonProgramFiles = $commonProgramFiles
+        "CommonProgramFiles(x86)" = $commonProgramFilesX86
+        CommonProgramW6432 = $commonProgramW6432
+        PUBLIC = $publicProfile
+        OS = $osName
+        PROCESSOR_ARCHITECTURE = $processorArchitecture
+        PROCESSOR_IDENTIFIER = $processorIdentifier
+        NUMBER_OF_PROCESSORS = $processorCount
         USERPROFILE = $profilePath
         HOME = $profilePath
-        HOMEDRIVE = $env:SystemDrive
+        HOMEDRIVE = $systemDrive
         HOMEPATH = "\Users\$account"
         APPDATA = (Join-Path $profilePath "AppData\Roaming")
         LOCALAPPDATA = (Join-Path $profilePath "AppData\Local")
