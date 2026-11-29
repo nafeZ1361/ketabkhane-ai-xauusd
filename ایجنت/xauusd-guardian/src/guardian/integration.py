@@ -312,6 +312,13 @@ def write_evidence_once(path: str | os.PathLike[str], result: IntegrationResult)
     destination.parent.mkdir(parents=True, exist_ok=True)
     sidecar = Path(str(destination) + ".sha256")
     sidecar_bytes = f"{digest}  {destination.name}\\n".encode("ascii")
+    for target, expected in ((destination, encoded), (sidecar, sidecar_bytes)):
+        if target.exists():
+            try:
+                if target.read_bytes() != expected:
+                    raise IntegrationError("evidence identity collision")
+            except OSError as exc:
+                raise IntegrationError("existing evidence cannot be read") from exc
 
     def create_once(target: Path, payload: bytes) -> bool:
         try:
