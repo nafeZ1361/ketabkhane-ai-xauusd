@@ -88,7 +88,7 @@ def main():
         " assert 'balance' not in scrub_mapping({'balance':1,'safe':'ok'})\n",
         encoding="utf-8",
     )
-    code, out, err = run([python, str(probe)], root)
+    env = dict(os.environ)\n    env["PYTHONPATH"] = str(root / "src")\n    code, out, err = run([python, str(probe)], root, env=env)
     result["checks"]["adversarial"] = {"exit": code, "stdout_tail": out[-3000:], "stderr_tail": err[-1500:]}
     probe.unlink(missing_ok=True)
     if code != 0:
