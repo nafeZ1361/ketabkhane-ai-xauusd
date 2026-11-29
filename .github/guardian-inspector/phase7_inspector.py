@@ -8,6 +8,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -132,7 +133,7 @@ def mutation_probe(root: pathlib.Path, python: str, temp_root: pathlib.Path, *, 
             [python, "-m", "pytest", "-q", "-p", "no:cacheprovider", test],
             mutant, timeout=180, env=env,
         )
-        return {"detected": result["exit"] != 0, **result}
+        return {"detected": result["exit"] != 0 and "1 failed" in result["stdout"], **result}
 
 
 def main():
@@ -143,7 +144,7 @@ def main():
     args = parser.parse_args()
     root = pathlib.Path(args.project_root).resolve()
     output = pathlib.Path(args.output)
-    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON", "")
+    python = os.environ.get("GUARDIAN_INSPECTOR_PYTHON") or sys.executable
     temp_root = pathlib.Path(os.environ.get("INSPECTOR_TEMP", tempfile.gettempdir()))
     result = {
         "schema": "guardian-phase7-independent-inspection/v1",
@@ -171,7 +172,8 @@ def main():
     focused = run(
         [python, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          "tests/unit/test_monitoring.py", "tests/unit/test_worker_state.py",
-         "tests/unit/test_firewall_worker.py", "tests/unit/test_worker_supervisor.py"], root, timeout=600, env=dict(os.environ),
+         "tests/unit/test_firewall_worker.py", "tests/unit/test_worker_supervisor.py"],
+        root, timeout=600, env=dict(os.environ),
     )
     result["checks"]["focused_monitoring"] = focused
     full = run(
@@ -179,9 +181,13 @@ def main():
         root, timeout=1500, env=dict(os.environ),
     )
     result["checks"]["full_suite"] = full
+    compile_env = dict(os.environ)
+    # The frozen source is intentionally read-only. Keep compileall bytecode
+    # output in the Inspector-owned temporary directory, never under source.
+    compile_env["PYTHONPYCACHEPREFIX"] = str(temp_root / "guardian-p7-compile-pycache")
     compiled = run(
         [python, "-m", "compileall", "-q", "src", "scripts", "tests"],
-        root, timeout=300, env=dict(os.environ),
+        root, timeout=300, env=compile_env,
     )
     result["checks"]["compileall"] = compiled
     findings = static_scan(root)
