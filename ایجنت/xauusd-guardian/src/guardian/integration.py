@@ -229,6 +229,13 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("BACKTEST_SPEC_INVALID")
         if not isinstance(request.bars, Sequence) or isinstance(request.bars, (str, bytes)):
             return _blocked("HISTORICAL_BARS_INVALID")
+        for bar in request.bars:
+            if (
+                type(bar) is not MarketBar
+                or type(bar.schema_version) is not int
+                or bar.schema_version != SCHEMA_VERSION
+            ):
+                return _blocked("HISTORICAL_BAR_SCHEMA_MISMATCH")
 
         if type(request.observed_at_utc) is not datetime or request.observed_at_utc.tzinfo is None or request.observed_at_utc.utcoffset() is None:
             return _blocked("INTEGRATION_CLOCK_INVALID")
