@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 9deca65b912e08fb50f4d2172ee728349a9a4d4f
+          ref: 1ecaf882fccd4e2c752bd21052f81e61aceeb361
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -163,7 +163,7 @@ jobs:
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "9deca65b912e08fb50f4d2172ee728349a9a4d4f") { throw "Pinned harness mismatch" }
+          if ($harnessHead -ne "1ecaf882fccd4e2c752bd21052f81e61aceeb361") { throw "Pinned harness mismatch" }
           $summary = Get-Content (Join-Path $env:RUNNER_TEMP "guardian-p7-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "Independent Phase 7 Inspector verdict is not PASS" }
           Write-Host "Independent Phase 7 inspection PASS"
