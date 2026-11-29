@@ -18,9 +18,9 @@ def make_bars(closes: list[float] | None = None, *, symbol: str = "XAUUSD.") -> 
     if closes is None:
         closes = (
             [float(150 - i) for i in range(50)]
-            + [float(102 + i) for i in range(25)]
-            + [float(125 - i) for i in range(25)]
-            + [float(102 + i) for i in range(25)]
+            + [float(102 + i) for i in range(40)]
+            + [float(141 - i) for i in range(40)]
+            + [float(102 + i) for i in range(40)]
         )
     start = datetime(2026, 1, 5, tzinfo=timezone.utc)
     bars = []
