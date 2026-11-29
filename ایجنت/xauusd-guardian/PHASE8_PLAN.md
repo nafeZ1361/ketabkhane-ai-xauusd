@@ -20,3 +20,23 @@ Integrate accepted Guardian components through explicit contracts and fail-close
 
 ## Safety
 No destructive migration edits, force-push, evidence rewriting or new dependency without approval.
+
+
+## Frozen integration contract — D-050 (2026-11-29)
+
+Before implementation, the following composition boundary is frozen:
+
+- The integration layer is a pure orchestration boundary over already accepted components: Phase 6 deterministic backtest, Phase 7 verified monitoring report, Phase 5 status-only firewall policy, and Phase 5 persistent Kill Switch state.
+- The orchestrator accepts typed historical bars and a mandatory explicit `BacktestSpec`; it recomputes the backtest and never accepts caller-supplied trade outcomes. Backtest remains in-memory and creates no simulated-trade records in persistent storage.
+- It accepts a `MonitoringReport` only after `verify_integrity()` succeeds. Only an overall `HEALTHY` report can produce `RESEARCH_READY`; DEGRADED, BLOCKED, malformed or unverifiable telemetry produces BLOCKED.
+- The firewall input must be a valid empty-payload `POLICY_STATUS` request and must be allowed by the existing Phase-5 policy. No new operation or authorization is added.
+- Kill Switch state must be valid and CLEAR. Missing, malformed, ACTIVE, stale-generation or otherwise ambiguous state blocks; the integration layer never activates, clears, or recovers it.
+- Component schema versions are exact and allow-listed. Unknown, missing, boolean-as-integer, or mismatched versions block before any downstream result is reported.
+- Integration identity and report digest are deterministic over the canonical bars/spec, verified monitoring report, policy request/decision, Kill Switch generation/state, schema versions and pinned software revision. Wall-clock time is excluded.
+- Evidence persistence is create-once: an identical retry returns the existing verified digest without writing a duplicate; a same-identity/different-content collision fails closed. No existing evidence is overwritten or deleted.
+- Provenance records the source-bar digest, full backtest assumptions, monitoring input/report digests, schema versions, software revision and evidence digest. Reports contain no credentials, account identifiers or financial fields.
+- This layer is research/readiness orchestration only. It does not activate DEMO/LIVE, connect to MT5/broker, read account financial data, create orders, or call execution APIs.
+
+### D-050 implementation boundary
+
+The integration API is intentionally non-executing. `RESEARCH_READY` means only that the historical backtest result and operational telemetry were composed and verified under the frozen contracts; it is not a trading signal, permission to trade, DEMO readiness, or profitability claim. A failed component yields one BLOCKED envelope with stable reason codes and no partial-success status.
