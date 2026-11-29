@@ -144,6 +144,8 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
         kill_switch_state=clear_state,
         software_revision="a" * 40,
         component_versions=VERSIONS,
+        observed_at_utc=NOW,
+        monitoring_max_age_seconds=60,
     )
 
 
@@ -158,6 +160,7 @@ def test_integration_composes_accepted_components_and_is_deterministic(integrati
     assert first.backtest["metrics"]["trade_count"] > 0
     assert first.firewall_reason_code == "POLICY_STATUS_ONLY"
     assert first.kill_switch_generation == 1
+    assert first.observed_at_utc == NOW.isoformat()
     assert first.component_versions == EXPECTED_COMPONENT_VERSIONS
 
 
@@ -183,6 +186,20 @@ def test_monitoring_integrity_failure_blocks_without_partial_backtest(integratio
     assert result.state == "BLOCKED"
     assert result.reason_codes == ("MONITORING_REPORT_INTEGRITY_FAILED",)
     assert result.backtest is None
+
+
+def test_stale_monitoring_report_blocks_with_explicit_replay_clock(integration_request):
+    stale_clock = NOW + timedelta(minutes=2)
+    result = run_integration(replace(integration_request, observed_at_utc=stale_clock))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("MONITORING_REPORT_STALE",)
+    assert result.backtest is None
+
+
+def test_missing_or_nonpositive_monitoring_age_limit_blocks(integration_request):
+    result = run_integration(replace(integration_request, monitoring_max_age_seconds=0))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("MONITORING_MAX_AGE_INVALID",)
 
 
 def test_active_kill_switch_blocks_and_is_never_cleared(integration_request, tmp_path):
