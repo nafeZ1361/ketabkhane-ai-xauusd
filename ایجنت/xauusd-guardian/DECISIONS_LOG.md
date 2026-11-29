@@ -669,3 +669,23 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Evidence artifact: `15318457893`; ZIP SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
 - F8 closes the Phase 5 verification gates only. No merge, DEMO activation, MT5 order submission, account financial reads, credentials, or LIVE capability is authorized.
 - PR #14 remains Draft/open/unmerged; PR #13 remains Draft/open/unmerged; PR #12, PR #11 and PR #8 remain unchanged.
+
+## D-046 — Phase 6 deterministic historical backtest scope pre-registration (2026-11-29)
+
+- **Owner direction:** the owner instructed continuation of Guardian through final engineering completion. This entry registers the separate Phase 6 plan required by D-029; it does not derive or assign Phase 6 weights from prior phases.
+- **Controlling plan:** `PHASE6_PLAN.md`. The plan freezes a deterministic, offline, read-only historical backtest of the existing `ema_cross_v1` M5 strategy using stored BID OHLC bars and explicit caller-supplied spread/point-size/slippage/commission assumptions; LONG entries pay ASK, LONG exits receive BID, SHORT entries receive BID, and SHORT exits pay ASK.
+- **Acceptance:** B1–B11 are mandatory. In particular, next-bar-only fills, closed-bar timing, no-lookahead, deterministic report hashing, quarantined-run exclusion, static safety checks, full suite/compileall, and a genuinely independent read-only Inspector PASS on the exact frozen snapshot are required.
+- **Non-authorization:** no optimization, ML, risk sizing, account financial reads, MT5 access, order construction/submission, DEMO/LIVE activation, new dependencies, destructive operations, or PR merge. No profitability claim is permitted.
+- **Dependencies:** Phase 7 remains gated on Phase 6 independent acceptance; Phases 8–11 retain their existing registered plans and dependency order. Phase 12 remains separately governed by D-030/A-09 and its own blockers.
+- **Status at registration:** plan registered; implementation and acceptance are NOT STARTED. The criteria are frozen before implementation and may only be changed by a new explicit owner decision, never silently edited after results are observed.
+
+## D-047 — Phase 6 independent acceptance (2026-11-29)
+
+**Status: ACCEPTED — Phase 6 B1–B11 PASS.**
+
+- Exact frozen target `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`; independent workflow `46286994967` SUCCESS (Freeze `141421790464`, Inspector `141421887187`).
+- Pinned Inspector harness `659a622d7aacbaec6d4aec6a12ea87e6cbc6b1bb`; distinct non-admin Inspector identity; source snapshot read-only and unchanged.
+- Focused tests 24/24; full Guardian suite 573/573; compileall exit 0; static forbidden findings 0; next-bar mutation detected (exit 1).
+- Source manifest: 260 files, SHA-256 `4d2019c31b64967ace22337163a77c45cab585272d17124db18ddf33caa65702`. Evidence artifact `15320174199`, artifact digest `sha256:48d75edab89d70aa9904f50b90cae703a6cbb23b2d46b17868184d90df6b9423`; Inspector JSON SHA-256 `b664b2f77cbb2697758f3edb96eb17bd63365724ddede8d466db17576c1a0467`.
+- Phase 6 remains offline/read-only research. No account financial reads, broker/MT5 access, order construction/submission, DEMO/LIVE activation, profitability claim, or PR merge is authorized.
+- Phase 7's existing D-029 pre-registered plan is now unblocked. Phases 8–12 remain governed by their own plans, dependencies, and safety gates. PR #16 remains Draft/open/unmerged.
