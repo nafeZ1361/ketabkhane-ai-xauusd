@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shutil
 import sqlite3
 from dataclasses import asdict, dataclass
@@ -490,7 +489,7 @@ def _clock_sync(conn: sqlite3.Connection, now: datetime) -> tuple[Metric, Any]:
         try:
             created = _parse_utc(row["created_utc"], "time_sync_created")
             offset, mad, samples = float(row["offset_ms"]), float(row["mad_ms"]), int(row["samples"])
-            if created > now or not all(map(lambda x: x == x and abs(x) != float("inf"), (offset, mad))) or samples <= 0:
+            if created > now or not all(map(lambda x: x == x and abs(x) != float("inf"), (offset, mad))) or mad < 0 or samples <= 0:
                 raise ValueError("invalid")
             if row["status"] == "HIGH":
                 status, reason = "HEALTHY", "ok"
@@ -537,8 +536,18 @@ def _safety_boundary(conn: sqlite3.Connection, audit_path: Path) -> tuple[Metric
             "Audit chain exists and verifies; critical/violation/execution/order/account-read events block",
             state, reason, val,
         ), {
+            "chain_verified": True,
             "audit_records": count,
             "event_count": len(rows),
+            "blocking_events": sum(1 for row in rows if is_blocking(row)),
+            "events": [
+                {
+                    "event_type": str(row["event_type"]),
+                    "severity": str(row["severity"]),
+                    "blocking": is_blocking(row),
+                }
+                for row in rows
+            ],
             "event_digest": _digest([
                 {
                     "event_type": str(row["event_type"]),
