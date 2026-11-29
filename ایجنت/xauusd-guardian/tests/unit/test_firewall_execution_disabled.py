@@ -60,3 +60,5 @@ def test_guardian_source_has_no_order_api_calls():
                 if node.func.attr in forbidden_calls:
                     violations.append(f"{path}:{node.lineno}:{node.func.attr}")
     assert violations == []
+
+# Evidence workflow trigger: artifact naming corrected before acceptance.
