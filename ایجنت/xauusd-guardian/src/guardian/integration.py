@@ -276,6 +276,8 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         for bar in request.bars:
             if type(bar) is not MarketBar:
                 return _blocked("HISTORICAL_BAR_INVALID")
+            if type(bar.schema_version) is not int or bar.schema_version != SCHEMA_VERSION:
+                return _blocked("HISTORICAL_BAR_SCHEMA_MISMATCH")
             if bar.symbol != request.backtest_spec.symbol or bar.timeframe != request.backtest_spec.timeframe:
                 return _blocked("HISTORICAL_BAR_CONTRACT_MISMATCH")
             if type(bar.time_utc) is not datetime or bar.time_utc.tzinfo is None or bar.time_utc.utcoffset() is None:
@@ -323,10 +325,6 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("KILL_SWITCH_STATE_INVALID")
         if type(request.expected_kill_switch_generation) is not int or request.expected_kill_switch_generation < 1:
             return _blocked("KILL_SWITCH_GENERATION_INVALID")
-        if ks.generation != request.expected_kill_switch_generation:
-            return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
-        if type(request.expected_kill_switch_generation) is not int or request.expected_kill_switch_generation < 1:
-            return _blocked("KILL_SWITCH_EXPECTED_GENERATION_INVALID")
         if ks.generation != request.expected_kill_switch_generation:
             return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
         if ks.state != "CLEAR":
