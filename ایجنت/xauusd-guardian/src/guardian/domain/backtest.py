@@ -165,6 +165,14 @@ def _bar_values(bar: MarketBar, index: int, spec: BacktestSpec) -> tuple[Decimal
         raise BacktestError(f"bars[{index}] timestamp must be timezone-aware")
     if isinstance(bar.spread_points, bool) or not isinstance(bar.spread_points, int) or bar.spread_points < 0:
         raise BacktestError(f"bars[{index}] spread_points must be a non-negative integer")
+    if isinstance(bar.tick_volume, bool) or not isinstance(bar.tick_volume, int) or bar.tick_volume < 0:
+        raise BacktestError(f"bars[{index}] tick_volume must be a non-negative integer")
+    try:
+        real_volume = Decimal(str(bar.real_volume))
+    except Exception as exc:
+        raise BacktestError(f"bars[{index}] real_volume is invalid") from exc
+    if not real_volume.is_finite() or real_volume < ZERO:
+        raise BacktestError(f"bars[{index}] real_volume must be finite and non-negative")
     opening = _price(f"bars[{index}].open", bar.open)
     high = _price(f"bars[{index}].high", bar.high)
     low = _price(f"bars[{index}].low", bar.low)
@@ -228,10 +236,16 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         return _price(f"{field}", getattr(bar, field))
 
     def buy_fill(bar: MarketBar, field: str) -> Decimal:
-        return bid_price(bar, field) + Decimal(bar.spread_points) * spec.point_size + slippage
+        result = bid_price(bar, field) + Decimal(bar.spread_points) * spec.point_size + slippage
+        if result <= ZERO:
+            raise BacktestError("buy fill must be positive")
+        return result
 
     def sell_fill(bar: MarketBar, field: str) -> Decimal:
-        return bid_price(bar, field) - slippage
+        result = bid_price(bar, field) - slippage
+        if result <= ZERO:
+            raise BacktestError("slippage would produce a non-positive sell fill")
+        return result
 
     def close_position(bar: MarketBar, field: str, reason: str) -> None:
         nonlocal position
