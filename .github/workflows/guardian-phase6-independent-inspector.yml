@@ -17,7 +17,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: guardian-phase6-inspector-\${{ github.ref }}
+  group: guardian-phase6-inspector-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,12 +26,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     env:
-      TARGET_SHA: \${{ inputs.target_sha || 'cebb6e7566287c7371329d26e7475e3cc0c84239' }}
+      TARGET_SHA: ${{ inputs.target_sha || 'cebb6e7566287c7371329d26e7475e3cc0c84239' }}
     steps:
       - name: Checkout pinned Inspector harness
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Validate preregistered target SHA
@@ -48,7 +48,7 @@ jobs:
       - name: Checkout frozen target into isolated directory
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ env.TARGET_SHA }}
+          ref: ${{ env.TARGET_SHA }}
           path: target
           fetch-depth: 0
           persist-credentials: false
@@ -78,7 +78,7 @@ jobs:
       - name: Verify exact target and run Inspector
         shell: pwsh
         env:
-          PHASE6_PYTHON: \${{ steps.python.outputs.python_exe }}
+          PHASE6_PYTHON: ${{ steps.python.outputs.python_exe }}
         run: |
           $actual = (git -C target rev-parse HEAD).Trim()
           if ($actual -ne $env:TARGET_SHA) {
@@ -93,6 +93,6 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: guardian-phase6-independent-inspector
-          path: \${{ runner.temp }}/guardian-phase6-inspector/
+          path: ${{ runner.temp }}/guardian-phase6-inspector/
           if-no-files-found: warn
           retention-days: 90
