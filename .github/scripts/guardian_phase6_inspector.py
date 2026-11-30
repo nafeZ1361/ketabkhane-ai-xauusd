@@ -242,7 +242,9 @@ def main() -> int:
         "event_name": os.environ.get("GITHUB_EVENT_NAME", ""),
         "runner_name": os.environ.get("RUNNER_NAME", ""),
         "runner_os": os.environ.get("RUNNER_OS", ""),
-        "independence": "SEPARATE_HOSTED_AUTOMATION_EXECUTION_PRINCIPAL",
+        "automation_isolation": "SEPARATE_GITHUB_HOSTED_RUNNER_WITH_READ_ONLY_WORKFLOW_TOKEN",
+        "identity_verified": False,
+        "human_reviewer_independence": "NOT_ESTABLISHED",
         "scope": "read-only snapshot verification, tests, compileall and disposable mutation probes",
     }
 
@@ -262,7 +264,8 @@ def main() -> int:
         report["manifest_sha256_before"] = sha256(
             json.dumps(before, sort_keys=True, separators=(",", ":")).encode("utf-8")
         )
-        report["archive_sha256"] = archive_digest(repo, args.target_sha)
+        archive_before = archive_digest(repo, args.target_sha)
+        report["archive_sha256_before"] = archive_before
         clean_before, status_before = tracked_worktree_clean(repo, args.target_sha)
         report["tracked_worktree_clean_before"] = clean_before
         report["git_status_before"] = status_before
@@ -294,6 +297,9 @@ def main() -> int:
         clean_after, status_after = tracked_worktree_clean(repo, args.target_sha)
         report["tracked_worktree_clean_after"] = clean_after
         report["git_status_after"] = status_after
+        archive_after = archive_digest(repo, args.target_sha)
+        report["archive_sha256_after"] = archive_after
+        report["archive_unchanged"] = archive_before == archive_after
         report["manifest_unchanged"] = before == after
         report["target_worktree_unchanged"] = clean_before and clean_after
 
@@ -301,6 +307,7 @@ def main() -> int:
             actual == args.target_sha,
             bool(before),
             before == after,
+            archive_before == archive_after,
             clean_before,
             clean_after,
             focused.get("exit_code") == 0 and focused.get("tests") == 21 and focused.get("failures") == 0 and focused.get("errors") == 0,
@@ -311,7 +318,9 @@ def main() -> int:
         report["checks_passed"] = sum(bool(item) for item in checks)
         report["checks_total"] = len(checks)
         report["verdict"] = "PASS" if all(checks) else "BLOCK"
-        report["independence_gate"] = "AUTOMATION_IDENTITY_ESTABLISHED"
+        report["automation_execution_gate"] = "SEPARATE_HOSTED_RUNNER_READ_ONLY_TOKEN"
+        report["independence_gate"] = "NOT_ESTABLISHED_IDENTITY_NOT_VERIFIED"
+        report["harness_script_sha256"] = sha256(Path(__file__).read_bytes())
         write_json(evidence / "report.json", report)
         evidence_index(evidence)
         return 0 if all(checks) else 1
