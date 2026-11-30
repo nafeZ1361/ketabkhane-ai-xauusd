@@ -18,9 +18,11 @@ $stderrPath = Join-Path $EvidenceRoot "$LogName.stderr.txt"
 $exitPath = Join-Path $EvidenceRoot "$LogName.exit-code.txt"
 $launcherPath = Join-Path $tempRoot "guardian-inspector-launch.py"
 $configPath = Join-Path $tempRoot "guardian-inspector-launch.json"
-$innerStdout = Join-Path $tempRoot "$LogName.stdout"
-$innerStderr = Join-Path $tempRoot "$LogName.stderr"
-$innerExit = Join-Path $tempRoot "$LogName.exit"
+# Child evidence is written directly into EvidenceRoot so both the Inspector
+# identity and the runner can access it under the explicitly assigned ACL.
+$innerStdout = Join-Path $EvidenceRoot "$LogName.stdout"
+$innerStderr = Join-Path $EvidenceRoot "$LogName.stderr"
+$innerExit = Join-Path $EvidenceRoot "$LogName.exit"
 $profilePath = Join-Path $env:SystemDrive "Users\$account"
 
 $launcher = @'
@@ -119,7 +121,6 @@ try {
         exit = $innerExit
     }
     $config | ConvertTo-Json -Depth 8 | Set-Content -Path $configPath -Encoding utf8
-    $quotedConfig = '"' + $configPath.Replace('"', '\"') + '"'
     $process = Start-Process -FilePath $Python -Credential $credential -LoadUserProfile -WorkingDirectory $WorkingDirectory -ArgumentList @($launcherPath, $configPath) -Wait -PassThru
     if (-not (Test-Path $innerExit)) { throw "Inspector launcher did not write an exit code; outer exit=$($process.ExitCode)" }
     $innerCode = [int](Get-Content $innerExit -Raw)
