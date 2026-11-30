@@ -303,6 +303,16 @@ def main() -> int:
         report["manifest_unchanged"] = before == after
         report["target_worktree_unchanged"] = clean_before and clean_after
 
+        harness_script_sha256 = sha256(Path(__file__).read_bytes())
+        expected_harness_script_sha256 = os.environ.get("GUARDIAN_INSPECTOR_EXPECTED_SHA256", "").lower()
+        harness_script_sha256_matches_expected = (
+            len(expected_harness_script_sha256) == 64
+            and harness_script_sha256 == expected_harness_script_sha256
+        )
+        report["harness_script_sha256"] = harness_script_sha256
+        report["harness_script_sha256_expected"] = expected_harness_script_sha256
+        report["harness_script_sha256_matches_expected"] = harness_script_sha256_matches_expected
+
         checks = [
             actual == args.target_sha,
             bool(before),
@@ -314,6 +324,7 @@ def main() -> int:
             full.get("exit_code") == 0 and full.get("tests") == 570 and full.get("failures") == 0 and full.get("errors") == 0,
             compile_exit == 0,
             len(mutations) == 3 and all(item["killed_by_single_test"] for item in mutations),
+            harness_script_sha256_matches_expected,
         ]
         report["checks_passed"] = sum(bool(item) for item in checks)
         report["checks_total"] = len(checks)
