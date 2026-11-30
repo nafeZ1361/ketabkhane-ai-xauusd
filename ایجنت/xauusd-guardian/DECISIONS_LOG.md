@@ -695,3 +695,14 @@ A source review found that the Phase 6 SQLite adapter used `ORDER BY time_utc`, 
 The adapter now performs a table scan (`NOT INDEXED`) in persisted `rowid` order and passes that sequence unchanged to the domain engine. The engine's strict monotonic timestamp check therefore rejects reversed or duplicate input rather than normalizing it. A regression test inserts a reversed bar sequence into SQLite and requires the complete backtest to block.
 
 This is a narrow correction to input-order preservation; it does not change schema/migrations, strategy, risk, execution assumptions, or safety boundaries. The exact candidate must pass Phase 6 CI and an independent read-only Inspector review before acceptance. No PR merge, MT5, broker/account access, order activity, DEMO activation or LIVE path is authorized.
+
+
+## D-048 — Phase 6 strict numeric and source provenance validation (2026-11-30)
+
+**Status: IMPLEMENTED / CI AND INDEPENDENT INSPECTION PENDING.**
+
+Further review found two input-contract gaps: Python booleans could pass the existing OHLC finite-number check because `bool` subclasses `int`, and abbreviated hexadecimal strings were accepted as source revisions despite the CLI contract requiring a full commit SHA.
+
+The engine now validates every OHLC field through its strict numeric converter before strategy evaluation, including bars that do not later produce a trade. Source revisions must be full 40- or 64-character hexadecimal commit identifiers. Regression tests cover both cases.
+
+This hardening does not change strategy or execution assumptions. The exact final candidate must pass all CI and independent Inspector requirements. Phase 6 remains unaccepted; no PR merge or trading/broker capability is authorized.
