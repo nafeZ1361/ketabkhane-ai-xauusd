@@ -143,6 +143,25 @@ def test_invalid_ohlc_fails_closed():
         run_backtest(bars, make_spec())
 
 
+def test_negative_volume_is_rejected():
+    bars = make_bars()
+    bars[75] = replace(bars[75], tick_volume=-1)
+    with pytest.raises(BacktestError, match="tick_volume"):
+        run_backtest(bars, make_spec())
+
+
+def test_bars_inside_market_closure_are_rejected():
+    shifted = [
+        replace(bar, time_utc=bar.time_utc + timedelta(hours=5))
+        for bar in make_bars()
+    ]
+    with pytest.raises(BacktestError, match="outside the declared market session"):
+        run_backtest(
+            shifted,
+            make_spec(as_of_utc=AS_OF + timedelta(hours=5)),
+        )
+
+
 def test_risk_sizing_below_minimum_blocks_complete_run():
     with pytest.raises(BacktestError, match="risk sizing refused"):
         run_backtest(make_bars(), make_spec(initial_equity=Decimal("1")))
