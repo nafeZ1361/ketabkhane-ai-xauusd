@@ -277,27 +277,39 @@ def _close_position(
     return trade, net
 
 
-def _levels_hit(position: _Position, bar: MarketBar) -> tuple[Decimal, str] | None:
+def _gap_hit(position: _Position, bar: MarketBar) -> tuple[Decimal, str] | None:
     opening = _price(bar.open, "open")
-    high = _price(bar.high, "high")
-    low = _price(bar.low, "low")
     if position.direction is Direction.LONG:
         if opening <= position.stop_price:
             return opening, "STOP_GAP"
         if opening >= position.target_price:
             return position.target_price, "TAKE_PROFIT"
-        stop_hit, target_hit = low <= position.stop_price, high >= position.target_price
     else:
         if opening >= position.stop_price:
             return opening, "STOP_GAP"
         if opening <= position.target_price:
             return position.target_price, "TAKE_PROFIT"
+    return None
+
+
+def _intrabar_hit(position: _Position, bar: MarketBar) -> tuple[Decimal, str] | None:
+    high = _price(bar.high, "high")
+    low = _price(bar.low, "low")
+    if position.direction is Direction.LONG:
+        stop_hit, target_hit = low <= position.stop_price, high >= position.target_price
+    else:
         stop_hit, target_hit = high >= position.stop_price, low <= position.target_price
     if stop_hit:
         return position.stop_price, "STOP_LOSS"
     if target_hit:
         return position.target_price, "TAKE_PROFIT"
     return None
+
+
+def _levels_hit(position: _Position, bar: MarketBar) -> tuple[Decimal, str] | None:
+    # Gap handling is checked before intrabar range; stop wins when both levels
+    # are touched within the same bar.
+    return _gap_hit(position, bar) or _intrabar_hit(position, bar)
 
 
 def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResult:
@@ -361,18 +373,16 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         closed_this_bar = False
 
         if position is not None:
-            hit = _levels_hit(position, bar)
+            # At the bar open, an adverse stop gap has priority. Otherwise an
+            # already-known opposite signal exits at that open before intrabar
+            # high/low information is consumed.
+            hit = _gap_hit(position, bar)
+            if hit is None and previous_signal is not None and previous_signal.direction not in (Direction.FLAT, position.direction):
+                hit = (_price(bar.open, "open"), "OPPOSITE_SIGNAL")
+            if hit is None:
+                hit = _intrabar_hit(position, bar)
             if hit is not None:
                 trade, pnl = _close_position(position, bar, hit[0], hit[1], index - position.entry_index + 1, spec)
-                trades.append(trade)
-                equity += pnl
-                position = None
-                closed_this_bar = True
-            elif previous_signal is not None and previous_signal.direction not in (Direction.FLAT, position.direction):
-                trade, pnl = _close_position(
-                    position, bar, _price(bar.open, "open"), "OPPOSITE_SIGNAL",
-                    index - position.entry_index + 1, spec,
-                )
                 trades.append(trade)
                 equity += pnl
                 position = None
@@ -481,6 +491,12 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         "equity_curve": "realized_equity_by_bar",
         "drawdown": "realized_equity_drawdown",
         "sizing_equity": "synthetic_initial_equity_plus_realized_pnl",
+        "initial_equity": _s(spec.initial_equity),
+        "risk_fraction": _s(spec.risk_spec.risk_fraction),
+        "value_per_point_lot": _s(spec.risk_spec.value_per_point_lot),
+        "lot_step": _s(spec.risk_spec.lot_step),
+        "min_lot": _s(spec.risk_spec.min_lot),
+        "max_lot": _s(spec.risk_spec.max_lot),
         "account_data": "not_accessed",
     }
     payload: dict[str, object] = {
