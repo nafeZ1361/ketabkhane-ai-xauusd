@@ -256,3 +256,14 @@ def test_sqlite_adapter_preserves_ingestion_order_and_rejects_reversed_rows():
     with pytest.raises(BacktestError, match="duplicate or reversed"):
         BacktestService(conn).run(make_spec())
     conn.close()
+
+def test_abbreviated_source_revision_is_rejected():
+    with pytest.raises(BacktestError, match="full 40- or 64-character"):
+        make_spec(source_revision="1e0c761")
+
+
+def test_boolean_ohlc_is_rejected_even_without_trade_execution_on_that_bar():
+    bars = make_bars()
+    bars[75] = replace(bars[75], open=True, high=True, low=True, close=True)
+    with pytest.raises(BacktestError, match="must be numeric OHLC"):
+        run_backtest(bars, make_spec())
