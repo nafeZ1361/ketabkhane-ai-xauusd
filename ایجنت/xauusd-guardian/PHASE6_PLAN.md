@@ -61,7 +61,7 @@ The following model narrows the pre-registered Phase 6 scope before implementati
 ### Costs and accounting
 - Each run explicitly supplies non-negative `spread_stress_points`, `slippage_points`, and `fee_per_lot_per_side`. No hidden cost assumptions.
 - The observed bar spread is used plus the configured stress increment. Entry/exit fills apply half-spread plus slippage adversely on each side; fees are charged per lot per side.
-- All accounting is performed with `Decimal`; convert existing float OHLC values only through `Decimal(str(value))`. Reject non-finite, non-positive or malformed numeric inputs.
+- All accounting is performed with `Decimal`; convert existing float OHLC values only through `Decimal(str(value))`. Reject non-finite, non-positive, boolean or malformed OHLC inputs on every bar, even when no trade references that bar. Require a full 40- or 64-character hexadecimal source commit identifier.
 - Equity changes only when a trade closes; the equity curve is realized-equity-by-bar. Drawdown is explicitly labeled realized-equity drawdown. Exposure is measured in held bars. Report gross PnL, spread/slippage cost, fees, net PnL, risk-at-entry and realized loss separately.
 - The report includes all assumptions, strategy/version, symbol/timeframe, as-of timestamp, source revision, exact input data digest, trade ledger, equity curve, metrics and a canonical SHA-256 report digest. No wall-clock timestamp or random seed is included in deterministic report content.
 
