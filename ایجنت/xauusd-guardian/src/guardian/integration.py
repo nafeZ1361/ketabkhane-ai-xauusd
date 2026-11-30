@@ -286,7 +286,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
                 return _blocked("HISTORICAL_BAR_CONTRACT_MISMATCH")
             if type(bar.time_utc) is not datetime or bar.time_utc.tzinfo is None or bar.time_utc.utcoffset() is None:
                 return _blocked("HISTORICAL_BAR_TIME_INVALID")
-            if bar.time_utc.astimezone(timezone.utc) + timedelta(minutes=5) > observed_utc:
+            if bar.time_utc.astimezone(timezone.utc) + timedelta(minutes=request.backtest_spec.timeframe.minutes) > observed_utc:
                 return _blocked("HISTORICAL_BAR_NOT_CLOSED")
         if type(request.monitoring_report) is not MonitoringReport:
             return _blocked("MONITORING_REPORT_INVALID")
