@@ -54,7 +54,7 @@ The following model narrows the pre-registered Phase 6 scope before implementati
 - At most one position may be open. No pyramiding and no same-bar reversal.
 - Position size is calculated from explicit synthetic initial equity/current realized simulation equity and the accepted `position_size` function. No broker or account equity is read.
 - Each run requires explicit positive `point_size`, `stop_points`, and `reward_multiple`; no implicit defaults.
-- Protective stop and take-profit levels are fixed from the entry fill. A gap through the stop fills at the bar open (adverse gap); an intrabar stop fills at the stop level. If stop and target are both touched in one bar, stop wins (conservative ordering).
+- Protective stop and take-profit levels are fixed from the entry fill. A gap through the stop fills at the bar open (adverse gap); an intrabar stop fills at the stop level. A gap through the target fills at the target level with no favorable gap improvement. If stop and target are both touched in one bar, stop wins (conservative ordering).
 - If neither protective level is hit, an opposite signal from the preceding closed bar exits at the current bar open. Any remaining open position is closed at the final available bar close with reason `END_OF_DATA`.
 - No signal may use bars later than its own timestamp. The strategy's existing look-ahead contract remains authoritative.
 
