@@ -684,3 +684,14 @@ The observed bar spread plus explicit stress is charged half on each side; slipp
 Input must be unique, strictly ordered, closed, valid and non-quarantined. Gaps, duplicates, invalid bars, forming bars, invalid costs/risk inputs or unsupported scope block the entire run. No silent sort, dedupe, interpolation, partial output, overwrite, broker/account access, MT5, order API, migration or new dependency is permitted.
 
 Full frozen details are in `PHASE6_PLAN.md` on `work/guardian-phase6-backtest-20261130`. These assumptions narrow the existing D-029 scope; they do not amend Phase 3/4 contracts or authorize any execution capability.
+
+
+## D-047 — Phase 6 preserve persisted bar order (2026-11-30)
+
+**Status: IMPLEMENTED / CI AND INDEPENDENT INSPECTION PENDING.**
+
+A source review found that the Phase 6 SQLite adapter used `ORDER BY time_utc`, which silently repaired reversed stored input before the domain validator could reject it. This contradicted D-046's explicit no-sort/fail-closed rule.
+
+The adapter now performs a table scan (`NOT INDEXED`) in persisted `rowid` order and passes that sequence unchanged to the domain engine. The engine's strict monotonic timestamp check therefore rejects reversed or duplicate input rather than normalizing it. A regression test inserts a reversed bar sequence into SQLite and requires the complete backtest to block.
+
+This is a narrow correction to input-order preservation; it does not change schema/migrations, strategy, risk, execution assumptions, or safety boundaries. The exact candidate must pass Phase 6 CI and an independent read-only Inspector review before acceptance. No PR merge, MT5, broker/account access, order activity, DEMO activation or LIVE path is authorized.
