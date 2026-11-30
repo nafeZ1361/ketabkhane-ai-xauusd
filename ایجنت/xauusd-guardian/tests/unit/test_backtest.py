@@ -102,6 +102,7 @@ def test_trade_costs_and_risk_sizing_are_explicit():
     assert Decimal(trade.lots) > 0
     assert Decimal(trade.risk_amount) == Decimal("100")
     assert Decimal(trade.spread_slippage_cost) > 0
+    assert Decimal(trade.realized_loss) >= 0
     assert "spread_stress_points" in result.assumptions
     assert result.assumptions["sizing_equity"] == "synthetic_initial_equity_plus_realized_pnl"
 
