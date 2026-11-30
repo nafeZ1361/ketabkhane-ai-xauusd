@@ -117,6 +117,7 @@ class TradeRecord:
     spread_slippage_cost: str
     fees: str
     net_pnl: str
+    realized_loss: str
     exit_reason: str
     exposure_bars: int
 
@@ -138,6 +139,7 @@ class TradeRecord:
             "spread_slippage_cost": self.spread_slippage_cost,
             "fees": self.fees,
             "net_pnl": self.net_pnl,
+            "realized_loss": self.realized_loss,
             "exit_reason": self.exit_reason,
             "exposure_bars": self.exposure_bars,
         }
@@ -279,6 +281,7 @@ def _close_position(
         spread_slippage_cost=_s(costs),
         fees=_s(fees),
         net_pnl=_s(net),
+        realized_loss=_s(max(ZERO, -net)),
         exit_reason=reason,
         exposure_bars=exposure_bars,
     )
@@ -479,6 +482,8 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         "return_fraction": _s(net_profit / spec.initial_equity),
         "gross_profit_after_costs": _s(gross_profit),
         "gross_loss_after_costs": _s(gross_loss),
+        "total_realized_loss": _s(gross_loss),
+        "max_trade_realized_loss": _s(max((Decimal(t.realized_loss) for t in trades), default=ZERO)),
         "profit_factor": profit_factor,
         "max_realized_drawdown_fraction": _s(max_drawdown),
         "exposure_bars": sum(trade.exposure_bars for trade in trades),
@@ -500,6 +505,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         "spread_and_slippage": "half_spread_plus_slippage_adverse_on_each_side",
         "stop_target_collision": "stop_first",
         "gap_stop_fill": "bar_open",
+        "gap_target_fill": "target_level_no_favorable_gap_improvement",
         "equity_curve": "realized_equity_by_bar",
         "drawdown": "realized_equity_drawdown",
         "sizing_equity": "synthetic_initial_equity_plus_realized_pnl",
