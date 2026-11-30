@@ -710,10 +710,23 @@ This hardening does not change strategy or execution assumptions. The exact fina
 
 ## D-049 — Phase 6 CI must test the source branch SHA (2026-11-30)
 
-**Status: IMPLEMENTED / EXACT-SHA CI PENDING.**
+**Status: IMPLEMENTED / EXACT-SHA CI PASS; INDEPENDENT INSPECTION PENDING.**
 
 Review of the Phase 6 Pull Request workflow showed that `github.sha` on a `pull_request` event identifies GitHub's synthetic merge commit, not the source branch commit. The prior PR run therefore verified the merged test tree, but did not satisfy the stricter requirement to test the exact candidate SHA.
 
 The workflow now checks out `github.event.pull_request.head.sha` for PR events and `github.sha` for push/manual events. Its verification step compares `git rev-parse HEAD` against that same expected source SHA and records it in the evidence artifact. The dedicated workflow must pass on the final candidate HEAD before Phase 6 can be accepted.
 
 This changes only verification provenance. It does not change application behavior. No merge or trading/broker capability is authorized.
+
+
+## D-050 — Phase 6 exact-source CI evidence (2026-11-30)
+
+**Status: CI PASS for candidate `54227f77eedfe8dd298c3a89f33813cefdefcd98`; independent inspection remains open.**
+
+- Dedicated Phase 6 PR run: [46482750887](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482750887) — SUCCESS. The log proves checkout ref and tested commit both equal the candidate source SHA.
+- Dedicated Phase 6 push run: [46482736397](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482736397) — SUCCESS; exact candidate SHA verified.
+- Evidence artifacts: PR run artifact `15407418550`, SHA-256 `578953a7f69f319c86a56a7de3af2d5a43de2a86e51f4c09884c44e518557fee`; push run artifact `15408896895`, SHA-256 `84c6b694b054cf553185d4668836259313d2380b8835853fd0011e2cd84b7f34`.
+- Both dedicated runs passed hash-locked dependency installation, focused Phase 6 tests, full Guardian suite, compileall, exact source revision verification and evidence upload. `pip check` reported no broken requirements.
+- General CI for the same SHA passed on Python 3.10 and 3.12: 120 tests each, 95.77% coverage, zero encoding/mojibake findings.
+- This is automated CI evidence only. It is not independent code-inspection acceptance. Phase 6 remains open until GuardianInspector issues PASS on the exact same SHA.
+- PR #19 remains Draft/open/unmerged. No Phase 7 entry or trading/broker capability is authorized.
