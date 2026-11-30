@@ -13,6 +13,7 @@ import pytest
 
 from guardian.application.backtest_service import BacktestService
 from guardian.contracts.market import MarketBar, Timeframe
+from guardian.contracts.signals import Direction, Signal
 from guardian.domain.backtest import (
     BacktestError,
     BacktestSpec,
@@ -267,3 +268,84 @@ def test_boolean_ohlc_is_rejected_even_without_trade_execution_on_that_bar():
     bars[75] = replace(bars[75], open=True, high=True, low=True, close=True)
     with pytest.raises(BacktestError, match="must be numeric OHLC"):
         run_backtest(bars, make_spec())
+
+
+
+def _forced_signal(bar: MarketBar, direction: Direction) -> Signal:
+    return Signal(
+        symbol=bar.symbol,
+        timeframe=bar.timeframe.value,
+        bar_time_utc=bar.time_utc,
+        direction=direction,
+        strength=Decimal("1"),
+        strategy_id="ema_cross_v1",
+        reason_code="TEST_FORCED",
+    )
+
+
+def test_same_bar_stop_target_collision_is_stop_first(monkeypatch):
+    bars = make_bars()
+    bars[60] = replace(
+        bars[60], open=4000.0, high=4010.0, low=3990.0, close=4000.0
+    )
+    signal = _forced_signal(bars[59], Direction.LONG)
+    monkeypatch.setattr(
+        "guardian.domain.backtest.ema_cross.evaluate",
+        lambda *_args, **_kwargs: [signal],
+    )
+
+    result = run_backtest(bars, make_spec())
+
+    assert result.trades
+    trade = result.trades[0]
+    assert trade.exit_reason == "STOP_LOSS"
+    assert trade.exit_mid_price == trade.stop_price
+
+
+def test_long_stop_gap_fills_at_adverse_bar_open(monkeypatch):
+    bars = make_bars()
+    bars[60] = replace(
+        bars[60], open=4000.0, high=4001.0, low=3999.0, close=4000.0
+    )
+    bars[61] = replace(
+        bars[61], open=3990.0, high=3991.0, low=3989.0, close=3990.0
+    )
+    signal = _forced_signal(bars[59], Direction.LONG)
+    monkeypatch.setattr(
+        "guardian.domain.backtest.ema_cross.evaluate",
+        lambda *_args, **_kwargs: [signal],
+    )
+
+    result = run_backtest(bars, make_spec())
+
+    assert result.trades
+    trade = result.trades[0]
+    assert trade.exit_reason == "STOP_GAP"
+    assert trade.exit_mid_price == "3990.0"
+    assert Decimal(trade.exit_mid_price) < Decimal(trade.stop_price)
+
+
+def test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar(monkeypatch):
+    bars = make_bars()
+    bars[60] = replace(
+        bars[60], open=4000.0, high=4001.0, low=3999.0, close=4000.0
+    )
+    bars[61] = replace(
+        bars[61], open=4001.0, high=4002.0, low=4000.0, close=4001.0
+    )
+    signals = [
+        _forced_signal(bars[59], Direction.LONG),
+        _forced_signal(bars[60], Direction.SHORT),
+    ]
+    monkeypatch.setattr(
+        "guardian.domain.backtest.ema_cross.evaluate",
+        lambda *_args, **_kwargs: signals,
+    )
+
+    result = run_backtest(bars, make_spec())
+
+    assert result.trades
+    trade = result.trades[0]
+    assert trade.exit_reason == "OPPOSITE_SIGNAL"
+    assert trade.exit_mid_price == "4001.0"
+    assert trade.exit_time_utc == bars[61].time_utc.isoformat().replace("+00:00", "Z")
