@@ -331,7 +331,6 @@ def main() -> int:
         report["verdict"] = "PASS" if all(checks) else "BLOCK"
         report["automation_execution_gate"] = "SEPARATE_HOSTED_RUNNER_READ_ONLY_TOKEN"
         report["independence_gate"] = "NOT_ESTABLISHED_IDENTITY_NOT_VERIFIED"
-        report["harness_script_sha256"] = sha256(Path(__file__).read_bytes())
         write_json(evidence / "report.json", report)
         evidence_index(evidence)
         return 0 if all(checks) else 1
