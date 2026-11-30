@@ -356,3 +356,12 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - Added regression tests for boolean OHLC and abbreviated revision rejection.
 - Exact candidate now includes D-047 and D-048. The previous CI runs do not cover this latest commit; wait for new exact-SHA Phase 6 CI and independent inspection. Phase 6 remains unaccepted.
 - PR #19 remains Draft/open/unmerged. No MT5, broker/account reads, orders, DEMO activation or LIVE path.
+
+
+## Phase 6 — exact source-SHA CI correction (2026-11-30; D-049)
+
+- Phase 6 PR CI previously checked out `github.sha`, which is the synthetic merge commit for `pull_request` events. This did not prove the exact candidate branch commit was tested.
+- Updated `.github/workflows/guardian-phase6-ci.yml`: PR events now checkout and verify `github.event.pull_request.head.sha`; push/manual events retain `github.sha`.
+- The earlier Phase 6 run on merge SHA is integration evidence only, not exact candidate-source evidence. A new successful run on the latest branch HEAD is mandatory.
+- A legacy `phase6_inspector.py` exists on an old tools branch, but its source anchors and expected tests do not match the current nested Guardian backtest implementation; it must not be used as an independent approval harness.
+- PR #19 remains Draft/open/unmerged. Independent review still pending. No MT5, broker/account access, order activity, DEMO activation or LIVE path.
