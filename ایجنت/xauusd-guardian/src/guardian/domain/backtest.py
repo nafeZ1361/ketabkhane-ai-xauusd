@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -336,6 +337,14 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
             raise BacktestError(f"forming bar at index {index} is forbidden")
         if check_bar(bar) is not None:
             raise BacktestError(f"invalid OHLC at index {index}: {check_bar(bar)}")
+        if type(bar.tick_volume) is not int or bar.tick_volume < 0:
+            raise BacktestError(f"invalid tick_volume at index {index}")
+        if isinstance(bar.real_volume, bool) or not isinstance(bar.real_volume, (int, float)):
+            raise BacktestError(f"invalid real_volume at index {index}")
+        if not math.isfinite(float(bar.real_volume)) or bar.real_volume < 0:
+            raise BacktestError(f"invalid real_volume at index {index}")
+        if type(bar.schema_version) is not int or bar.schema_version < 1:
+            raise BacktestError(f"invalid schema_version at index {index}")
         _spread_points(bar, spec.spread_stress_points)
 
     last_close = series[-1].time_utc + timedelta(minutes=spec.timeframe.minutes)
