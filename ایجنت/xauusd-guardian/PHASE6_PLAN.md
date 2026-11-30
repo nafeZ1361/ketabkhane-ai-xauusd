@@ -66,7 +66,7 @@ The following model narrows the pre-registered Phase 6 scope before implementati
 - The report includes all assumptions, strategy/version, symbol/timeframe, as-of timestamp, source revision, exact input data digest, trade ledger, equity curve, metrics and a canonical SHA-256 report digest. No wall-clock timestamp or random seed is included in deterministic report content.
 
 ### Failure behavior
-- Any invalid input, duplicate/reversed bar, forming bar, non-OK quality result, quarantined source row, invalid risk input, invalid cost, unsupported strategy/timeframe, or arithmetic failure blocks the complete run. No partial report is published.
+- Quarantined feed-run rows are excluded by the read-only data adapter. If that exclusion leaves no usable bars or creates missing expected session bars, the complete run blocks. Any invalid input, duplicate/reversed bar, forming bar, non-OK quality result, invalid risk input, invalid cost, unsupported strategy/timeframe, or arithmetic failure also blocks the complete run. No partial report is published.
 - The CLI must create output and SHA-256 sidecars without overwriting existing files.
 - No new dependency, database migration, MT5 access, account access or order API is permitted.
 
