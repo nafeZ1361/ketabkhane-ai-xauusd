@@ -109,6 +109,8 @@ class TradeRecord:
     entry_fill_price: str
     exit_mid_price: str
     exit_fill_price: str
+    stop_price: str
+    target_price: str
     lots: str
     risk_amount: str
     gross_pnl: str
@@ -128,6 +130,8 @@ class TradeRecord:
             "entry_fill_price": self.entry_fill_price,
             "exit_mid_price": self.exit_mid_price,
             "exit_fill_price": self.exit_fill_price,
+            "stop_price": self.stop_price,
+            "target_price": self.target_price,
             "lots": self.lots,
             "risk_amount": self.risk_amount,
             "gross_pnl": self.gross_pnl,
@@ -267,6 +271,8 @@ def _close_position(
         entry_fill_price=_s(position.entry_fill),
         exit_mid_price=_s(exit_mid),
         exit_fill_price=_s(exit_fill),
+        stop_price=_s(position.stop_price),
+        target_price=_s(position.target_price),
         lots=_s(position.lots),
         risk_amount=_s(position.risk_amount),
         gross_pnl=_s(gross),
@@ -480,6 +486,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
     }
     assumptions = {
         "strategy_id": spec.strategy_id,
+        "strategy_version": ema_cross.SPEC.version,
         "execution": "signal_on_bar_close_entry_next_available_bar_open",
         "max_open_positions": "1",
         "same_bar_reversal": "false",
