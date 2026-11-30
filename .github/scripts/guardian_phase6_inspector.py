@@ -169,17 +169,32 @@ def mutation_probe(
             cwd=mutant_project, log_path=log_path,
         )
         summary = junit_summary(xml_path) if xml_path.exists() else {}
+        assertion_failure = False
+        if xml_path.exists():
+            root = ET.parse(xml_path).getroot()
+            cases = root.findall(".//testcase")
+            failures = [node for case in cases for node in case.findall("failure")]
+            errors = [node for case in cases for node in case.findall("error")]
+            if len(cases) == 1 and len(failures) == 1 and not errors:
+                failure_text = failures[0].attrib.get("message", "") + "".join(failures[0].itertext())
+                expected_test = mutation["test"].split("::")[-1]
+                assertion_failure = (
+                    expected_test in cases[0].attrib.get("name", "")
+                    and "AssertionError" in failure_text
+                )
         killed = (
             code != 0
             and summary.get("tests") == 1
             and summary.get("failures") == 1
             and summary.get("errors") == 0
+            and assertion_failure
         )
         return {
             "id": mutation["id"],
             "test": mutation["test"],
             "exit_code": code,
             "killed_by_single_test": killed,
+            "failure_is_expected_assertion": assertion_failure,
             **summary,
             "log": log_path.name,
             "junit": xml_path.name,
@@ -288,8 +303,8 @@ def main() -> int:
             before == after,
             clean_before,
             clean_after,
-            focused.get("exit_code") == 0 and focused.get("failures") == 0 and focused.get("errors") == 0,
-            full.get("exit_code") == 0 and full.get("failures") == 0 and full.get("errors") == 0,
+            focused.get("exit_code") == 0 and focused.get("tests") == 21 and focused.get("failures") == 0 and focused.get("errors") == 0,
+            full.get("exit_code") == 0 and full.get("tests") == 570 and full.get("failures") == 0 and full.get("errors") == 0,
             compile_exit == 0,
             len(mutations) == 3 and all(item["killed_by_single_test"] for item in mutations),
         ]
