@@ -669,3 +669,64 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Evidence artifact: `15318457893`; ZIP SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
 - F8 closes the Phase 5 verification gates only. No merge, DEMO activation, MT5 order submission, account financial reads, credentials, or LIVE capability is authorized.
 - PR #14 remains Draft/open/unmerged; PR #13 remains Draft/open/unmerged; PR #12, PR #11 and PR #8 remain unchanged.
+
+
+## D-046 — Phase 6 deterministic backtest execution model (2026-11-30)
+
+**Status: PRE-REGISTERED / FROZEN BEFORE IMPLEMENTATION.** Phase 5 acceptance is confirmed under D-045 at 100/100; Phase 6 implementation is authorized under the existing D-029 condition.
+
+The first release is restricted to the accepted `ema_cross_v1` strategy on M5 closed bars. Signals are actionable only at their source-bar close; entries occur at the next available bar open. One position maximum, no pyramiding or same-bar reversal. Each run must explicitly supply synthetic initial equity, a Phase-4 `RiskSpec`, point size, stop distance, reward multiple, spread stress, slippage and per-side fee.
+
+Protective stops and targets are evaluated against subsequent OHLC bars. Adverse stop gaps fill at the bar open; target gaps fill at the target level without favorable gap improvement; if both stop and target are touched in one bar, stop takes precedence. Otherwise, an opposite signal from the preceding closed bar exits at the current open before intrabar prices are consumed. Any remaining position is closed at the last available close with `END_OF_DATA`.
+
+The observed bar spread plus explicit stress is charged half on each side; slippage is adverse on each side; fees are charged per lot per side. Decimal arithmetic is mandatory. The equity curve is realized-equity-by-bar and drawdown is labeled realized-equity drawdown. No random seed or wall-clock timestamp is included in deterministic report content.
+
+Input must be unique, strictly ordered, closed, valid and non-quarantined. Gaps, duplicates, invalid bars, forming bars, invalid costs/risk inputs or unsupported scope block the entire run. No silent sort, dedupe, interpolation, partial output, overwrite, broker/account access, MT5, order API, migration or new dependency is permitted.
+
+Full frozen details are in `PHASE6_PLAN.md` on `work/guardian-phase6-backtest-20261130`. These assumptions narrow the existing D-029 scope; they do not amend Phase 3/4 contracts or authorize any execution capability.
+
+
+## D-047 — Phase 6 preserve persisted bar order (2026-11-30)
+
+**Status: IMPLEMENTED / CI AND INDEPENDENT INSPECTION PENDING.**
+
+A source review found that the Phase 6 SQLite adapter used `ORDER BY time_utc`, which silently repaired reversed stored input before the domain validator could reject it. This contradicted D-046's explicit no-sort/fail-closed rule.
+
+The adapter now performs a table scan (`NOT INDEXED`) in persisted `rowid` order and passes that sequence unchanged to the domain engine. The engine's strict monotonic timestamp check therefore rejects reversed or duplicate input rather than normalizing it. A regression test inserts a reversed bar sequence into SQLite and requires the complete backtest to block.
+
+This is a narrow correction to input-order preservation; it does not change schema/migrations, strategy, risk, execution assumptions, or safety boundaries. The exact candidate must pass Phase 6 CI and an independent read-only Inspector review before acceptance. No PR merge, MT5, broker/account access, order activity, DEMO activation or LIVE path is authorized.
+
+
+## D-048 — Phase 6 strict numeric and source provenance validation (2026-11-30)
+
+**Status: IMPLEMENTED / CI AND INDEPENDENT INSPECTION PENDING.**
+
+Further review found two input-contract gaps: Python booleans could pass the existing OHLC finite-number check because `bool` subclasses `int`, and abbreviated hexadecimal strings were accepted as source revisions despite the CLI contract requiring a full commit SHA.
+
+The engine now validates every OHLC field through its strict numeric converter before strategy evaluation, including bars that do not later produce a trade. Source revisions must be full 40- or 64-character hexadecimal commit identifiers. Regression tests cover both cases.
+
+This hardening does not change strategy or execution assumptions. The exact final candidate must pass all CI and independent Inspector requirements. Phase 6 remains unaccepted; no PR merge or trading/broker capability is authorized.
+
+
+## D-049 — Phase 6 CI must test the source branch SHA (2026-11-30)
+
+**Status: IMPLEMENTED / EXACT-SHA CI PASS; INDEPENDENT INSPECTION PENDING.**
+
+Review of the Phase 6 Pull Request workflow showed that `github.sha` on a `pull_request` event identifies GitHub's synthetic merge commit, not the source branch commit. The prior PR run therefore verified the merged test tree, but did not satisfy the stricter requirement to test the exact candidate SHA.
+
+The workflow now checks out `github.event.pull_request.head.sha` for PR events and `github.sha` for push/manual events. Its verification step compares `git rev-parse HEAD` against that same expected source SHA and records it in the evidence artifact. The dedicated workflow must pass on the final candidate HEAD before Phase 6 can be accepted.
+
+This changes only verification provenance. It does not change application behavior. No merge or trading/broker capability is authorized.
+
+
+## D-050 — Phase 6 exact-source CI evidence (2026-11-30)
+
+**Status: CI PASS for candidate `54227f77eedfe8dd298c3a89f33813cefdefcd98`; independent inspection remains open.**
+
+- Dedicated Phase 6 PR run: [46482750887](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482750887) — SUCCESS. The log proves checkout ref and tested commit both equal the candidate source SHA.
+- Dedicated Phase 6 push run: [46482736397](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482736397) — SUCCESS; exact candidate SHA verified.
+- Evidence artifacts: PR run artifact `15407418550`, SHA-256 `578953a7f69f319c86a56a7de3af2d5a43de2a86e51f4c09884c44e518557fee`; push run artifact `15408896895`, SHA-256 `84c6b694b054cf553185d4668836259313d2380b8835853fd0011e2cd84b7f34`.
+- Both dedicated runs passed hash-locked dependency installation, focused Phase 6 tests, full Guardian suite, compileall, exact source revision verification and evidence upload. `pip check` reported no broken requirements.
+- General CI for the same SHA passed on Python 3.10 and 3.12: 120 tests each, 95.77% coverage, zero encoding/mojibake findings.
+- This is automated CI evidence only. It is not independent code-inspection acceptance. Phase 6 remains open until GuardianInspector issues PASS on the exact same SHA.
+- PR #19 remains Draft/open/unmerged. No Phase 7 entry or trading/broker capability is authorized.

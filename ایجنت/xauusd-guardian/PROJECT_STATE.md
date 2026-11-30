@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-11-29 (F8 independently accepted; Phase 5 progress 100/100)
+Last updated: 2026-11-30 (Phase 5 accepted 100/100; Phase 6 implementation in progress)
 
 ## Phase status
 
@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (F8 independently accepted; Phase 5 progress 100/100)
 | 4 Risk | **ACCEPTED (2026-11-21, D-024)** | `PHASE4_PLAN.md`; `guardian/domain/risk/sizing.py` + 29 tests. S7 closed by an inspector run under the `GuardianInspector` token (write-denied snapshot; six/six probes DENIED; ACL check 247 objects / 0 problems) on commit `15a210a` (snapshot manifest `e939719f…56ca1`, 124 files; worktree == commit): junit **331 / 0 / 0** (46 migration + 2 pragma + 29 risk cases), `wal`+`synchronous=2`, storage probes green, independent black-box contract probe 31/31 (S1–S5 + cap), syntax gate green. Verdict `PASS` with disclosed residuals (R1/R2 in D-024). See `artifacts/phase4-inspection-20261121T1720Z.md` and `artifacts/inspector-run-20261121T164943/` |
 | 4b Monte Carlo | **ACCEPTED (2026-11-21, D-027; D-026 S11 PASS)** | `MONTE_CARLO.md`; `domain/risk/montecarlo.py` + `scripts/montecarlo.py` + 30 tests; suite **361/0/0**; independent S11 PASS on commit `701a4dd`; snapshot SHA-256 `0eadf45e…`; Inspector evidence SHA-256 `7735b6a5…`; registration: `DECISIONS_LOG.md` D-027. |
 | 5 Firewall | **F1 ACCEPTED — 10/10; F2 ACCEPTED — 12/12; F3 ACCEPTED — 12/12; F4 ACCEPTED — 15/15; F5 ACCEPTED — 15/15; F6 ACCEPTED — 15/15; F7 ACCEPTED — 13/13; F8 ACCEPTED — 8/8; Phase 5: 100/100** | D-034 / D-035 / D-036 / D-037 / D-039 / D-041 / D-042 / D-043 / D-044 / D-045. F5 exact target `de122c6da462b8b92cc29b768d8d99a297ac188d`; independent workflow `46278025391`, focused 13, full 527, compileall 0, static 0, mutation detected, harness `e5c9f39ddf3fd5b3dc736c997987bbd0c79f3033`, artifact `15316978067`. F6 exact target `7d90cfdf31e15677d922918a2c5d3a34b2af945f`; workflow `46279035100`, focused 9, full 544, compileall 0, static 0, mutation detected, harness `83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8`, artifact `15317119070`. F7 exact target `8288e95813d4812907f630df3e813de39901745b`; workflow `46280017465`, focused redaction 11 + audit 9, full 549, compileall 0, static 0, both mutations detected, harness `c0a2a6ca71fa7e9463ced183e44443e31bf36c1e`, artifact `15317543341`. F8 exact target `f098952ed0de97127d2ab7d502599049033f03ae`; workflow `46282000073` SUCCESS (Freeze `141406094904`, Inspector `141406183161`), focused 183, full 549, compileall 0, adversarial 0, static 0, policy and audit mutants detected, harness `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`, evidence artifact `15318457893` SHA-256 `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`. Phase 5 complete. PR #14 and PR #13 remain Draft/open/unmerged; PR #12, PR #11 and PR #8 unchanged. No DEMO execution, MT5 order, account financial reads, or LIVE action. |
-| 6 Backtest | NOT STARTED | |
+| 6 Backtest | IN PROGRESS — implementation / verification pending | Draft PR #19 on `work/guardian-phase6-backtest-20261130`; D-046 freezes the M5 `ema_cross_v1` simulation model. Engine, read-only SQLite service, CLI and focused tests added. CI and independent Inspector acceptance not yet verified. |
 | 7 Monitoring | NOT STARTED | |
 | 8 Integration | NOT STARTED | |
 | 9 Independent audit | NOT STARTED | |
@@ -337,3 +337,43 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - DEMO-only boundary intact: no order construction/submission, no MT5 connection, no account financial reads, no LIVE mode, no credentials.
 - No merge: PR #10 remains Draft/open/unmerged; PR #8 unchanged.
 - F5–F8 remain NOT STARTED.
+
+
+## Phase 6 — SQLite input-order remediation (2026-11-30; D-047)
+
+- Candidate branch: `work/guardian-phase6-backtest-20261130`; PR #19 remains Draft/open/unmerged.
+- Review found that the SQLite adapter's `ORDER BY time_utc` silently sorted reversed stored rows, violating D-046's fail-closed/no-sort requirement.
+- Corrected the adapter to scan the table without an index and preserve persisted `rowid` order; added a regression test that inserts reversed bars and requires `BacktestError`.
+- D-047 records the narrow change. CI must now rerun against the new exact HEAD, followed by an independent Inspector review. Phase 6 is **not accepted** until both pass.
+- Existing Phase 6 CI evidence for the prior commit `561a55d0d4d776c4f5d87b29696c5987cfc1aed0` remains valid only for that prior snapshot; it does not cover this remediation.
+- No migrations, dependencies, MT5/broker/account access, order APIs, DEMO activation or LIVE capability were added. PR #19 has not been merged.
+
+
+## Phase 6 — strict input validation remediation (2026-11-30; D-048)
+
+- Additional review found that bool OHLC values could pass Python's numeric finite check, and abbreviated source revision strings were accepted.
+- Engine now validates all four OHLC fields on every bar using the strict numeric converter and accepts only full 40- or 64-character hexadecimal source identifiers.
+- Added regression tests for boolean OHLC and abbreviated revision rejection.
+- Exact candidate now includes D-047 and D-048. The previous CI runs do not cover this latest commit; wait for new exact-SHA Phase 6 CI and independent inspection. Phase 6 remains unaccepted.
+- PR #19 remains Draft/open/unmerged. No MT5, broker/account reads, orders, DEMO activation or LIVE path.
+
+
+## Phase 6 — exact source-SHA CI correction (2026-11-30; D-049)
+
+- Phase 6 PR CI previously checked out `github.sha`, which is the synthetic merge commit for `pull_request` events. This did not prove the exact candidate branch commit was tested.
+- Updated `.github/workflows/guardian-phase6-ci.yml`: PR events now checkout and verify `github.event.pull_request.head.sha`; push/manual events retain `github.sha`.
+- The earlier Phase 6 run on merge SHA is integration evidence only, not exact candidate-source evidence. A new successful run on the latest branch HEAD is mandatory.
+- A legacy `phase6_inspector.py` exists on an old tools branch, but its source anchors and expected tests do not match the current nested Guardian backtest implementation; it must not be used as an independent approval harness.
+- PR #19 remains Draft/open/unmerged. Independent review still pending. No MT5, broker/account access, order activity, DEMO activation or LIVE path.
+
+
+## Phase 6 — exact-source CI PASS (2026-11-30; D-050)
+
+- Candidate HEAD: `54227f77eedfe8dd298c3a89f33813cefdefcd98`.
+- Dedicated Phase 6 PR run [46482750887](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482750887): SUCCESS; log confirms exact source SHA checkout and verification.
+- Dedicated Phase 6 push run [46482736397](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482736397): SUCCESS; same exact SHA.
+- Both passed hash-locked environment, focused Phase 6 tests, full Guardian tests, compileall, exact-SHA check and artifact upload. No broken requirements.
+- General CI: Python 3.10 and 3.12 each passed 120 tests; coverage 95.77%; encoding guard reported zero mojibake.
+- Evidence artifacts: `15407418550` (PR run) and `15408896895` (push run), SHA-256 values recorded in D-050.
+- **Phase 6 is still not accepted**: independent GuardianInspector review of the final candidate is outstanding. Do not start Phase 7.
+- PR #19 remains Draft/open/unmerged. No MT5, broker/account reads, order activity, DEMO activation or LIVE path.
