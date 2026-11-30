@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-11-29 (F8 independently accepted; Phase 5 progress 100/100)
+Last updated: 2026-11-30 (Phase 5 accepted 100/100; Phase 6 implementation in progress)
 
 ## Phase status
 
@@ -14,7 +14,7 @@ Last updated: 2026-11-29 (F8 independently accepted; Phase 5 progress 100/100)
 | 4 Risk | **ACCEPTED (2026-11-21, D-024)** | `PHASE4_PLAN.md`; `guardian/domain/risk/sizing.py` + 29 tests. S7 closed by an inspector run under the `GuardianInspector` token (write-denied snapshot; six/six probes DENIED; ACL check 247 objects / 0 problems) on commit `15a210a` (snapshot manifest `e939719f…56ca1`, 124 files; worktree == commit): junit **331 / 0 / 0** (46 migration + 2 pragma + 29 risk cases), `wal`+`synchronous=2`, storage probes green, independent black-box contract probe 31/31 (S1–S5 + cap), syntax gate green. Verdict `PASS` with disclosed residuals (R1/R2 in D-024). See `artifacts/phase4-inspection-20261121T1720Z.md` and `artifacts/inspector-run-20261121T164943/` |
 | 4b Monte Carlo | **ACCEPTED (2026-11-21, D-027; D-026 S11 PASS)** | `MONTE_CARLO.md`; `domain/risk/montecarlo.py` + `scripts/montecarlo.py` + 30 tests; suite **361/0/0**; independent S11 PASS on commit `701a4dd`; snapshot SHA-256 `0eadf45e…`; Inspector evidence SHA-256 `7735b6a5…`; registration: `DECISIONS_LOG.md` D-027. |
 | 5 Firewall | **F1 ACCEPTED — 10/10; F2 ACCEPTED — 12/12; F3 ACCEPTED — 12/12; F4 ACCEPTED — 15/15; F5 ACCEPTED — 15/15; F6 ACCEPTED — 15/15; F7 ACCEPTED — 13/13; F8 ACCEPTED — 8/8; Phase 5: 100/100** | D-034 / D-035 / D-036 / D-037 / D-039 / D-041 / D-042 / D-043 / D-044 / D-045. F5 exact target `de122c6da462b8b92cc29b768d8d99a297ac188d`; independent workflow `46278025391`, focused 13, full 527, compileall 0, static 0, mutation detected, harness `e5c9f39ddf3fd5b3dc736c997987bbd0c79f3033`, artifact `15316978067`. F6 exact target `7d90cfdf31e15677d922918a2c5d3a34b2af945f`; workflow `46279035100`, focused 9, full 544, compileall 0, static 0, mutation detected, harness `83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8`, artifact `15317119070`. F7 exact target `8288e95813d4812907f630df3e813de39901745b`; workflow `46280017465`, focused redaction 11 + audit 9, full 549, compileall 0, static 0, both mutations detected, harness `c0a2a6ca71fa7e9463ced183e44443e31bf36c1e`, artifact `15317543341`. F8 exact target `f098952ed0de97127d2ab7d502599049033f03ae`; workflow `46282000073` SUCCESS (Freeze `141406094904`, Inspector `141406183161`), focused 183, full 549, compileall 0, adversarial 0, static 0, policy and audit mutants detected, harness `b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01`, evidence artifact `15318457893` SHA-256 `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`. Phase 5 complete. PR #14 and PR #13 remain Draft/open/unmerged; PR #12, PR #11 and PR #8 unchanged. No DEMO execution, MT5 order, account financial reads, or LIVE action. |
-| 6 Backtest | NOT STARTED | |
+| 6 Backtest | IN PROGRESS — implementation / verification pending | Draft PR #19 on `work/guardian-phase6-backtest-20261130`; D-046 freezes the M5 `ema_cross_v1` simulation model. Engine, read-only SQLite service, CLI and focused tests added. CI and independent Inspector acceptance not yet verified. |
 | 7 Monitoring | NOT STARTED | |
 | 8 Integration | NOT STARTED | |
 | 9 Independent audit | NOT STARTED | |
