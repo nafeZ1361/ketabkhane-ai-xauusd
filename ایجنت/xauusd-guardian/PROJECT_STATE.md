@@ -365,3 +365,15 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - The earlier Phase 6 run on merge SHA is integration evidence only, not exact candidate-source evidence. A new successful run on the latest branch HEAD is mandatory.
 - A legacy `phase6_inspector.py` exists on an old tools branch, but its source anchors and expected tests do not match the current nested Guardian backtest implementation; it must not be used as an independent approval harness.
 - PR #19 remains Draft/open/unmerged. Independent review still pending. No MT5, broker/account access, order activity, DEMO activation or LIVE path.
+
+
+## Phase 6 — exact-source CI PASS (2026-11-30; D-050)
+
+- Candidate HEAD: `54227f77eedfe8dd298c3a89f33813cefdefcd98`.
+- Dedicated Phase 6 PR run [46482750887](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482750887): SUCCESS; log confirms exact source SHA checkout and verification.
+- Dedicated Phase 6 push run [46482736397](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46482736397): SUCCESS; same exact SHA.
+- Both passed hash-locked environment, focused Phase 6 tests, full Guardian tests, compileall, exact-SHA check and artifact upload. No broken requirements.
+- General CI: Python 3.10 and 3.12 each passed 120 tests; coverage 95.77%; encoding guard reported zero mojibake.
+- Evidence artifacts: `15407418550` (PR run) and `15408896895` (push run), SHA-256 values recorded in D-050.
+- **Phase 6 is still not accepted**: independent GuardianInspector review of the final candidate is outstanding. Do not start Phase 7.
+- PR #19 remains Draft/open/unmerged. No MT5, broker/account reads, order activity, DEMO activation or LIVE path.
