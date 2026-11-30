@@ -88,8 +88,8 @@ class BacktestSpec:
         if not isinstance(self.risk_spec, RiskSpec):
             raise BacktestError("risk_spec must be the accepted RiskSpec contract")
         _aware_utc("as_of_utc", self.as_of_utc)
-        if not isinstance(self.source_revision, str) or not re.fullmatch(r"[0-9a-f]{7,64}", self.source_revision):
-            raise BacktestError("source_revision must be a hexadecimal Git revision")
+        if not isinstance(self.source_revision, str) or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", self.source_revision):
+            raise BacktestError("source_revision must be a full 40- or 64-character hexadecimal Git commit SHA")
         _decimal("initial_equity", self.initial_equity, positive=True)
         _decimal("point_size", self.point_size, positive=True)
         _decimal("stop_points", self.stop_points, positive=True)
@@ -345,6 +345,8 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         previous = stamp
         if stamp + timedelta(minutes=bar.timeframe.minutes) > _aware_utc("as_of_utc", spec.as_of_utc):
             raise BacktestError(f"forming bar at index {index} is forbidden")
+        for field_name in ("open", "high", "low", "close"):
+            _price(getattr(bar, field_name), field_name)
         if check_bar(bar) is not None:
             raise BacktestError(f"invalid OHLC at index {index}: {check_bar(bar)}")
         if type(bar.tick_volume) is not int or bar.tick_volume < 0:
