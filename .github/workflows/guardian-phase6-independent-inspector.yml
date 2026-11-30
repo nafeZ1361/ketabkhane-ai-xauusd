@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - work/guardian-phase6-inspector-20261130
+      - work/guardian-phase6-backtest-20261130
+    paths:
+      - .github/scripts/guardian_phase6_inspector.py
+      - .github/workflows/guardian-phase6-independent-inspector.yml
   workflow_dispatch:
     inputs:
       target_sha:
