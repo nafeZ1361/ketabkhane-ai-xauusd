@@ -677,7 +677,7 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 
 The first release is restricted to the accepted `ema_cross_v1` strategy on M5 closed bars. Signals are actionable only at their source-bar close; entries occur at the next available bar open. One position maximum, no pyramiding or same-bar reversal. Each run must explicitly supply synthetic initial equity, a Phase-4 `RiskSpec`, point size, stop distance, reward multiple, spread stress, slippage and per-side fee.
 
-Protective stops and targets are evaluated against subsequent OHLC bars. Adverse stop gaps fill at the bar open; if both stop and target are touched in one bar, stop takes precedence. Otherwise, an opposite signal from the preceding closed bar exits at the current open. Any remaining position is closed at the last available close with `END_OF_DATA`.
+Protective stops and targets are evaluated against subsequent OHLC bars. Adverse stop gaps fill at the bar open; target gaps fill at the target level without favorable gap improvement; if both stop and target are touched in one bar, stop takes precedence. Otherwise, an opposite signal from the preceding closed bar exits at the current open before intrabar prices are consumed. Any remaining position is closed at the last available close with `END_OF_DATA`.
 
 The observed bar spread plus explicit stress is charged half on each side; slippage is adverse on each side; fees are charged per lot per side. Decimal arithmetic is mandatory. The equity curve is realized-equity-by-bar and drawdown is labeled realized-equity drawdown. No random seed or wall-clock timestamp is included in deterministic report content.
 
