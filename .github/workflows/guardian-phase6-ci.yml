@@ -35,7 +35,7 @@ jobs:
       - name: Checkout exact revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -85,7 +85,8 @@ jobs:
         shell: pwsh
         run: |
           $head = (git rev-parse HEAD).Trim()
-          if ($head -ne "$env:GITHUB_SHA") { throw "tested revision mismatch" }
+          $expected = "${{ github.event.pull_request.head.sha || github.sha }}"
+          if ($head -ne $expected) { throw "tested source revision mismatch: expected=$expected actual=$head" }
           "tested_commit=$head" | Out-File "$env:RUNNER_TEMP\phase6-exits.txt" -Append
           Write-Host "Phase 6 CI tested exact commit $head"
 
