@@ -669,3 +669,18 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Evidence artifact: `15318457893`; ZIP SHA-256: `43d75990b17d17b9933d9f112a3f2f3d56ad7c302ad1791295a9db86116f878c`.
 - F8 closes the Phase 5 verification gates only. No merge, DEMO activation, MT5 order submission, account financial reads, credentials, or LIVE capability is authorized.
 - PR #14 remains Draft/open/unmerged; PR #13 remains Draft/open/unmerged; PR #12, PR #11 and PR #8 remain unchanged.
+
+
+## D-046 — Phase 6 deterministic backtest execution model (2026-11-30)
+
+**Status: PRE-REGISTERED / FROZEN BEFORE IMPLEMENTATION.** Phase 5 acceptance is confirmed under D-045 at 100/100; Phase 6 implementation is authorized under the existing D-029 condition.
+
+The first release is restricted to the accepted `ema_cross_v1` strategy on M5 closed bars. Signals are actionable only at their source-bar close; entries occur at the next available bar open. One position maximum, no pyramiding or same-bar reversal. Each run must explicitly supply synthetic initial equity, a Phase-4 `RiskSpec`, point size, stop distance, reward multiple, spread stress, slippage and per-side fee.
+
+Protective stops and targets are evaluated against subsequent OHLC bars. Adverse stop gaps fill at the bar open; if both stop and target are touched in one bar, stop takes precedence. Otherwise, an opposite signal from the preceding closed bar exits at the current open. Any remaining position is closed at the last available close with `END_OF_DATA`.
+
+The observed bar spread plus explicit stress is charged half on each side; slippage is adverse on each side; fees are charged per lot per side. Decimal arithmetic is mandatory. The equity curve is realized-equity-by-bar and drawdown is labeled realized-equity drawdown. No random seed or wall-clock timestamp is included in deterministic report content.
+
+Input must be unique, strictly ordered, closed, valid and non-quarantined. Gaps, duplicates, invalid bars, forming bars, invalid costs/risk inputs or unsupported scope block the entire run. No silent sort, dedupe, interpolation, partial output, overwrite, broker/account access, MT5, order API, migration or new dependency is permitted.
+
+Full frozen details are in `PHASE6_PLAN.md` on `work/guardian-phase6-backtest-20261130`. These assumptions narrow the existing D-029 scope; they do not amend Phase 3/4 contracts or authorize any execution capability.
