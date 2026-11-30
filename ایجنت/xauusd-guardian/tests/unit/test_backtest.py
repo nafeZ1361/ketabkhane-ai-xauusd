@@ -233,3 +233,26 @@ def test_backtest_production_sources_have_no_broker_or_order_surface():
             if isinstance(node, ast.ImportFrom):
                 assert (node.module or "").split(".")[0] != "MetaTrader5"
         assert "guardian.adapters" not in text
+
+def test_sqlite_adapter_preserves_ingestion_order_and_rejects_reversed_rows():
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("CREATE TABLE feed_runs (run_id TEXT PRIMARY KEY, status TEXT NOT NULL)")
+    conn.execute(
+        "CREATE TABLE bars (symbol TEXT, timeframe TEXT, time_utc TEXT, open REAL, high REAL, "
+        "low REAL, close REAL, tick_volume INTEGER, spread_points INTEGER, real_volume REAL, run_id TEXT)"
+    )
+    conn.executemany(
+        "INSERT INTO bars VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        [
+            (
+                bar.symbol, bar.timeframe.value, bar.time_utc.isoformat(), bar.open, bar.high,
+                bar.low, bar.close, bar.tick_volume, bar.spread_points, bar.real_volume, "clean-run",
+            )
+            for bar in reversed(make_bars())
+        ],
+    )
+    conn.commit()
+    with pytest.raises(BacktestError, match="duplicate or reversed"):
+        BacktestService(conn).run(make_spec())
+    conn.close()
