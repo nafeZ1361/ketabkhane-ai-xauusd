@@ -44,7 +44,7 @@ The following model narrows the pre-registered Phase 6 scope before implementati
 
 ### Strategy and input
 - First release evaluates only the accepted `ema_cross_v1` strategy on M5 bars. No optimization or parameter search.
-- The input is one symbol/timeframe series of `MarketBar` values in UTC, strictly increasing and unique. Do not sort, deduplicate, interpolate, forward-fill or repair data.
+- The input is one symbol/timeframe series of `MarketBar` values in UTC, strictly increasing and unique. Do not sort, deduplicate, interpolate, forward-fill or repair data. The SQLite adapter must preserve persisted row order (table scan in `rowid` order) rather than sorting by timestamp; the domain validator rejects reversed/duplicate timestamps.
 - Every bar must be closed at the explicit `as_of_utc`; a forming bar blocks the entire run.
 - Exclude any row whose `run_id` belongs to a `QUARANTINED` feed run. Do not hide duplicate timestamps, invalid OHLC, missing expected session bars or reversed data.
 - Reuse the accepted `MarketBar`, `SessionCalendar`, `ema_cross.evaluate`, `RiskSpec` and `position_size` contracts. Do not copy their calculations.
