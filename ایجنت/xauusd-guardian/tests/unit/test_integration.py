@@ -366,6 +366,11 @@ def test_component_crash_produces_one_blocked_envelope(integration_request, monk
 
 
 
+def test_historical_bar_closure_uses_declared_timeframe():
+    source = inspect.getsource(run_integration)
+    assert "request.backtest_spec.timeframe.minutes" in source
+
+
 def test_integration_module_has_no_broker_network_or_order_surface():
     import guardian.integration as integration
 
