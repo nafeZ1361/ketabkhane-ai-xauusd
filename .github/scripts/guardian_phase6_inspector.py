@@ -303,7 +303,7 @@ def main() -> int:
         report["manifest_unchanged"] = before == after
         report["target_worktree_unchanged"] = clean_before and clean_after
 
-        harness_script_sha256 = sha256(Path(__file__).read_bytes())
+        harness_script_sha256 = sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
         expected_harness_script_sha256 = os.environ.get("GUARDIAN_INSPECTOR_EXPECTED_SHA256", "").lower()
         harness_script_sha256_matches_expected = (
             len(expected_harness_script_sha256) == 64
