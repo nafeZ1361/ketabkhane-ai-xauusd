@@ -330,8 +330,13 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
     if _aware_utc("as_of_utc", spec.as_of_utc) < last_close:
         raise BacktestError("as_of_utc precedes the final bar close")
 
+    calendar = SessionCalendar()
+    for index, bar in enumerate(series):
+        midpoint = bar.time_utc + timedelta(minutes=bar.timeframe.minutes / 2)
+        if not calendar.is_open(midpoint):
+            raise BacktestError(f"bar falls outside the declared market session at index {index}")
     quality = validate_bars(
-        series, calendar=SessionCalendar(), now_utc=last_close,
+        series, calendar=calendar, now_utc=last_close,
         gap_tolerance_bars=0, stale_after_bars=2,
     )
     if quality.status is not QualityStatus.OK:
@@ -375,7 +380,10 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
 
         if position is None and not was_open and not closed_this_bar and previous_signal is not None:
             if previous_signal.direction in (Direction.LONG, Direction.SHORT):
-                lots = position_size(equity, spec.stop_points, spec.risk_spec)
+                try:
+                    lots = position_size(equity, spec.stop_points, spec.risk_spec)
+                except RiskError as exc:
+                    raise BacktestError(f"risk sizing refused the trade: {exc}") from exc
                 mid = _price(bar.open, "open")
                 spread = _spread_points(bar, spec.spread_stress_points)
                 fill = _fill_price(
@@ -389,6 +397,8 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
                 else:
                     stop_price = fill + spec.stop_points * spec.point_size
                     target_price = fill - spec.stop_points * spec.reward_multiple * spec.point_size
+                if stop_price <= ZERO or target_price <= ZERO:
+                    raise BacktestError("configured stop/target produces a non-positive price")
                 position = _Position(
                     direction=previous_signal.direction,
                     signal_time=previous_signal.bar_time_utc,
@@ -438,6 +448,11 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         "breakeven": len(trades) - len(wins) - len(losses),
         "win_rate": _s(Decimal(len(wins)) / Decimal(len(trades))) if trades else "0",
         "initial_equity": _s(spec.initial_equity),
+        "risk_fraction": _s(spec.risk_spec.risk_fraction),
+        "value_per_point_lot": _s(spec.risk_spec.value_per_point_lot),
+        "lot_step": _s(spec.risk_spec.lot_step),
+        "min_lot": _s(spec.risk_spec.min_lot),
+        "max_lot": _s(spec.risk_spec.max_lot),
         "final_equity": _s(equity),
         "net_profit": _s(net_profit),
         "return_fraction": _s(net_profit / spec.initial_equity),
