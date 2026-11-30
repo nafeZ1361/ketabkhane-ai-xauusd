@@ -15,6 +15,7 @@ from decimal import Decimal
 from typing import Sequence
 
 from guardian.contracts.market import MarketBar, QualityStatus, Timeframe
+from guardian.contracts.schemas import SCHEMA_VERSION
 from guardian.contracts.signals import Direction, SignalError
 from guardian.domain.market.quality import check_bar, validate_bars
 from guardian.domain.market.session import SessionCalendar
@@ -343,8 +344,8 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
             raise BacktestError(f"invalid real_volume at index {index}")
         if not math.isfinite(float(bar.real_volume)) or bar.real_volume < 0:
             raise BacktestError(f"invalid real_volume at index {index}")
-        if type(bar.schema_version) is not int or bar.schema_version < 1:
-            raise BacktestError(f"invalid schema_version at index {index}")
+        if type(bar.schema_version) is not int or bar.schema_version != SCHEMA_VERSION:
+            raise BacktestError(f"unsupported schema_version at index {index}")
         _spread_points(bar, spec.spread_stress_points)
 
     last_close = series[-1].time_utc + timedelta(minutes=spec.timeframe.minutes)
