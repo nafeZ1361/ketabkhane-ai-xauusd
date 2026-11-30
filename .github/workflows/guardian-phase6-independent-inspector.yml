@@ -83,7 +83,7 @@ jobs:
         shell: pwsh
         env:
           PHASE6_PYTHON: ${{ steps.python.outputs.python_exe }}
-          GUARDIAN_INSPECTOR_EXPECTED_SHA256: d9eeea0a48f20707127232e1d8e2f35ec9134c161eb21375ddd3f12fe123229b
+          GUARDIAN_INSPECTOR_EXPECTED_SHA256: 9bbad4b2fc94d1137e4306b91703f0d22f2b1c7d83e7cc15a15816381e281d07
         run: |
           $actual = (git -C target rev-parse HEAD).Trim()
           if ($actual -ne $env:TARGET_SHA) {
