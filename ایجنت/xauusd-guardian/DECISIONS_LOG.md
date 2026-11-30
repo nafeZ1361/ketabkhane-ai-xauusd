@@ -706,3 +706,14 @@ Further review found two input-contract gaps: Python booleans could pass the exi
 The engine now validates every OHLC field through its strict numeric converter before strategy evaluation, including bars that do not later produce a trade. Source revisions must be full 40- or 64-character hexadecimal commit identifiers. Regression tests cover both cases.
 
 This hardening does not change strategy or execution assumptions. The exact final candidate must pass all CI and independent Inspector requirements. Phase 6 remains unaccepted; no PR merge or trading/broker capability is authorized.
+
+
+## D-049 — Phase 6 CI must test the source branch SHA (2026-11-30)
+
+**Status: IMPLEMENTED / EXACT-SHA CI PENDING.**
+
+Review of the Phase 6 Pull Request workflow showed that `github.sha` on a `pull_request` event identifies GitHub's synthetic merge commit, not the source branch commit. The prior PR run therefore verified the merged test tree, but did not satisfy the stricter requirement to test the exact candidate SHA.
+
+The workflow now checks out `github.event.pull_request.head.sha` for PR events and `github.sha` for push/manual events. Its verification step compares `git rev-parse HEAD` against that same expected source SHA and records it in the evidence artifact. The dedicated workflow must pass on the final candidate HEAD before Phase 6 can be accepted.
+
+This changes only verification provenance. It does not change application behavior. No merge or trading/broker capability is authorized.
