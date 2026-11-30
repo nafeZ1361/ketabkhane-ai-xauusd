@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import ast
+import hashlib
+import json
 import sqlite3
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
@@ -79,6 +81,8 @@ def test_backtest_is_deterministic_and_report_digest_matches():
     assert first.report_sha256 == second.report_sha256
     assert len(first.data_sha256) == 64
     assert first.report_sha256 == first.as_dict()["report_sha256"]
+    canonical = json.dumps(first.as_dict(include_digest=False), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    assert hashlib.sha256(canonical.encode("utf-8")).hexdigest() == first.report_sha256
     assert render_markdown_report(first) == render_markdown_report(second)
 
 
@@ -140,6 +144,13 @@ def test_invalid_ohlc_fails_closed():
     bars = make_bars()
     bars[75] = replace(bars[75], high=bars[75].low - 1)
     with pytest.raises(BacktestError, match="invalid OHLC"):
+        run_backtest(bars, make_spec())
+
+
+def test_unsupported_market_schema_is_rejected():
+    bars = make_bars()
+    bars[75] = replace(bars[75], schema_version=1)
+    with pytest.raises(BacktestError, match="unsupported schema_version"):
         run_backtest(bars, make_spec())
 
 
