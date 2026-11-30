@@ -347,3 +347,12 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - D-047 records the narrow change. CI must now rerun against the new exact HEAD, followed by an independent Inspector review. Phase 6 is **not accepted** until both pass.
 - Existing Phase 6 CI evidence for the prior commit `561a55d0d4d776c4f5d87b29696c5987cfc1aed0` remains valid only for that prior snapshot; it does not cover this remediation.
 - No migrations, dependencies, MT5/broker/account access, order APIs, DEMO activation or LIVE capability were added. PR #19 has not been merged.
+
+
+## Phase 6 — strict input validation remediation (2026-11-30; D-048)
+
+- Additional review found that bool OHLC values could pass Python's numeric finite check, and abbreviated source revision strings were accepted.
+- Engine now validates all four OHLC fields on every bar using the strict numeric converter and accepts only full 40- or 64-character hexadecimal source identifiers.
+- Added regression tests for boolean OHLC and abbreviated revision rejection.
+- Exact candidate now includes D-047 and D-048. The previous CI runs do not cover this latest commit; wait for new exact-SHA Phase 6 CI and independent inspection. Phase 6 remains unaccepted.
+- PR #19 remains Draft/open/unmerged. No MT5, broker/account reads, orders, DEMO activation or LIVE path.
