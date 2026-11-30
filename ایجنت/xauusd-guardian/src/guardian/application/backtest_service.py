@@ -27,9 +27,9 @@ class BacktestService:
             rows = self._conn.execute(
                 "SELECT symbol, timeframe, time_utc, open, high, low, close, "
                 "tick_volume, spread_points, real_volume "
-                "FROM bars WHERE symbol = ? AND timeframe = ? "
+                "FROM bars NOT INDEXED WHERE symbol = ? AND timeframe = ? "
                 "AND run_id NOT IN (SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED') "
-                "ORDER BY time_utc",
+                "ORDER BY rowid",
                 (symbol, timeframe.value),
             ).fetchall()
         except sqlite3.Error as exc:
