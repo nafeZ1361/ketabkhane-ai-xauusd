@@ -136,8 +136,8 @@ def main(argv: list[str] | None = None) -> int:
             slippage_points=args.slippage_points,
             fee_per_lot_per_side=args.fee_per_lot_per_side,
         )
-        uri = db_path.as_posix()
-        conn = sqlite3.connect(f"file:{uri}?mode=ro", uri=True)
+        uri = db_path.as_uri() + "?mode=ro"
+        conn = sqlite3.connect(uri, uri=True)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA query_only = ON")
         try:
