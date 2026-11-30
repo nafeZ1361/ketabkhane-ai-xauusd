@@ -337,3 +337,13 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - DEMO-only boundary intact: no order construction/submission, no MT5 connection, no account financial reads, no LIVE mode, no credentials.
 - No merge: PR #10 remains Draft/open/unmerged; PR #8 unchanged.
 - F5–F8 remain NOT STARTED.
+
+
+## Phase 6 — SQLite input-order remediation (2026-11-30; D-047)
+
+- Candidate branch: `work/guardian-phase6-backtest-20261130`; PR #19 remains Draft/open/unmerged.
+- Review found that the SQLite adapter's `ORDER BY time_utc` silently sorted reversed stored rows, violating D-046's fail-closed/no-sort requirement.
+- Corrected the adapter to scan the table without an index and preserve persisted `rowid` order; added a regression test that inserts reversed bars and requires `BacktestError`.
+- D-047 records the narrow change. CI must now rerun against the new exact HEAD, followed by an independent Inspector review. Phase 6 is **not accepted** until both pass.
+- Existing Phase 6 CI evidence for the prior commit `561a55d0d4d776c4f5d87b29696c5987cfc1aed0` remains valid only for that prior snapshot; it does not cover this remediation.
+- No migrations, dependencies, MT5/broker/account access, order APIs, DEMO activation or LIVE capability were added. PR #19 has not been merged.
