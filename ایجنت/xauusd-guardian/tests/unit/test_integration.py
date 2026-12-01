@@ -150,14 +150,6 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
     )
 
 
-def test_debug_runtime_provenance(integration_request, monkeypatch):
-    import guardian.integration as integration
-
-    monkeypatch.setattr(integration.IntegrationResult, "verify_integrity", lambda self: True)
-    result = run_integration(integration_request)
-    print("DEBUG_RUNTIME_PROVENANCE", repr(dict(result.runtime_provenance)))
-    assert all(type(v) is str and v for v in result.runtime_provenance.values())
-
 def test_integration_composes_accepted_components_and_is_deterministic(integration_request):
     first = run_integration(integration_request)
     second = run_integration(integration_request)
