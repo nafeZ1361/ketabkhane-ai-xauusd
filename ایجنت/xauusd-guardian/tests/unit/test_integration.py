@@ -153,7 +153,7 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
 def test_integration_composes_accepted_components_and_is_deterministic(integration_request):
     first = run_integration(integration_request)
     second = run_integration(integration_request)
-    assert first.state == "RESEARCH_READY"
+    assert first.state == "RESEARCH_READY", first.reason_codes
     assert first.reason_codes == ()
     assert first.verify_integrity()
     assert first.integration_id == second.integration_id
