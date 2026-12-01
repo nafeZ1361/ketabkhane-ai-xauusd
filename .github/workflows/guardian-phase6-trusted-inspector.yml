@@ -32,6 +32,8 @@ jobs:
   inspect:
     name: Execute frozen snapshot in isolated job
     runs-on: windows-latest
+    outputs:
+      target_sha: ${{ steps.resolve.outputs.target_sha }}
     timeout-minutes: 45
     permissions:
       contents: read
@@ -44,6 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Resolve pinned target SHA
+        id: resolve
         shell: pwsh
         env:
           INPUT_TARGET: ${{ inputs.target_sha }}
@@ -58,6 +61,7 @@ jobs:
             throw "target SHA must be a full lowercase 40-character commit SHA."
           }
           "TARGET_SHA=$target" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "target_sha=$target" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Target: $target"
           Write-Host "Trusted workflow ref: $env:GITHUB_WORKFLOW_REF"
           Write-Host "Trusted workflow sha: $env:GITHUB_WORKFLOW_SHA"
@@ -151,8 +155,18 @@ jobs:
         with:
           python-version: "3.11.8"
 
+      - name: Checkout frozen target as data only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.inspect.outputs.target_sha }}
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Verify evidence, verify OIDC, and calculate acceptance
         shell: bash
+        env:
+          TARGET_SHA: ${{ needs.inspect.outputs.target_sha }}
         run: |
           set -euo pipefail
           OIDC_JSON="$(curl --fail --silent --show-error \
@@ -164,6 +178,7 @@ jobs:
           from pathlib import Path
 
           root = Path("evidence")
+          target_sha = os.environ.get("TARGET_SHA", "")
           index_path = root / "evidence-index.json"
           report_path = root / "report.json"
           if not index_path.is_file() or not report_path.is_file():
@@ -179,6 +194,46 @@ jobs:
                   raise SystemExit(f"BLOCK: evidence digest mismatch: {name}")
 
           report = json.loads(report_path.read_text(encoding="utf-8"))
+          if not target_sha or report.get("target_sha_expected") != target_sha or report.get("target_sha_actual") != target_sha:
+              raise SystemExit("BLOCK: evidence target SHA does not match trusted workflow target")
+
+          import subprocess
+          target_repo = Path("target")
+          names = subprocess.check_output(
+              ["git", "ls-tree", "-r", "-z", "--name-only", target_sha], cwd=target_repo
+          ).split(b"\\0")
+          trusted_manifest = {}
+          for raw_name in names:
+              if not raw_name:
+                  continue
+              name = raw_name.decode("utf-8")
+              blob = subprocess.check_output(
+                  ["git", "cat-file", "blob", f"{target_sha}:{name}"], cwd=target_repo
+              )
+              trusted_manifest[name] = hashlib.sha256(blob).hexdigest()
+          before_manifest = json.loads((root / "manifest-before.json").read_text(encoding="utf-8"))
+          after_manifest = json.loads((root / "manifest-after.json").read_text(encoding="utf-8"))
+          if before_manifest != trusted_manifest or after_manifest != trusted_manifest:
+              raise SystemExit("BLOCK: target manifest does not match independently fetched Git tree")
+
+          import xml.etree.ElementTree as ET
+          def junit_counts(path):
+              node = ET.parse(path).getroot()
+              suites = list(node.findall("testsuite")) if node.tag == "testsuites" else [node]
+              return {k: sum(int(s.attrib.get(k, "0")) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
+
+          focused_xml = junit_counts(root / "focused-backtest.xml")
+          full_xml = junit_counts(root / "full-suite.xml")
+          mutation_xml = [junit_counts(root / f"{name}.xml") for name in (
+              "M4_STOP_FIRST_COLLISION", "M5_LONG_GAP_STOP_AT_OPEN", "M9_OPPOSITE_SIGNAL_EXIT"
+          )]
+          if focused_xml["tests"] != 21 or focused_xml["failures"] or focused_xml["errors"]:
+              raise SystemExit("BLOCK: focused JUnit evidence is not 21/21 passing")
+          if full_xml["tests"] != 570 or full_xml["failures"] or full_xml["errors"]:
+              raise SystemExit("BLOCK: full-suite JUnit evidence is not 570/570 passing")
+          if any(x["tests"] != 1 or x["failures"] != 1 or x["errors"] for x in mutation_xml):
+              raise SystemExit("BLOCK: mutation JUnit evidence does not show one expected failure each")
+
           focused = report.get("focused_tests", {})
           full = report.get("full_suite", {})
           compileall = report.get("compileall", {})
@@ -189,10 +244,10 @@ jobs:
               report.get("manifest_unchanged") is True,
               report.get("archive_unchanged") is True,
               report.get("target_worktree_unchanged") is True,
-              focused.get("exit_code") == 0 and focused.get("tests") == 21 and focused.get("failures") == 0 and focused.get("errors") == 0,
-              full.get("exit_code") == 0 and full.get("tests") == 570 and full.get("failures") == 0 and full.get("errors") == 0,
+              focused.get("exit_code") == 0 and focused.get("tests") == focused_xml["tests"] and focused.get("failures") == focused_xml["failures"] and focused.get("errors") == focused_xml["errors"],
+              full.get("exit_code") == 0 and full.get("tests") == full_xml["tests"] and full.get("failures") == full_xml["failures"] and full.get("errors") == full_xml["errors"],
               compileall.get("exit_code") == 0,
-              len(mutations) == 3 and all(m.get("killed_by_single_test") is True for m in mutations),
+              len(mutations) == 3 and all(m.get("killed_by_single_test") is True for m in mutations) and all(x["tests"] == 1 and x["failures"] == 1 and x["errors"] == 0 for x in mutation_xml),
               report.get("tracked_worktree_clean_before") is True and report.get("tracked_worktree_clean_after") is True,
           ]
           technical_pass = all(technical_checks)
