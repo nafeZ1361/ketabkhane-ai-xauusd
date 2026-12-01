@@ -304,16 +304,12 @@ def main() -> int:
         report["target_worktree_unchanged"] = clean_before and clean_after
 
         harness_script_sha256 = sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
-        expected_harness_script_sha256 = os.environ.get("GUARDIAN_INSPECTOR_EXPECTED_SHA256", "").lower()
-        harness_script_sha256_matches_expected = (
-            len(expected_harness_script_sha256) == 64
-            and harness_script_sha256 == expected_harness_script_sha256
-        )
         report["harness_script_sha256"] = harness_script_sha256
-        report["harness_script_sha256_expected"] = expected_harness_script_sha256
-        report["harness_script_sha256_matches_expected"] = harness_script_sha256_matches_expected
+        report["harness_pin_trust"] = "SELF_ASSERTED_SAME_PR_NOT_A_SECURITY_BOUNDARY"
+        report["trusted_workflow_source"] = "UNPROTECTED_PR_HEAD_NOT_VERIFIED"
+        report["trusted_workflow_source_verified"] = False
 
-        checks = [
+        technical_checks = [
             actual == args.target_sha,
             bool(before),
             before == after,
@@ -324,16 +320,30 @@ def main() -> int:
             full.get("exit_code") == 0 and full.get("tests") == 570 and full.get("failures") == 0 and full.get("errors") == 0,
             compile_exit == 0,
             len(mutations) == 3 and all(item["killed_by_single_test"] for item in mutations),
-            harness_script_sha256_matches_expected,
         ]
-        report["checks_passed"] = sum(bool(item) for item in checks)
-        report["checks_total"] = len(checks)
-        report["verdict"] = "PASS" if all(checks) else "BLOCK"
+        technical_pass = all(technical_checks)
+        report["technical_checks_passed"] = sum(bool(item) for item in technical_checks)
+        report["technical_checks_total"] = len(technical_checks)
+        report["technical_verdict"] = "PASS" if technical_pass else "BLOCK"
+
+        # Never turn technical success into acceptance while the trust anchor
+        # and independent execution identity remain unverified. These facts
+        # cannot be asserted by a script and workflow both supplied by this PR.
+        acceptance_blockers = []
+        if not report["trusted_workflow_source_verified"]:
+            acceptance_blockers.append("TRUSTED_WORKFLOW_SOURCE_NOT_PROTECTED_OR_VERIFIED")
+        if not report["identity_verified"]:
+            acceptance_blockers.append("INSPECTOR_IDENTITY_NOT_VERIFIED")
+        if report["human_reviewer_independence"] != "ESTABLISHED":
+            acceptance_blockers.append("INDEPENDENT_HUMAN_REVIEW_NOT_ESTABLISHED")
+        report["acceptance_blockers"] = acceptance_blockers
+        report["acceptance_gate"] = "NOT_ESTABLISHED"
         report["automation_execution_gate"] = "SEPARATE_HOSTED_RUNNER_READ_ONLY_TOKEN"
-        report["independence_gate"] = "NOT_ESTABLISHED_IDENTITY_NOT_VERIFIED"
+        report["independence_gate"] = "NOT_ESTABLISHED_TRUST_ANCHOR_AND_IDENTITY_UNVERIFIED"
+        report["verdict"] = "BLOCK"
         write_json(evidence / "report.json", report)
         evidence_index(evidence)
-        return 0 if all(checks) else 1
+        return 1
 
     except Exception as exc:
         report["verdict"] = "BLOCK"
