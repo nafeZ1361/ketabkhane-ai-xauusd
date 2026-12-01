@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 7771637cbb01577f9f19de34c0d5b7b4c6202a85
+          ref: 3ef71ea1ed17aa6d9c23c489cb99738322a27908
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
