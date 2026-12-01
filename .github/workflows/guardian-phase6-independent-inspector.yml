@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: guardian-phase6-inspector-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   inspect:
@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 45
     env:
       TARGET_SHA: ${{ inputs.target_sha || 'cebb6e7566287c7371329d26e7475e3cc0c84239' }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - name: Checkout pinned Inspector harness
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
