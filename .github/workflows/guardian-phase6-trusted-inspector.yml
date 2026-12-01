@@ -143,7 +143,8 @@ jobs:
           "- acceptance: **$($report.acceptance_gate)**" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           foreach ($b in @($report.acceptance_blockers)) { "- blocker: $b" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
           if ($report.acceptance_gate -ne "ACCEPTED") {
-            Write-Host "::warning::Technical verification only. Acceptance is $($report.acceptance_gate); see blockers above."
+            Write-Host "::error::Phase 6 acceptance is $($report.acceptance_gate); see blockers above."
+            exit 1
           }
           if ($report.technical_verdict -ne "PASS") {
             Write-Host "::error::Technical verification failed."
