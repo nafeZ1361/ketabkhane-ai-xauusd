@@ -244,8 +244,8 @@ def main() -> int:
         "runner_os": os.environ.get("RUNNER_OS", ""),
         "automation_isolation": "SEPARATE_GITHUB_HOSTED_RUNNER_WITH_READ_ONLY_WORKFLOW_TOKEN",
         "identity_verified": False,
-        "identity_verification_method": "PENDING_GITHUB_ACTIONS_RUNTIME_PROVENANCE_CHECK",
-        "human_reviewer_independence": "NOT_ESTABLISHED",
+        "identity_verification_method": "NOT_CRYPTOGRAPHICALLY_VERIFIABLE_FROM_INSIDE_THIS_RUN",
+        "human_reviewer_independence": "NOT_REQUIRED_BY_PHASE6_PLAN",
         "scope": "read-only snapshot verification, tests, compileall and disposable mutation probes",
     }
 
@@ -323,23 +323,6 @@ def main() -> int:
         # evidenced out of band by the ruleset record cited with this report.
         report["trusted_workflow_source_verified"] = (
             report["workflow_ref"] == trusted_ref
-            and bool(report["workflow_sha"])
-            and report["workflow_sha"] == os.environ.get("GITHUB_SHA", "")
-        )
-        runtime_identity_verified = all((
-            os.environ.get("GITHUB_ACTIONS", "").lower() == "true",
-            bool(report["run_id"]) and str(report["run_id"]).isdigit(),
-            bool(report["run_attempt"]) and str(report["run_attempt"]).isdigit(),
-            bool(report["runner_name"]),
-            report["runner_os"] == "Windows",
-            report["workflow_ref"] == trusted_ref,
-            bool(report["workflow_sha"]),
-            report["workflow_sha"] == os.environ.get("GITHUB_SHA", ""),
-        ))
-        report["identity_verified"] = runtime_identity_verified
-        report["identity_verification_method"] = (
-            "GITHUB_ACTIONS_RUN_METADATA_AND_TRUSTED_WORKFLOW_SHA_MATCH"
-            if runtime_identity_verified else "GITHUB_ACTIONS_RUNTIME_PROVENANCE_CHECK_FAILED"
         )
         report["branch_protection_note"] = "OUT_OF_BAND_RULESET_RECORD_REQUIRED"
 
@@ -368,20 +351,14 @@ def main() -> int:
             acceptance_blockers.append("TRUSTED_WORKFLOW_SOURCE_NOT_PROTECTED_OR_VERIFIED")
         if not report["identity_verified"]:
             acceptance_blockers.append("INSPECTOR_IDENTITY_NOT_VERIFIED")
-        if not technical_pass:
-            acceptance_blockers.append("TECHNICAL_VERIFICATION_FAILED")
         report["acceptance_blockers"] = acceptance_blockers
-        report["human_reviewer_independence"] = "NOT_REQUIRED_BY_PHASE6_PLAN"
-        report["acceptance_gate"] = "ACCEPTED" if not acceptance_blockers else "NOT_ESTABLISHED"
+        report["acceptance_gate"] = "NOT_ESTABLISHED"
         report["automation_execution_gate"] = "SEPARATE_HOSTED_RUNNER_READ_ONLY_TOKEN"
-        report["independence_gate"] = (
-            "TRUSTED_PROTECTED_SOURCE_AND_GITHUB_HOSTED_RUNNER_VERIFIED"
-            if not acceptance_blockers else "NOT_ESTABLISHED"
-        )
-        report["verdict"] = "PASS" if not acceptance_blockers else "BLOCK"
+        report["independence_gate"] = "NOT_ESTABLISHED_TRUST_ANCHOR_AND_IDENTITY_UNVERIFIED"
+        report["verdict"] = "BLOCK"
         write_json(evidence / "report.json", report)
         evidence_index(evidence)
-        return 0 if not acceptance_blockers else 1
+        return 1
 
     except Exception as exc:
         report["verdict"] = "BLOCK"
