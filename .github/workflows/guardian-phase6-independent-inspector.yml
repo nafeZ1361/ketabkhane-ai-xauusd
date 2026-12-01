@@ -1,4 +1,4 @@
-name: Guardian Phase 6 Independent Inspector
+name: Guardian Phase 6 Inspector — technical checks only
 
 on:
   push:
@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   inspect:
-    name: Read-only frozen-snapshot inspection
+    name: Technical snapshot verification — acceptance remains gated
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -79,11 +79,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
           "python_exe=$pythonExe" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
 
-      - name: Verify exact target and run Inspector
+      # This PR-head workflow is not a trusted acceptance authority. The script
+      # intentionally returns BLOCK until a protected-base trust anchor and
+      # independent reviewer identity are established.
+      - name: Verify exact target and run technical Inspector
         shell: pwsh
         env:
           PHASE6_PYTHON: ${{ steps.python.outputs.python_exe }}
-          GUARDIAN_INSPECTOR_EXPECTED_SHA256: a6387edc6c718a51ca88d9b302bc125b05d39a20a5314476ea2ed2e8da167289
         run: |
           $actual = (git -C target rev-parse HEAD).Trim()
           if ($actual -ne $env:TARGET_SHA) {
