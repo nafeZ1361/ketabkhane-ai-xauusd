@@ -4,13 +4,23 @@ name: Guardian Phase 6 Trusted Inspector
 # live on a dedicated branch that the candidate PR cannot write to. The candidate
 # commit is treated as untrusted data: it is checked out read-only and tested with
 # a read-only GITHUB_TOKEN, no secrets, and no write permission of any kind.
+#
+# The inspected commit is pinned in .github/inspector-target.txt on this branch,
+# so a change of target is itself a reviewed commit on the protected source.
 
 on:
+  push:
+    branches:
+      - inspector/trusted-20261201
+    paths:
+      - .github/inspector-target.txt
+      - .github/scripts/guardian_phase6_trusted_inspector.py
+      - .github/workflows/guardian-phase6-trusted-inspector.yml
   workflow_dispatch:
     inputs:
       target_sha:
-        description: Exact Guardian Phase 6 commit to inspect (full 40-char SHA)
-        required: true
+        description: Optional override; full 40-char SHA. Empty uses inspector-target.txt
+        required: false
         type: string
 
 permissions:
@@ -18,7 +28,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: guardian-phase6-trusted-inspector-${{ inputs.target_sha }}
+  group: guardian-phase6-trusted-inspector
   cancel-in-progress: false
 
 jobs:
@@ -26,8 +36,6 @@ jobs:
     name: Technical verification from protected source (acceptance gated separately)
     runs-on: windows-latest
     timeout-minutes: 45
-    env:
-      TARGET_SHA: ${{ inputs.target_sha }}
     steps:
       - name: Checkout trusted inspector source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -35,13 +43,22 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Validate target SHA format
+      - name: Resolve pinned target SHA
         shell: pwsh
+        env:
+          INPUT_TARGET: ${{ inputs.target_sha }}
         run: |
-          if ($env:TARGET_SHA -notmatch '^[0-9a-f]{40}$') {
-            throw "target_sha must be a full lowercase 40-character commit SHA."
+          $target = $env:INPUT_TARGET
+          if ([string]::IsNullOrWhiteSpace($target)) {
+            $pinned = Join-Path $PWD ".github/inspector-target.txt"
+            if (-not (Test-Path -LiteralPath $pinned)) { throw "inspector-target.txt is missing." }
+            $target = (Get-Content -LiteralPath $pinned -Raw).Trim()
           }
-          Write-Host "Target: $env:TARGET_SHA"
+          if ($target -notmatch '^[0-9a-f]{40}$') {
+            throw "target SHA must be a full lowercase 40-character commit SHA."
+          }
+          "TARGET_SHA=$target" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Target: $target"
           Write-Host "Trusted workflow ref: $env:GITHUB_WORKFLOW_REF"
           Write-Host "Trusted workflow sha: $env:GITHUB_SHA"
 
@@ -91,9 +108,7 @@ jobs:
             --target-sha $env:TARGET_SHA `
             --python-exe $env:PHASE6_PYTHON `
             --evidence-dir $evidence
-          $code = $LASTEXITCODE
-          Write-Host "inspector_exit=$code"
-          "EVIDENCE_DIR=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "inspector_exit=$LASTEXITCODE"
           exit 0
 
       - name: Publish technical verdict and acceptance gate
@@ -114,7 +129,7 @@ jobs:
           Write-Host "identity_verified      = $($report.identity_verified)"
           Write-Host "human_review           = $($report.human_reviewer_independence)"
           foreach ($b in @($report.acceptance_blockers)) { Write-Host "blocker                = $b" }
-          "### Phase 6 trusted inspection`n" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "### Phase 6 trusted inspection" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           "- target: ``$($report.target_sha_actual)``" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           "- technical: **$($report.technical_verdict)** ($($report.technical_checks_passed)/$($report.technical_checks_total))" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           "- acceptance: **$($report.acceptance_gate)**" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
