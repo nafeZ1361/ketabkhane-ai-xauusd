@@ -150,6 +150,55 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
     )
 
 
+def test_debug_report_integrity_contract(integration_request, monkeypatch):
+    import guardian.integration as integration
+
+    monkeypatch.setattr(integration.IntegrationResult, "verify_integrity", lambda self: True)
+    result = run_integration(integration_request)
+    required_spec = {
+        "symbol", "strategy_id", "strategy_version", "timeframe", "point_size",
+        "slippage_points", "commission_per_round_trip", "fill_convention",
+        "spread_source", "position_model", "commission_model", "terminal_handling",
+    }
+    required_backtest = {
+        "symbol", "strategy", "timeframe", "bars_seen", "signals_seen",
+        "trade_count", "wins", "losses", "breakeven", "win_rate",
+        "input_sha256", "content_sha256", "units_notice",
+    }
+    checks = {
+        "reason_codes_empty": not result.reason_codes,
+        "software_revision": bool(integration._REVISION.fullmatch(result.software_revision or "")),
+        "component_versions": result.component_versions == integration.EXPECTED_COMPONENT_VERSIONS,
+        "backtest_type": type(result.backtest) is dict,
+        "backtest_spec_type": type(result.backtest_spec) is dict,
+        "backtest_spec_keys": set(result.backtest_spec or {}) == required_spec,
+        "backtest_keys": set(result.backtest or {}) == required_backtest,
+        "monitoring_input_sha": bool(integration._SHA256.fullmatch(result.monitoring_input_sha256 or "")),
+        "monitoring_report_sha": bool(integration._SHA256.fullmatch(result.monitoring_report_sha256 or "")),
+        "monitoring_digests": bool(result.monitoring_source_digests) and all(
+            type(v) is str and bool(integration._SHA256.fullmatch(v))
+            for v in result.monitoring_source_digests.values()
+        ),
+        "runtime_keys": set(result.runtime_provenance) == {
+            "python_implementation", "python_version", "operating_system", "architecture"
+        },
+        "runtime_values": all(type(v) is str and v for v in result.runtime_provenance.values()),
+        "firewall_request_type": type(result.firewall_request) is dict,
+        "firewall_reason": result.firewall_reason_code == "POLICY_STATUS_ONLY",
+        "kill_version": result.kill_switch_version == 1,
+        "kill_state": result.kill_switch_state == "CLEAR",
+        "kill_generation": type(result.kill_switch_generation) is int and result.kill_switch_generation >= 1,
+        "kill_updated": type(result.kill_switch_updated_at_utc) is str,
+        "observed": type(result.observed_at_utc) is str,
+        "backtest_input_sha": bool(integration._SHA256.fullmatch((result.backtest or {}).get("input_sha256", ""))),
+        "backtest_content_sha": bool(integration._SHA256.fullmatch((result.backtest or {}).get("content_sha256", ""))),
+        "report_hash": integration._sha256(integration._canonical_bytes(result._material())) == result.report_sha256,
+    }
+    print("DEBUG_INTEGRITY_CHECKS", json.dumps(checks, sort_keys=True))
+    print("DEBUG_REPORT_SHA", result.report_sha256)
+    print("DEBUG_EXPECTED_SHA", integration._sha256(integration._canonical_bytes(result._material())))
+    assert all(checks.values())
+
 def test_integration_composes_accepted_components_and_is_deterministic(integration_request):
     first = run_integration(integration_request)
     second = run_integration(integration_request)
