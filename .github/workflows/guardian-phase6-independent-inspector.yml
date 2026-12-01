@@ -1,0 +1,107 @@
+name: Guardian Phase 6 Inspector — technical checks only
+
+on:
+  push:
+    branches:
+      - work/guardian-phase6-inspector-20261130
+      - work/guardian-phase6-backtest-20261130
+    paths:
+      - .github/scripts/guardian_phase6_inspector.py
+      - .github/workflows/guardian-phase6-independent-inspector.yml
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact frozen Guardian Phase 6 commit to inspect
+        required: false
+        default: cebb6e7566287c7371329d26e7475e3cc0c84239
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: guardian-phase6-inspector-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    name: Technical snapshot verification — acceptance remains gated
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TARGET_SHA: ${{ inputs.target_sha || 'cebb6e7566287c7371329d26e7475e3cc0c84239' }}
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+    steps:
+      - name: Checkout pinned Inspector harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate preregistered target SHA
+        shell: pwsh
+        run: |
+          if ($env:TARGET_SHA -ne "cebb6e7566287c7371329d26e7475e3cc0c84239") {
+            throw "This Inspector run is pinned to the preregistered Phase 6 SHA."
+          }
+          if ($env:TARGET_SHA -notmatch '^[0-9a-f]{40}$') {
+            throw "target_sha must be a full lowercase 40-character commit SHA."
+          }
+          Write-Host "Frozen target: $env:TARGET_SHA"
+
+      - name: Checkout frozen target into isolated directory
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.11.8
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Create hash-locked isolated test environment
+        id: python
+        shell: pwsh
+        run: |
+          $project = Join-Path $PWD "target\ایجنت\xauusd-guardian"
+          $lock = Join-Path $project "requirements-hashed.lock"
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-phase6-inspector-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $pythonExe = Join-Path $venv "Scripts\python.exe"
+          & $pythonExe -m pip install --disable-pip-version-check --require-hashes -r $lock
+          if ($LASTEXITCODE -ne 0) { throw "hash-locked dependency installation failed" }
+          & $pythonExe -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "python_exe=$pythonExe" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      # This PR-head workflow is not a trusted acceptance authority. The script
+      # intentionally returns BLOCK until a protected-base trust anchor and
+      # independent reviewer identity are established.
+      - name: Verify exact target and run technical Inspector
+        shell: pwsh
+        env:
+          PHASE6_PYTHON: ${{ steps.python.outputs.python_exe }}
+        run: |
+          $actual = (git -C target rev-parse HEAD).Trim()
+          if ($actual -ne $env:TARGET_SHA) {
+            throw "Target checkout mismatch: expected=$env:TARGET_SHA actual=$actual"
+          }
+          $evidence = Join-Path $env:RUNNER_TEMP "guardian-phase6-inspector"
+          python .github\scripts\guardian_phase6_inspector.py --target-repo target --target-sha $env:TARGET_SHA --python-exe $env:PHASE6_PYTHON --evidence-dir $evidence
+          if ($LASTEXITCODE -ne 0) { throw "Guardian Phase 6 Inspector returned BLOCK." }
+
+      - name: Upload immutable Inspector evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase6-independent-inspector
+          path: ${{ runner.temp }}/guardian-phase6-inspector/
+          if-no-files-found: warn
+          retention-days: 90
