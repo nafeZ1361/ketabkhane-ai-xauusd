@@ -204,7 +204,7 @@ jobs:
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "00551200ea912ff947c56c0a2dbc8d702da3433d") { throw "Pinned harness mismatch" }
+          if ($harnessHead -ne "5c77f3dac00b1d584fcfc3383f0301ad06292638") { throw "Pinned harness mismatch" }
           $summary = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "Independent Phase 8 Inspector verdict is not PASS" }
           Write-Host "Independent Phase 8 inspection PASS"
