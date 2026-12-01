@@ -52,6 +52,8 @@ try {
         PYTHONDONTWRITEBYTECODE = "1"
         GITHUB_SHA = $TargetCommit
         RUNNER_OS = "Windows"
+        PROCESSOR_ARCHITECTURE = $env:PROCESSOR_ARCHITECTURE
+        PROCESSOR_ARCHITEW6432 = $env:PROCESSOR_ARCHITEW6432
     }
     foreach ($entry in $minimal.GetEnumerator()) {
         [Environment]::SetEnvironmentVariable($entry.Key, [string]$entry.Value, "Process")
