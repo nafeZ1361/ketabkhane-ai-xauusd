@@ -1,0 +1,137 @@
+name: Guardian Phase 6 Trusted Inspector
+
+# Trusted source: this workflow and .github/scripts/guardian_phase6_trusted_inspector.py
+# live on a dedicated branch that the candidate PR cannot write to. The candidate
+# commit is treated as untrusted data: it is checked out read-only and tested with
+# a read-only GITHUB_TOKEN, no secrets, and no write permission of any kind.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact Guardian Phase 6 commit to inspect (full 40-char SHA)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: guardian-phase6-trusted-inspector-${{ inputs.target_sha }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Technical verification from protected source (acceptance gated separately)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TARGET_SHA: ${{ inputs.target_sha }}
+    steps:
+      - name: Checkout trusted inspector source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate target SHA format
+        shell: pwsh
+        run: |
+          if ($env:TARGET_SHA -notmatch '^[0-9a-f]{40}$') {
+            throw "target_sha must be a full lowercase 40-character commit SHA."
+          }
+          Write-Host "Target: $env:TARGET_SHA"
+          Write-Host "Trusted workflow ref: $env:GITHUB_WORKFLOW_REF"
+          Write-Host "Trusted workflow sha: $env:GITHUB_SHA"
+
+      - name: Checkout frozen target into isolated directory
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.11.8
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Create hash-locked isolated test environment
+        id: python
+        shell: pwsh
+        run: |
+          $project = Join-Path $PWD "target\ایجنت\xauusd-guardian"
+          $lock = Join-Path $project "requirements-hashed.lock"
+          if (-not (Test-Path -LiteralPath $lock)) { throw "requirements-hashed.lock is missing in the target." }
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-phase6-trusted-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $pythonExe = Join-Path $venv "Scripts\python.exe"
+          & $pythonExe -m pip install --disable-pip-version-check --require-hashes -r $lock
+          if ($LASTEXITCODE -ne 0) { throw "hash-locked dependency installation failed" }
+          & $pythonExe -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "python_exe=$pythonExe" | Out-File $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Verify exact target and run trusted Inspector
+        shell: pwsh
+        env:
+          PHASE6_PYTHON: ${{ steps.python.outputs.python_exe }}
+        run: |
+          $actual = (git -C target rev-parse HEAD).Trim()
+          if ($actual -ne $env:TARGET_SHA) {
+            throw "Target checkout mismatch: expected=$env:TARGET_SHA actual=$actual"
+          }
+          $evidence = Join-Path $env:RUNNER_TEMP "guardian-phase6-trusted-inspector"
+          python .github\scripts\guardian_phase6_trusted_inspector.py `
+            --target-repo target `
+            --target-sha $env:TARGET_SHA `
+            --python-exe $env:PHASE6_PYTHON `
+            --evidence-dir $evidence
+          $code = $LASTEXITCODE
+          Write-Host "inspector_exit=$code"
+          "EVIDENCE_DIR=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          exit 0
+
+      - name: Publish technical verdict and acceptance gate
+        if: always()
+        shell: pwsh
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP "guardian-phase6-trusted-inspector"
+          $reportPath = Join-Path $evidence "report.json"
+          if (-not (Test-Path -LiteralPath $reportPath)) {
+            Write-Host "::error::Inspector produced no report.json"
+            exit 1
+          }
+          $report = Get-Content -LiteralPath $reportPath -Raw | ConvertFrom-Json
+          Write-Host "technical_verdict      = $($report.technical_verdict)"
+          Write-Host "technical_checks       = $($report.technical_checks_passed)/$($report.technical_checks_total)"
+          Write-Host "acceptance_gate        = $($report.acceptance_gate)"
+          Write-Host "trusted_source         = $($report.trusted_workflow_source)"
+          Write-Host "identity_verified      = $($report.identity_verified)"
+          Write-Host "human_review           = $($report.human_reviewer_independence)"
+          foreach ($b in @($report.acceptance_blockers)) { Write-Host "blocker                = $b" }
+          "### Phase 6 trusted inspection`n" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- target: ``$($report.target_sha_actual)``" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- technical: **$($report.technical_verdict)** ($($report.technical_checks_passed)/$($report.technical_checks_total))" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "- acceptance: **$($report.acceptance_gate)**" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          foreach ($b in @($report.acceptance_blockers)) { "- blocker: $b" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8 }
+          if ($report.acceptance_gate -ne "ACCEPTED") {
+            Write-Host "::warning::Technical verification only. Acceptance is $($report.acceptance_gate); see blockers above."
+          }
+          if ($report.technical_verdict -ne "PASS") {
+            Write-Host "::error::Technical verification failed."
+            exit 1
+          }
+
+      - name: Upload immutable Inspector evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase6-trusted-inspector
+          path: ${{ runner.temp }}/guardian-phase6-trusted-inspector/
+          if-no-files-found: warn
+          retention-days: 90
