@@ -361,7 +361,7 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             "python_implementation": sys.implementation.name,
             "python_version": platform.python_version(),
             "operating_system": platform.system(),
-            "architecture": platform.machine(),
+            "architecture": platform.machine() or platform.architecture()[0] or "unknown",
         }
         monitoring_digests = dict(request.monitoring_report.source_digests)
         monitoring_input_sha = request.monitoring_report.input_sha256
