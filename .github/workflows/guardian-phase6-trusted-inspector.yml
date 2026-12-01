@@ -201,7 +201,7 @@ jobs:
           target_repo = Path("target")
           names = subprocess.check_output(
               ["git", "ls-tree", "-r", "-z", "--name-only", target_sha], cwd=target_repo
-          ).split(b"\\0")
+          ).split(b"\0")
           trusted_manifest = {}
           for raw_name in names:
               if not raw_name:
