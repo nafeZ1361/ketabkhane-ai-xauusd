@@ -26,6 +26,7 @@ on:
 permissions:
   contents: read
   actions: read
+  id-token: write
 
 concurrency:
   group: guardian-phase6-trusted-inspector
@@ -102,6 +103,13 @@ jobs:
           if ($actual -ne $env:TARGET_SHA) {
             throw "Target checkout mismatch: expected=$env:TARGET_SHA actual=$actual"
           }
+          # Request this run's OIDC token and keep it in memory only: it is never
+          # written to GITHUB_ENV, printed, or persisted as an artifact.
+          $oidc = Invoke-RestMethod -Method GET `
+            -Uri "$env:ACTIONS_ID_TOKEN_REQUEST_URL&audience=guardian-phase6-inspector" `
+            -Headers @{ Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN" }
+          if ([string]::IsNullOrWhiteSpace($oidc.value)) { throw "OIDC token request returned no token." }
+          $env:GITHUB_OIDC_TOKEN = $oidc.value
           $evidence = Join-Path $env:RUNNER_TEMP "guardian-phase6-trusted-inspector"
           python .github\scripts\guardian_phase6_trusted_inspector.py `
             --target-repo target `
