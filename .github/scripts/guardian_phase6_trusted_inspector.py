@@ -269,12 +269,20 @@ def verify_workload_identity(*, expected_repository: str, expected_ref: str, exp
         header = json.loads(_b64url(header_b64))
         payload = json.loads(_b64url(payload_b64))
         signature = _b64url(signature_b64)
+        if header.get("alg") != "RS256":
+            result["reason"] = "UNSUPPORTED_JWT_ALGORITHM"
+            return result
 
         with urllib.request.urlopen(GITHUB_OIDC_JWKS, timeout=20) as response:
             jwks = json.loads(response.read())
         key = {item.get("kid"): item for item in jwks.get("keys", [])}.get(header.get("kid"))
-        if key is None or key.get("kty") != "RSA":
-            result["reason"] = "SIGNING_KEY_NOT_FOUND"
+        if (
+            key is None
+            or key.get("kty") != "RSA"
+            or key.get("use", "sig") != "sig"
+            or key.get("alg", "RS256") != "RS256"
+        ):
+            result["reason"] = "SIGNING_KEY_NOT_FOUND_OR_INAPPROPRIATE"
             return result
 
         result["key_id"] = header.get("kid")
