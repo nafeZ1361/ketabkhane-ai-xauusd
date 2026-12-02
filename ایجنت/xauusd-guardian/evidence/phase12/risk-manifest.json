@@ -36,7 +36,7 @@
     "tests/unit/test_phase12_gate.py": "d06d14f426c1f1e2424290bae3ba8a5c55d54013d7adcdae611f982fc78ff2cd",
     "tests/unit/test_phase12_manifest.py": "62479f151d744161e6180c882497985a5c485fe6a57f1bc6b018a75c23937421",
     "tests/unit/test_phase12_records.py": "9476b8167646e637c9b56fb2265cf6ed67d42c15ab0bba139142876d9eff2dcb",
-    "tests/unit/test_phase12_risk_contract.py": "d5a3742d9e5cb195fd0749cbd0b8cf573cfaf60fe4cd35f2c927d7197a24d0a5"
+    "tests/unit/test_phase12_risk_contract.py": "418a8b3cbf37a4c78eb21021f660a02dd6a4203cf726519418325a8f5d8e0b36"
   },
   "contract": "phase12.execution_boundary.v2",
   "notes": [
