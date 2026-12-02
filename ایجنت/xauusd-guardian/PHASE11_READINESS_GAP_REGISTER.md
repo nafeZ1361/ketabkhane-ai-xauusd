@@ -1,6 +1,6 @@
 # Phase 11 — Initial DEMO Readiness Gap Register
 
-Status: IN PROGRESS — READINESS ASSESSMENT ONLY; NOT DEMO-READY.
+Status: TECHNICAL READINESS PASS — FINAL ACCEPTANCE RECHECK PENDING; DEMO EXECUTION DISABLED.
 Assessment base: Phase 10 accepted head `83509a0a01e38f054b2942b6fa666b68a0505f38`.
 Runtime/test source snapshot inspected and tested: `c3e0835ef814e941fc75acae622bdc1bc94315bd`.
 Documentation evidence update commit: `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363` (documentation-only; the CI runs below predate this documentation commit).
@@ -23,12 +23,12 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 | Risk boundary | `src/guardian/firewall/risk.py` | Arithmetic revalidation requires explicit equity and stop inputs; its docstring states input provenance is not established by this module. | A-04 remains absent. Phase 11 must use synthetic fixtures only and must not source account financial fields. |
 | Monitoring | `src/guardian/monitoring.py`, `MONITORING_OPERATIONS.md` | Monitoring is designed as read-only; it opens SQLite in read-only/query-only mode and treats missing/invalid telemetry as blocking/degraded. | Existing tests cover redaction, audit integrity, monitoring failure and read-only behaviour; Phase 11 must retain exact run evidence and prove recovery/rollback separately. |
 | Phase 2 clock ticket | `reports/AUDIT-PHASE2-RECHECK.md`; D-025 | `PHASE2-CLOCK-RECHECK-1`: prior failure in `reports/AUDIT-PHASE2-RECHECK.md` is superseded by the later 2026-11-20 read-only recheck. Evidence `evidence/phase2-clock-recheck-20261120T133632Z.txt` records exit 0, model offset 7200 s, measured offset 7200 s, MAD 0 over 10 samples, and fresh ticks. The prior blocked result must remain historical; the clock ticket is evidenced PASS for that run. Revalidate only if a later phase requires a fresh market-time observation. | Closed for the 2026-11-20 recheck only; the earlier failed audit remains historical. Recheck if a later phase requires fresh market-time evidence. |
-| Phase 1 status | `PROJECT_STATE.md`; D-054 | Phase 1 remains PASS (provisional), pending human sign-off; Phase 9 advisory remains open. | Acceptance criterion 1 is not yet demonstrated as fully satisfied. No automated agent may manufacture human sign-off. |
+| Phase 1 status | `PROJECT_STATE.md`; D-055 | Phase 1 ACCEPTED by explicit owner decision on 2026-12-02, based on the independent F7/F8 report (7/7 checks, 93 tests, no MUST-FIX). W1-W3 remain accepted, disclosed residual risks. | Owner-signoff gate resolved; residuals are not claimed fixed. |
 | Phase 12 prerequisites | `PHASE12_DEMO_EXECUTION_PLAN.md`; D-030/A-09 | Phase 12 is blocked on Phase 11 independent PASS and separate account-data/risk gates; A-04 is not granted. | Phase 11 acceptance must not be interpreted as permission to execute Phase 12. |
 
 ## Open gates before a Phase 11 PASS can be considered
 
-1. Resolve the Phase 1 provisional status through the legitimate owner/human sign-off path, or record a formally approved disposition that does not misrepresent it as accepted.
+1. **RESOLVED by D-055:** the owner explicitly accepted Phase 1 based on the independent F7/F8 report, retaining W1-W3 as non-blocking residual risks. The decision records the actual authorization source and does not claim a GitHub review or cryptographic signature.
 2. Phase 2 clock recheck is dispositioned PASS for the 2026-11-20 run using fresh ticks; preserve the earlier failed audit as historical evidence and do not conflate the two runs.
 3. Existing synthetic kill-switch fixtures cover missing/corrupt state fail-closed, activation persistence, explicit recovery across restart, stale-generation rejection, no auto-clear, persistence failure, and non-canonical record rejection (`tests/unit/test_firewall_kill_switch.py`). The implementation uses temporary-file + atomic replace + read-back verification. A fixture-only operator procedure is now documented in `PHASE11_RECOVERY_RUNBOOK.md`; no production state is touched. Additional controls still need their own evidence. Configuration and schema/version fail-closed paths are covered by 21 existing tests in `tests/unit/test_config.py` and are now included in the Phase 11 focused fixture workflow and Inspector.
 4. Prove rollback/recovery procedures using disposable fixtures only; no production database or broker state mutation.
@@ -142,3 +142,15 @@ Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. T
 - Dedicated Phase 11 focused fixture run `46917390430`: 157 passed; Python 3.11.8; hash-locked install/pip check and compileall exit 0; source unchanged. Artifact `15626336076`, ZIP SHA-256 `364be306adc07f2e6a66b6f4aa96637d98e2d2fbdd9562badcff5b69763b51fd`.
 
 No broker, terminal, account, financial fields, order construction, order submission, position operations, DEMO activation or LIVE operation were performed. Technical readiness PASS is not Phase 11 acceptance or Phase 12 authorization.
+
+
+## Owner decision update — D-055 (2026-12-02)
+
+Phase 1 is now **ACCEPTED** by explicit owner confirmation, based on `reports/AUDIT-PHASE1-F7F8.md`. The report records 7/7 checks PASS, 93 tests passed, and no MUST-FIX findings. Its three WORTH CONSIDERING items remain retained as accepted residual risks:
+- W1: no direct automated test of `scripts/preflight.py` entry-point wiring.
+- W2: `expected_company` remains optional in the service constructor signature, although the current config path rejects blanks.
+- W3: the wiring tests cover config-to-service construction, not the preflight entry point.
+
+The separate schema-version observation in the audit remains disclosed and unchanged. D-055 resolves the sole Phase 1 owner-signoff gate; it does not itself constitute Phase 11 acceptance. The Phase 11 technical evidence previously passed on its frozen candidate, but fresh CI and independent read-only Inspector verification must run against the exact post-D-055 PR snapshot before the Phase 11 acceptance verdict is updated.
+
+Safety boundary unchanged: DEMO remains disabled; no MT5/broker, account financial-field, order, position, or LIVE operation is authorized or performed by this decision.
