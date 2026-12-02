@@ -42,7 +42,7 @@ jobs:
         run: |
           $target = (git rev-parse HEAD).Trim()
           if ($target -ne "$env:GITHUB_SHA") { throw "Target SHA mismatch" }
-          $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Where-Object { $_.Extension -ne ".pyc" -and $_.FullName -notmatch "\\(__pycache__|\.pytest_cache)\\" } | Sort-Object FullName)
+          $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Where-Object { $_.Extension -ne ".pyc" -and $_.FullName -notmatch '[\\/](?:__pycache__|\.pytest_cache)[\\/]' } | Sort-Object FullName)
           $rows = foreach ($f in $files) {
             $rel = $f.FullName.Substring((Get-Location).Path.Length + 1).Replace('\','/')
             "$((Get-FileHash -Algorithm SHA256 $f.FullName).Hash.ToLowerInvariant())  $rel"
