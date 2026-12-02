@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verification; Phase 1 remains provisional pending human sign-off; Phase 11 is not started and requires separate owner direction.)
+Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verification; Phase 1 remains provisional pending human sign-off; Phase 11 readiness assessment is in progress under owner direction; DEMO remains disabled.)
 
 
 ## Phase status
@@ -20,8 +20,8 @@ Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verifi
 | 8 Integration | **ACCEPTED (D-052, 2026-12-02)** | Exact accepted source snapshot `517e644e431da4e8489a437665f3393576285465`; push Inspector #86 (`46891426762`) and PR Inspector #87 (`46891431849`) PASS; focused 22/22, full 647/647, compileall 0, static findings 0, 292-file source unchanged, read-only write probe denied. PR #18 remains Draft/open/unmerged. |
 | 9 Independent audit | **AUDIT_COMPLETE_WITH_FINDINGS (D-053, 2026-12-02)** | Exact Phase 8 snapshot `517e644e431da4e8489a437665f3393576285465`; Inspector run `46899217027` SUCCESS; 9 MUST-FIX documentation/state findings and 1 ADVISORY; no source remediation by auditor. PR #23 Draft/open/unmerged. |
 | 10 Remediation | **ACCEPTED — D-054 (2026-12-02)** | Nine D-053 MUST-FIX findings remediated; independent Phase 10 Inspector, full CI, and artifact/hash verification passed. The Phase 1 advisory remains open. PR #24 Draft/open/unmerged. |
-| 11 DEMO readiness | **PRE-REGISTERED / NOT STARTED** | Phase 10 accepted under D-054. Phase 11 requires separate owner direction; readiness only, no order activity. A-09 governs a separate post-acceptance Phase 12 test. |
-| 12 DEMO execution validation | **PRE-REGISTERED / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test after Phase 11 independent PASS; A-04 and risk-sizing/account-data gate still unresolved |
+| 11 DEMO readiness | **IN PROGRESS — BLOCKED / READINESS ONLY** | Draft PR #25; CI passes on latest PR candidate; synthetic kill-switch recovery procedure documented. Phase 1 remains provisional pending human sign-off; full control evidence, frozen manifest and independent Phase 11 Inspector PASS remain outstanding. DEMO disabled; no order activity. |
+| 12 DEMO execution validation | **PRE-REGISTERED / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS; A-04 and risk-sizing/account-data gate still unresolved |
 
 ## Approvals held
 
