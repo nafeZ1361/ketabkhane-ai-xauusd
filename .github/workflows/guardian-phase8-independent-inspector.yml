@@ -157,12 +157,28 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $inheritText -notmatch "Failed processing 0 files") {
             throw "Frozen source inheritance removal was incomplete: $inheritText"
           }
-          # Apply explicit read/execute to the Inspector on every object, not
-          # merely the root directory. SYSTEM and Administrators retain full control.
-          $readonlyOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(OI)(CI)(RX)" /T 2>&1
+          # Apply explicit read/execute to every existing object. /T performs
+          # a per-object grant; no inheritance flags are relied on for file ACLs.
+          $readonlyOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" "*${sid}:(RX)" /T 2>&1
           $readonlyText = $readonlyOutput -join "`n"
+          Write-Host $readonlyText
           if ($LASTEXITCODE -ne 0 -or $readonlyText -notmatch "Failed processing 0 files") {
-            throw "Frozen source read-only ACL assignment was incomplete: $readonlyText"
+            throw "Frozen source per-object read-only ACL assignment was incomplete: $readonlyText"
+          }
+          # Verify Inspector access on the root, a top-level file, and nested
+          # source/test files before launching Python under that identity.
+          foreach ($relative in @("", ".gitignore", "src\guardian\integration.py", "tests\unit\test_integration.py")) {
+            $path = if ($relative) { Join-Path $env:GUARDIAN_ROOT $relative } else { $env:GUARDIAN_ROOT }
+            $acl = & icacls $path 2>&1
+            $aclText = $acl -join "`n"
+            if ($LASTEXITCODE -ne 0 -or $aclText -notmatch [regex]::Escape("*$sid:(RX)")) {
+              throw "Inspector read/execute ACL missing for path $relative; $aclText"
+            }
+            if ($aclText -match "BUILTIN\\Users|Authenticated Users|Everyone") {
+              throw "Broad inherited principal remains for path $relative; $aclText"
+            }
+            Write-Host "Verified Inspector RX ACL: $relative"
+            Write-Host $aclText
           }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
