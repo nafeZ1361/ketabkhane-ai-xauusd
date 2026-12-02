@@ -764,3 +764,9 @@ The integration request now carries an explicit expected Kill Switch generation.
 ### D-050 cross-component scope binding
 
 Integration now rejects historical bars with an incompatible market schema and requires the verified Phase 7 monitoring snapshot to match the backtest symbol/timeframe exactly. Cross-scope composition blocks before computing or publishing a backtest result.
+
+
+## D-051 — Phase 8 technical verification evidence (2026-12-02)
+**Status:** TECHNICAL GATES PASS; FORMAL ACCEPTANCE PENDING.
+**Evidence:** Inspector run #70 passed on exact branch HEAD `dda96a341dc508e44b1f4aa96889e1a5c6b01e22` (22 focused, 647 full, compileall 0, static findings 0, read-only write probe denied, 292-file source manifest stable). Inspector run #71 passed on synthetic PR merge candidate `1a267f44f6f7c93c6da246eaede15dd7a4f64c04` with the same results. Both artifact and embedded result JSON SHA-256 values were independently recomputed and matched the GitHub artifact metadata; exact digests are recorded in `PHASE8_PLAN.md`. CI passed on the branch HEAD for Python 3.10, Python 3.12 and guardian-ci.
+**Boundary:** These results establish technical verification only. This entry does not declare Phase 8 formally ACCEPTED, does not authorize Phase 9, and does not authorize PR merge. Because this evidence record changes the inspected source tree, CI and the read-only Inspector must be rerun against the resulting exact HEAD before a formal acceptance decision.
