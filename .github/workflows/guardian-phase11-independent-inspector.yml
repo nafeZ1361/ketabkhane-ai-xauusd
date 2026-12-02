@@ -46,6 +46,7 @@ jobs:
             "ایجنت/xauusd-guardian/PHASE11_RECOVERY_RUNBOOK.md",
             "ایجنت/xauusd-guardian/PHASE11_CONTROL_EVIDENCE_MATRIX.md",
             "ایجنت/xauusd-guardian/PROJECT_STATE.md",
+            "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
             ".github/workflows/guardian-phase11-readiness-evidence.yml",
             ".github/workflows/guardian-phase11-independent-inspector.yml"
           )
@@ -89,7 +90,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: f65ccd65faf9e976e5e878bcd94bb82d474713ff
+          ref: ab503874200944b540b00511ccbc25afb9af3856
           path: .phase11-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -171,13 +172,13 @@ jobs:
         run: |
           $r = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p11-readiness.json") -Raw | ConvertFrom-Json
           if (-not $r.process_gate_pass -or $r.technical_readiness -ne "PASS") { throw "Technical readiness inspection did not pass" }
-          if ($r.acceptance_gate -ne "BLOCKED" -or $r.verdict -ne "TECHNICAL_READINESS_PASS_WITH_OPEN_OWNER_GATE") { throw "Phase 1 owner gate was not preserved exactly" }
+          if ($r.acceptance_gate -ne "ELIGIBLE_FOR_OWNER_ACCEPTANCE" -or $r.verdict -ne "READINESS_EVIDENCE_COMPLETE") { throw "Phase 1 owner decision or Phase 11 technical evidence is incomplete" }
           if (-not $r.inspector_identity.distinct -or -not $r.checks.source_unchanged -or -not $r.checks.read_only_probe.passed) { throw "Inspector independence/source integrity gate failed" }
           if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch" }
           if ($r.harness_commit -ne "f65ccd65faf9e976e5e878bcd94bb82d474713ff") { throw "Pinned harness mismatch" }
           if ($r.checks.phase11_control_fixtures.passed -lt 89 -or $r.checks.full_suite.passed -lt 647 -or $r.checks.compileall.exit_code -ne 0) { throw "Test or compile threshold failed" }
           if (@($r.checks.mutation_probes | Where-Object { -not $_.detected }).Count -ne 0) { throw "A mutation probe was not detected" }
-          Write-Host "Technical readiness PASS. Acceptance remains BLOCKED solely by the recorded Phase 1 owner sign-off gate, plus any explicit findings in the report."
+          Write-Host "Phase 1 owner acceptance record validated; Phase 11 technical evidence complete. This Inspector does not itself accept Phase 11 or authorize DEMO/Phase 12."
 
       - name: Hash and upload Inspector evidence
         if: always()
