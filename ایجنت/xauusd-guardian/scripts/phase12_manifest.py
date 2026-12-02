@@ -158,11 +158,19 @@ def check_manifest(root: Path) -> tuple[bool, list[str]]:
     except (OSError, ValueError):
         return False, ["manifest unreadable"]
     current = build_manifest(root)
-    problems = [
-        f"drift:{key}"
-        for key in sorted(set(committed) | set(current))
-        if committed.get(key) != current.get(key)
-    ]
+    problems: list[str] = []
+    for key in sorted(set(committed) | set(current)):
+        if committed.get(key) == current.get(key):
+            continue
+        problems.append(f"drift:{key}")
+        if key == "artifacts":
+            before = committed.get("artifacts")
+            after = current.get("artifacts")
+            before = before if isinstance(before, dict) else {}
+            after = after if isinstance(after, dict) else {}
+            for relative in sorted(set(before) | set(after)):
+                if before.get(relative) != after.get(relative):
+                    problems.append(f"artifact-drift:{relative}")
     return (not problems), problems
 
 
