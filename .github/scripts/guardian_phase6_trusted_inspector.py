@@ -324,6 +324,11 @@ def main() -> int:
     parser.add_argument("--target-sha", required=True)
     parser.add_argument("--python-exe", required=True, type=Path)
     parser.add_argument("--evidence-dir", required=True, type=Path)
+    parser.add_argument(
+        "--technical-only",
+        action="store_true",
+        help="Run technical checks only; defer acceptance/identity to the fresh publisher job.",
+    )
     args = parser.parse_args()
 
     repo = args.target_repo.resolve()
@@ -433,24 +438,33 @@ def main() -> int:
         )
         report["branch_protection_note"] = "OUT_OF_BAND_RULESET_RECORD_REQUIRED"
 
-        identity = verify_workload_identity(
-            expected_repository=TRUSTED_REPOSITORY,
-            expected_ref=TRUSTED_REF,
-            expected_workflow_ref=trusted_ref,
-            expected_sha=report["workflow_sha"],
-        )
-        report["identity"] = identity
-        report["identity_subject"] = identity.get("subject", "")
-        report["identity_verified"] = bool(identity.get("verified"))
-        report["identity_verification_method"] = (
-            "GITHUB_OIDC_JWKS_RS256_AND_CLAIM_BINDING"
-            if identity.get("verified")
-            else "GITHUB_OIDC_VERIFICATION_FAILED"
-        )
-        report["identity_scope_note"] = (
-            "OIDC attests workload identity (repository, ref, workflow, sha), "
-            "not a separate human operator"
-        )
+        if not args.technical_only:
+                    identity = verify_workload_identity(
+                        expected_repository=TRUSTED_REPOSITORY,
+                        expected_ref=TRUSTED_REF,
+                        expected_workflow_ref=trusted_ref,
+                        expected_sha=report["workflow_sha"],
+                    )
+                    report["identity"] = identity
+                    report["identity_subject"] = identity.get("subject", "")
+                    report["identity_verified"] = bool(identity.get("verified"))
+                    report["identity_verification_method"] = (
+                        "GITHUB_OIDC_JWKS_RS256_AND_CLAIM_BINDING"
+                        if identity.get("verified")
+                        else "GITHUB_OIDC_VERIFICATION_FAILED"
+                    )
+                    report["identity_scope_note"] = (
+                        "OIDC attests workload identity (repository, ref, workflow, sha), "
+                        "not a separate human operator"
+                    )
+            
+            
+        else:
+            report["identity_verification_method"] = "DEFERRED_TO_FRESH_PUBLISHER"
+            report["identity_scope_note"] = (
+                "Candidate execution job has no OIDC token; identity is verified only "
+                "by the fresh publisher job."
+            )
 
         technical_checks = [
             actual == args.target_sha,
@@ -469,9 +483,20 @@ def main() -> int:
         report["technical_checks_total"] = len(technical_checks)
         report["technical_verdict"] = "PASS" if technical_pass else "BLOCK"
 
-        # Never turn technical success into acceptance while the trust anchor
-        # and independent execution identity remain unverified. These facts
-        # cannot be asserted by a script and workflow both supplied by this PR.
+        if args.technical_only:
+            # The inspect job's GitHub job conclusion is the trusted integrity
+            # channel. Candidate-written report/index files are diagnostics only.
+            report["acceptance_gate"] = "DEFERRED_TO_PUBLISHER"
+            report["acceptance_blockers"] = ["PUBLISHER_MUST_VERIFY_TRUSTED_WORKLOAD_IDENTITY"]
+            report["automation_execution_gate"] = "TECHNICAL_INSPECT_ONLY"
+            report["independence_gate"] = "DEFERRED_TO_FRESH_PUBLISHER"
+            report["verdict"] = "PASS" if technical_pass else "BLOCK"
+            write_json(evidence / "report.json", report)
+            evidence_index(evidence)
+            return 0 if technical_pass else 1
+
+        # This path is retained for direct/local use, but trusted workflow
+        # acceptance is never derived from candidate-runner evidence.
         acceptance_blockers = []
         if not report["trusted_workflow_source_verified"]:
             acceptance_blockers.append("TRUSTED_WORKFLOW_SOURCE_NOT_PROTECTED_OR_VERIFIED")
