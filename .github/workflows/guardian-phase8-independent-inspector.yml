@@ -150,7 +150,7 @@ jobs:
           # The source inherits broad runner/Users permissions on hosted Windows.
           # An RX grant alone cannot revoke those inherited write rights. Add an
           # explicit SID-scoped deny so group membership cannot make the Inspector writable.
-          icacls $env:GUARDIAN_ROOT /deny "*${sid}:(W,D,DC,WD,AD,WEA,WA)" /T /C
+          icacls $env:GUARDIAN_ROOT /deny "*${sid}:(OI)(CI)(WD,AD,WEA,WA,DC,D)" /T /C
           if ($LASTEXITCODE -ne 0) { throw "Inspector source write-deny ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
