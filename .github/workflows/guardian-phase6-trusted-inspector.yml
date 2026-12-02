@@ -112,11 +112,13 @@ jobs:
             --target-repo target `
             --target-sha $env:TARGET_SHA `
             --python-exe $env:PHASE6_PYTHON `
-            --evidence-dir $evidence
-          Write-Host "inspector_exit=$LASTEXITCODE"
-          # The technical harness may return BLOCK while acceptance is still
-          # computed later by the publisher. Preserve evidence for that decision.
-          exit 0
+            --evidence-dir $evidence `
+            --technical-only
+          $inspectorExit = $LASTEXITCODE
+          Write-Host "inspector_exit=$inspectorExit"
+          # The GitHub inspect-job conclusion is the integrity channel.
+          # Candidate-written evidence files are diagnostics only.
+          exit $inspectorExit
 
       - name: Upload raw technical evidence (immutable artifact v4)
         if: always()
