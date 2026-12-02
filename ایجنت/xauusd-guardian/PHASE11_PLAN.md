@@ -25,4 +25,3 @@ Readiness checklist, control evidence matrix (`PHASE11_CONTROL_EVIDENCE_MATRIX.m
 ## Post-completion validation
 Guardian may later perform the separately authorized Phase 12 DEMO validation under D-030/A-09 only after Phase 11 independent PASS. It is one-use, 4h30m, DEMO-only and separately inspected; it does not authorize LIVE trading.
 
-Inspector rerun note: this snapshot pins the D-055-aware independent Inspector; acceptance remains pending until its exact-SHA workflow evidence is successful.
