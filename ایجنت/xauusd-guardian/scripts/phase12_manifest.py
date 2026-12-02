@@ -182,7 +182,7 @@ def check_manifest(root: Path) -> tuple[bool, list[str]]:
     except (OSError, IndexError):
         recorded_digest = "MISSING"
     actual_digest = hashlib.sha256(
-        path.read_bytes().replace(b"\\r\\n", b"\\n")
+        path.read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest()
     if recorded_digest != actual_digest:
         problems.append(
