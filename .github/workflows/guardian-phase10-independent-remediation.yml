@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 2bfbb7faf83f0640798325b9c58de4815b212d4d
+          ref: b89b0d323a2ec47cc2f678abc568e86904a88fed
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -218,7 +218,7 @@ jobs:
           $script = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase10_inspector.py"
           $json = Join-Path $env:INSPECTOR_TEMP "guardian-p10-audit.json"
           $md = Join-Path $env:INSPECTOR_TEMP "guardian-p10-audit.md"
-          & $helper -Python $env:GUARDIAN_P10_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p10-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","2bfbb7faf83f0640798325b9c58de4815b212d4d","--evidence-input",(Join-Path $env:INSPECTOR_INPUT_ROOT "historical-evidence.json"),"--evidence-input-sha256",$env:INSPECTOR_INPUT_SHA256,"--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
+          & $helper -Python $env:GUARDIAN_P10_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p10-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","b89b0d323a2ec47cc2f678abc568e86904a88fed","--evidence-input",(Join-Path $env:INSPECTOR_INPUT_ROOT "historical-evidence.json"),"--evidence-input-sha256",$env:INSPECTOR_INPUT_SHA256,"--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
           $helperOk = $?
           $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p10-inspector.log.exit-code.txt"
           $childExit = if (Test-Path $exitFile) { [int](Get-Content $exitFile -Raw).Trim() } else { 125 }
@@ -232,7 +232,7 @@ jobs:
           if ($r.verdict -ne "AUDIT_COMPLETE_WITH_FINDINGS") { throw "Expected only the explicitly retained Phase 1 advisory; got $($r.verdict)" }
           if (-not $r.process_gate_pass -or -not $r.inspector_identity.distinct -or -not $r.checks.source_unchanged -or -not $r.checks.read_only_probe.passed) { throw "Inspector integrity gate failed" }
           if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target mismatch" }
-          if ($r.harness_commit -ne "2bfbb7faf83f0640798325b9c58de4815b212d4d") { throw "Harness mismatch" }
+          if ($r.harness_commit -ne "b89b0d323a2ec47cc2f678abc568e86904a88fed") { throw "Harness mismatch" }
           if ($r.checks.focused.passed -ne 286 -or $r.checks.full_suite.passed -ne 647 -or $r.checks.compileall.exit_code -ne 0) { throw "Test/compile gate mismatch" }
           if ($r.checks.pip_check.exit_code -ne 0) { throw "Pinned dependency verification failed" }
           $blocking = @($r.findings | Where-Object { $_.severity -in @("BLOCKER","MUST-FIX") })
