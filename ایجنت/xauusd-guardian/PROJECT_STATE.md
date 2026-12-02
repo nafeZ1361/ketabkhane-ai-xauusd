@@ -1,5 +1,7 @@
 # PROJECT_STATE
 
+Last updated: 2026-12-02 (Phase 8 technical gates passed on prior frozen snapshot; documentation evidence recorded in D-051; re-verification pending)
+
 Last updated: 2026-11-29 (Phase 7 accepted D-049; Phase 8 implementation in progress; Phase 5 100/100)
 
 ## Phase status
@@ -337,3 +339,12 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - DEMO-only boundary intact: no order construction/submission, no MT5 connection, no account financial reads, no LIVE mode, no credentials.
 - No merge: PR #10 remains Draft/open/unmerged; PR #8 unchanged.
 - F5–F8 remain NOT STARTED.
+
+
+## Phase 8 verification evidence recorded — 2026-12-02 (D-051)
+
+- Phase 8 technical gates passed on the prior frozen snapshot: Inspector #70 on branch HEAD `dda96a341dc508e44b1f4aa96889e1a5c6b01e22` and Inspector #71 on synthetic PR merge candidate `1a267f44f6f7c93c6da246eaede15dd7a4f64c04`.
+- Both runs: focused 22/22, full 647/647, compileall 0, static findings 0, read-only write probe denied, 292 source files, stable source manifest. CI Python 3.10, Python 3.12 and guardian-ci passed on the branch HEAD.
+- Artifact and result JSON SHA-256 values are recorded in `PHASE8_PLAN.md`; recomputation matched GitHub metadata.
+- **Current state:** technical gates passed on the previous snapshot; documentation now records D-051, so the new HEAD requires fresh CI and independent Inspector verification. Phase 8 is not yet formally ACCEPTED. PR #18 remains Draft/open/unmerged. Phase 9 remains gated.
+- No MT5/broker access, account financial reads, order construction/submission, DEMO activation or LIVE path was enabled.
