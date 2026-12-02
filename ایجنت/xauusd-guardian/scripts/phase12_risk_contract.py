@@ -223,7 +223,7 @@ def evaluate_risk(
             return RiskDecision(DENY, "CONCURRENCY_LIMIT_REACHED")
 
         value_per_point = evidence.tick_value_per_lot * evidence.point_size / evidence.tick_size
-        stressed_points = request.stop_points + request.gap_reserve_points + request.slippage_reserve_points
+        stressed_points = (request.stop_points + request.spread_points + request.gap_reserve_points + request.slippage_reserve_points)
         planned_loss = request.requested_lots * stressed_points * value_per_point + request.commission_and_swap_reserve
         if not planned_loss.is_finite() or planned_loss <= 0:
             return RiskDecision(DENY, "PLANNED_LOSS_INVALID")
