@@ -167,7 +167,7 @@ jobs:
           if (-not $helperOk -or $childExit -ne 0) { throw "Inspector process failed: helper=$helperOk child=$childExit" }
           if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Inspector reports missing" }
 
-      - name: Verify independent technical verdict and preserve owner gate
+      - name: Verify D-055 owner decision and Phase 11 technical evidence
         shell: pwsh
         run: |
           $r = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p11-readiness.json") -Raw | ConvertFrom-Json
