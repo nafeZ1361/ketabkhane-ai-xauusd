@@ -167,8 +167,8 @@ jobs:
           $out = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json"
           $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.exit-code.txt"
           & $helper -Python $env:GUARDIAN_P8_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p8-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
-          $helperExit = $LASTEXITCODE
-          Write-Host "Inspector helper outer exit: $helperExit"
+          $helperSucceeded = $?
+          Write-Host "Inspector helper invocation succeeded: $helperSucceeded"
           if (Test-Path $exitFile) {
             $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
             Write-Host "Inspector child exit evidence: $inspectionExit"
@@ -188,8 +188,8 @@ jobs:
             }
           }
           if (-not (Test-Path $out)) { Write-Host "Inspector result: MISSING" }
-          if ($helperExit -ne 0 -or $inspectionExit -ne 0) {
-            throw "Independent Phase 8 inspection BLOCK (helper=$helperExit, child=$inspectionExit)"
+          if (-not $helperSucceeded -or $inspectionExit -ne 0) {
+            throw "Independent Phase 8 inspection BLOCK (helper_succeeded=$helperSucceeded, child=$inspectionExit)"
           }
           if (-not (Test-Path $out)) { throw "Inspector result missing" }
 
