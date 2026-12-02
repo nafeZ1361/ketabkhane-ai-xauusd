@@ -30,7 +30,7 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 
 1. Resolve the Phase 1 provisional status through the legitimate owner/human sign-off path, or record a formally approved disposition that does not misrepresent it as accepted.
 2. Phase 2 clock recheck is dispositioned PASS for the 2026-11-20 run using fresh ticks; preserve the earlier failed audit as historical evidence and do not conflate the two runs.
-3. Existing synthetic kill-switch fixtures cover missing/corrupt state fail-closed, activation persistence, explicit recovery across restart, stale-generation rejection, no auto-clear, persistence failure, and non-canonical record rejection (`tests/unit/test_firewall_kill_switch.py`). The implementation uses temporary-file + atomic replace + read-back verification. A fixture-only operator procedure is now documented in `PHASE11_RECOVERY_RUNBOOK.md`; no production state is touched. Additional controls still need their own evidence.
+3. Existing synthetic kill-switch fixtures cover missing/corrupt state fail-closed, activation persistence, explicit recovery across restart, stale-generation rejection, no auto-clear, persistence failure, and non-canonical record rejection (`tests/unit/test_firewall_kill_switch.py`). The implementation uses temporary-file + atomic replace + read-back verification. A fixture-only operator procedure is now documented in `PHASE11_RECOVERY_RUNBOOK.md`; no production state is touched. Additional controls still need their own evidence. Configuration and schema/version fail-closed paths are covered by 21 existing tests in `tests/unit/test_config.py` and are now included in the Phase 11 focused fixture workflow and Inspector.
 4. Prove rollback/recovery procedures using disposable fixtures only; no production database or broker state mutation.
 5. Freeze a readiness manifest with exact revision, environment fingerprint, commands, exit codes and hashes. CI runs `46912641767` / `46912641598` passed on candidate `9d4938095f62038f9516f05e0b22bdd9e9959119`. Later CI runs `46913175050` / `46913174074` passed on candidate branch head `dab3b92e230df6183e62ea72e41c8dba8174d5a0`: Python 3.10 and 3.12 each 120/120 with 95.77% coverage; Windows Python 3.11 test step and compileall succeeded. The later documentation-only commits advanced the PR head beyond the tested candidate; CI evidence applies only to the exact candidate SHA stated above. No run for the final PR head has yet been confirmed. These are CI results, not an independent Inspector verdict.
 6. Obtain an independent read-only Inspector PASS on the exact frozen Phase 11 snapshot.
@@ -38,7 +38,7 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 
 ## Existing targeted test inventory
 
-The Phase 10 accepted source already contains 89 targeted test functions across these areas:
+The Phase 10 accepted source already contains 110 targeted test functions across these areas:
 
 | Control area | Test file | Existing test functions |
 |---|---|---:|
@@ -47,9 +47,9 @@ The Phase 10 accepted source already contains 89 targeted test functions across 
 | Risk boundary arithmetic | `tests/unit/test_firewall_risk.py` | 13 |
 | Audit integrity/redaction | `tests/unit/test_audit_trail.py` | 9 |
 | Monitoring and read-only behaviour | `tests/unit/test_monitoring.py` | 38 |
-| Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |
+| Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |\n| Configuration/schema/version | `tests/unit/test_config.py` | 21 |
 
-These counts are source inventory, not 89 newly added Phase 11 tests. The functions were enumerated from the runtime/test source snapshot `c3e0835ef814e941fc75acae622bdc1bc94315bd`. The following CI runs provide execution evidence for that exact runtime/test source snapshot; they do not include or validate the later documentation-only commit `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363`:
+These counts are source inventory, not 110 newly added Phase 11 tests. The functions were enumerated from the runtime/test source snapshot `c3e0835ef814e941fc75acae622bdc1bc94315bd`. The following CI runs provide execution evidence for that exact runtime/test source snapshot; they do not include or validate the later documentation-only commit `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363`:
 
 | Workflow | Run | Result | Evidence |
 |---|---:|---|---|
