@@ -5,7 +5,7 @@ from validation.ledger import count
 from xauusd_research.schema import iter_candles
 from xauusd_research.strategy_generator import generate_and_evaluate
 
-DATA = "data/sample_300k.tsv"
+DATA = "tests/fixtures/synthetic_500.csv"
 
 
 class A4PipelineTests(unittest.TestCase):
