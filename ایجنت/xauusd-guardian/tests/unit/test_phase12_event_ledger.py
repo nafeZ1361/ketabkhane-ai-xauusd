@@ -25,7 +25,8 @@ def event(event_id, event_type, ticket="1001", prev="GENESIS"):
 def history(trades):
     s = BrokerHistorySnapshot(
         "hist-1", "2026-12-03T10:01:00Z",
-        "BROKER_CLOSED_HISTORY_SNAPSHOT", tuple(trades), "",
+        "BROKER_CLOSED_HISTORY_SNAPSHOT", "AronMarkets-Demo", "DEMO", "USD",
+        tuple(trades), "",
     )
     return replace(s, evidence_sha256=history_snapshot_sha256(s))
 
@@ -67,7 +68,8 @@ def test_matching_closed_history_reconciles():
     result = reconcile_closed_history(
         ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     )
     assert result.status == RECONCILED
 
@@ -79,7 +81,8 @@ def test_stale_history_denied():
     assert reconcile_closed_history(
         ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:06:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "SNAPSHOT_STALE"
 
 
@@ -88,7 +91,8 @@ def test_history_digest_tamper_denied():
     assert reconcile_closed_history(
         ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=replace(h, evidence_sha256="0"*64),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "SNAPSHOT_DIGEST_MISMATCH"
 
 
@@ -97,7 +101,8 @@ def test_wrong_history_source_denied():
     assert reconcile_closed_history(
         ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=replace(h, source="INTERNAL_LEDGER"),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "SNAPSHOT_SOURCE_UNVERIFIED"
 
 
@@ -106,9 +111,10 @@ def test_missing_closed_ticket_denied():
     b = event("e2", "CLOSED", prev=a.event_sha256)
     h = history(())
     result = reconcile_closed_history(
-        ledger_events=(a, b), broker_snapshot=h,
+        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     )
     assert result.reason == "CLOSED_HISTORY_DIVERGENCE"
     assert result.missing_tickets == ("1001",)
@@ -120,9 +126,10 @@ def test_unexpected_closed_ticket_denied():
     q = HistoryTrade("1002", "XAUUSD.", "SELL", D("0.01"), "2026-12-03T10:00:00Z")
     h = history((q,))
     result = reconcile_closed_history(
-        ledger_events=(a, b), broker_snapshot=h,
+        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     )
     assert result.unexpected_tickets == ("1002",)
 
@@ -133,9 +140,10 @@ def test_closed_trade_mutation_denied():
     q = HistoryTrade("1001", "XAUUSD.", "BUY", D("0.02"), "2026-12-03T10:00:00Z")
     h = history((q,))
     result = reconcile_closed_history(
-        ledger_events=(a, b), broker_snapshot=h,
+        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     )
     assert result.mismatched_tickets == ("1001",)
 
@@ -145,7 +153,8 @@ def test_invalid_history_trade_denied():
     assert reconcile_closed_history(
         ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "HISTORY_TRADE_INVALID"
 
 
@@ -153,9 +162,10 @@ def test_wrong_symbol_denied():
     q = HistoryTrade("1001", "XAGUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z")
     h = history((q,))
     assert reconcile_closed_history(
-        ledger_events=(), broker_snapshot=h,
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "SYMBOL_MISMATCH"
 
 
@@ -163,9 +173,10 @@ def test_future_snapshot_denied():
     h = replace(history(()), captured_at_utc="2026-12-03T10:03:00Z")
     h = replace(h, evidence_sha256=history_snapshot_sha256(h))
     assert reconcile_closed_history(
-        ledger_events=(), broker_snapshot=h,
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "SNAPSHOT_TIME_INVALID"
 
 
@@ -173,7 +184,8 @@ def test_result_never_admits_execution():
     assert reconcile_closed_history(
         ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=history(()),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
-        expected_symbol="XAUUSD.",
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).status not in {"PASS", "ALLOW", "EXECUTE"}
 
 
@@ -184,7 +196,8 @@ def test_missing_head_anchor_denied():
     assert reconcile_closed_history(
         ledger_events=(a, b), ledger_head_sha256="GENESIS",
         broker_snapshot=h, now_utc="2026-12-03T10:02:00Z",
-        max_age_seconds=300, expected_symbol="XAUUSD.",
+        max_age_seconds=300, expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "LEDGER_HEAD_MISMATCH"
 
 
@@ -195,5 +208,53 @@ def test_head_anchor_mutation_denied():
     assert reconcile_closed_history(
         ledger_events=(a, b), ledger_head_sha256=a.event_sha256,
         broker_snapshot=h, now_utc="2026-12-03T10:02:00Z",
-        max_age_seconds=300, expected_symbol="XAUUSD.",
+        max_age_seconds=300, expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
     ).reason == "LEDGER_HEAD_MISMATCH"
+
+def test_wrong_history_server_denied():
+    h = replace(history(()), server="Other-Demo")
+    h = replace(h, evidence_sha256=history_snapshot_sha256(h))
+    assert reconcile_closed_history(
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
+    ).reason == "SNAPSHOT_SCOPE_MISMATCH"
+
+
+def test_wrong_history_mode_denied():
+    h = replace(history(()), mode="LIVE")
+    h = replace(h, evidence_sha256=history_snapshot_sha256(h))
+    assert reconcile_closed_history(
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
+    ).reason == "SNAPSHOT_SCOPE_MISMATCH"
+
+
+def test_malformed_snapshot_denied():
+    assert reconcile_closed_history(
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=None,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
+        expected_account_currency="USD",
+    ).reason == "SNAPSHOT_MALFORMED"
+
+
+def test_malformed_event_sequence_denied():
+    assert verify_event_chain(None) == (False, "EVENT_SEQUENCE_INVALID")
+
+
+def test_unhashable_event_side_denied_without_exception():
+    a = replace(event("e1", "OPENED"), side=[])
+    a = replace(a, event_sha256="0" * 64)
+    assert verify_event_chain((a,)) == (False, "EVENT_IDENTITY_INVALID")
+
+
+def test_non_monotonic_event_time_denied():
+    a = event("e1", "OPENED")
+    b = replace(event("e2", "CLOSED", prev=a.event_sha256), occurred_at_utc="2026-12-03T09:59:00Z")
+    b = replace(b, event_sha256=event_sha256(b))
+    assert verify_event_chain((a, b), b.event_sha256) == (False, "EVENT_ORDER_INVALID")
