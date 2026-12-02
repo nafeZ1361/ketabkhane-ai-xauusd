@@ -26,7 +26,7 @@ Total: **110 existing test functions**. This count is an inventory of the curren
 
 ## CI evidence
 
-Latest completed pre-matrix CI candidate:
+Latest completed PR candidate before the final documentation/pin refresh:
 - Candidate branch head: `dab3b92e230df6183e62ea72e41c8dba8174d5a0`.
 - CI — Test & Evidence Gate: run `46913175050`; Python 3.10: 120 passed, 0 failed, 0 errors; Python 3.12: 120 passed, 0 failed, 0 errors; coverage 95.77% on both jobs. Artifacts `15624741389` (SHA-256 `9e3006bfdf2fedbc18d4c40bfac16f943568ece897f19f27d1cb524cb6ba34d5`) and `15622477485` (SHA-256 `a00e5bceb7c4ec7b327f7f92d9c771cd6586d80bd55c59c47337f98fa65b5209`).
 - Guardian CI: run `46913174074`; Windows Python 3.11 test step succeeded and `python -m compileall -q src scripts tests` succeeded.
@@ -39,3 +39,11 @@ Latest completed pre-matrix CI candidate:
 3. It does not authorize reading account financial fields or connecting to a broker.
 4. It does not resolve Phase 1 provisional status pending legitimate human/owner sign-off.
 5. It does not replace an independent, read-only Inspector PASS on the exact frozen Phase 11 snapshot.
+
+
+## Latest Phase 11 focused fixture evidence
+
+- PR head `8ce2235ba80a897435735cf3adb905393ac100d5`; synthetic merge candidate `8f319ce9d916d3c7159e4884b7d294fc77a892c6`.
+- Dedicated workflow run `46916645771`: **157 passed**, exit 0; Python 3.11.8; pip check exit 0; compileall exit 0; source unchanged.
+- Artifact ID `15624449052`; ZIP SHA-256 `64d9df8f0cff9e8d16bbeee4c11b780fc10d3b4e7db5136110f449fbf83d9c3e`.
+- This run predates the final Inspector harness pin update and documentation refresh; it is not the final Phase 11 Inspector verdict.
