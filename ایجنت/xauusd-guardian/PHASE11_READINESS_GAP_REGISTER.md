@@ -2,7 +2,8 @@
 
 Status: IN PROGRESS — READINESS ASSESSMENT ONLY; NOT DEMO-READY.
 Assessment base: Phase 10 accepted head `83509a0a01e38f054b2942b6fa666b68a0505f38`.
-Current assessed branch head at this evidence update: `c3e0835ef814e941fc75acae622bdc1bc94315bd`.
+Runtime/test source snapshot inspected and tested: `c3e0835ef814e941fc75acae622bdc1bc94315bd`.
+Documentation evidence update commit: `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363` (documentation-only; the CI runs below predate this documentation commit).
 Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_PLAN.md`.
 
 ## Safety boundary for this work
@@ -48,7 +49,7 @@ The Phase 10 accepted source already contains 89 targeted test functions across 
 | Monitoring and read-only behaviour | `tests/unit/test_monitoring.py` | 38 |
 | Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |
 
-These counts are source inventory, not 89 newly added Phase 11 tests. The functions were enumerated from the Phase 11 branch's source snapshot. The following CI runs now provide execution evidence on the exact branch head `c3e0835ef814e941fc75acae622bdc1bc94315bd`:
+These counts are source inventory, not 89 newly added Phase 11 tests. The functions were enumerated from the runtime/test source snapshot `c3e0835ef814e941fc75acae622bdc1bc94315bd`. The following CI runs provide execution evidence for that exact runtime/test source snapshot; they do not include or validate the later documentation-only commit `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363`:
 
 | Workflow | Run | Result | Evidence |
 |---|---:|---|---|
@@ -56,7 +57,7 @@ These counts are source inventory, not 89 newly added Phase 11 tests. The functi
 | CI — Test & Evidence Gate, Python 3.12 | 46911133615 | PASS; 120 passed; 0 failed; 95.77% reported coverage | [Run](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46911133615) |
 | Guardian CI, Python 3.11 | 46911133587 | PASS; full suite completed (647 test progress markers); compileall completed successfully | [Run](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46911133587) |
 
-The two CI workflows passed. These runs are ordinary CI evidence, not the independent Phase 11 Inspector verdict. The Guardian CI environment installed the locked `MetaTrader5==5.0.6231` package; no evidence here indicates that a broker/terminal connection or account operation was performed. Do not describe the dependency as absent.
+The two CI workflows passed on the stated runtime/test source snapshot. No new CI run has yet been observed for the later documentation-only commit. These runs are ordinary CI evidence, not the independent Phase 11 Inspector verdict. The Guardian CI environment installed the locked `MetaTrader5==5.0.6231` package; no evidence here indicates that a broker/terminal connection or account operation was performed. Do not describe the dependency as absent.
 
 ## Explicit non-findings / limitations
 
