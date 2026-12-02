@@ -1,6 +1,6 @@
 # PHASE 3 — Analysis & strategy (definition, revision 1)
 
-Status: **ACTIVE — S1–S5 PASS; S6 PASS (independently inspected); S7 review returned BLOCK three times (F1 adoption, F1b identifier case, F1c provenance/schema/quoting), all fixed 2026-11-12, re-review pending.** Phase 2 accepted via A-08.
+Status: **ACCEPTED (2026-11-20, D-022)** — S1–S7 accepted on the independently inspected snapshot. F2/F3 advisory residuals remain disclosed in D-022; this status supersedes the historical in-progress header.
 
 ## 1. Scope
 
