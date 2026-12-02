@@ -32,7 +32,7 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 2. Phase 2 clock recheck is dispositioned PASS for the 2026-11-20 run using fresh ticks; preserve the earlier failed audit as historical evidence and do not conflate the two runs.
 3. Existing synthetic kill-switch fixtures cover missing/corrupt state fail-closed, activation persistence, explicit recovery across restart, stale-generation rejection, no auto-clear, persistence failure, and non-canonical record rejection (`tests/unit/test_firewall_kill_switch.py`). The implementation uses temporary-file + atomic replace + read-back verification. A fixture-only operator procedure is now documented in `PHASE11_RECOVERY_RUNBOOK.md`; no production state is touched. Additional controls still need their own evidence. Configuration and schema/version fail-closed paths are covered by 21 existing tests in `tests/unit/test_config.py` and are now included in the Phase 11 focused fixture workflow and Inspector.
 4. Prove rollback/recovery procedures using disposable fixtures only; no production database or broker state mutation.
-5. Freeze a readiness manifest with exact revision, environment fingerprint, commands, exit codes and hashes. CI runs `46912641767` / `46912641598` passed on candidate `9d4938095f62038f9516f05e0b22bdd9e9959119`. Later CI runs `46913175050` / `46913174074` passed on candidate branch head `dab3b92e230df6183e62ea72e41c8dba8174d5a0`: Python 3.10 and 3.12 each 120/120 with 95.77% coverage; Windows Python 3.11 test step and compileall succeeded. The later documentation-only commits advanced the PR head beyond the tested candidate; CI evidence applies only to the exact candidate SHA stated above. No run for the final PR head has yet been confirmed. These are CI results, not an independent Inspector verdict.
+5. Freeze a readiness manifest with exact revision, environment fingerprint, commands, exit codes and hashes. CI runs `46912641767` / `46912641598` passed on candidate `9d4938095f62038f9516f05e0b22bdd9e9959119`. Later CI runs `46913175050` / `46913174074` passed on candidate branch head `dab3b92e230df6183e62ea72e41c8dba8174d5a0`: Python 3.10 and 3.12 each 120/120 with 95.77% coverage; Windows Python 3.11 test step and compileall succeeded. The later documentation-only commits advanced the PR head beyond the tested candidate; CI evidence applies only to the exact candidate SHA stated above. A fresh ordinary CI and focused fixture run has now completed on PR head `8ce2235ba80a897435735cf3adb905393ac100d5` and its synthetic merge candidate `8f319ce9d916d3c7159e4884b7d294fc77a892c6` (details below). These are CI results, not an independent Inspector verdict.
 6. Obtain an independent read-only Inspector PASS on the exact frozen Phase 11 snapshot.
 7. Publish a completion report that distinguishes Phase 11 engineering readiness from the separately gated Phase 12 DEMO test.
 
@@ -91,9 +91,19 @@ This workflow is an evidence-producing test runner, not an independent Inspector
 ## Independent Phase 11 Inspector harness and workflow
 
 A separate pinned harness was prepared on branch `trusted/phase11-inspector-harness-20261202`:
-- Harness commit: `93aabb81f8a9f7dd1adf99b499290ee89e9063f4`.
+- Harness commit: `f65ccd65faf9e976e5e878bcd94bb82d474713ff`.
 - It reuses the already pinned Phase 10 read-only primitives for source manifests, read-only ACL probes, static safety checks, focused/full tests and mutation probes, then adds Phase 11-specific document/safety gates.
 - The Phase 11 workflow checks out that exact harness SHA separately, freezes the PR target SHA/tree, limits the changed-path set to Phase 11 docs/workflows, creates a distinct non-admin Inspector identity, assigns read-only ACLs to the frozen source, and preserves the Phase 1 human-signoff blocker.
 - The expected technical result is a technical readiness verdict distinct from acceptance. If technical checks pass, the Phase 1 owner gate must still remain BLOCKED; the workflow is not permitted to turn it into acceptance.
 
-Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. No run on the final PR SHA has been completed yet; do not treat the harness as having passed until the run artifact and exact target SHA are verified.
+Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. The first pinned run on candidate `a205c213d1dc98577ffe5304c9d05ed6bc5b1538` correctly enforced read-only identity and completed 286 focused tests, 647 full tests, 157 Phase 11 control tests, compileall and 4/4 mutations. It reported BLOCKED because its status parser falsely matched the phrase 'Phase 10 accepted' on the Phase 11 status line. The regex is corrected in the new pinned harness `f65ccd65faf9e976e5e878bcd94bb82d474713ff`; the rerun on the final snapshot is required before any technical PASS claim.
+
+
+## Latest PR candidate evidence (pre-final documentation refresh)
+
+- PR head SHA: `8ce2235ba80a897435735cf3adb905393ac100d5`.
+- Synthetic merge candidate inspected by Actions: `8f319ce9d916d3c7159e4884b7d294fc77a892c6`.
+- CI — Test & Evidence Gate run `46916645897`: Python 3.10 and 3.12 each 120 passed, 0 failed, 0 errors; coverage 95.77%.
+- Guardian CI run `46916645596`: Windows Python 3.11 tests and compileall succeeded.
+- Dedicated Phase 11 fixture run `46916645771`: 157 passed; focused exit 0; hash-locked dependency install and pip check exit 0; compileall exit 0; source_unchanged=true. Evidence artifact `15624449052`, ZIP SHA-256 `64d9df8f0cff9e8d16bbeee4c11b780fc10d3b4e7db5136110f449fbf83d9c3e`; JSON SHA-256 `95d2f0835638fc1ad30dd6769230d0942392d63884b62289e8f6f0f23f77bd81`; source manifest SHA-256 `81e81657c034c0a6054dd5a9d992f0950f1145f29c7558fb6735a21e606de4ec`.
+- These runs are on the exact candidate above, not on subsequent documentation-only commits. A final run is required after the last docs/pin update.
