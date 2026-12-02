@@ -8,7 +8,7 @@ on:
       - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase11-independent-inspector.yml"
   pull_request:
-    branches: [work/guardian-phase10-remediation-20261202]
+    branches: [work/guardian-phase11-demo-readiness-20261202]
     paths:
       - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase11-independent-inspector.yml"
