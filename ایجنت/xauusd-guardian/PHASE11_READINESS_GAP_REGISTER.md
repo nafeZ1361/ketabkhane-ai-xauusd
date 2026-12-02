@@ -1,6 +1,6 @@
 # Phase 11 — Initial DEMO Readiness Gap Register
 
-Status: TECHNICAL READINESS PASS — FINAL ACCEPTANCE RECHECK PENDING; DEMO EXECUTION DISABLED.
+Status: **ACCEPTED — D-056 (2026-12-02)**; independent Inspector PASS and CI/evidence PASS on final PR snapshot. DEMO execution remains disabled.
 Assessment base: Phase 10 accepted head `83509a0a01e38f054b2942b6fa666b68a0505f38`.
 Runtime/test source snapshot inspected and tested: `c3e0835ef814e941fc75acae622bdc1bc94315bd`.
 Documentation evidence update commit: `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363` (documentation-only; the CI runs below predate this documentation commit).
@@ -11,7 +11,7 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 - DEMO activation remains disabled.
 - No MT5/broker connection, account financial-field read, order-request construction, order submission, position operation, or LIVE-mode action is performed.
 - No approval record is edited. A-04 remains NOT GRANTED; A-05 remains NOT GRANTED.
-- This document is a source-review and CI-evidence inventory, not an Inspector verdict or acceptance record.
+- Final disposition: Phase 11 engineering readiness is accepted under D-056. This does not authorize DEMO execution, A-04/A-05, LIVE operation, or Phase 12; those remain separately gated.
 
 ## Initial findings from the pinned source snapshot
 
