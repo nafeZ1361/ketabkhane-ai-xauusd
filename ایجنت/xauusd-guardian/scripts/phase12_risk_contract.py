@@ -82,6 +82,8 @@ class TradeRiskInput:
     cost_currency: str
     equity_snapshot: Decimal
     equity_currency: str
+    equity_captured_at_utc: str
+    equity_source: str
     current_window_loss: Decimal
     window_loss_currency: str
     open_positions: int
@@ -238,6 +240,13 @@ def evaluate_risk(
             return RiskDecision(DENY, "EQUITY_CURRENCY_MISMATCH")
         if not _positive_decimal(request.equity_snapshot):
             return RiskDecision(DENY, "EQUITY_SNAPSHOT_INVALID")
+        if request.equity_source != "A04_AUTHORIZED_SINGLE_READ":
+            return RiskDecision(DENY, "EQUITY_SOURCE_UNAUTHORIZED")
+        equity_captured = _instant(request.equity_captured_at_utc)
+        if equity_captured is None or now is None or equity_captured > now:
+            return RiskDecision(DENY, "EQUITY_SNAPSHOT_TIME_INVALID")
+        if (now - equity_captured).total_seconds() > policy.metadata_max_age_seconds:
+            return RiskDecision(DENY, "EQUITY_SNAPSHOT_STALE")
         if request.window_loss_currency != policy.account_currency:
             return RiskDecision(DENY, "WINDOW_LOSS_CURRENCY_MISMATCH")
         if not _nonnegative_decimal(request.current_window_loss):
