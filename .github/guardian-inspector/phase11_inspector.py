@@ -112,7 +112,7 @@ def main():
     result["checks"]["static_safety"]=static_summary
     blockers.extend(x for x in static_findings if x["severity"]=="BLOCKER")
     result["findings"].extend(x for x in static_findings if x["severity"]!="BLOCKER")
-    result["findings"].extend(phase11_docs(root))
+    doc_findings=phase11_docs(root)\n    result["findings"].extend(doc_findings)\n    blockers.extend(x for x in doc_findings if x["id"] != "PHASE1-PROVISIONAL")
     mutations=[
         base.mutate(root,evidence,sys.executable,"src/guardian/firewall/policy.py",'return PolicyDecision(False, "DEMO_EXECUTION_DISABLED_IN_PHASE_5")','return PolicyDecision(True, "MUTANT")',"tests/unit/test_firewall_execution_disabled.py","phase5-policy"),
         base.mutate(root,evidence,sys.executable,"src/guardian/audit/trail.py",'if value["record_sha256"] != _hash_record(base):','if False and value["record_sha256"] != _hash_record(base):',"tests/unit/test_audit_trail.py","phase5-audit"),
