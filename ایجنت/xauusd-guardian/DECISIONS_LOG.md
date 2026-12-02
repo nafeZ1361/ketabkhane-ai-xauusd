@@ -781,3 +781,20 @@ Integration now rejects historical bars with an incompatible market schema and r
 - Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
 - The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
 - Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
+
+
+## D-053 — Phase 9 independent audit and Phase 10 remediation scope (2026-12-02)
+
+**Phase 9 verdict: `AUDIT_COMPLETE_WITH_FINDINGS`.** The independent audit completed on the exact accepted Phase 8 source snapshot `517e644e431da4e8489a437665f3393576285465`, using pinned Inspector harness `43ccd4184bfc6d66e2b1c1b8f1a8e5474ed44ab3`.
+
+- Final pinned Inspector workflow `46899217027`: SUCCESS; Freeze and Inspector jobs passed.
+- Final Phase 9 CI workflow `46899222592`: SUCCESS on Python 3.10 and 3.12.
+- Results: 286 focused tests, 647 full tests, compileall 0, hash-locked install/pip check 0, 4/4 mutation probes detected, read-only probes denied 30/30 directory writes and 292/292 file writes, 273-file source manifest unchanged.
+- Source manifest SHA-256: `fb7c74d4d64364a90690e93245159ac47f430984d3e6ae826a0e517e857b7901`.
+- Findings: nine MUST-FIX documentation/state inconsistencies, enumerated in `PHASE10_PLAN.md`; one ADVISORY remains: Phase 1 is provisional pending human sign-off.
+- Evidence is retained outside the Guardian source tree under repository-level `evidence/phase9/`; report and artifact hashes are recorded in the Phase 9 report and PR #23.
+- Independence is automated technical separation using a distinct non-admin Inspector identity; no external human review is claimed.
+
+**Phase 10 activation:** opened only for the nine D-053 MUST-FIX documentation/state findings. No unrelated code changes, optimization, dependency expansion, destructive data operation, or safety-boundary change is in scope. Phase 1 provisional status remains unresolved pending human sign-off.
+
+Safety unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or PR merge. PR #18 and PR #23 remain Draft/open/unmerged.
