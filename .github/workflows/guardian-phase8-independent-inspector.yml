@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: c947bcad376bf2d99d0df10c3f3369776b266229
+          ref: cbadf995ca1f5829cd329784d08bbff453597dbf
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -147,6 +147,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
           icacls $env:GUARDIAN_ROOT /grant "${principal}:(OI)(CI)(RX)" /T /C
           if ($LASTEXITCODE -ne 0) { throw "Read-only ACL assignment failed" }
+          # The source inherits broad runner/Users permissions on hosted Windows.
+          # An RX grant alone cannot revoke those inherited write rights. Add an
+          # explicit SID-scoped deny so group membership cannot make the Inspector writable.
+          icacls $env:GUARDIAN_ROOT /deny "*${sid}:(W,D,DC,WD,AD,WEA,WA)" /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Inspector source write-deny ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
@@ -204,7 +209,7 @@ jobs:
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "5c77f3dac00b1d584fcfc3383f0301ad06292638") { throw "Pinned harness mismatch" }
+          if ($harnessHead -ne "cbadf995ca1f5829cd329784d08bbff453597dbf") { throw "Pinned harness mismatch" }
           $summary = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "Independent Phase 8 Inspector verdict is not PASS" }
           Write-Host "Independent Phase 8 inspection PASS"
