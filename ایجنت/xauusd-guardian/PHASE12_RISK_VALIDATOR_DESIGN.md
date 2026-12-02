@@ -55,3 +55,7 @@ The calculation is denied if the policy's per-trade cap or cumulative window-los
 ## Non-authorization statement
 
 This engineering prototype does not accept Path B, grant A-04/A-05, make A-09 usable, create a Phase 12 risk or execution authorization, clear the repository gate, or permit DEMO/LIVE/CONTEST activity. Phase 12 remains BLOCKED.
+
+## Test coverage added
+
+The new unit suite covers policy-record digest tampering, wrong decision, expiry and window scope, single-use semantics, symbol/server/currency mismatch, unverified/stale/future metadata, invalid tick economics, broker volume step/range, stop/spread/gap/slippage/cost caps, per-trade and cumulative window-loss caps, concurrency, malformed numeric types, and NaN. These tests are part of the independent Inspector's focused test command. They are **not yet claimed as passing** until a fresh CI and Inspector run completes on the exact final candidate SHA.
