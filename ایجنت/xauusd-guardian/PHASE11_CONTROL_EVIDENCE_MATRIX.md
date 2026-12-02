@@ -13,7 +13,8 @@ The following are pre-existing tests in the Phase 10 accepted runtime/test tree.
 | Risk arithmetic | `tests/unit/test_firewall_risk.py` | 13 | Exact max and smaller step-aligned size accepted; unsafe sizes, invalid equity/stop/lot inputs denied; immutable spec and deterministic result |
 | Audit integrity | `tests/unit/test_audit_trail.py` | 9 | Hash-chain restart verification; redaction before serialization; tamper/deletion/reordering detection; append refuses tampered/sealed trails; no truncation |
 | Redaction | `tests/unit/test_logging_redaction.py` | 11 | Credential/identifier masking; recursive sensitive-field scrubbing; formatter cannot disable redaction; nested lists/tuples and structured run_id redaction |
-| Monitoring | `tests/unit/test_monitoring.py` | 38 | SQLite read-only; missing/stale/invalid worker state blocks; audit tampering blocks; clock/data/storage failures block or degrade; reports redact sensitive fields, verify integrity, and do not overwrite |\n| Configuration/schema/version | `tests/unit/test_config.py` | 21 | Shipped config valid; unknown keys, missing config, DEMO/LIVE modes, disabled redaction, unsupported root and nested schema versions, invalid symbol policy, and unsafe settings fail closed |
+| Monitoring | `tests/unit/test_monitoring.py` | 38 | SQLite read-only; missing/stale/invalid worker state blocks; audit tampering blocks; clock/data/storage failures block or degrade; reports redact sensitive fields, verify integrity, and do not overwrite |
+| Configuration/schema/version | `tests/unit/test_config.py` | 21 | Shipped config valid; unknown keys, missing config, DEMO/LIVE modes, disabled redaction, unsupported root and nested schema versions, invalid symbol policy, and unsafe settings fail closed |
 
 Total: **110 existing test functions**. This count is an inventory of the current test source, not a count of newly authored Phase 11 tests.
 
