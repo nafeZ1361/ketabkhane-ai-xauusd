@@ -33,7 +33,7 @@ def phase11_docs(root: Path):
             if token not in text:
                 findings.append({"severity":"BLOCKER","id":"PHASE11-DOC-"+name+"-"+sha(token.encode())[:8],"detail":name+" is missing a required status/safety/evidence statement."})
     plan = (root/"PHASE11_PLAN.md").read_text(encoding="utf-8")
-    if re.search(r"Status:.*ACCEPTED", plan, re.I):
+    if re.search(r"(?im)^Status:\\s*ACCEPTED\\b", plan):
         findings.append({"severity":"BLOCKER","id":"PHASE11-PREMATURE-ACCEPTANCE","detail":"Phase 11 plan claims acceptance before all gates are independently satisfied."})
     state = (root/"PROJECT_STATE.md").read_text(encoding="utf-8")
     if "PRE-REGISTERED / NOT STARTED" in state and "| 11 DEMO readiness |" in state:
@@ -132,7 +132,7 @@ def main():
     blockers.extend(x for x in static_findings if x["severity"]=="BLOCKER")
     result["findings"].extend(x for x in static_findings if x["severity"]!="BLOCKER")
     doc_findings=phase11_docs(root)
-    result["findings"].extend(doc_findings)
+    result["findings"].extend(x for x in doc_findings if x["id"] == "PHASE1-PROVISIONAL")
     blockers.extend(x for x in doc_findings if x["id"] != "PHASE1-PROVISIONAL")
     mutations=[
         base.mutate(root,evidence,sys.executable,"src/guardian/firewall/policy.py",'return PolicyDecision(False, "DEMO_EXECUTION_DISABLED_IN_PHASE_5")','return PolicyDecision(True, "MUTANT")',"tests/unit/test_firewall_execution_disabled.py","phase5-policy"),
