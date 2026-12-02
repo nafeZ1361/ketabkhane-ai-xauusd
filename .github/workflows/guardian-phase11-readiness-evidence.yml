@@ -92,7 +92,7 @@ jobs:
           $before = Join-Path $env:RUNNER_TEMP "phase11-source-before.sha256"
           $after = Join-Path $env:RUNNER_TEMP "phase11-source-after.sha256"
           if (Test-Path $before) {
-            $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Sort-Object FullName)
+            $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Where-Object { $_.Extension -ne ".pyc" -and $_.FullName -notmatch '[\\/](?:__pycache__|\.pytest_cache)[\\/]' } | Sort-Object FullName)
             $rows = foreach ($f in $files) {
               $rel = $f.FullName.Substring((Get-Location).Path.Length + 1).Replace('\','/')
               "$((Get-FileHash -Algorithm SHA256 $f.FullName).Hash.ToLowerInvariant())  $rel"
