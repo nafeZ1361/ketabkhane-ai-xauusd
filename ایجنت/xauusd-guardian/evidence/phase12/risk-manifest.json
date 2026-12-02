@@ -28,7 +28,7 @@
     "tests/unit/test_phase12_boundary.py": "99fa9e04e266a7632c849b0e9355009d20f457040f61c2bdd90650d65d0ac57b",
     "tests/unit/test_phase12_boundary_mutation.py": "95467ab25b6fc976415620d69601751f1396d44ee61ceb210d620dcf11ac9fb6",
     "tests/unit/test_phase12_gate.py": "0235d8548803dc1ae8c1db438981e6241b1da59af4db2ecbc16f96ce612540ac",
-    "tests/unit/test_phase12_manifest.py": "373a41f78cd50f56871e844140acdc8647eb24ef724bdef4bb6ef12813eb8e6f",
+    "tests/unit/test_phase12_manifest.py": "bce5f2de8c8ebe36c3b78bda8a4f1ddfe4211120abda5f1662fffe9b167898b4",
     "tests/unit/test_phase12_records.py": "0a5c089c29841738cb69d3dd6fc13ee31bb999476da2ac1f2bed1cb4672c80ef",
     "tests/unit/test_phase12_risk_contract.py": "680440a8a68ece5a31b1db12b236c63e75a883202782b664942ff99b1a452bef"
   },
