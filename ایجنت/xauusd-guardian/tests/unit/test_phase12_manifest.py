@@ -93,7 +93,7 @@ def test_repository_manifest_matches_the_tree_when_present() -> None:
     if not manifest.manifest_path(root).is_file():
         return
     ok, problems = manifest.check_manifest(root)
-    assert ok is True, problems
+    assert ok is True, "\\n".join(problems)
 
 
 def test_repository_status_is_blocked_and_honest() -> None:
