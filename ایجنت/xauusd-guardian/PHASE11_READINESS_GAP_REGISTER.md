@@ -91,7 +91,7 @@ This workflow is an evidence-producing test runner, not an independent Inspector
 ## Independent Phase 11 Inspector harness and workflow
 
 A separate pinned harness was prepared on branch `trusted/phase11-inspector-harness-20261202`:
-- Harness commit: `5b67fc314bd295b91b293f93199a8bec9a968153`.
+- Harness commit: `93aabb81f8a9f7dd1adf99b499290ee89e9063f4`.
 - It reuses the already pinned Phase 10 read-only primitives for source manifests, read-only ACL probes, static safety checks, focused/full tests and mutation probes, then adds Phase 11-specific document/safety gates.
 - The Phase 11 workflow checks out that exact harness SHA separately, freezes the PR target SHA/tree, limits the changed-path set to Phase 11 docs/workflows, creates a distinct non-admin Inspector identity, assigns read-only ACLs to the frozen source, and preserves the Phase 1 human-signoff blocker.
 - The expected technical result is a technical readiness verdict distinct from acceptance. If technical checks pass, the Phase 1 owner gate must still remain BLOCKED; the workflow is not permitted to turn it into acceptance.
