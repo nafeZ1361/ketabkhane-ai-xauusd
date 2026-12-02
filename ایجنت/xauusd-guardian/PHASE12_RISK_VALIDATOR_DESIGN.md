@@ -32,7 +32,7 @@ The module derives the monetary value of one point per lot from a captured symbo
 
 It then calculates a conservative planned loss:
 
-`planned_loss = lots × (stop_points + gap_reserve_points + slippage_reserve_points) × value_per_point_per_lot + commission_and_swap_reserve`
+`planned_loss = lots × (stop_points + spread_points + gap_reserve_points + slippage_reserve_points) × value_per_point_per_lot + commission_and_swap_reserve`
 
 The calculation is denied if the policy's per-trade cap or cumulative window-loss cap would be exceeded. Spread, volume minimum/maximum/step, symbol/server/currency identity, metadata age, and concurrency are checked before returning a review-only result.
 
