@@ -79,12 +79,27 @@ Status: TECHNICAL GATES PASS; formal Phase 8 acceptance has not yet been recorde
 - PR #18 remains Draft/open/unmerged. No Phase 9 authorization is implied.
 
 
-## D-052 — Phase 8 technical acceptance (2026-12-02)
+## D-052 — Phase 8 final acceptance (2026-12-02)
 
-**Status: ACCEPTED — all ten frozen Phase 8 acceptance criteria are satisfied.**
+**Status: ACCEPTED — all ten frozen Phase 8 acceptance criteria are satisfied.** This is the final acceptance record and supersedes the earlier D-052 addendum that referenced Inspector runs #81/#82 and earlier source snapshots.
 
-- Exact Phase 8 branch snapshot: `cf3119a79e0ed64de763371290d0569c31abc19e`; independent push Inspector run #81 passed (22/22 focused, 647/647 full suite, compileall 0, static findings 0, 292 source files, stable manifest, all-source read-only write probe denied, distinct non-admin Inspector identity).
-- Exact GitHub synthetic PR merge candidate: `89bd1b67bbd05882efc5cde3985bdc9e4b489310`; independent PR Inspector run #82 passed with the same results. CI Test & Evidence Gate passed on Python 3.10 and 3.12 (120/120 each); guardian-ci passed.
-- Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
-- The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
-- Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
+### Exact accepted source and independent inspection
+- Exact accepted Phase 8 branch HEAD and Phase 9 audit target: `517e644e431da4e8489a437665f3393576285465`.
+- Push Inspector [run #86](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891426762): SUCCESS; Freeze and Independent Inspection jobs SUCCESS; Inspector target exactly equals the accepted branch HEAD.
+- GitHub synthetic PR merge candidate: `2e63c27c5fb520182e50da7151250539a62bc362`; PR Inspector [run #87](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431849): SUCCESS; Freeze and Independent Inspection jobs SUCCESS.
+- Pinned Inspector harness: `cb10408d7d6360b746e4b5f60c2d79e5f5409c74`; distinct non-admin Inspector identity; all-source read-only write probe denied.
+- Both snapshots: focused tests 22/22; full Guardian suite 647/647; compileall exit 0; static findings 0; 292 source files; source unchanged.
+- Final source manifest SHA-256: `38743c82f178b27a77550f56a3a4afefcb85cdbab47d7b301021d2b25d955112`.
+
+### Final CI and artifact evidence
+- CI Test & Evidence Gate [run #281](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431852): SUCCESS; Python 3.10 = 120/120 and Python 3.12 = 120/120.
+- guardian-ci [run #665](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431814): SUCCESS; push-side guardian-ci [run #664](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891426980): SUCCESS.
+- Run #86 artifact `15608898036`, ZIP SHA-256 `0b6092456e5970b4b6e17b6e323388604241c4f60b68a9b0c901762a4bbc1756`.
+- Run #87 artifact `15610380415`, ZIP SHA-256 `ad0ab79a1d27209b89af9a41e54dd42cf9ef60f44645f7f066101c0937108a94`.
+- Both embedded evidence manifests (7 entries each) and result JSON sidecars independently verified; both artifact ZIP digests matched GitHub metadata.
+
+### Acceptance boundary
+- The final accepted source snapshot is `517e644...`; earlier #81/#82 inspections remain historical evidence for earlier candidate snapshots and are not the final acceptance references.
+- All ten frozen criteria are satisfied: explicit component boundaries and version checks; deterministic fixture-based research flow; fail-closed behavior; idempotent evidence; complete provenance; adversarial tests; full suite/compile/evidence hashes; independent read-only Inspector PASS.
+- `RESEARCH_READY` remains research orchestration only. No MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission was enabled.
+- PR #18 remains Draft/open/unmerged. This record does not authorize merge or any DEMO/LIVE activity.

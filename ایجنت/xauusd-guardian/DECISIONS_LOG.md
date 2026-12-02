@@ -781,3 +781,35 @@ Integration now rejects historical bars with an incompatible market schema and r
 - Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
 - The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
 - Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
+
+
+## D-053 — Phase 9 independent audit and Phase 10 remediation scope (2026-12-02)
+
+**Phase 9 verdict: `AUDIT_COMPLETE_WITH_FINDINGS`.** The independent audit completed on the exact accepted Phase 8 source snapshot `517e644e431da4e8489a437665f3393576285465`, using pinned Inspector harness `43ccd4184bfc6d66e2b1c1b8f1a8e5474ed44ab3`.
+
+- Final pinned Inspector workflow `46899217027`: SUCCESS; Freeze and Inspector jobs passed.
+- Final Phase 9 CI workflow `46899222592`: SUCCESS on Python 3.10 and 3.12.
+- Results: 286 focused tests, 647 full tests, compileall 0, hash-locked install/pip check 0, 4/4 mutation probes detected, read-only probes denied 30/30 directory writes and 292/292 file writes, 273-file source manifest unchanged.
+- Source manifest SHA-256: `fb7c74d4d64364a90690e93245159ac47f430984d3e6ae826a0e517e857b7901`.
+- Findings: nine MUST-FIX documentation/state inconsistencies, enumerated in `PHASE10_PLAN.md`; one ADVISORY remains: Phase 1 is provisional pending human sign-off.
+- Evidence is retained outside the Guardian source tree under repository-level `evidence/phase9/`; report and artifact hashes are recorded in the Phase 9 report and PR #23.
+- Independence is automated technical separation using a distinct non-admin Inspector identity; no external human review is claimed.
+
+**Phase 10 activation:** opened only for the nine D-053 MUST-FIX documentation/state findings. No unrelated code changes, optimization, dependency expansion, destructive data operation, or safety-boundary change is in scope. Phase 1 provisional status remains unresolved pending human sign-off.
+
+Safety unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or PR merge. PR #18 and PR #23 remain Draft/open/unmerged.
+
+
+## D-054 — Phase 10 remediation acceptance (2026-12-02)
+
+**Decision: ACCEPT Phase 10.** All nine MUST-FIX documentation/state inconsistencies from Phase 9 D-053 are corrected and independently verified. The Phase 9 ADVISORY `PHASE1-PROVISIONAL` remains open pending human sign-off and is not waived by this decision.
+
+- Phase 10 branch Inspector run `46907632034`: SUCCESS on branch snapshot `4cbaf6fc62be0ec24ea6137a72b8824d7b61e5de`.
+- Phase 10 PR Inspector run `46907645115`: SUCCESS on synthetic merge candidate `ac9c16f498b84bd4305479859fc135c31547b38f`; pinned harness `2bfbb7faf83f0640798325b9c58de4815b212d4d`.
+- Focused/full tests: `286/286` and `647/647`; compileall 0; hash-locked install/pip check 0; mutation probes 4/4 detected.
+- Read-only probes denied 30/30 directory writes and 292/292 file writes. Distinct non-admin Inspector identity verified. The 273-file source manifest remained unchanged before/after inspection.
+- CI runs `46907645151` and `46907645114` both SUCCESS.
+- Evidence artifact `15616439542`, ZIP SHA-256 `a473e568c207eccc692ae9dcf4405f1b7cc200507c91aee898ca0fd69772d1d1`; all 12 manifest entries verified. Report hashes and full results are recorded in `PHASE10_PLAN.md` and PR #24.
+- No Guardian runtime behavior, dependencies, migrations, data, or safety boundaries changed.
+
+No MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation, external human-review claim, or PR merge. Phase 11 is not started and requires separate owner direction. PR #24 remains Draft/open/unmerged.

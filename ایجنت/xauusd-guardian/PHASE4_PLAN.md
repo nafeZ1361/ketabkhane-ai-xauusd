@@ -1,6 +1,6 @@
 # PHASE 4 — Risk (definition, revision 1)
 
-Status: **AUTHORISED 2026-11-21** (owner mission "FINISH & PUBLISH"). Scope limited to the
+Status: **ACCEPTED (2026-11-21, D-024)** — implementation and independent inspection accepted; R1/R2 remain disclosed residuals as recorded in D-024.
 pre-registered slice in `DECISIONS_LOG.md` D-023. No account access, no orders, no MT5.
 
 ## 1. Scope

@@ -1,0 +1,270 @@
+name: Guardian Phase 10 Independent Remediation Inspection
+
+# Phase 10 inspects the exact remediation snapshot using a separately pinned read-only harness.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/guardian-phase10-remediation-20261202]
+  pull_request:
+    branches: [work/guardian-phase9-independent-audit-20261202]
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase10-independent-remediation.yml"
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: guardian-phase10-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freeze:
+    runs-on: windows-latest
+    outputs:
+      target: ${{ steps.f.outputs.target }}
+      tree: ${{ steps.f.outputs.tree }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: f
+        shell: pwsh
+        run: |
+          $target = (git rev-parse HEAD).Trim()
+          if ($target -ne "$env:GITHUB_SHA") { throw "Frozen target does not equal event SHA" }
+          $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          $allowedNames = @(
+            "DECISIONS_LOG.md","PHASE10_PLAN.md","PHASE2_PLAN.md","PHASE3_PLAN.md",
+            "PHASE4_PLAN.md","PHASE5_PLAN.md","PHASE6_PLAN.md","PHASE8_PLAN.md",
+            "PHASE9_PLAN.md","PROJECT_STATE.md"
+          )
+          $changed = @(git -c core.quotepath=false diff --name-only 9eadf40780161ddd43b88b74cb598a38f8a91257 HEAD)
+          if ($LASTEXITCODE -ne 0) { throw "Could not enumerate Phase 10 change set" }
+          $unexpected = @()
+          foreach ($rawPath in $changed) {
+            $p = $rawPath.Trim('"').Replace('\','/')
+            if ($p -eq ".github/workflows/guardian-phase10-independent-remediation.yml") { continue }
+            $matched = $false
+            foreach ($name in $allowedNames) {
+              if ($p.EndsWith("/xauusd-guardian/$name")) { $matched = $true; break }
+            }
+            if (-not $matched) { $unexpected += $rawPath }
+          }
+          if ($unexpected.Count -gt 0) { throw "Out-of-scope paths detected: $($unexpected -join ', ')" }
+          "target=$target" >> $env:GITHUB_OUTPUT
+          "tree=$tree" >> $env:GITHUB_OUTPUT
+
+  inspect:
+    needs: freeze
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.freeze.outputs.target }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Freeze Guardian source archive
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch" }
+          $guardianTree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          if ($guardianTree -ne "${{ needs.freeze.outputs.tree }}") { throw "Guardian tree SHA mismatch" }
+          $tmp = Join-Path $env:RUNNER_TEMP "guardian-p10-archive"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          $tar = Join-Path $env:RUNNER_TEMP "guardian-p10.tar"
+          git archive --format=tar --output=$tar "${{ needs.freeze.outputs.target }}" "ایجنت/xauusd-guardian"
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
+          tar -xf $tar -C $tmp
+          if ($LASTEXITCODE -ne 0) { throw "tar extraction failed" }
+          $plan = Get-ChildItem $tmp -Recurse -File -Filter "PHASE9_PLAN.md" | Select-Object -First 1
+          if (-not $plan) { throw "Phase 10 plan missing" }
+          $root = Join-Path $env:RUNNER_TEMP "guardian-p10-source"
+          Move-Item $plan.Directory.FullName $root
+          "GUARDIAN_ROOT=$root" >> $env:GITHUB_ENV
+
+      - name: Checkout pinned Inspector
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nafeZ1361/ketabkhane-ai-xauusd
+          ref: b89b0d323a2ec47cc2f678abc568e86904a88fed
+          path: .guardian-inspector
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Install hash-locked environment
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p10-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          $installOutput = & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock") 2>&1
+          $installExit = $LASTEXITCODE
+          if ($installExit -ne 0) { throw "hash-locked install failed: $installOutput" }
+          $checkOutput = & $python -m pip check 2>&1
+          $checkExit = $LASTEXITCODE
+          if ($checkExit -ne 0) { throw "pip check failed: $checkOutput" }
+          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p10-inspector-temp"
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          $preflight = @{ pip_install_exit_code = $installExit; pip_check_exit_code = $checkExit; pip_check_output = ($checkOutput -join [Environment]::NewLine) }
+          $preflight | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $scratch "preflight.json") -Encoding utf8
+          "GUARDIAN_P10_PYTHON=$python" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$scratch" >> $env:GITHUB_ENV
+          "INSPECTOR_INPUT_ROOT=$scratch" >> $env:GITHUB_ENV
+
+      - name: Collect read-only GitHub evidence in runner context
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
+          $expected = @(
+            @{ id = 46282000073; name = "Guardian F8 Independent Inspector"; head = "f098952ed0de97127d2ab7d502599049033f03ae"; event = "push" },
+            @{ id = 46286994967; name = "Guardian Phase 6 Independent Inspector"; head = "1f9db03cb157445d4567ed6fbd1ca2a40985bda0"; event = "push" },
+            @{ id = 46291735254; name = "Guardian Phase 7 Independent Inspector"; head = "66509a1861744230e8b3034c3fcafea6119d8fc7"; event = "push" },
+            @{ id = 46891426762; name = "Guardian Phase 8 Independent Inspector"; head = "517e644e431da4e8489a437665f3393576285465"; event = "push" },
+            @{ id = 46891431849; name = "Guardian Phase 8 Independent Inspector"; head = "517e644e431da4e8489a437665f3393576285465"; event = "pull_request" },
+            @{ id = 46891431852; name = "CI — Test & Evidence Gate"; head = "517e644e431da4e8489a437665f3393576285465"; event = "pull_request" },
+            @{ id = 46891431814; name = "guardian-ci"; head = "517e644e431da4e8489a437665f3393576285465"; event = "pull_request" },
+            @{ id = 46891426980; name = "guardian-ci"; head = "517e644e431da4e8489a437665f3393576285465"; event = "push" }
+          )
+          $runs = @()
+          foreach ($item in $expected) {
+            $x = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$($item.id)" -Headers $headers
+            $ok = $x.name -eq $item.name -and $x.status -eq "completed" -and $x.conclusion -eq "success" -and $x.head_sha -eq $item.head -and $x.event -eq $item.event
+            if (-not $ok) { throw "Historical run metadata mismatch: $($item.id)" }
+            $runs += @{ run_id = $item.id; name = $x.name; status = $x.status; conclusion = $x.conclusion; head_sha = $x.head_sha; event = $x.event; verified = $true; url = $x.html_url }
+          }
+          $p = Invoke-RestMethod -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/pulls/18" -Headers $headers
+          $prOk = $p.state -eq "open" -and $p.draft -eq $true -and $null -eq $p.merged_at -and $p.head.sha -eq "517e644e431da4e8489a437665f3393576285465" -and $p.merge_commit_sha -eq "2e63c27c5fb520182e50da7151250539a62bc362"
+          if (-not $prOk) { throw "Phase 8 PR state or accepted snapshot mismatch" }
+          $preflight = Get-Content (Join-Path $env:INSPECTOR_INPUT_ROOT "preflight.json") -Raw | ConvertFrom-Json
+          $doc = @{
+            schema = "guardian-phase10-external-evidence/v1"
+            collected_by = "read-only GitHub Actions runner step; token not passed to Inspector"
+            runs = $runs
+            pr = @{ number = 18; state = $p.state; draft = $p.draft; merged_at = $p.merged_at; head_sha = $p.head.sha; merge_candidate = $p.merge_commit_sha; verified = $prOk }
+            preflight = @{ pip_install_exit_code = [int]$preflight.pip_install_exit_code; pip_check_exit_code = [int]$preflight.pip_check_exit_code }
+          }
+          $path = Join-Path $env:INSPECTOR_INPUT_ROOT "historical-evidence.json"
+          $json = $doc | ConvertTo-Json -Depth 10
+          [System.IO.File]::WriteAllText($path, $json, [System.Text.UTF8Encoding]::new($false))
+          $sha = (Get-FileHash -Algorithm SHA256 $path).Hash.ToLowerInvariant()
+          "INSPECTOR_INPUT_SHA256=$sha" >> $env:GITHUB_ENV
+          Write-Host "External evidence manifest SHA-256: $sha"
+
+      - name: Create non-admin Inspector and read-only source ACL
+        shell: pwsh
+        run: |
+          $account = "GuardianP10Inspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector equals runner" }
+          if (@(Get-LocalGroupMember Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is admin" }
+          $principal = "$env:COMPUTERNAME\$account"
+          $scratch = $env:INSPECTOR_TEMP
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          icacls $env:RUNNER_TEMP /grant ($principal + ":(X)")
+          if ($LASTEXITCODE -ne 0) { throw "Temp traversal ACL failed" }
+          icacls $scratch /grant ($principal + ":(OI)(CI)(M)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Evidence scratch ACL failed" }
+          foreach ($name in @("preflight.json", "historical-evidence.json")) {
+            $inputFile = Join-Path $scratch $name
+            if (-not (Test-Path $inputFile)) { throw "Read-only input evidence missing: $name" }
+            $removeInheritance = & icacls $inputFile /inheritance:r 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "Input evidence inheritance removal failed: $name" }
+            $grantRead = & icacls $inputFile /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" ("*" + $sid + ":(R)") 2>&1
+            if ($LASTEXITCODE -ne 0) { throw "Inspector read-only input grant failed: $name" }
+            $inputAcl = Get-Acl -LiteralPath $inputFile
+            $inspectorRules = @($inputAcl.Access | Where-Object { $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -eq $sid })
+            if ($inspectorRules.Count -eq 0) { throw "Inspector read permission missing: $name" }
+            if (@($inspectorRules | Where-Object { $_.AccessControlType -eq "Allow" -and ([int]$_.FileSystemRights -band [int][System.Security.AccessControl.FileSystemRights]::WriteData) -ne 0 }).Count -gt 0) { throw "Inspector write permission remains: $name" }
+          }
+          $admin = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$admin) -notmatch "Failed processing 0 files")) { throw "Admin ACL preservation failed" }
+          $inh = & icacls $env:GUARDIAN_ROOT /inheritance:r /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$inh) -notmatch "Failed processing 0 files")) { throw "ACL inheritance removal failed" }
+          $ro = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" ("*" + $sid + ":(RX)") /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$ro) -notmatch "Failed processing 0 files")) { throw "Read-only ACL assignment failed" }
+          "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
+          "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+
+      - name: Run independent Inspector under separate identity
+        shell: pwsh
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
+          $script = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase10_inspector.py"
+          $json = Join-Path $env:INSPECTOR_TEMP "guardian-p10-audit.json"
+          $md = Join-Path $env:INSPECTOR_TEMP "guardian-p10-audit.md"
+          & $helper -Python $env:GUARDIAN_P10_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p10-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","b89b0d323a2ec47cc2f678abc568e86904a88fed","--evidence-input",(Join-Path $env:INSPECTOR_INPUT_ROOT "historical-evidence.json"),"--evidence-input-sha256",$env:INSPECTOR_INPUT_SHA256,"--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
+          $helperOk = $?
+          $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p10-inspector.log.exit-code.txt"
+          $childExit = if (Test-Path $exitFile) { [int](Get-Content $exitFile -Raw).Trim() } else { 125 }
+          if (-not $helperOk -or $childExit -ne 0) { throw "Inspector failed: helper=$helperOk child=$childExit" }
+          if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Audit report missing" }
+
+      - name: Verify Phase 10 acceptance gates
+        shell: pwsh
+        run: |
+          $r = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p10-audit.json") -Raw | ConvertFrom-Json
+          if ($r.verdict -ne "AUDIT_COMPLETE_WITH_FINDINGS") { throw "Expected only the explicitly retained Phase 1 advisory; got $($r.verdict)" }
+          if (-not $r.process_gate_pass -or -not $r.inspector_identity.distinct -or -not $r.checks.source_unchanged -or -not $r.checks.read_only_probe.passed) { throw "Inspector integrity gate failed" }
+          if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target mismatch" }
+          if ($r.harness_commit -ne "b89b0d323a2ec47cc2f678abc568e86904a88fed") { throw "Harness mismatch" }
+          if ($r.checks.focused.passed -ne 286 -or $r.checks.full_suite.passed -ne 647 -or $r.checks.compileall.exit_code -ne 0) { throw "Test/compile gate mismatch" }
+          if ($r.checks.pip_check.exit_code -ne 0) { throw "Pinned dependency verification failed" }
+          $blocking = @($r.findings | Where-Object { $_.severity -in @("BLOCKER","MUST-FIX") })
+          if ($blocking.Count -ne 0) { throw "Unresolved MUST-FIX/BLOCKER findings: $($blocking.id -join ', ')" }
+          $advisory = @($r.findings | Where-Object { $_.severity -eq "ADVISORY" })
+          if ($advisory.Count -ne 1 -or $advisory[0].id -ne "PHASE1-PROVISIONAL") { throw "Unexpected advisory set" }
+          Write-Host "Phase 10 inspection PASS; retained advisory: PHASE1-PROVISIONAL"
+
+      - name: Hash and upload audit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem $env:INSPECTOR_TEMP -File -Filter "guardian-p10-*") + @(Get-Item (Join-Path $env:INSPECTOR_TEMP "preflight.json"), (Join-Path $env:INSPECTOR_TEMP "historical-evidence.json"))
+          $lines = foreach ($file in $files) { "$((Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant())  $($file.Name)" }
+          if ($lines) { $lines | Set-Content (Join-Path $env:RUNNER_TEMP "guardian-p10-evidence.sha256") -Encoding ascii }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: guardian-phase10-independent-audit
+          path: |
+            ${{ runner.temp }}/guardian-p10-evidence.sha256
+            ${{ runner.temp }}/guardian-p10-inspector-temp/guardian-p10-audit.json
+            ${{ runner.temp }}/guardian-p10-inspector-temp/guardian-p10-audit.json.sha256
+            ${{ runner.temp }}/guardian-p10-inspector-temp/guardian-p10-audit.md
+            ${{ runner.temp }}/guardian-p10-inspector-temp/guardian-p10-audit.md.sha256
+            ${{ runner.temp }}/guardian-p10-inspector-temp/guardian-p10-inspector.log*
+            ${{ runner.temp }}/guardian-p10-inspector-temp/preflight.json
+            ${{ runner.temp }}/guardian-p10-inspector-temp/historical-evidence.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove temporary Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianP10Inspector" -ErrorAction SilentlyContinue) { Remove-LocalUser -Name "GuardianP10Inspector" }

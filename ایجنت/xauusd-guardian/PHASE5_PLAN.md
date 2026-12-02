@@ -1,6 +1,6 @@
 # PHASE 5 — FIREWALL
 
-Status: **PRE-REGISTERED / ENTRY READY — ALL FIVE ENTRY GATES INDEPENDENTLY VERIFIED** (2026-11-23)
+Status: **ACCEPTED — 100/100 (D-045)** — F1–F8 independently accepted. The former entry-ready header is retained only in Git history, not as current status.
 Decision: D-028. Weights are frozen before implementation.
 
 ## Mission

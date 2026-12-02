@@ -1,6 +1,6 @@
 # PHASE 9 — INDEPENDENT AUDIT
 
-Status: PRE-REGISTERED / WAITING FOR PHASE 8 ACCEPTANCE (2026-11-22)
+Status: **AUDIT COMPLETE WITH FINDINGS — D-053 (2026-12-02)**. The exact accepted Phase 8 snapshot was independently audited; nine MUST-FIX documentation/state findings and one ADVISORY were recorded. The auditor did not modify the inspected snapshot. Findings are carried to Phase 10; PR #23 remains Draft/open/unmerged.
 Authority: D-029.
 
 ## Mission
