@@ -72,3 +72,16 @@ The two CI workflows passed on the stated runtime/test source snapshot. No new C
 `BLOCKED — READINESS ASSESSMENT ONLY`. DEMO remains disabled. Phase 1 human sign-off is still outstanding; no automated actor may close it.
 
 Phase 11 work may continue only as offline, synthetic, read-only readiness engineering. DEMO remains disabled; no order may be constructed or sent. This register does not waive any frozen criterion or authorize Phase 12.
+
+
+## Dedicated Phase 11 fixture-evidence workflow
+
+A dedicated GitHub Actions workflow was added at `.github/workflows/guardian-phase11-readiness-evidence.yml`. It runs only on the Phase 11 branch/PR path and performs:
+- Python 3.11.8 environment identification.
+- Hash-locked dependency installation and `pip check`.
+- Execution of the six existing control test files (kill switch, authorization, risk, audit, monitoring, redaction).
+- Guardian source compileall.
+- Before/after SHA-256 manifest comparison over `src/`, `scripts/`, and `tests/`, excluding generated Python caches.
+- Machine-readable JSON and SHA-256 sidecar artifact upload.
+
+This workflow is an evidence-producing test runner, not an independent Inspector and not a DEMO readiness verdict. Its first execution(s) are in progress/cancelled as the workflow was corrected; only a completed successful run on the final frozen SHA may be cited as accepted fixture evidence.
