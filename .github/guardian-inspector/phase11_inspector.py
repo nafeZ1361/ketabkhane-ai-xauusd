@@ -20,7 +20,7 @@ def phase11_docs(root: Path):
         "PHASE11_PLAN.md": ["NOT DEMO-READY", "PHASE11_CONTROL_EVIDENCE_MATRIX.md", "PHASE11_RECOVERY_RUNBOOK.md"],
         "PHASE11_READINESS_GAP_REGISTER.md": ["BLOCKED", "Phase 1", "independent read-only Inspector PASS"],
         "PHASE11_RECOVERY_RUNBOOK.md": ["pytest", "tmp_path", "does not authorize clearing a real kill switch"],
-        "PHASE11_CONTROL_EVIDENCE_MATRIX.md": ["89 existing test functions", "test_firewall_policy.py", "test_firewall_risk.py", "test_monitoring.py"],
+        "PHASE11_CONTROL_EVIDENCE_MATRIX.md": ["110 existing test functions", "test_firewall_policy.py", "test_firewall_risk.py", "test_monitoring.py", "test_config.py"],
         "PROJECT_STATE.md": ["IN PROGRESS — BLOCKED / READINESS ONLY", "DEMO remains disabled"],
     }
     for name, tokens in required.items():
@@ -39,6 +39,23 @@ def phase11_docs(root: Path):
     if "PRE-REGISTERED / NOT STARTED" in state and "| 11 DEMO readiness |" in state:
         findings.append({"severity":"BLOCKER","id":"PHASE11-STATE-STALE","detail":"Project state has a stale Phase 11 status."})
     # This is intentionally a blocker, not an automated waiver.
+    settings_path = root/"src/guardian/config/settings.py"
+    schemas_path = root/"src/guardian/contracts/schemas.py"
+    config_test_path = root/"tests/unit/test_config.py"
+    if not settings_path.is_file() or not schemas_path.is_file() or not config_test_path.is_file():
+        findings.append({"severity":"BLOCKER","id":"CONFIG-SCHEMA-SOURCE-MISSING","detail":"Strict config/schema implementation or tests are missing."})
+    else:
+        settings_source = settings_path.read_text(encoding="utf-8")
+        schema_source = schemas_path.read_text(encoding="utf-8")
+        config_tests = config_test_path.read_text(encoding="utf-8")
+        for token in ("SUPPORTED_SCHEMA_VERSION = 1", "schema_version != SUPPORTED_SCHEMA_VERSION", "if mode is ExecutionMode.DEMO", "unknown top-level key(s)"):
+            if token not in settings_source:
+                findings.append({"severity":"BLOCKER","id":"CONFIG-FAIL-CLOSED-"+sha(token.encode())[:8],"detail":"Strict configuration loader is missing an expected fail-closed guard."})
+        if "SCHEMA_VERSION = 2" not in schema_source:
+            findings.append({"severity":"BLOCKER","id":"CONTRACT-SCHEMA-VERSION","detail":"Cross-boundary contract schema version is not explicit."})
+        for token in ("test_unsupported_schema_version_is_rejected", "test_expectation_schema_version_is_enforced", "test_demo_execution_mode_is_rejected_without_approval", "test_fail_closed_switch_cannot_be_disabled"):
+            if token not in config_tests:
+                findings.append({"severity":"BLOCKER","id":"CONFIG-TEST-MISSING-"+sha(token.encode())[:8],"detail":"A required fail-closed configuration/schema test is missing."})
     phase1_text = (root/"PHASE11_READINESS_GAP_REGISTER.md").read_text(encoding="utf-8").lower()
     if "phase 1" in phase1_text and "provisional" in phase1_text and ("sign-off" in phase1_text or "sign off" in phase1_text):
         findings.append({"severity":"BLOCKER","id":"PHASE1-PROVISIONAL","detail":"Phase 1 remains provisional pending legitimate human/owner sign-off; automated inspection cannot provide it."})
@@ -92,12 +109,13 @@ def main():
         "tests/unit/test_audit_trail.py",
         "tests/unit/test_monitoring.py",
         "tests/unit/test_logging_redaction.py",
+        "tests/unit/test_config.py",
     ]
     control=base.run([sys.executable,"-m","pytest","-o","addopts=","-q","-x"]+phase11_files,root,600,env)
     control_n=base.passed(control["stdout"]+control["stderr"])
     result["checks"]["phase11_control_fixtures"]={"exit_code":control["exit_code"],"passed":control_n,"logs":control}
-    if control["exit_code"] or control_n < 89:
-        blockers.append({"severity":"BLOCKER","id":"PHASE11-CONTROLS","detail":"The six Phase 11 control fixture suites failed or produced fewer than 89 passing cases."})
+    if control["exit_code"] or control_n < 110:
+        blockers.append({"severity":"BLOCKER","id":"PHASE11-CONTROLS","detail":"The six Phase 11 control fixture suites failed or produced fewer than 110 passing cases."})
     full=base.run([sys.executable,"-m","pytest","-o","addopts=","-q","-x"],root,1800,env)
     full_n=base.passed(full["stdout"]+full["stderr"])
     result["checks"]["full_suite"]={"exit_code":full["exit_code"],"passed":full_n,"logs":full}
