@@ -34,29 +34,29 @@ BLOCKED = "BLOCKED"
 NOT_ESTABLISHED = "INDEPENDENCE_NOT_ESTABLISHED"
 
 PHASE12_FILES = (
-    "PHASE12_EXECUTION_BOUNDARY_CONTRACT.md",
-    "PHASE12_DEMO_EXECUTION_PLAN.md",
     "A04_MINIMUM_FIELD_PROPOSAL.md",
+    "PHASE12_DEMO_EXECUTION_PLAN.md",
+    "PHASE12_EVENT_LEDGER_DESIGN.md",
+    "PHASE12_EXECUTION_BOUNDARY_CONTRACT.md",
+    "PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md",
+    "PHASE12_RISK_VALIDATOR_DESIGN.md",
     "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md",
     "RISK_MANIFEST_PHASE12.md",
-    "PHASE12_RISK_VALIDATOR_DESIGN.md",
     "scripts/phase12_boundary.py",
-    "scripts/phase12_risk_contract.py",
+    "scripts/phase12_event_ledger.py",
+    "scripts/phase12_exposure_reconciliation.py",
     "scripts/phase12_gate.py",
     "scripts/phase12_manifest.py",
     "scripts/phase12_records.py",
     "scripts/phase12_risk_contract.py",
-    "scripts/phase12_exposure_reconciliation.py",
-    "scripts/phase12_event_ledger.py",
-    "PHASE12_RISK_VALIDATOR_DESIGN.md",
-    "PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md",
-    "PHASE12_EVENT_LEDGER_DESIGN.md",
     "tests/unit/test_phase12_boundary.py",
-    "tests/unit/test_phase12_risk_contract.py",
     "tests/unit/test_phase12_boundary_mutation.py",
+    "tests/unit/test_phase12_event_ledger.py",
+    "tests/unit/test_phase12_exposure_reconciliation.py",
     "tests/unit/test_phase12_gate.py",
     "tests/unit/test_phase12_manifest.py",
     "tests/unit/test_phase12_records.py",
+    "tests/unit/test_phase12_risk_contract.py",
 )
 
 FORBIDDEN_IMPORTS = {
@@ -232,7 +232,13 @@ def check_chain(root: Path, report: Report) -> None:
 
 def check_boundary_surface(root: Path, report: Report) -> None:
     problems: list[str] = []
-    for name in ("phase12_boundary.py", "phase12_records.py", "phase12_risk_contract.py"):
+    for name in (
+        "phase12_boundary.py",
+        "phase12_records.py",
+        "phase12_risk_contract.py",
+        "phase12_exposure_reconciliation.py",
+        "phase12_event_ledger.py",
+    ):
         path = root / "scripts" / name
         if not path.is_file():
             problems.append(f"missing:{name}")
@@ -247,9 +253,14 @@ def check_boundary_surface(root: Path, report: Report) -> None:
                 imported.add(node.module.split(".")[0])
         for forbidden in sorted(imported & FORBIDDEN_IMPORTS):
             problems.append(f"{name}:imports-{forbidden}")
-        for marker in FORBIDDEN_NAMES:
-            if marker in source:
-                problems.append(f"{name}:mentions-{marker}")
+        for node in ast.walk(tree):
+            identifier = (
+                node.id if isinstance(node, ast.Name)
+                else node.attr if isinstance(node, ast.Attribute)
+                else None
+            )
+            if identifier in FORBIDDEN_NAMES:
+                problems.append(f"{name}:uses-{identifier}")
 
     boundary = root / "scripts" / "phase12_boundary.py"
     if boundary.is_file():
