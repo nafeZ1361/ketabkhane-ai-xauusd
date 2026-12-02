@@ -44,6 +44,19 @@ One ADVISORY: `PHASE1-PROVISIONAL` — Phase 1 remains provisional pending human
 - Embedded human report SHA-256 `0ff9840f010de61acdbb1c5b0d71acdac30c6273030fd9e56fbfebf87b2be56c`.
 - Both artifact ZIP digests matched GitHub metadata; both embedded report sidecars matched the report bytes; all 11 entries in each evidence SHA-256 manifest were recomputed and matched.
 
+## Final pinned re-verification — 2026-12-02
+
+The corrected Phase 9 workflow was rerun after restoring the exact Guardian subtree to the accepted Phase 8 source. [Run 46898545185](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46898545185) completed SUCCESS; both Freeze and Inspect jobs passed.
+
+- Run head: `1df8796b32c4088abe36cb7be976810301b832f6`; audited target remains `517e644e431da4e8489a437665f3393576285465`.
+- Freeze gate: PASS; current PR branch Guardian tree exactly matched the accepted Phase 8 tree.
+- Independent Inspector: PASS; verdict remains `AUDIT_COMPLETE_WITH_FINDINGS`.
+- Reproduced: 286 focused tests, 647 full tests, compileall 0, pip install/pip check 0, 4/4 mutation probes detected, read-only probes denied 30/30 directory and 292/292 file writes, 273-file manifest unchanged.
+- Distinct non-admin Inspector SID verified; 8/8 historical GitHub records re-verified.
+- Artifact ID `15615202416`; ZIP SHA-256 `a8dd72fc771a59cd1d81409f71b2bc7d58bbf8160ae684e852723f3cb7acf264` (matched GitHub artifact digest).
+- Embedded machine report SHA-256 `8929e15084d2923b903678db4de83d98b6b7296290f1184da725f5d70baf37ae`; human report SHA-256 `310d3417fa746ae1cbc931659dec1561c7c12b465d4103949007b14604c77af9`.
+- Both embedded report sidecars matched their report bytes; all 11 entries in the artifact SHA-256 manifest were independently recomputed and matched.
+
 ## Independence and safety boundary
 
 The Inspector used a separately pinned harness and distinct non-admin identity with read-only source access. It received no GitHub token or repository secrets. This establishes automated technical separation; it is not represented as an external human review.
