@@ -22,17 +22,17 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 | Kill switch | `src/guardian/firewall/kill_switch.py` | Persistent state parser fails closed to ACTIVE on invalid/missing state; recovery uses an expected generation. | Existing unit tests cover positive, negative, corruption, stale-generation and persistence-failure cases. Phase 11 still requires an explicit recovery/rollback procedure and evidence bundle. No live state transition is authorized. |
 | Risk boundary | `src/guardian/firewall/risk.py` | Arithmetic revalidation requires explicit equity and stop inputs; its docstring states input provenance is not established by this module. | A-04 remains absent. Phase 11 must use synthetic fixtures only and must not source account financial fields. |
 | Monitoring | `src/guardian/monitoring.py`, `MONITORING_OPERATIONS.md` | Monitoring is designed as read-only; it opens SQLite in read-only/query-only mode and treats missing/invalid telemetry as blocking/degraded. | Existing tests cover redaction, audit integrity, monitoring failure and read-only behaviour; Phase 11 must retain exact run evidence and prove recovery/rollback separately. |
-| Phase 2 clock ticket | `reports/AUDIT-PHASE2-RECHECK.md`; D-025 | `PHASE2-CLOCK-RECHECK-1` remains OPEN; prior attempt was BLOCKED because the market was closed and fresh ticks were unavailable. | Explicitly carried as an open item; no PASS may be claimed from the prior attempt. |
+| Phase 2 clock ticket | `reports/AUDIT-PHASE2-RECHECK.md`; D-025 | `PHASE2-CLOCK-RECHECK-1`: prior failure in `reports/AUDIT-PHASE2-RECHECK.md` is superseded by the later 2026-11-20 read-only recheck. Evidence `evidence/phase2-clock-recheck-20261120T133632Z.txt` records exit 0, model offset 7200 s, measured offset 7200 s, MAD 0 over 10 samples, and fresh ticks. The prior blocked result must remain historical; the clock ticket is evidenced PASS for that run. Revalidate only if a later phase requires a fresh market-time observation. | Explicitly carried as an open item; no PASS may be claimed from the prior attempt. |
 | Phase 1 status | `PROJECT_STATE.md`; D-054 | Phase 1 remains PASS (provisional), pending human sign-off; Phase 9 advisory remains open. | Acceptance criterion 1 is not yet demonstrated as fully satisfied. No automated agent may manufacture human sign-off. |
 | Phase 12 prerequisites | `PHASE12_DEMO_EXECUTION_PLAN.md`; D-030/A-09 | Phase 12 is blocked on Phase 11 independent PASS and separate account-data/risk gates; A-04 is not granted. | Phase 11 acceptance must not be interpreted as permission to execute Phase 12. |
 
 ## Open gates before a Phase 11 PASS can be considered
 
 1. Resolve the Phase 1 provisional status through the legitimate owner/human sign-off path, or record a formally approved disposition that does not misrepresent it as accepted.
-2. Keep `PHASE2-CLOCK-RECHECK-1` visible and explicitly dispositioned; do not infer clock verification from historical bars or a closed-market run.
-3. Preserve the existing synthetic fixture coverage and add any genuinely missing recovery/rollback cases only after reviewing the implementation and test contracts.
+2. Phase 2 clock recheck is dispositioned PASS for the 2026-11-20 run using fresh ticks; preserve the earlier failed audit as historical evidence and do not conflate the two runs.
+3. Existing synthetic kill-switch fixtures cover missing/corrupt state fail-closed, activation persistence, explicit recovery across restart, stale-generation rejection, no auto-clear, persistence failure, and non-canonical record rejection (`tests/unit/test_firewall_kill_switch.py`). The implementation uses temporary-file + atomic replace + read-back verification. A fixture-only operator procedure is now documented in `PHASE11_RECOVERY_RUNBOOK.md`; no production state is touched. Additional controls still need their own evidence.
 4. Prove rollback/recovery procedures using disposable fixtures only; no production database or broker state mutation.
-5. Freeze a readiness manifest with exact revision, environment fingerprint, commands, exit codes and hashes.
+5. Freeze a readiness manifest with exact revision, environment fingerprint, commands, exit codes and hashes. The latest PR CI candidate `9d4938095f62038f9516f05e0b22bdd9e9959119` passed CI run `46912641767` (Python 3.10 and 3.12: 120/120 each) and Guardian CI run `46912641598` (pytest reached 100%; compileall succeeded). These are CI results, not an independent Inspector verdict.
 6. Obtain an independent read-only Inspector PASS on the exact frozen Phase 11 snapshot.
 7. Publish a completion report that distinguishes Phase 11 engineering readiness from the separately gated Phase 12 DEMO test.
 
@@ -64,11 +64,11 @@ The two CI workflows passed on the stated runtime/test source snapshot. No new C
 - CI success proves the configured test and compile steps passed; it does not prove runtime/environment readiness or DEMO readiness.
 - No broker profile, terminal, account, symbol or live market state was probed.
 - The Phase 12 order-construction/submission boundary conflict identified in its plan remains unresolved and out of scope for enabling any Phase 11 execution.
-- A Phase 11-specific independent Inspector run on a frozen exact snapshot has not yet been performed.
+- A Phase 11-specific independent Inspector run on a frozen exact snapshot has not yet been performed. Existing CI success cannot substitute for that gate.
 - No changes were made to runtime code, tests, dependencies, schemas, migrations, approvals or trading capabilities in this assessment commit.
 
 ## Current verdict
 
-`BLOCKED — READINESS ASSESSMENT ONLY`.
+`BLOCKED — READINESS ASSESSMENT ONLY`. DEMO remains disabled. Phase 1 human sign-off is still outstanding; no automated actor may close it.
 
 Phase 11 work may continue only as offline, synthetic, read-only readiness engineering. DEMO remains disabled; no order may be constructed or sent. This register does not waive any frozen criterion or authorize Phase 12.
