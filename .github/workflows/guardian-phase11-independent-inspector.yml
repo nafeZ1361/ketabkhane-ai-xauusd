@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: 9c3d1ce5b9a66365a84c61ebc6e911a2bfd3373d
+          ref: 5b67fc314bd295b91b293f93199a8bec9a968153
           path: .phase11-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -159,7 +159,7 @@ jobs:
           $script = Join-Path $env:GITHUB_WORKSPACE ".phase11-inspector\.github\guardian-inspector\phase11_inspector.py"
           $json = Join-Path $env:INSPECTOR_TEMP "guardian-p11-readiness.json"
           $md = Join-Path $env:INSPECTOR_TEMP "guardian-p11-readiness.md"
-          & $helper -Python $env:GUARDIAN_P11_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p11-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","9c3d1ce5b9a66365a84c61ebc6e911a2bfd3373d","--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
+          & $helper -Python $env:GUARDIAN_P11_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p11-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","5b67fc314bd295b91b293f93199a8bec9a968153","--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
           $helperOk = $?
           $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p11-inspector.log.exit-code.txt"
           $childExit = if (Test-Path $exitFile) { [int](Get-Content $exitFile -Raw).Trim() } else { 125 }
@@ -174,7 +174,7 @@ jobs:
           if ($r.acceptance_gate -ne "BLOCKED" -or $r.verdict -ne "TECHNICAL_READINESS_PASS_WITH_OPEN_OWNER_GATE") { throw "Phase 1 owner gate was not preserved exactly" }
           if (-not $r.inspector_identity.distinct -or -not $r.checks.source_unchanged -or -not $r.checks.read_only_probe.passed) { throw "Inspector independence/source integrity gate failed" }
           if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch" }
-          if ($r.harness_commit -ne "9c3d1ce5b9a66365a84c61ebc6e911a2bfd3373d") { throw "Pinned harness mismatch" }
+          if ($r.harness_commit -ne "5b67fc314bd295b91b293f93199a8bec9a968153") { throw "Pinned harness mismatch" }
           if ($r.checks.phase11_control_fixtures.passed -lt 89 -or $r.checks.full_suite.passed -lt 647 -or $r.checks.compileall.exit_code -ne 0) { throw "Test or compile threshold failed" }
           if (@($r.checks.mutation_probes | Where-Object { -not $_.detected }).Count -ne 0) { throw "A mutation probe was not detected" }
           Write-Host "Technical readiness PASS. Acceptance remains BLOCKED solely by the recorded Phase 1 owner sign-off gate, plus any explicit findings in the report."
