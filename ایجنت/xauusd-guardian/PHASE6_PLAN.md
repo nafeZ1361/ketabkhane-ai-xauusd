@@ -1,6 +1,6 @@
 # PHASE 6 — Deterministic Historical Backtest
 
-Status: **PRE-REGISTERED — implementation follows this frozen scope (2026-11-29)**
+Status: **ACCEPTED — B1–B11 PASS (D-047, 2026-11-29)**. The frozen scope remains the historical acceptance contract; no additional Phase 6 scope is implied.
 Authority: Owner direction in this conversation to continue Guardian through engineering completion; D-029 requires a separate registered plan for each phase. This plan does not infer a score or weight from any earlier phase.
 
 ## 1. Mission
