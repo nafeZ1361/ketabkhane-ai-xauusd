@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import uuid
 import json
 import os
 import re
@@ -90,17 +91,52 @@ def static_scan(root: Path) -> list[str]:
 
 
 def readonly_probe(root: Path) -> bool:
-    probe = root / ".phase8-inspector-write-probe"
-    try:
-        with probe.open("xb") as stream:
-            stream.write(b"probe")
-    except (PermissionError, OSError):
-        return True
-    else:
+    """Prove write denial across every source directory and existing file.
+
+    A successful open is enough to fail the probe; no source bytes are written.
+    Only an actual access-denied error counts as evidence of read-only access.
+    """
+    token = uuid.uuid4().hex
+    denied_errors = {13, 1}  # EACCES / EPERM on Windows and POSIX
+
+    directories = [root]
+    directories.extend(path for path in root.rglob("*") if path.is_dir())
+    for directory in directories:
+        probe = directory / f".phase8-inspector-write-probe-{token}"
         try:
-            probe.unlink()
-        finally:
+            descriptor = os.open(
+                str(probe),
+                os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0),
+                0o600,
+            )
+        except OSError as exc:
+            if isinstance(exc, PermissionError) or exc.errno in denied_errors:
+                continue
             return False
+        else:
+            os.close(descriptor)
+            try:
+                probe.unlink()
+            except OSError:
+                pass
+            return False
+
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            descriptor = os.open(
+                str(path), os.O_WRONLY | getattr(os, "O_BINARY", 0)
+            )
+        except OSError as exc:
+            if isinstance(exc, PermissionError) or exc.errno in denied_errors:
+                continue
+            return False
+        else:
+            os.close(descriptor)
+            return False
+
+    return True
 
 
 def passed_count(output: str) -> int:
@@ -113,6 +149,9 @@ def main() -> int:
     parser.add_argument("--project-root", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--target-commit", required=True)
+    parser.add_argument("--harness-commit", required=True)
+    parser.add_argument("--inspector-sid", required=True)
+    parser.add_argument("--runner-sid", required=True)
     args = parser.parse_args()
 
     root = args.project_root.resolve()
@@ -134,6 +173,9 @@ def main() -> int:
     compile_env["PYTHONPYCACHEPREFIX"] = str(pycache_root)
     compile_result = run([sys.executable, "-m", "compileall", "-q", "src", "scripts", "tests"], root, 180, env=compile_env)
     findings = static_scan(root)
+    identity_ok = bool(args.inspector_sid and args.runner_sid and args.inspector_sid != args.runner_sid)
+    if not identity_ok:
+        findings.append("inspector_identity_mismatch")
     readonly = readonly_probe(root)
     after = manifest(root)
     unchanged = before == after
@@ -142,11 +184,19 @@ def main() -> int:
         focused["exit_code"] == 0 and passed_count(focused["stdout"] + focused["stderr"]) > 0
         and full["exit_code"] == 0 and passed_count(full["stdout"] + full["stderr"]) > 0
         and compile_result["exit_code"] == 0 and not findings and readonly and unchanged
+        and identity_ok and re.fullmatch(r"[0-9a-f]{40}", args.target_commit)
     ) else "BLOCK"
 
     result = {
         "verdict": verdict,
         "target_commit": args.target_commit,
+        "harness_commit": args.harness_commit,
+        "inspector_identity": {
+            "inspector_sid": args.inspector_sid,
+            "runner_sid": args.runner_sid,
+            "distinct": identity_ok,
+        },
+        "read_only_probe_scope": "all_source_directories_and_existing_files",
         "source_files": len(before),
         "source_manifest_sha256": hashlib.sha256(
             json.dumps(before, sort_keys=True, separators=(",", ":")).encode("utf-8")
