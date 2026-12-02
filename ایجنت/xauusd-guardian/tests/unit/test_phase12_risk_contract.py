@@ -1,0 +1,188 @@
+from dataclasses import replace
+from datetime import datetime, timezone
+from decimal import Decimal as D
+import hashlib
+
+from scripts import phase12_records
+from scripts.phase12_risk_contract import (
+    RiskPolicy, SymbolEvidence, TradeRiskInput, evaluate_risk,
+)
+
+
+def fixtures():
+    policy = RiskPolicy(
+        policy_id="owner-policy-p12-v1", phase=12, symbol="XAUUSD.",
+        server="AronMarkets-Demo", account_currency="USD",
+        max_lots=D("0.01"), max_stop_points=D("300"), max_gap_points=D("50"),
+        max_slippage_points=D("20"), max_spread_points=D("30"),
+        max_trade_loss=D("100"), max_window_loss=D("200"),
+        max_costs_per_trade=D("5"), max_open_positions=1,
+        metadata_max_age_seconds=300,
+    )
+    evidence = SymbolEvidence(
+        symbol="XAUUSD.", server="AronMarkets-Demo", account_currency="USD",
+        tick_size=D("0.01"), tick_value_per_lot=D("1"),
+        point_size=D("0.01"), volume_min=D("0.01"), volume_max=D("10"),
+        volume_step=D("0.01"), captured_at_utc="2026-12-03T10:00:00Z",
+        source="BROKER_SYMBOL_SNAPSHOT", evidence_sha256="a" * 64,
+        verification_status="VERIFIED", verifier_ref="evidence/symbol-snapshot.json",
+    )
+    request = TradeRiskInput(
+        requested_lots=D("0.01"), stop_points=D("100"), spread_points=D("10"),
+        gap_reserve_points=D("10"), slippage_reserve_points=D("10"),
+        commission_and_swap_reserve=D("1"), current_window_loss=D("0"),
+        open_positions=0, now_utc="2026-12-03T10:01:00Z",
+    )
+    acceptance = {
+        "approval_id": "A-10", "record_type": "RISK_AUTHORIZATION",
+        "phase": 12, "decision": "ACCEPTED", "scope": {
+            "symbol": policy.symbol, "server": policy.server, "mode": "DEMO",
+            "window_start_utc": "2026-12-03T10:00:00Z",
+            "window_end_utc": "2026-12-03T14:30:00Z",
+        },
+        "granted_utc": "2026-12-03T09:00:00Z",
+        "expires_utc": "2026-12-03T14:30:00Z",
+        "prerequisites": [], "single_use": True,
+        "policy_id": policy.policy_id, "policy_sha256": policy.canonical_sha256(),
+        "prev_sha256": "GENESIS",
+    }
+    acceptance["record_sha256"] = phase12_records.record_digest(acceptance)
+    return policy, evidence, request, acceptance
+
+
+def evaluate(policy=None, evidence=None, request=None, acceptance=None):
+    p, e, r, a = fixtures()
+    return evaluate_risk(policy or p, evidence or e, request or r, a if acceptance is None else acceptance)
+
+
+def test_valid_policy_only_returns_review_not_execution():
+    result = evaluate()
+    assert result.status == "REVIEW_ONLY"
+    assert result.reason == "RISK_LIMITS_WITHIN_POLICY"
+    assert result.planned_loss == D("1.30")
+
+
+def test_missing_acceptance_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate_risk(p, e, r, None).status == "DENY"
+
+
+def test_tampered_policy_digest_denied():
+    p, e, r, a = fixtures()
+    a["policy_sha256"] = "0" * 64
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_DIGEST_MISMATCH"
+
+
+def test_tampered_acceptance_digest_denied():
+    p, e, r, a = fixtures()
+    a["record_sha256"] = "sha256:" + "0" * 64
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_ACCEPTED"
+
+
+def test_wrong_decision_denied():
+    p, e, r, a = fixtures()
+    a["decision"] = "GRANTED"
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_ACCEPTED"
+
+
+def test_wrong_symbol_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, symbol="XAUUSD")).reason == "SYMBOL_EVIDENCE_SCOPE_MISMATCH"
+
+
+def test_wrong_server_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, server="Other-Demo")).reason == "SYMBOL_EVIDENCE_SCOPE_MISMATCH"
+
+
+def test_currency_mismatch_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, account_currency="EUR")).reason == "SYMBOL_EVIDENCE_SCOPE_MISMATCH"
+
+
+def test_unverified_metadata_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, verification_status="UNVERIFIED")).reason == "SYMBOL_EVIDENCE_UNVERIFIED"
+
+
+def test_stale_metadata_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, captured_at_utc="2026-12-03T09:00:00Z")).reason == "SYMBOL_EVIDENCE_STALE"
+
+
+def test_future_metadata_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, captured_at_utc="2026-12-03T11:00:00Z")).reason == "SYMBOL_EVIDENCE_TIME_INVALID"
+
+
+def test_zero_tick_value_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(evidence=replace(e, tick_value_per_lot=D("0"))).reason == "SYMBOL_ECONOMICS_INVALID"
+
+
+def test_volume_step_mismatch_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, requested_lots=D("0.015"))).reason == "BROKER_VOLUME_STEP_MISMATCH"
+
+
+def test_max_lots_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, requested_lots=D("0.02"))).reason == "MAX_LOTS_EXCEEDED"
+
+
+def test_stop_distance_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, stop_points=D("301"))).reason == "STOP_DISTANCE_INVALID_OR_OVER_CAP"
+
+
+def test_gap_reserve_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, gap_reserve_points=D("51"))).reason == "GAP_RESERVE_INVALID_OR_OVER_CAP"
+
+
+def test_slippage_reserve_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, slippage_reserve_points=D("21"))).reason == "SLIPPAGE_RESERVE_INVALID_OR_OVER_CAP"
+
+
+def test_trade_loss_cap_enforced():
+    p, e, r, _ = fixtures()
+    tight = replace(p, max_trade_loss=D("1"))
+    assert evaluate(policy=tight).reason == "TRADE_LOSS_CAP_EXCEEDED"
+
+
+def test_window_loss_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, current_window_loss=D("199"))).reason == "WINDOW_LOSS_CAP_EXCEEDED"
+
+
+def test_cost_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, commission_and_swap_reserve=D("6"))).reason == "COST_RESERVE_OVER_CAP"
+
+
+def test_concurrency_cap_enforced():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, open_positions=1)).reason == "CONCURRENCY_LIMIT_REACHED"
+
+
+def test_boolean_is_not_accepted_as_position_count():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, open_positions=True)).reason == "OPEN_POSITION_COUNT_INVALID"
+
+
+def test_float_is_not_accepted_for_decimal_fields():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, requested_lots=0.01)).reason == "REQUESTED_LOTS_INVALID"
+
+
+def test_nan_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, stop_points=D("NaN"))).reason == "STOP_DISTANCE_INVALID_OR_OVER_CAP"
+
+
+def test_never_returns_execution_admission():
+    assert evaluate().status != "PASS"
+    assert evaluate().status != "ALLOW"
