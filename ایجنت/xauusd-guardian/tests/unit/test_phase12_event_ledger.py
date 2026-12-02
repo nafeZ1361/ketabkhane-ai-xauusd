@@ -1,0 +1,177 @@
+from dataclasses import replace
+from decimal import Decimal as D
+
+from scripts.phase12_event_ledger import (
+    BrokerHistorySnapshot,
+    HistoryTrade,
+    TradeEvent,
+    DENY,
+    RECONCILED,
+    event_sha256,
+    history_snapshot_sha256,
+    reconcile_closed_history,
+    verify_event_chain,
+)
+
+
+def event(event_id, event_type, ticket="1001", prev="GENESIS"):
+    e = TradeEvent(
+        event_id, event_type, ticket, "XAUUSD.", "BUY", D("0.01"),
+        "2026-12-03T10:00:00Z", prev, "",
+    )
+    return replace(e, event_sha256=event_sha256(e))
+
+
+def history(trades):
+    s = BrokerHistorySnapshot(
+        "hist-1", "2026-12-03T10:01:00Z",
+        "BROKER_CLOSED_HISTORY_SNAPSHOT", tuple(trades), "",
+    )
+    return replace(s, evidence_sha256=history_snapshot_sha256(s))
+
+
+def test_valid_chain():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    assert verify_event_chain((a, b)) == (True, "VALID")
+
+
+def test_chain_tamper_denied():
+    a = event("e1", "OPENED")
+    b = replace(event("e2", "CLOSED", prev=a.event_sha256), event_sha256="0" * 64)
+    assert verify_event_chain((a, b)) == (False, "EVENT_DIGEST_MISMATCH")
+
+
+def test_chain_link_mutation_denied():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev="0" * 64)
+    assert verify_event_chain((a, b))[1] == "EVENT_CHAIN_BROKEN"
+
+
+def test_duplicate_event_id_denied():
+    a = event("e1", "OPENED")
+    b = event("e1", "CLOSED", prev=a.event_sha256)
+    assert verify_event_chain((a, b))[1] == "EVENT_ID_DUPLICATE_OR_MISSING"
+
+
+def test_invalid_event_time_denied():
+    a = replace(event("e1", "OPENED"), occurred_at_utc="bad")
+    a = replace(a, event_sha256=event_sha256(a))
+    assert verify_event_chain((a,))[1] == "EVENT_TIME_INVALID"
+
+
+def test_matching_closed_history_reconciles():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z"),))
+    result = reconcile_closed_history(
+        ledger_events=(a, b), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    )
+    assert result.status == RECONCILED
+
+
+def test_stale_history_denied():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z"),))
+    assert reconcile_closed_history(
+        ledger_events=(a, b), broker_snapshot=h,
+        now_utc="2026-12-03T10:06:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "SNAPSHOT_STALE"
+
+
+def test_history_digest_tamper_denied():
+    h = history(())
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=replace(h, evidence_sha256="0"*64),
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "SNAPSHOT_DIGEST_MISMATCH"
+
+
+def test_wrong_history_source_denied():
+    h = history(())
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=replace(h, source="INTERNAL_LEDGER"),
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "SNAPSHOT_SOURCE_UNVERIFIED"
+
+
+def test_missing_closed_ticket_denied():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    h = history(())
+    result = reconcile_closed_history(
+        ledger_events=(a, b), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    )
+    assert result.reason == "CLOSED_HISTORY_DIVERGENCE"
+    assert result.missing_tickets == ("1001",)
+
+
+def test_unexpected_closed_ticket_denied():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", ticket="1001", prev=a.event_sha256)
+    q = HistoryTrade("1002", "XAUUSD.", "SELL", D("0.01"), "2026-12-03T10:00:00Z")
+    h = history((q,))
+    result = reconcile_closed_history(
+        ledger_events=(a, b), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    )
+    assert result.unexpected_tickets == ("1002",)
+
+
+def test_closed_trade_mutation_denied():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    q = HistoryTrade("1001", "XAUUSD.", "BUY", D("0.02"), "2026-12-03T10:00:00Z")
+    h = history((q,))
+    result = reconcile_closed_history(
+        ledger_events=(a, b), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    )
+    assert result.mismatched_tickets == ("1001",)
+
+
+def test_invalid_history_trade_denied():
+    h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0"), "2026-12-03T10:00:00Z"),))
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "HISTORY_TRADE_INVALID"
+
+
+def test_wrong_symbol_denied():
+    q = HistoryTrade("1001", "XAGUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z")
+    h = history((q,))
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "SYMBOL_MISMATCH"
+
+
+def test_future_snapshot_denied():
+    h = replace(history(()), captured_at_utc="2026-12-03T10:03:00Z")
+    h = replace(h, evidence_sha256=history_snapshot_sha256(h))
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=h,
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).reason == "SNAPSHOT_TIME_INVALID"
+
+
+def test_result_never_admits_execution():
+    assert reconcile_closed_history(
+        ledger_events=(), broker_snapshot=history(()),
+        now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
+        expected_symbol="XAUUSD.",
+    ).status not in {"PASS", "ALLOW", "EXECUTE"}
