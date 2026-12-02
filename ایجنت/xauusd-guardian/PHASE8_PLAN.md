@@ -1,6 +1,6 @@
 # PHASE 8 — INTEGRATION
 
-Status: IN PROGRESS / PHASE 7 ACCEPTED (2026-11-29, D-049)
+Status: TECHNICAL GATES PASS — FORMAL ACCEPTANCE RECORD PENDING (D-051 verification evidence; Phase 7 accepted D-049)
 Authority: D-029. Implementation starts only after Phase 7 independent acceptance.
 
 ## Mission
@@ -65,3 +65,15 @@ The caller must provide the expected Kill Switch generation alongside the read-o
 ### D-050 cross-component scope binding
 
 The Phase 7 monitoring snapshot must identify the same symbol and timeframe as the Phase 6 backtest specification. A mismatch, missing field or unknown scope blocks before the backtest result is exposed. Historical bars must also carry the exact current market-contract schema version.
+
+
+## Phase 8 verification evidence — D-051 (2026-12-02)
+
+Status: TECHNICAL GATES PASS; formal Phase 8 acceptance has not yet been recorded.
+
+- Exact branch HEAD inspected: `dda96a341dc508e44b1f4aa96889e1a5c6b01e22` (Inspector run #70, `46885634615`): focused 22/22, full suite 647/647, compileall 0, static findings 0, read-only write probe denied, source unchanged; 292 source files; manifest SHA-256 `db2ed8d2d141c54ee1252e5b2e50fc0eb99478f49f9b7fb229246d9be638010e`.
+- Synthetic PR merge candidate inspected: `1a267f44f6f7c93c6da246eaede15dd7a4f64c04` (Inspector run #71, `46885645542`): same focused/full/compile/static/read-only/source-unchanged results and same source manifest.
+- Evidence artifacts and result JSON checksums were independently recomputed and matched GitHub artifact metadata: run #70 artifact `f66e47a0d43c3361085b8ca12b528f91b14564db33eb1588566256fe5423cdb1`, result JSON `107f26d861559f6e5587b223e6c707b23eb5349f5f4c2482b406c87ab84a946e`; run #71 artifact `e81e31480e550b677f5731c945fa0a8723c674769eafd5225ea3da8613f00dcc`, result JSON `719c9ad69b731a3163aad625ef5747fe87c212c6c5ed702e0215e93ddbfd4631`.
+- CI passed on the inspected branch HEAD: CI Test & Evidence Gate (Python 3.10 and 3.12) and guardian-ci.
+- These runs verify the pre-record source snapshot only. This documentation update changes the source revision; CI and the independent Inspector must pass again on the resulting exact HEAD before formal acceptance is recorded.
+- PR #18 remains Draft/open/unmerged. No Phase 9 authorization is implied.
