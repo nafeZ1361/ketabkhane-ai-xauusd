@@ -80,7 +80,7 @@ def test_stale_history_denied():
     h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z"),))
     assert reconcile_closed_history(
         ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
-        now_utc="2026-12-03T10:06:00Z", max_age_seconds=300,
+        now_utc="2026-12-03T10:06:01Z", max_age_seconds=300,
         expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
         expected_account_currency="USD",
     ).reason == "SNAPSHOT_STALE"
