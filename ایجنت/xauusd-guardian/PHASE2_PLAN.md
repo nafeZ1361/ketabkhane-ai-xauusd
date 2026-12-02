@@ -1,6 +1,6 @@
 # PHASE 2 PLAN — Market Data (read-only)
 
-**Status:** PLANNED / NOT STARTED · **Revision 3** (2026-11-04) — addresses `AUDIT-PHASE2-PLAN.md` M1–M4/W1–W2 and `AUDIT-PHASE2-PLAN-R2.md` N1–N3, W-A/W-C/W-D.
+**Status:** ACCEPTED (2026-11-05, A-08). Revision 3 remains the historical frozen design record; acceptance and evidence are recorded in A-08 and `reports/PHASE2-REMEDIATION-REPORT.md`.
 Inputs: `PROJECT_STATE.md`, `DECISIONS_LOG.md`, `reports/AUDIT-PHASE1-F7F8.md`, both Phase 2 plan audits, live read-only MT5 probes.
 
 ---
