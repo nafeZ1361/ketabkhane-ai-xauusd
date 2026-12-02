@@ -73,7 +73,7 @@ jobs:
           )
           $out = Join-Path $env:RUNNER_TEMP "phase11-focused-tests.stdout.txt"
           $err = Join-Path $env:RUNNER_TEMP "phase11-focused-tests.stderr.txt"
-          $args = @("-m","pytest","-q","-x") + $files
+          $args = @("-m","pytest","-o","addopts=","-q","-x") + $files
           $p = Start-Process -FilePath "python" -ArgumentList $args -WorkingDirectory (Get-Location) -NoNewWindow -PassThru -Wait -RedirectStandardOutput $out -RedirectStandardError $err
           if (Test-Path $out) { Get-Content $out }
           if (Test-Path $err) { Get-Content $err }
