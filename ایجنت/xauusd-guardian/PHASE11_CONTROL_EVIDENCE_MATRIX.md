@@ -13,15 +13,15 @@ The following are pre-existing tests in the Phase 10 accepted runtime/test tree.
 | Risk arithmetic | `tests/unit/test_firewall_risk.py` | 13 | Exact max and smaller step-aligned size accepted; unsafe sizes, invalid equity/stop/lot inputs denied; immutable spec and deterministic result |
 | Audit integrity | `tests/unit/test_audit_trail.py` | 9 | Hash-chain restart verification; redaction before serialization; tamper/deletion/reordering detection; append refuses tampered/sealed trails; no truncation |
 | Redaction | `tests/unit/test_logging_redaction.py` | 11 | Credential/identifier masking; recursive sensitive-field scrubbing; formatter cannot disable redaction; nested lists/tuples and structured run_id redaction |
-| Monitoring | `tests/unit/test_monitoring.py` | 38 | SQLite read-only; missing/stale/invalid worker state blocks; audit tampering blocks; clock/data/storage failures block or degrade; reports redact sensitive fields, verify integrity, and do not overwrite |
+| Monitoring | `tests/unit/test_monitoring.py` | 38 | SQLite read-only; missing/stale/invalid worker state blocks; audit tampering blocks; clock/data/storage failures block or degrade; reports redact sensitive fields, verify integrity, and do not overwrite |\n| Configuration/schema/version | `tests/unit/test_config.py` | 21 | Shipped config valid; unknown keys, missing config, DEMO/LIVE modes, disabled redaction, unsupported root and nested schema versions, invalid symbol policy, and unsafe settings fail closed |
 
-Total: **89 existing test functions**. This count is an inventory of the current test source, not a count of newly authored Phase 11 tests.
+Total: **110 existing test functions**. This count is an inventory of the current test source, not a count of newly authored Phase 11 tests.
 
 ## Relevant implementation contracts inspected
 
 - `src/guardian/firewall/kill_switch.py`: invalid or unreadable state maps to ACTIVE; persistence uses a same-directory temporary file, fsync, atomic replace, and read-back verification; recovery requires the expected current generation.
 - `src/guardian/firewall/policy.py` and `risk.py`: authorization and risk arithmetic are pure control logic; risk inputs require explicit equity and stop values. Phase 11 must supply only synthetic fixtures and must not source account financial fields.
-- `MONITORING_OPERATIONS.md`: monitoring uses SQLite `mode=ro` and `PRAGMA query_only=ON`; audit and worker state are read-only; missing/invalid telemetry is BLOCKED/DEGRADED.
+- `src/guardian/config/settings.py`: root `schema_version` must equal `SUPPORTED_SCHEMA_VERSION`; nested symbol expectations schema must equal 1; unknown keys, DEMO execution, live account mode, missing files, and disabled fail-closed switches raise `ConfigError`. `tests/unit/test_config.py` contains 21 test functions covering these rejection paths. `src/guardian/contracts/schemas.py` pins `SCHEMA_VERSION = 2` for cross-process/storage contracts.\n- `MONITORING_OPERATIONS.md`: monitoring uses SQLite `mode=ro` and `PRAGMA query_only=ON`; audit and worker state are read-only; missing/invalid telemetry is BLOCKED/DEGRADED.
 
 ## CI evidence
 
