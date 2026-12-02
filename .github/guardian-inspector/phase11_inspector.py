@@ -2,8 +2,8 @@
 
 Uses the previously pinned Phase 10 primitives for manifesting, ACL probing,
 static safety review, focused/full tests and mutation probes. Phase 11-specific
-checks deliberately keep DEMO disabled and preserve the unresolved Phase 1
-human-signoff blocker.
+checks deliberately keep DEMO disabled and validate the recorded Phase 1 owner acceptance
+without treating the Inspector as the source of that approval.
 """
 from __future__ import annotations
 import argparse, hashlib, json, os, re, sys
@@ -18,10 +18,10 @@ def phase11_docs(root: Path):
     findings = []
     required = {
         "PHASE11_PLAN.md": ["NOT DEMO-READY", "PHASE11_CONTROL_EVIDENCE_MATRIX.md", "PHASE11_RECOVERY_RUNBOOK.md"],
-        "PHASE11_READINESS_GAP_REGISTER.md": ["BLOCKED", "Phase 1", "independent read-only Inspector PASS"],
+        "PHASE11_READINESS_GAP_REGISTER.md": ["TECHNICAL READINESS PASS", "D-055", "independent read-only Inspector PASS"],
         "PHASE11_RECOVERY_RUNBOOK.md": ["pytest", "tmp_path", "does not authorize clearing a real kill switch"],
         "PHASE11_CONTROL_EVIDENCE_MATRIX.md": ["110 existing test functions", "test_firewall_policy.py", "test_firewall_risk.py", "test_monitoring.py", "test_config.py"],
-        "PROJECT_STATE.md": ["IN PROGRESS — BLOCKED / READINESS ONLY", "DEMO remains disabled"],
+        "PROJECT_STATE.md": ["TECHNICAL READINESS PASS — ACCEPTANCE RECHECK PENDING", "DEMO remains disabled"],
     }
     for name, tokens in required.items():
         p = root / name
@@ -56,11 +56,21 @@ def phase11_docs(root: Path):
         for token in ("test_unsupported_schema_version_is_rejected", "test_expectation_schema_version_is_enforced", "test_demo_execution_mode_is_rejected_without_approval", "test_fail_closed_switch_cannot_be_disabled"):
             if token not in config_tests:
                 findings.append({"severity":"BLOCKER","id":"CONFIG-TEST-MISSING-"+sha(token.encode())[:8],"detail":"A required fail-closed configuration/schema test is missing."})
-    phase1_text = (root/"PHASE11_READINESS_GAP_REGISTER.md").read_text(encoding="utf-8").lower()
-    if "phase 1" in phase1_text and "provisional" in phase1_text and ("sign-off" in phase1_text or "sign off" in phase1_text):
-        findings.append({"severity":"BLOCKER","id":"PHASE1-PROVISIONAL","detail":"Phase 1 remains provisional pending legitimate human/owner sign-off; automated inspection cannot provide it."})
-    else:
-        findings.append({"severity":"BLOCKER","id":"PHASE1-DISPOSITION-MISSING","detail":"Phase 1 disposition is not transparently documented."})
+    decision_log = (root/"DECISIONS_LOG.md").read_text(encoding="utf-8")
+    phase1_report = (root/"reports/AUDIT-PHASE1-F7F8.md").read_text(encoding="utf-8-sig")
+    marker = "## D-055 — Phase 1 owner acceptance"
+    d055 = decision_log.split(marker, 1)[1] if marker in decision_log else ""
+    owner_acceptance_valid = all(token in d055 for token in (
+        "**Decision: Phase 1 ACCEPTED.**",
+        "**Owner authorization provenance:** explicit approval was given by the project owner in the ChatGPT conversation on 2026-12-02.",
+        "**W1**", "**W2**", "**W3**",
+        "does not claim a GitHub review, cryptographic signature",
+    )) and all(token in phase1_report for token in (
+        "All seven checks PASS", "93 passed", "no must-fix finding remains",
+        "Phase 1 can be accepted", "**W1", "**W2", "**W3",
+    ))
+    if not owner_acceptance_valid:
+        findings.append({"severity":"BLOCKER","id":"PHASE1-DISPOSITION-MISSING","detail":"D-055 owner acceptance or its independent Phase 1 evidence/residual-risk record is missing or incomplete."})
     return findings
 
 def main():
@@ -154,11 +164,10 @@ def main():
     result["findings"].extend(blockers)
     result["finished_at_utc"]=datetime.now(timezone.utc).isoformat()
     result["process_gate_pass"]=not blockers
-    # Process PASS is not acceptance: Phase 1 sign-off is a legitimate external gate.
-    phase1_open=any(x["id"]=="PHASE1-PROVISIONAL" for x in result["findings"])
+    # The Inspector validates the recorded owner decision but does not create or impersonate it.
     result["technical_readiness"]="PASS" if result["process_gate_pass"] else "BLOCKED"
-    result["acceptance_gate"]="BLOCKED" if phase1_open or blockers else "ELIGIBLE_FOR_OWNER_ACCEPTANCE"
-    result["verdict"]="TECHNICAL_READINESS_PASS_WITH_OPEN_OWNER_GATE" if result["process_gate_pass"] and phase1_open else ("READINESS_BLOCKED" if blockers else "READINESS_EVIDENCE_COMPLETE")
+    result["acceptance_gate"]="BLOCKED" if blockers else "ELIGIBLE_FOR_OWNER_ACCEPTANCE"
+    result["verdict"]="READINESS_BLOCKED" if blockers else "READINESS_EVIDENCE_COMPLETE"
     jb=(json.dumps(result,sort_keys=True,indent=2,ensure_ascii=False)+"\n").encode()
     jp=Path(a.output_json); jp.parent.mkdir(parents=True,exist_ok=True); jp.write_bytes(jb)
     jh=sha(jb); jp.with_suffix(jp.suffix+".sha256").write_text(f"{jh}  {jp.name}\n",encoding="ascii")
