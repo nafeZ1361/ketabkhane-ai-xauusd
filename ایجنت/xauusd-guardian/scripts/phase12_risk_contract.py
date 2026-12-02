@@ -37,6 +37,7 @@ class RiskPolicy:
     max_gap_points: Decimal
     max_slippage_points: Decimal
     max_spread_points: Decimal
+    max_risk_fraction: Decimal
     max_trade_loss: Decimal
     max_window_loss: Decimal
     max_costs_per_trade: Decimal
@@ -79,6 +80,8 @@ class TradeRiskInput:
     slippage_reserve_points: Decimal
     commission_and_swap_reserve: Decimal
     cost_currency: str
+    equity_snapshot: Decimal
+    equity_currency: str
     current_window_loss: Decimal
     window_loss_currency: str
     open_positions: int
@@ -167,8 +170,8 @@ def evaluate_risk(
         if policy.phase != 12 or not policy.policy_id or not policy.symbol or not policy.server:
             return RiskDecision(DENY, "POLICY_IDENTITY_INVALID")
         positive_policy = (
-            policy.max_lots, policy.max_stop_points, policy.max_trade_loss,
-            policy.max_window_loss, policy.max_costs_per_trade,
+            policy.max_lots, policy.max_stop_points, policy.max_risk_fraction,
+            policy.max_trade_loss, policy.max_window_loss, policy.max_costs_per_trade,
         )
         nonnegative_policy = (
             policy.max_gap_points, policy.max_slippage_points, policy.max_spread_points,
@@ -183,6 +186,8 @@ def evaluate_risk(
             return RiskDecision(DENY, "POLICY_COUNT_OR_AGE_INVALID")
         if not policy.account_currency:
             return RiskDecision(DENY, "POLICY_CURRENCY_MISSING")
+        if policy.max_risk_fraction >= 1:
+            return RiskDecision(DENY, "RISK_FRACTION_INVALID")
 
         if evidence.verification_status != "VERIFIED" or evidence.source != "BROKER_SYMBOL_SNAPSHOT":
             return RiskDecision(DENY, "SYMBOL_EVIDENCE_UNVERIFIED")
@@ -229,6 +234,10 @@ def evaluate_risk(
             return RiskDecision(DENY, "COST_RESERVE_INVALID")
         if request.commission_and_swap_reserve > policy.max_costs_per_trade:
             return RiskDecision(DENY, "COST_RESERVE_OVER_CAP")
+        if request.equity_currency != policy.account_currency:
+            return RiskDecision(DENY, "EQUITY_CURRENCY_MISMATCH")
+        if not _positive_decimal(request.equity_snapshot):
+            return RiskDecision(DENY, "EQUITY_SNAPSHOT_INVALID")
         if request.window_loss_currency != policy.account_currency:
             return RiskDecision(DENY, "WINDOW_LOSS_CURRENCY_MISMATCH")
         if not _nonnegative_decimal(request.current_window_loss):
@@ -244,8 +253,11 @@ def evaluate_risk(
         planned_loss = request.requested_lots * stressed_points * value_per_point + request.commission_and_swap_reserve
         if not planned_loss.is_finite() or planned_loss <= 0:
             return RiskDecision(DENY, "PLANNED_LOSS_INVALID")
-        if planned_loss > policy.max_trade_loss:
-            return RiskDecision(DENY, "TRADE_LOSS_CAP_EXCEEDED")
+        equity_relative_cap = request.equity_snapshot * policy.max_risk_fraction
+        effective_trade_cap = min(equity_relative_cap, policy.max_trade_loss)
+        if planned_loss > effective_trade_cap:
+            reason = "TRADE_LOSS_CAP_EXCEEDED" if effective_trade_cap == policy.max_trade_loss else "EQUITY_RISK_CAP_EXCEEDED"
+            return RiskDecision(DENY, reason, planned_loss=planned_loss)
         projected_window_loss = request.current_window_loss + planned_loss
         if projected_window_loss > policy.max_window_loss:
             return RiskDecision(DENY, "WINDOW_LOSS_CAP_EXCEEDED", planned_loss=planned_loss)
