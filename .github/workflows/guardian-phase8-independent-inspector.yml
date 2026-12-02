@@ -145,13 +145,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inspector scratch write ACL assignment failed" }
           icacls $venv /grant "${principal}:(OI)(CI)(RX)" /T /C
           if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
-          icacls $env:GUARDIAN_ROOT /grant "${principal}:(OI)(CI)(RX)" /T /C
-          if ($LASTEXITCODE -ne 0) { throw "Read-only ACL assignment failed" }
-          # The source inherits broad runner/Users permissions on hosted Windows.
-          # An RX grant alone cannot revoke those inherited write rights. Add an
-          # explicit SID-scoped deny so group membership cannot make the Inspector writable.
-          icacls $env:GUARDIAN_ROOT /deny "*${sid}:(OI)(CI)(WD,AD,WEA,WA,DC,D)" /T /C
-          if ($LASTEXITCODE -ne 0) { throw "Inspector source write-deny ACL assignment failed" }
+          # Rebuild the frozen snapshot ACL instead of layering a deny ACE over
+          # inherited hosted-runner permissions. Only SYSTEM and Administrators
+          # retain full control; the distinct Inspector receives read/execute only.
+          icacls $env:GUARDIAN_ROOT /inheritance:r /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Frozen source inheritance removal failed" }
+          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(OI)(CI)(RX)" /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Frozen source explicit read-only ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
