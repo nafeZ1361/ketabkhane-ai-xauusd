@@ -28,7 +28,7 @@
     "scripts/phase12_gate.py": "6bb1d195e99e9574b5bf1284e07c0a171ce44522ca0cef48ff69dcd3330921e0",
     "scripts/phase12_manifest.py": "8ac385bb1ac36acfbdb894646ac9c50da183a0614d7b660d5a970fc81e7d7706",
     "scripts/phase12_records.py": "fab90a82cd3942c4e2bf81ba43cc4da85c3eee72197f2172a86296cbdc943cc5",
-    "scripts/phase12_risk_contract.py": "badc34ae6dc011cab36b6499905bda03dd504dd23a2d6f468ee2e25ae4cc63bb",
+    "scripts/phase12_risk_contract.py": "54d6068d5c91e7eddfa337db4c62a610ee538df1429df5d9189bdff7115919ac",
     "tests/unit/test_phase12_boundary.py": "fcb38fa24fec954e539d76cf030e28bedb36fa473d6d00d31ebd03458dbe74b0",
     "tests/unit/test_phase12_boundary_mutation.py": "cbc529becf41c3b591ee2ac48777bd554cbb0733741ec86b19d3a4ff52795834",
     "tests/unit/test_phase12_event_ledger.py": "5c0c33aab7524635c1434a2e9f87c2e5250a8a7bc3c01594534fa462116622b2",
@@ -36,7 +36,7 @@
     "tests/unit/test_phase12_gate.py": "d06d14f426c1f1e2424290bae3ba8a5c55d54013d7adcdae611f982fc78ff2cd",
     "tests/unit/test_phase12_manifest.py": "62479f151d744161e6180c882497985a5c485fe6a57f1bc6b018a75c23937421",
     "tests/unit/test_phase12_records.py": "9476b8167646e637c9b56fb2265cf6ed67d42c15ab0bba139142876d9eff2dcb",
-    "tests/unit/test_phase12_risk_contract.py": "b81e6926495678ab48ecb385648354a2cf9c7586d075a660d9ff826b07034c59"
+    "tests/unit/test_phase12_risk_contract.py": "aa1f458cad1166bd2688b548d47c256840c509fb77433372617128f763147920"
   },
   "contract": "phase12.execution_boundary.v2",
   "notes": [
