@@ -233,7 +233,7 @@ def _history_index(trades: object) -> tuple[dict[str, HistoryTrade] | None, str 
 def reconcile_closed_history(
     *,
     ledger_events: object,
-    expected_ledger_head_sha256: str,
+    ledger_head_sha256: str,
     broker_snapshot: object,
     now_utc: str,
     max_age_seconds: int,
@@ -289,9 +289,11 @@ def reconcile_closed_history(
             return LedgerResult(DENY, "SNAPSHOT_DIGEST_MISMATCH")
 
         chain_ok, chain_reason = verify_event_chain(
-            ledger_events, expected_head_sha256=expected_ledger_head_sha256
+            ledger_events, expected_head_sha256=ledger_head_sha256
         )
         if not chain_ok:
+            if chain_reason == "EVENT_HEAD_MISMATCH":
+                return LedgerResult(DENY, "LEDGER_HEAD_MISMATCH")
             return LedgerResult(DENY, chain_reason)
 
         closed = tuple(
