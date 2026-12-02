@@ -104,7 +104,7 @@ def event_sha256(event: TradeEvent) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
-def verify_event_chain(events: Iterable[TradeEvent]) -> tuple[bool, str]:
+def verify_event_chain(\n    events: Iterable[TradeEvent], expected_head_sha256: str | None = None\n) -> tuple[bool, str]:
     ordered = tuple(events)
     previous = GENESIS
     seen: set[str] = set()
