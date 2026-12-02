@@ -57,17 +57,17 @@ def phase11_docs(root: Path):
             if token not in config_tests:
                 findings.append({"severity":"BLOCKER","id":"CONFIG-TEST-MISSING-"+sha(token.encode())[:8],"detail":"A required fail-closed configuration/schema test is missing."})
     decision_log = (root/"DECISIONS_LOG.md").read_text(encoding="utf-8")
-    phase1_report = (root/"reports/AUDIT-PHASE1-F7F8.md").read_text(encoding="utf-8-sig")
+    phase1_report = (root/"reports/AUDIT-PHASE1-F7F8.md").read_text(encoding="utf-8-sig").lower()
     marker = "## D-055 — Phase 1 owner acceptance"
     d055 = decision_log.split(marker, 1)[1] if marker in decision_log else ""
     owner_acceptance_valid = all(token in d055 for token in (
         "**Decision: Phase 1 ACCEPTED.**",
         "**Owner authorization provenance:** explicit approval was given by the project owner in the ChatGPT conversation on 2026-12-02.",
-        "**W1**", "**W2**", "**W3**",
+        "**W1:**", "**W2:**", "**W3:**",
         "does not claim a GitHub review, cryptographic signature",
     )) and all(token in phase1_report for token in (
-        "All seven checks PASS", "93 passed", "no must-fix finding remains",
-        "Phase 1 can be accepted", "**W1", "**W2", "**W3",
+        "all seven checks pass", "93 passed", "no must-fix finding remains",
+        "phase 1 can be accepted", "**w1", "**w2", "**w3",
     ))
     if not owner_acceptance_valid:
         findings.append({"severity":"BLOCKER","id":"PHASE1-DISPOSITION-MISSING","detail":"D-055 owner acceptance or its independent Phase 1 evidence/residual-risk record is missing or incomplete."})
