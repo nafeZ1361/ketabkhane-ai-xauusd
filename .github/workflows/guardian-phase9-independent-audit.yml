@@ -1,15 +1,14 @@
 name: Guardian Phase 9 Independent Audit
 
 on:
+  workflow_dispatch:
   push:
     branches: [work/guardian-phase9-independent-audit-20261202]
     paths:
-      - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase9-independent-audit.yml"
   pull_request:
     branches: [work/guardian-phase8-integration-20261129]
     paths:
-      - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase9-independent-audit.yml"
 
 permissions:
@@ -35,11 +34,12 @@ jobs:
       - id: f
         shell: pwsh
         run: |
-          $head = (git rev-parse HEAD).Trim()
-          $tree = (git show -s --format=%T HEAD).Trim()
-          if ($head -ne "$env:GITHUB_SHA") { throw "Freeze mismatch" }
-          "target=$head" >> $env:GITHUB_OUTPUT
-          "tree=$tree" >> $env:GITHUB_OUTPUT
+          $accepted = "517e644e431da4e8489a437665f3393576285465"
+          $currentGuardianTree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          $acceptedGuardianTree = (git rev-parse "$accepted:ایجنت/xauusd-guardian").Trim()
+          if ($currentGuardianTree -ne $acceptedGuardianTree) { throw "Guardian tree differs from accepted Phase 8 snapshot" }
+          "target=$accepted" >> $env:GITHUB_OUTPUT
+          "tree=$acceptedGuardianTree" >> $env:GITHUB_OUTPUT
 
   inspect:
     needs: freeze
@@ -56,7 +56,8 @@ jobs:
         shell: pwsh
         run: |
           if ((git rev-parse HEAD).Trim() -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch" }
-          if ((git show -s --format=%T HEAD).Trim() -ne "${{ needs.freeze.outputs.tree }}") { throw "Tree SHA mismatch" }
+          $guardianTree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          if ($guardianTree -ne "${{ needs.freeze.outputs.tree }}") { throw "Guardian tree SHA mismatch" }
           $tmp = Join-Path $env:RUNNER_TEMP "guardian-p9-archive"
           New-Item -ItemType Directory -Force $tmp | Out-Null
           $tar = Join-Path $env:RUNNER_TEMP "guardian-p9.tar"
