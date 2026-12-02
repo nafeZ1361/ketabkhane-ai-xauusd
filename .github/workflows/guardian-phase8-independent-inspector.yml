@@ -150,7 +150,7 @@ jobs:
           # retain full control; the distinct Inspector receives read/execute only.
           icacls $env:GUARDIAN_ROOT /inheritance:r /T /C
           if ($LASTEXITCODE -ne 0) { throw "Frozen source inheritance removal failed" }
-          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(OI)(CI)(RX)" /T /C
+          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(RX)" /T /C
           if ($LASTEXITCODE -ne 0) { throw "Frozen source explicit read-only ACL assignment failed" }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
