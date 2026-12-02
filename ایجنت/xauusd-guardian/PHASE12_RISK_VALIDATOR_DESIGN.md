@@ -30,11 +30,11 @@ The module derives the monetary value of one point per lot from a captured symbo
 
 `value_per_point_per_lot = tick_value_per_lot × point_size ÷ tick_size`
 
-The approved per-trade ceiling is the lower of the equity-relative budget and the fixed monetary ceiling:\n\n`effective_trade_loss_cap = min(equity_snapshot × approved_risk_fraction, approved_fixed_max_trade_loss)`\n\nThe equity snapshot is an explicit input supplied by a future separately authorized single-use A-04 read; this offline prototype does not obtain it. It then calculates a conservative planned loss:
+The approved per-trade ceiling is the lower of the equity-relative budget and the fixed monetary ceiling:\n\n`effective_trade_loss_cap = min(equity_snapshot × approved_risk_fraction, approved_fixed_max_trade_loss)`\n\nThe equity snapshot is an explicit input supplied by a future separately authorized single-use A-04 read; this offline prototype does not obtain it. The caller must label its provenance `A04_AUTHORIZED_SINGLE_READ`, provide a capture timestamp, and satisfy the same configured freshness window as the symbol evidence. Cached, future-dated, stale, or differently sourced equity is denied. It then calculates a conservative planned loss:
 
 `planned_loss = lots × (stop_points + spread_points + gap_reserve_points + slippage_reserve_points) × value_per_point_per_lot + commission_and_swap_reserve`
 
-The calculation is denied if planned loss exceeds the effective per-trade cap or the cumulative window-loss cap. Equity and all monetary inputs must use the exact policy account currency; no FX conversion is attempted. Spread, volume minimum/maximum/step, symbol/server/currency identity, metadata age, and concurrency are checked before returning a review-only result.
+The calculation is denied if planned loss exceeds the effective per-trade cap or the cumulative window-loss cap. Equity and all monetary inputs must use the exact policy account currency; no FX conversion is attempted. The raw equity value is an ephemeral calculation input and must not be persisted by any future integration. Spread, volume minimum/maximum/step, symbol/server/currency identity, metadata age, and concurrency are checked before returning a review-only result.
 
 ## Evidence and trust limitations
 
