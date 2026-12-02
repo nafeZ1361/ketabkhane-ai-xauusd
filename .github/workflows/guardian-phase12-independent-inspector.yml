@@ -10,11 +10,8 @@ on:
       target_commit:
         description: Exact candidate SHA to inspect
         required: true
-      harness_commit:
-        description: Exact SHA of the Inspector harness (must differ from the candidate)
-        required: true
   pull_request:
-    branches: [work/guardian-phase12-prep-20261202]
+    branches: [work/guardian-phase11-demo-readiness-20261202]
     paths:
       - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase12-independent-inspector.yml"
@@ -37,23 +34,17 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.target_commit || github.sha }}
+          ref: ${{ inputs.target_commit || github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: freeze
         shell: pwsh
         run: |
           $target = (git rev-parse HEAD).Trim()
-          $expected = "${{ inputs.target_commit || github.sha }}"
+          $expected = "${{ inputs.target_commit || github.event.pull_request.head.sha || github.sha }}"
           if ($target -ne $expected) { throw "Freeze target mismatch: $target != $expected" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
-          $harness = "${{ inputs.harness_commit }}"
-          if ([string]::IsNullOrWhiteSpace($harness)) {
-            # Pull-request runs have no harness input: use the candidate and let
-            # the Inspector report INDEPENDENCE_NOT_ESTABLISHED explicitly.
-            $harness = $target
-            Write-Host "::warning::No harness SHA supplied; independence will not be established."
-          }
+          $harness = "ff4d3bf3dfed062af4dc39b55c020f0eb743aa6c"
           "target=$target" >> $env:GITHUB_OUTPUT
           "tree=$tree" >> $env:GITHUB_OUTPUT
           "harness=$harness" >> $env:GITHUB_OUTPUT
@@ -141,6 +132,8 @@ jobs:
           $venvRoot = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
           icacls $venvRoot /grant ($principal + ":(OI)(CI)(RX)") /T /C
           if ($LASTEXITCODE -ne 0) { throw "Python environment ACL failed" }
+          icacls $env:GITHUB_WORKSPACE /grant ($principal + ":(OI)(CI)(RX)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Workspace read-only ACL failed" }
           $root = $env:GUARDIAN_ROOT
           $admin = & icacls $root /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
           if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$admin) -notmatch "Failed processing 0 files")) { throw "Admin ACL preservation failed" }
@@ -151,6 +144,8 @@ jobs:
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
           "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
           Write-Output "::add-mask::$password"
+          $persist = "INSPECTOR_PASSWORD=$password`nINSPECTOR_TEMP=$env:INSPECTOR_EVIDENCE`n"
+          [System.IO.File]::AppendAllText($env:GITHUB_ENV, $persist, [System.Text.UTF8Encoding]::new($false))
 
       - name: Run the Inspector under the separate identity
         shell: pwsh
@@ -159,7 +154,7 @@ jobs:
           $script = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\phase12_inspector.py"
           $json = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json"
           $md = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.md"
-          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_EVIDENCE,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","${{ needs.freeze.outputs.harness }}","--harness-root",(Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector"),"--python",$env:GUARDIAN_P12_PYTHON)
+          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_EVIDENCE,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","${{ needs.freeze.outputs.harness }}","--harness-root",(Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector"),"--python",$env:GUARDIAN_P12_PYTHON)
           if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Inspector reports missing" }
 
       - name: Enforce the Inspector report fields
@@ -167,7 +162,10 @@ jobs:
         run: |
           $r = Get-Content (Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json") -Raw | ConvertFrom-Json
           if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch in report" }
-          if ($r.independence -eq "ESTABLISHED" -and "${{ needs.freeze.outputs.harness }}" -eq "${{ needs.freeze.outputs.target }}") { throw "Independence claimed from a self-hosted harness" }
+          if ($r.verdict -ne "PASS") { throw "Inspector verdict is not PASS: $($r.verdict)" }
+          if ($r.independence -ne "ESTABLISHED") { throw "Inspector independence is not established" }
+          if ("${{ needs.freeze.outputs.harness }}" -eq "${{ needs.freeze.outputs.target }}") { throw "Harness SHA equals candidate SHA" }
+          if ($r.acceptance_gate -ne "ELIGIBLE_FOR_OWNER_REVIEW") { throw "Inspector did not mark the candidate eligible for owner review" }
           if ($r.checks.approval_chain.ok -ne $true) { throw "Approval chain did not verify" }
           if ($r.checks.manifest.ok -ne $true) { throw "Risk manifest did not verify" }
           if ($r.checks.boundary_surface.ok -ne $true) { throw "Boundary surface check failed" }
