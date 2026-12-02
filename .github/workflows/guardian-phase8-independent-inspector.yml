@@ -1,0 +1,293 @@
+name: Guardian Phase 8 Independent Inspector
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/guardian-phase8-integration-20261129
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase8-independent-inspector.yml"
+  pull_request:
+    branches:
+      - work/guardian-phase7-monitoring-20261129
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/guardian-inspector/phase8_inspector.py"
+      - ".github/workflows/guardian-phase8-independent-inspector.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: guardian-phase8-inspector-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freeze:
+    name: Freeze exact Phase 8 source
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      target_commit: ${{ steps.freeze.outputs.target_commit }}
+      tree_sha: ${{ steps.freeze.outputs.tree_sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: freeze
+        shell: pwsh
+        run: |
+          $head = (git rev-parse HEAD).Trim()
+          $tree = (git show -s --format=%T HEAD).Trim()
+          if ($head -ne "$env:GITHUB_SHA") { throw "Freeze HEAD mismatch" }
+          "target_commit=$head" >> $env:GITHUB_OUTPUT
+          "tree_sha=$tree" >> $env:GITHUB_OUTPUT
+          Write-Host "Frozen exact commit: $head"
+          Write-Host "Frozen tree: $tree"
+
+  inspect:
+    name: Independent Phase 8 inspection
+    needs: freeze
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.freeze.outputs.target_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Archive exact frozen Guardian source
+        shell: pwsh
+        run: |
+          $head = (git rev-parse HEAD).Trim()
+          $tree = (git show -s --format=%T HEAD).Trim()
+          if ($head -ne "${{ needs.freeze.outputs.target_commit }}") { throw "Target commit mismatch" }
+          if ($tree -ne "${{ needs.freeze.outputs.tree_sha }}") { throw "Target tree mismatch" }
+          $snapshotRoot = Join-Path $env:RUNNER_TEMP "guardian-p8-snapshot"
+          New-Item -ItemType Directory -Force -Path $snapshotRoot | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "guardian-p8-source.tar"
+          git archive --format=tar --output=$archive "${{ needs.freeze.outputs.target_commit }}" "ایجنت/xauusd-guardian"
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
+          tar -xf $archive -C $snapshotRoot
+          if ($LASTEXITCODE -ne 0) { throw "snapshot extraction failed" }
+          # Move the archived tree out of its Persian Git path before invoking
+          # Python/pip: Windows hosted runners use cp1252 by default.
+          $planFile = Get-ChildItem -Path $snapshotRoot -Recurse -File -Filter "PHASE8_PLAN.md" | Select-Object -First 1
+          if (-not $planFile) { throw "Frozen Phase 8 plan missing" }
+          $archivedGuardian = $planFile.Directory.FullName
+          $guardian = Join-Path $env:RUNNER_TEMP "guardian-p8-source"
+          if (Test-Path -LiteralPath $guardian) { throw "ASCII snapshot destination already exists" }
+          Move-Item -LiteralPath $archivedGuardian -Destination $guardian
+          if (-not (Test-Path -LiteralPath (Join-Path $guardian "PHASE8_PLAN.md"))) {
+            throw "ASCII frozen snapshot relocation failed"
+          }
+          "GUARDIAN_ROOT=$guardian" >> $env:GITHUB_ENV
+          Write-Host "Frozen Guardian root: $guardian"
+
+      - name: Checkout pinned independent Inspector
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nafeZ1361/ketabkhane-ai-xauusd
+          ref: cb10408d7d6360b746e4b5f60c2d79e5f5409c74
+          path: .guardian-inspector
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Create isolated pinned verification environment
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p8-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          $env:PYTHONUTF8 = "1"
+          $env:PYTHONIOENCODING = "utf-8"
+          & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock")
+          if ($LASTEXITCODE -ne 0) { throw "pinned dependency installation failed" }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "GUARDIAN_P8_PYTHON=$python" >> $env:GITHUB_ENV
+
+      - name: Create distinct non-admin Inspector and read-only source ACL
+        shell: pwsh
+        run: |
+          $account = "GuardianP8Inspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector identity equals runner identity" }
+          if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
+          $principal = "$env:COMPUTERNAME\$account"
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p8-venv"
+          $inspectorTemp = Join-Path $env:RUNNER_TEMP "guardian-p8-inspector-temp"
+          New-Item -ItemType Directory -Force -Path $inspectorTemp | Out-Null
+          icacls $env:RUNNER_TEMP /grant "${principal}:(X)"
+          if ($LASTEXITCODE -ne 0) { throw "Inspector temp traversal grant failed" }
+          # Keep runner-owned scratch/source ACLs intact; add only the Inspector
+          # rights required for execution and read-only source access.
+          icacls $inspectorTemp /grant "${principal}:(OI)(CI)(M)" /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Inspector scratch write ACL assignment failed" }
+          icacls $venv /grant "${principal}:(OI)(CI)(RX)" /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
+          # Preserve administrator traversal before removing inherited ACLs.
+          # Fail closed on any per-file icacls failure; /C is deliberately omitted.
+          $adminOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          $adminText = $adminOutput -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $adminText -notmatch "Failed processing 0 files") {
+            throw "Could not preserve SYSTEM/Administrators control across the complete source tree: $adminText"
+          }
+          $inheritOutput = & icacls $env:GUARDIAN_ROOT /inheritance:r /T 2>&1
+          $inheritText = $inheritOutput -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $inheritText -notmatch "Failed processing 0 files") {
+            throw "Frozen source inheritance removal was incomplete: $inheritText"
+          }
+          # Apply explicit read/execute to every existing object. /T performs
+          # a per-object grant; no inheritance flags are relied on for file ACLs.
+          $readonlyOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" "*${sid}:(RX)" /T 2>&1
+          $readonlyText = $readonlyOutput -join "`n"
+          Write-Host $readonlyText
+          if ($LASTEXITCODE -ne 0 -or $readonlyText -notmatch "Failed processing 0 files") {
+            throw "Frozen source per-object read-only ACL assignment was incomplete: $readonlyText"
+          }
+          # Verify the Inspector SID has RX (and no write rights) on root and
+          # representative top-level and nested objects. The harness then probes
+          # every source directory and existing file under the Inspector token.
+          $writeMask = [int](
+            [System.Security.AccessControl.FileSystemRights]::WriteData -bor
+            [System.Security.AccessControl.FileSystemRights]::AppendData -bor
+            [System.Security.AccessControl.FileSystemRights]::WriteExtendedAttributes -bor
+            [System.Security.AccessControl.FileSystemRights]::WriteAttributes -bor
+            [System.Security.AccessControl.FileSystemRights]::Delete -bor
+            [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles -bor
+            [System.Security.AccessControl.FileSystemRights]::ChangePermissions -bor
+            [System.Security.AccessControl.FileSystemRights]::TakeOwnership
+          )
+          $broadSids = @("S-1-5-32-545", "S-1-5-11", "S-1-1-0")
+          foreach ($relative in @("", ".gitignore", "src\guardian\integration.py", "tests\unit\test_integration.py")) {
+            $path = if ($relative) { Join-Path $env:GUARDIAN_ROOT $relative } else { $env:GUARDIAN_ROOT }
+            $acl = Get-Acl -LiteralPath $path
+            $rules = @($acl.Access)
+            $inspectorRules = @($rules | Where-Object {
+              $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -eq $sid
+            })
+            if ($inspectorRules.Count -eq 0) { throw "Inspector ACL missing for path $relative" }
+            $inspectorWrite = @($inspectorRules | Where-Object {
+              $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+              ([int]$_.FileSystemRights -band $writeMask) -ne 0
+            })
+            if ($inspectorWrite.Count -gt 0) { throw "Inspector has write rights on path $relative" }
+            foreach ($rule in $rules) {
+              $ruleSid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+              if ($broadSids -contains $ruleSid -and
+                  $rule.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+                  ([int]$rule.FileSystemRights -band $writeMask) -ne 0) {
+                throw "Broad principal has write rights on path $relative ($ruleSid)"
+              }
+            }
+            Write-Host "Verified Inspector RX and no broad write ACL: $relative"
+          }
+          "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
+          "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$inspectorTemp" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+
+      - name: Run pinned Phase 8 Inspector under separate identity
+        shell: pwsh
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
+          $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase8_inspector.py"
+          $out = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json"
+          $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.exit-code.txt"
+          & $helper -Python $env:GUARDIAN_P8_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p8-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}","--harness-commit","cb10408d7d6360b746e4b5f60c2d79e5f5409c74","--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
+          $helperSucceeded = $?
+          Write-Host "Inspector helper invocation succeeded: $helperSucceeded"
+          if (Test-Path $exitFile) {
+            $inspectionExit = [int](Get-Content $exitFile -Raw).Trim()
+            Write-Host "Inspector child exit evidence: $inspectionExit"
+          } else {
+            Write-Host "Inspector child exit evidence: MISSING"
+            $inspectionExit = 125
+          }
+          foreach ($logPath in @(
+            (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log"),
+            (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.stderr.txt"),
+            (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.stdout"),
+            (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.stderr")
+          )) {
+            if (Test-Path $logPath) {
+              Write-Host "===== $logPath ====="
+              Get-Content $logPath -Raw
+            }
+          }
+          if (-not (Test-Path $out)) { Write-Host "Inspector result: MISSING" }
+          if (-not $helperSucceeded -or $inspectionExit -ne 0) {
+            throw "Independent Phase 8 inspection BLOCK (helper_succeeded=$helperSucceeded, child=$inspectionExit)"
+          }
+          if (-not (Test-Path $out)) { throw "Inspector result missing" }
+
+      - name: Hash Inspector evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $evidence = Get-ChildItem -Path $env:INSPECTOR_TEMP -File -Filter "guardian-p8-inspector*"
+          $lines = foreach ($file in $evidence) {
+            $hash = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant()
+            "$hash  $($file.Name)"
+          }
+          if ($lines) { $lines | Set-Content -Path (Join-Path $env:RUNNER_TEMP "guardian-p8-inspector-evidence.sha256") -Encoding ascii }
+
+      - name: Verify Inspector independence, pin and PASS verdict
+        shell: pwsh
+        run: |
+          if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
+          $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
+          if ($harnessHead -ne "cb10408d7d6360b746e4b5f60c2d79e5f5409c74") { throw "Pinned harness mismatch" }
+          $summary = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json") -Raw | ConvertFrom-Json
+          if ($summary.verdict -ne "PASS") { throw "Independent Phase 8 Inspector verdict is not PASS" }
+          if ($summary.harness_commit -ne $harnessHead) { throw "Evidence harness commit mismatch" }
+          if (-not $summary.inspector_identity.distinct -or $summary.inspector_identity.inspector_sid -eq $summary.inspector_identity.runner_sid) { throw "Evidence does not prove a distinct Inspector identity" }
+          if ($summary.read_only_probe_scope -ne "all_source_directories_and_existing_files") { throw "Read-only probe scope is incomplete" }
+          Write-Host "Independent Phase 8 inspection PASS"
+
+      - name: Upload independent evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase8-independent-inspector
+          path: |
+            ${{ runner.temp }}/guardian-p8-inspector-evidence.sha256
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector-result.json
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector-result.json.sha256
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.exit-code.txt
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stderr.txt
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stdout
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stderr
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianP8Inspector" -ErrorAction SilentlyContinue) {
+            Remove-LocalUser -Name "GuardianP8Inspector"
+          }

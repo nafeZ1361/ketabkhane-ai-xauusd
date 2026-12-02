@@ -715,3 +715,69 @@ Safety remains unchanged: no A-04 account reads, A-05 DEMO activation, MT5 conne
 - Operational outputs: seven typed metrics; deterministic alerts and report digests; redacted input snapshot; JSON/Markdown reports and SHA-256 sidecars; atomic worker-state producer and authenticated restricted-worker heartbeat supervisor.
 - Safety confirmation: monitor SQLite/audit inputs are read-only; no MT5/broker/account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive cleanup, or merge occurred. PR #17 remains Draft/open/unmerged.
 - Phase 8 Integration is the next registered phase; this decision accepts Phase 7 only and does not authorize Phase 12 DEMO execution.
+
+
+### D-049 verification addendum — latest Phase 7 snapshot (2026-11-29)
+
+- Exact target: `66509a1861744230e8b3034c3fcafea6119d8fc7`.
+- Independent workflow `46291735254` SUCCESS; Freeze job `141436636863`; Inspector job `141436705957`.
+- The Inspector ran with a distinct non-admin identity, read-only source ACL, pinned independent harness, and successful identity/pin/PASS verification.
+- Focused tests 57/57; full suite 625/625; compileall exit 0; static findings 0; stale-heartbeat and audit-integrity mutations detected.
+- Source manifest: 271 files; SHA-256 `f84f1324f285c7b9bff33a173157f2008b2bce28e343fd5747b3fecf18e8547e`; before/after stable.
+- Evidence artifact `15322497022`; SHA-256 `f1f9a08f83e484d197bcb020eaa48744a96ea5586b2b916bf99aad1ae9d93766`.
+- This run re-verifies Phase 7 on the exact Phase 8 base commit; it does not inspect or accept Phase 8.
+
+## D-050 — Phase 8 integration contract pre-registration (2026-11-29)
+
+**Status: FROZEN BEFORE IMPLEMENTATION.** The controlling scope is `PHASE8_PLAN.md`, section “Frozen integration contract — D-050”.
+
+- Compose only independently accepted Phase 5 firewall status policy and Kill Switch, Phase 6 deterministic offline backtest, and Phase 7 verified monitoring report.
+- Recompute backtest results from typed bars plus mandatory explicit cost assumptions; never accept supplied trade outcomes or persist simulated trades.
+- Require monitoring report integrity and HEALTHY status; require valid status-only firewall authorization and valid CLEAR Kill Switch state. Never mutate or recover safety state.
+- Exact allow-listed schema versions, strict type checks, pinned software revision and complete provenance are mandatory.
+- Stable integration ID/report digest is computed from canonical inputs; retries are deterministic. Evidence is create-once: identical retry is a no-op, conflicting content fails closed; no overwrite/delete.
+- Any malformed, missing, stale, degraded, blocked or incompatible component produces BLOCKED with no partial success.
+- **Non-authorization:** RESEARCH_READY is not a trading signal or permission. No MT5/broker, account financial reads, order construction/submission, DEMO/LIVE activation, new dependency, destructive action, or PR merge.
+- All ten Phase 8 acceptance criteria remain open until tests, full suite, compileall, source/evidence hashes and independent read-only Inspector PASS succeed on one exact frozen snapshot.
+
+
+### D-050 clarification — explicit integration clock and monitoring freshness
+
+Before acceptance, the Phase 8 request was tightened to require a caller-injected timezone-aware observation instant and a positive explicit maximum monitoring-report age. A future-dated or stale HEALTHY monitoring report blocks; no wall-clock lookup or hidden age default is used. This is a clarification of the existing stale/contradictory-input fail-closed requirement, not a relaxation of the frozen acceptance criteria.
+
+
+### D-050 provenance completeness clarification
+
+The output manifest now exposes the full backtest cost/fill/position assumptions, the verified Phase 7 source-digest map (including config digest), and non-identifying runtime provenance (Python implementation/version, OS and architecture). All are covered by canonical hashes. This records implementation detail for the already frozen provenance criterion.
+
+
+### D-050 configuration contract pin
+
+The component-version allow-list now includes `config=1`; a valid HEALTHY Phase 7 report must include the 64-character SHA-256 of the source config file. Strict unknown-key/config parsing remains in the accepted Phase 7 settings loader.
+
+
+### D-050 Kill Switch generation pin
+
+The integration request now carries an explicit expected Kill Switch generation. A mismatch or invalid expected generation blocks before the backtest; no safety-state mutation or recovery is performed.
+
+
+### D-050 cross-component scope binding
+
+Integration now rejects historical bars with an incompatible market schema and requires the verified Phase 7 monitoring snapshot to match the backtest symbol/timeframe exactly. Cross-scope composition blocks before computing or publishing a backtest result.
+
+
+## D-051 — Phase 8 technical verification evidence (2026-12-02)
+**Status:** TECHNICAL GATES PASS; FORMAL ACCEPTANCE PENDING.
+**Evidence:** Inspector run #70 passed on exact branch HEAD `dda96a341dc508e44b1f4aa96889e1a5c6b01e22` (22 focused, 647 full, compileall 0, static findings 0, read-only write probe denied, 292-file source manifest stable). Inspector run #71 passed on synthetic PR merge candidate `1a267f44f6f7c93c6da246eaede15dd7a4f64c04` with the same results. Both artifact and embedded result JSON SHA-256 values were independently recomputed and matched the GitHub artifact metadata; exact digests are recorded in `PHASE8_PLAN.md`. CI passed on the branch HEAD for Python 3.10, Python 3.12 and guardian-ci.
+**Boundary:** These results establish technical verification only. This entry does not declare Phase 8 formally ACCEPTED, does not authorize Phase 9, and does not authorize PR merge. Because this evidence record changes the inspected source tree, CI and the read-only Inspector must be rerun against the resulting exact HEAD before a formal acceptance decision.
+
+
+## D-052 — Phase 8 technical acceptance (2026-12-02)
+
+**Status: ACCEPTED — all ten frozen Phase 8 acceptance criteria are satisfied.**
+
+- Exact Phase 8 branch snapshot: `cf3119a79e0ed64de763371290d0569c31abc19e`; independent push Inspector run #81 passed (22/22 focused, 647/647 full suite, compileall 0, static findings 0, 292 source files, stable manifest, all-source read-only write probe denied, distinct non-admin Inspector identity).
+- Exact GitHub synthetic PR merge candidate: `89bd1b67bbd05882efc5cde3985bdc9e4b489310`; independent PR Inspector run #82 passed with the same results. CI Test & Evidence Gate passed on Python 3.10 and 3.12 (120/120 each); guardian-ci passed.
+- Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
+- The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
+- Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
