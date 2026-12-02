@@ -170,7 +170,9 @@ def check_manifest(root: Path) -> tuple[bool, list[str]]:
             after = after if isinstance(after, dict) else {}
             for relative in sorted(set(before) | set(after)):
                 if before.get(relative) != after.get(relative):
-                    problems.append(f"artifact-drift:{relative}")
+                    problems.append(
+                        f"artifact-drift:{relative}:expected={before.get(relative)}:actual={after.get(relative)}"
+                    )
     return (not problems), problems
 
 
