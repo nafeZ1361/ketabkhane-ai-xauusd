@@ -1,6 +1,6 @@
 # PHASE 8 — INTEGRATION
 
-Status: TECHNICAL GATES PASS — FORMAL ACCEPTANCE RECORD PENDING (D-051 verification evidence; Phase 7 accepted D-049)
+Status: ACCEPTED — D-052 (2026-12-02; all ten frozen criteria verified; PR #18 remains Draft/unmerged)
 Authority: D-029. Implementation starts only after Phase 7 independent acceptance.
 
 ## Mission
@@ -77,3 +77,14 @@ Status: TECHNICAL GATES PASS; formal Phase 8 acceptance has not yet been recorde
 - CI passed on the inspected branch HEAD: CI Test & Evidence Gate (Python 3.10 and 3.12) and guardian-ci.
 - These runs verify the pre-record source snapshot only. This documentation update changes the source revision; CI and the independent Inspector must pass again on the resulting exact HEAD before formal acceptance is recorded.
 - PR #18 remains Draft/open/unmerged. No Phase 9 authorization is implied.
+
+
+## D-052 — Phase 8 technical acceptance (2026-12-02)
+
+**Status: ACCEPTED — all ten frozen Phase 8 acceptance criteria are satisfied.**
+
+- Exact Phase 8 branch snapshot: `cf3119a79e0ed64de763371290d0569c31abc19e`; independent push Inspector run #81 passed (22/22 focused, 647/647 full suite, compileall 0, static findings 0, 292 source files, stable manifest, all-source read-only write probe denied, distinct non-admin Inspector identity).
+- Exact GitHub synthetic PR merge candidate: `89bd1b67bbd05882efc5cde3985bdc9e4b489310`; independent PR Inspector run #82 passed with the same results. CI Test & Evidence Gate passed on Python 3.10 and 3.12 (120/120 each); guardian-ci passed.
+- Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
+- The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
+- Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
