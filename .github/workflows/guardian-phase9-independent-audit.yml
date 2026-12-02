@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
   push:
     branches: [work/guardian-phase9-independent-audit-20261202]
-    paths:
-      - ".github/workflows/guardian-phase9-independent-audit.yml"
 
 permissions:
   contents: read
