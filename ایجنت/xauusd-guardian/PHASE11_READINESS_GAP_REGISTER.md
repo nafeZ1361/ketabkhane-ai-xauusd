@@ -47,7 +47,8 @@ The Phase 10 accepted source already contains 110 targeted test functions across
 | Risk boundary arithmetic | `tests/unit/test_firewall_risk.py` | 13 |
 | Audit integrity/redaction | `tests/unit/test_audit_trail.py` | 9 |
 | Monitoring and read-only behaviour | `tests/unit/test_monitoring.py` | 38 |
-| Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |\n| Configuration/schema/version | `tests/unit/test_config.py` | 21 |
+| Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |
+| Configuration/schema/version | `tests/unit/test_config.py` | 21 |
 
 These counts are source inventory, not 110 newly added Phase 11 tests. The functions were enumerated from the runtime/test source snapshot `c3e0835ef814e941fc75acae622bdc1bc94315bd`. The following CI runs provide execution evidence for that exact runtime/test source snapshot; they do not include or validate the later documentation-only commit `5fe89a6fd7b591dc41fe537949d1b1d77a4b1363`:
 
