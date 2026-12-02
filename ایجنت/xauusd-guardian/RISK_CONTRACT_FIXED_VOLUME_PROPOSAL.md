@@ -1,3 +1,6 @@
+> **Engineering review — 2026-12-03: NOT ACCEPTABLE AS WRITTEN.**  
+> This proposal is retained as historical owner-decision material only. Its fixed-lot ladder does not establish a finite monetary-loss ceiling; the stop-distance rule has no maximum; tick-value derivation is unverified; its internal ledger is not reconciled to broker positions/history; the one-position limit conflicts with the add-on example; and its boundary-v1 / boolean authorization references are stale against the v2 implementation. None of the proposed numerical values is approved. Do not create an approval record from §9. See `PHASE12_RISK_VALIDATOR_DESIGN.md` for the non-executing calculation work; that validator is not an execution authorization and does not resolve broker reconciliation.
+
 # P12 FIXED-VOLUME RISK CONTRACT — PROPOSAL (PATH B)
 
 Status: **PROPOSED — NOT APPROVED — NOT GRANTED**
