@@ -135,16 +135,19 @@ def docs_audit(root:Path,target:str):
  if "PRE-REGISTERED / WAITING FOR PHASE 8 ACCEPTANCE" in (root/"PHASE9_PLAN.md").read_text(encoding="utf-8"):
   f.append({"severity":"MUST-FIX","id":"DOC-PHASE9-STATUS","detail":"PHASE9_PLAN still says it waits for Phase 8 acceptance."})
  phase10=(root/"PHASE10_PLAN.md").read_text(encoding="utf-8")
- if "IN PROGRESS — D-053 findings accepted for scoped remediation" not in phase10:
-  f.append({"severity":"BLOCKER","id":"DOC-PHASE10-STATUS","detail":"PHASE10_PLAN does not show scoped D-053 remediation as active."})
- if "D-053" not in log or "Phase 10 activation" not in log:
-  f.append({"severity":"BLOCKER","id":"DOC-D053-DECISION","detail":"DECISIONS_LOG does not register D-053 and Phase 10 scope."})
+ if "Status: **ACCEPTED — D-054 (2026-12-02)**" not in phase10:
+  f.append({"severity":"BLOCKER","id":"DOC-PHASE10-STATUS","detail":"PHASE10_PLAN does not record D-054 acceptance."})
+ if "D-053" not in log or "Phase 10 activation" not in log or "D-054 — Phase 10 remediation acceptance" not in log:
+  f.append({"severity":"BLOCKER","id":"DOC-DECISIONS","detail":"DECISIONS_LOG does not register D-053 scope and D-054 Phase 10 acceptance."})
  if "| 9 Independent audit | **AUDIT_COMPLETE_WITH_FINDINGS (D-053, 2026-12-02)** |" not in state:
   f.append({"severity":"BLOCKER","id":"DOC-STATE-PHASE9","detail":"PROJECT_STATE does not reflect the D-053 Phase 9 result."})
- if "| 10 Remediation | **IN PROGRESS — documentation/state reconciliation** |" not in state:
-  f.append({"severity":"BLOCKER","id":"DOC-STATE-PHASE10","detail":"PROJECT_STATE does not reflect active Phase 10 remediation."})
+ if "| 10 Remediation | **ACCEPTED — D-054 (2026-12-02)** |" not in state:
+  f.append({"severity":"BLOCKER","id":"DOC-STATE-PHASE10","detail":"PROJECT_STATE does not reflect D-054 Phase 10 acceptance."})
  if "nine MUST-FIX documentation/state inconsistencies" not in phase10:
   f.append({"severity":"BLOCKER","id":"DOC-PHASE10-SCOPE","detail":"PHASE10_PLAN does not preserve the exact nine-finding scope."})
+ for evidence_id in ("46907632034","46907645115","15616439542","a473e568c207eccc692ae9dcf4405f1b7cc200507c91aee898ca0fd69772d1d1"):
+  if evidence_id not in phase10:
+   f.append({"severity":"BLOCKER","id":"DOC-PHASE10-EVIDENCE","detail":"PHASE10_PLAN omits a required final Inspector run or artifact digest: "+evidence_id})
  if "| 1 Foundation | **PASS** (provisional, awaiting human sign-off) |" in state:
   f.append({"severity":"ADVISORY","id":"PHASE1-PROVISIONAL","detail":"Phase 1 remains provisional pending human sign-off; this audit does not silently accept it."})
  return f
