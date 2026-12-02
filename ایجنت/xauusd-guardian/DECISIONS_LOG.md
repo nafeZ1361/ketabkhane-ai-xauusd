@@ -770,3 +770,14 @@ Integration now rejects historical bars with an incompatible market schema and r
 **Status:** TECHNICAL GATES PASS; FORMAL ACCEPTANCE PENDING.
 **Evidence:** Inspector run #70 passed on exact branch HEAD `dda96a341dc508e44b1f4aa96889e1a5c6b01e22` (22 focused, 647 full, compileall 0, static findings 0, read-only write probe denied, 292-file source manifest stable). Inspector run #71 passed on synthetic PR merge candidate `1a267f44f6f7c93c6da246eaede15dd7a4f64c04` with the same results. Both artifact and embedded result JSON SHA-256 values were independently recomputed and matched the GitHub artifact metadata; exact digests are recorded in `PHASE8_PLAN.md`. CI passed on the branch HEAD for Python 3.10, Python 3.12 and guardian-ci.
 **Boundary:** These results establish technical verification only. This entry does not declare Phase 8 formally ACCEPTED, does not authorize Phase 9, and does not authorize PR merge. Because this evidence record changes the inspected source tree, CI and the read-only Inspector must be rerun against the resulting exact HEAD before a formal acceptance decision.
+
+
+## D-052 — Phase 8 technical acceptance (2026-12-02)
+
+**Status: ACCEPTED — all ten frozen Phase 8 acceptance criteria are satisfied.**
+
+- Exact Phase 8 branch snapshot: `cf3119a79e0ed64de763371290d0569c31abc19e`; independent push Inspector run #81 passed (22/22 focused, 647/647 full suite, compileall 0, static findings 0, 292 source files, stable manifest, all-source read-only write probe denied, distinct non-admin Inspector identity).
+- Exact GitHub synthetic PR merge candidate: `89bd1b67bbd05882efc5cde3985bdc9e4b489310`; independent PR Inspector run #82 passed with the same results. CI Test & Evidence Gate passed on Python 3.10 and 3.12 (120/120 each); guardian-ci passed.
+- Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
+- The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
+- Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
