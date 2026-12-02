@@ -57,3 +57,22 @@ CI also passed on the same frozen revision:
 ## Phase transition
 
 Phase 7 is complete and independently accepted. Phase 8 — Integration — is next under its existing registered plan and dependency gates. This report does not authorize Phase 12 DEMO execution.
+
+
+## Latest independent re-verification
+
+The Phase 7 acceptance was independently re-verified on the exact Phase 8 base commit:
+
+| Item | Evidence |
+|---|---|
+| Target commit | `66509a1861744230e8b3034c3fcafea6119d8fc7` |
+| Independent workflow | `46291735254` — SUCCESS |
+| Freeze job | `141436636863` — SUCCESS |
+| Independent Inspector job | `141436705957` — SUCCESS |
+| Source manifest | 271 files; SHA-256 `f84f1324f285c7b9bff33a173157f2008b2bce28e343fd5747b3fecf18e8547e`; before/after stable |
+| Focused / full suite | 57/57 and 625/625 |
+| Compileall / static findings | Exit 0 / 0 |
+| Mutation probes | stale-heartbeat and audit-integrity both detected |
+| Evidence artifact | `15322497022`; SHA-256 `f1f9a08f83e484d197bcb020eaa48744a96ea5586b2b916bf99aad1ae9d93766` |
+
+This re-verification confirms Phase 7 on the Phase 8 base snapshot only; it is not Phase 8 acceptance.
