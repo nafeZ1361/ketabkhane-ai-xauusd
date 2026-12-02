@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -93,7 +94,10 @@ def test_repository_manifest_matches_the_tree_when_present() -> None:
     if not manifest.manifest_path(root).is_file():
         return
     ok, problems = manifest.check_manifest(root)
-    assert ok is True, "\\n".join(problems)
+    digest = hashlib.sha256(
+        manifest.manifest_path(root).read_bytes().replace(b"\\r\\n", b"\\n")
+    ).hexdigest()
+    assert ok is True, "\\n".join(problems + [f"manifest-sha256:{digest}"])
 
 
 def test_repository_status_is_blocked_and_honest() -> None:
