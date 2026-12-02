@@ -209,12 +209,12 @@ def evaluate_risk(
 
         if not _positive_decimal(request.requested_lots):
             return RiskDecision(DENY, "REQUESTED_LOTS_INVALID")
-        if request.requested_lots > policy.max_lots:
-            return RiskDecision(DENY, "MAX_LOTS_EXCEEDED")
         if request.requested_lots < evidence.volume_min or request.requested_lots > evidence.volume_max:
             return RiskDecision(DENY, "BROKER_VOLUME_RANGE_BREACH")
         if request.requested_lots % evidence.volume_step != 0:
             return RiskDecision(DENY, "BROKER_VOLUME_STEP_MISMATCH")
+        if request.requested_lots > policy.max_lots:
+            return RiskDecision(DENY, "MAX_LOTS_EXCEEDED")
         if not _positive_decimal(request.stop_points) or request.stop_points > policy.max_stop_points:
             return RiskDecision(DENY, "STOP_DISTANCE_INVALID_OR_OVER_CAP")
         if not _nonnegative_decimal(request.spread_points) or request.spread_points > policy.max_spread_points:
