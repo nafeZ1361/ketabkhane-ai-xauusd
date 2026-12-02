@@ -125,7 +125,9 @@ def test_zero_tick_value_denied():
 
 def test_volume_step_mismatch_denied():
     p, e, r, _ = fixtures()
-    assert evaluate(request=replace(r, requested_lots=D("0.015"))).reason == "BROKER_VOLUME_STEP_MISMATCH"
+    p = replace(p, max_lots=D("0.02"))
+    e = replace(e, policy_sha256=p.canonical_sha256())
+    assert evaluate(policy=p, evidence=e, request=replace(r, requested_lots=D("0.015"))).reason == "BROKER_VOLUME_STEP_MISMATCH"
 
 
 def test_max_lots_enforced():
