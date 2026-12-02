@@ -25,6 +25,15 @@
       "event": "pull_request",
       "workflow": "CI — Test & Evidence Gate",
       "conclusion": "success"
+    },
+    {
+      "run_id": 46898545185,
+      "event": "push",
+      "conclusion": "success",
+      "head_sha": "1df8796b32c4088abe36cb7be976810301b832f6",
+      "target_sha": "517e644e431da4e8489a437665f3393576285465",
+      "artifact_id": 15615202416,
+      "artifact_sha256": "a8dd72fc771a59cd1d81409f71b2bc7d58bbf8160ae684e852723f3cb7acf264"
     }
   ],
   "results": {
@@ -81,5 +90,15 @@
     "pr23_merged": false,
     "external_human_review_claimed": false
   },
-  "artifact_report": "Original machine and human reports, logs and SHA manifests are retained in GitHub Actions artifacts for runs 46896247439 and 46896258084."
+  "artifact_report": "Original machine and human reports, logs and SHA manifests are retained in GitHub Actions artifacts for runs 46896247439 and 46896258084.",
+  "final_rerun": {
+    "freeze_pass": true,
+    "inspector_pass": true,
+    "machine_report_sha256": "8929e15084d2923b903678db4de83d98b6b7296290f1184da725f5d70baf37ae",
+    "human_report_sha256": "310d3417fa746ae1cbc931659dec1561c7c12b465d4103949007b14604c77af9",
+    "report_sidecars_verified": true,
+    "evidence_manifest_entries_verified": 11,
+    "evidence_manifest_all_match": true,
+    "current_branch_guardian_tree_matches_accepted_phase8_tree": true
+  }
 }
