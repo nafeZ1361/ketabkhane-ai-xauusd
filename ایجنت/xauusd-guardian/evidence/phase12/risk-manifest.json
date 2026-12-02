@@ -22,7 +22,7 @@
     "RISK_MANIFEST_PHASE12.md": "4d51c7127d5b68b8003ffb3c44a1931ec7d7ddfb6a7f80ee458f117f34eb79e6",
     "scripts/phase12_boundary.py": "71110954fcdf187f77d6606270f4961310e77afe45e24bb20d63744e6d2d86fe",
     "scripts/phase12_gate.py": "9db3994880d66d6375320c5ba2fe58131b451f9945d305428b45cbd571f72671",
-    "scripts/phase12_manifest.py": "36c60b45215a7e45b7214be7ede415f71d947e19fef4038856e717477a976902",
+    "scripts/phase12_manifest.py": "875c858cc916a60a882196b6387313707e14fb7d7ed7e3dbcc2c304a648f5d56",
     "scripts/phase12_records.py": "82a0c83523f6bd3003950f4814535e20180c4ac3b9361de6c15da924bacdc901",
     "scripts/phase12_risk_contract.py": "c3fd88ee0dbec36748668f9deb4d8bb2e11c1036bfcd9db70a285b6287887942",
     "tests/unit/test_phase12_boundary.py": "99fa9e04e266a7632c849b0e9355009d20f457040f61c2bdd90650d65d0ac57b",
