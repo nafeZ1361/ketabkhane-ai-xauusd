@@ -85,3 +85,14 @@ A dedicated GitHub Actions workflow was added at `.github/workflows/guardian-pha
 - Machine-readable JSON and SHA-256 sidecar artifact upload.
 
 This workflow is an evidence-producing test runner, not an independent Inspector and not a DEMO readiness verdict. Its first execution(s) are in progress/cancelled as the workflow was corrected; only a completed successful run on the final frozen SHA may be cited as accepted fixture evidence.
+
+
+## Independent Phase 11 Inspector harness and workflow
+
+A separate pinned harness was prepared on branch `trusted/phase11-inspector-harness-20261202`:
+- Harness commit: `d26b2d99dfde04d3afc16b99bcb235ef8898ba07`.
+- It reuses the already pinned Phase 10 read-only primitives for source manifests, read-only ACL probes, static safety checks, focused/full tests and mutation probes, then adds Phase 11-specific document/safety gates.
+- The Phase 11 workflow checks out that exact harness SHA separately, freezes the PR target SHA/tree, limits the changed-path set to Phase 11 docs/workflows, creates a distinct non-admin Inspector identity, assigns read-only ACLs to the frozen source, and preserves the Phase 1 human-signoff blocker.
+- The expected technical result is a technical readiness verdict distinct from acceptance. If technical checks pass, the Phase 1 owner gate must still remain BLOCKED; the workflow is not permitted to turn it into acceptance.
+
+Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. No run on the final PR SHA has been completed yet; do not treat the harness as having passed until the run artifact and exact target SHA are verified.
