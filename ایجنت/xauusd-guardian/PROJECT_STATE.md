@@ -348,3 +348,15 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - Artifact and result JSON SHA-256 values are recorded in `PHASE8_PLAN.md`; recomputation matched GitHub metadata.
 - **Current state:** technical gates passed on the previous snapshot; documentation now records D-051, so the new HEAD requires fresh CI and independent Inspector verification. Phase 8 is not yet formally ACCEPTED. PR #18 remains Draft/open/unmerged. Phase 9 remains gated.
 - No MT5/broker access, account financial reads, order construction/submission, DEMO activation or LIVE path was enabled.
+
+
+
+## Phase 8 final acceptance — D-052 (2026-12-02)
+
+**Phase 8: ACCEPTED.** All ten frozen acceptance criteria passed.
+
+- Exact Phase 8 branch snapshot: `cf3119a79e0ed64de763371290d0569c31abc19e`; independent push Inspector run #81 passed (22/22 focused, 647/647 full suite, compileall 0, static findings 0, 292 source files, stable manifest, all-source read-only write probe denied, distinct non-admin Inspector identity).
+- Exact GitHub synthetic PR merge candidate: `89bd1b67bbd05882efc5cde3985bdc9e4b489310`; independent PR Inspector run #82 passed with the same results. CI Test & Evidence Gate passed on Python 3.10 and 3.12 (120/120 each); guardian-ci passed.
+- Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
+- The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
+- Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
