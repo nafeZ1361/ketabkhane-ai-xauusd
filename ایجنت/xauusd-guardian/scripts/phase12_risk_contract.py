@@ -78,7 +78,9 @@ class TradeRiskInput:
     gap_reserve_points: Decimal
     slippage_reserve_points: Decimal
     commission_and_swap_reserve: Decimal
+    cost_currency: str
     current_window_loss: Decimal
+    window_loss_currency: str
     open_positions: int
     now_utc: str
 
@@ -221,10 +223,14 @@ def evaluate_risk(
             return RiskDecision(DENY, "GAP_RESERVE_INVALID_OR_OVER_CAP")
         if not _nonnegative_decimal(request.slippage_reserve_points) or request.slippage_reserve_points > policy.max_slippage_points:
             return RiskDecision(DENY, "SLIPPAGE_RESERVE_INVALID_OR_OVER_CAP")
+        if request.cost_currency != policy.account_currency:
+            return RiskDecision(DENY, "COST_CURRENCY_MISMATCH")
         if not _nonnegative_decimal(request.commission_and_swap_reserve):
             return RiskDecision(DENY, "COST_RESERVE_INVALID")
         if request.commission_and_swap_reserve > policy.max_costs_per_trade:
             return RiskDecision(DENY, "COST_RESERVE_OVER_CAP")
+        if request.window_loss_currency != policy.account_currency:
+            return RiskDecision(DENY, "WINDOW_LOSS_CURRENCY_MISMATCH")
         if not _nonnegative_decimal(request.current_window_loss):
             return RiskDecision(DENY, "WINDOW_LOSS_INVALID")
         if (isinstance(request.open_positions, bool) or not isinstance(request.open_positions, int)
