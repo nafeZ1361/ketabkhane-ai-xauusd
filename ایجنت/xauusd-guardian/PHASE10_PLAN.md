@@ -1,7 +1,23 @@
 # PHASE 10 — REMEDIATION
 
-Status: PRE-REGISTERED / WAITING FOR PHASE 9 FINDINGS (2026-11-22)
+Status: **IN PROGRESS — D-053 findings accepted for scoped remediation (2026-12-02)**
 Authority: D-029.
+
+## Activation record — D-053 (2026-12-02)
+
+Phase 9 completed with verdict `AUDIT_COMPLETE_WITH_FINDINGS` on accepted Phase 8 snapshot `517e644e431da4e8489a437665f3393576285465`. Phase 10 is opened only for these nine MUST-FIX documentation/state inconsistencies:
+
+1. `PHASE2_PLAN.md` — replace stale pre-acceptance status with A-08 acceptance.
+2. `PHASE3_PLAN.md` — replace stale in-progress status with D-022 acceptance.
+3. `PHASE4_PLAN.md` — replace stale authorization status with D-024 acceptance.
+4. `PHASE5_PLAN.md` — replace stale entry-ready status with D-045 completion (100/100).
+5. `PHASE6_PLAN.md` — replace stale pre-registered status with D-047 acceptance.
+6. `PROJECT_STATE.md` — reconcile Phase 8, Phase 9 and Phase 10 status rows with accepted decisions and current work.
+7. `PHASE8_PLAN.md` — record final accepted snapshot `517e644e431da4e8489a437665f3393576285465`.
+8. `PHASE8_PLAN.md` — record final Inspector runs #86/#87 and supersede earlier D-052 run references.
+9. `PHASE9_PLAN.md` — replace stale waiting status with D-053 audit result.
+
+The Phase 9 ADVISORY `PHASE1-PROVISIONAL` is not silently closed: Phase 1 remains provisional pending human sign-off. Remediation is documentation/state reconciliation only; no Guardian runtime behavior, dependency, data, or safety boundary is changed.
 
 ## Mission
 Resolve only findings accepted for remediation after Phase 9. Preserve accepted behavior and evidence provenance.
