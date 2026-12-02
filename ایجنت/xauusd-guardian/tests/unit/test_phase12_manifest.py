@@ -95,9 +95,9 @@ def test_repository_manifest_matches_the_tree_when_present() -> None:
         return
     ok, problems = manifest.check_manifest(root)
     digest = hashlib.sha256(
-        manifest.manifest_path(root).read_bytes().replace(b"\\r\\n", b"\\n")
+        manifest.manifest_path(root).read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest()
-    assert ok is True, "\\n".join(problems + [f"manifest-sha256:{digest}"])
+    assert ok is True, "\n".join(problems + [f"manifest-sha256:{digest}"])
 
 
 def test_repository_status_is_blocked_and_honest() -> None:
