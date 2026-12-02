@@ -186,3 +186,23 @@ def test_nan_denied():
 def test_never_returns_execution_admission():
     assert evaluate().status != "PASS"
     assert evaluate().status != "ALLOW"
+
+def test_expired_risk_acceptance_denied():
+    p, e, r, a = fixtures()
+    a["expires_utc"] = "2026-12-03T10:00:30Z"
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_CURRENT"
+
+
+def test_outside_accepted_window_denied():
+    p, e, r, a = fixtures()
+    a["scope"]["window_end_utc"] = "2026-12-03T10:00:30Z"
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_CURRENT"
+
+
+def test_reusable_policy_record_denied():
+    p, e, r, a = fixtures()
+    a["single_use"] = False
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_SINGLE_USE"
