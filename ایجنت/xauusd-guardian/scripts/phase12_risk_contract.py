@@ -1,0 +1,242 @@
+"""Offline Phase 12 risk-contract validator.
+
+Pure calculation only: no MT5 import, filesystem/network access, account fields,
+order construction or execution. All policy limits must be supplied by an
+accepted Phase 12 RISK_AUTHORIZATION record. Missing or unverifiable evidence
+is a denial. Hash integrity is tamper evidence, not proof of human identity.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Any, Mapping
+
+try:
+    from scripts import phase12_records as records
+except ImportError:  # pragma: no cover
+    import phase12_records as records  # type: ignore[no-redef]
+
+CONTRACT_ID = "phase12.risk.fixed_volume.v2"
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+DENY = "DENY"
+
+
+@dataclass(frozen=True, slots=True)
+class RiskPolicy:
+    policy_id: str
+    phase: int
+    symbol: str
+    server: str
+    account_currency: str
+    max_lots: Decimal
+    max_stop_points: Decimal
+    max_gap_points: Decimal
+    max_slippage_points: Decimal
+    max_spread_points: Decimal
+    max_trade_loss: Decimal
+    max_window_loss: Decimal
+    max_costs_per_trade: Decimal
+    max_open_positions: int
+    metadata_max_age_seconds: int
+
+    def canonical_sha256(self) -> str:
+        payload = asdict(self)
+        for key, value in payload.items():
+            if isinstance(value, Decimal):
+                payload[key] = str(value)
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class SymbolEvidence:
+    symbol: str
+    server: str
+    account_currency: str
+    tick_size: Decimal
+    tick_value_per_lot: Decimal
+    point_size: Decimal
+    volume_min: Decimal
+    volume_max: Decimal
+    volume_step: Decimal
+    captured_at_utc: str
+    source: str
+    evidence_sha256: str
+    verification_status: str
+    verifier_ref: str
+
+
+@dataclass(frozen=True, slots=True)
+class TradeRiskInput:
+    requested_lots: Decimal
+    stop_points: Decimal
+    spread_points: Decimal
+    gap_reserve_points: Decimal
+    slippage_reserve_points: Decimal
+    commission_and_swap_reserve: Decimal
+    current_window_loss: Decimal
+    open_positions: int
+    now_utc: str
+
+
+@dataclass(frozen=True, slots=True)
+class RiskDecision:
+    status: str
+    reason: str
+    planned_loss: Decimal | None = None
+    remaining_window_loss: Decimal | None = None
+    value_per_point_per_lot: Decimal | None = None
+
+
+def _positive_decimal(value: object) -> bool:
+    return isinstance(value, Decimal) and value.is_finite() and value > 0
+
+
+def _nonnegative_decimal(value: object) -> bool:
+    return isinstance(value, Decimal) and value.is_finite() and value >= 0
+
+
+def _instant(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return None
+    return parsed.astimezone(timezone.utc)
+
+
+def _acceptance_problem(policy: RiskPolicy, acceptance: object) -> str | None:
+    problem = records.use_metadata_problem(
+        acceptance, record_type="RISK_AUTHORIZATION", phase=12
+    )
+    if problem is not None:
+        return "RISK_POLICY_NOT_ACCEPTED"
+    if not isinstance(acceptance, Mapping):
+        return "RISK_POLICY_NOT_ACCEPTED"
+    scope = acceptance.get("scope")
+    if not isinstance(scope, Mapping):
+        return "RISK_POLICY_SCOPE_INVALID"
+    if scope.get("mode") != "DEMO" or scope.get("symbol") != policy.symbol:
+        return "RISK_POLICY_SCOPE_MISMATCH"
+    if scope.get("server") != policy.server:
+        return "RISK_POLICY_SCOPE_MISMATCH"
+    if acceptance.get("policy_id") != policy.policy_id:
+        return "RISK_POLICY_ID_MISMATCH"
+    if acceptance.get("policy_sha256") != policy.canonical_sha256():
+        return "RISK_POLICY_DIGEST_MISMATCH"
+    return None
+
+
+def evaluate_risk(
+    policy: RiskPolicy,
+    evidence: SymbolEvidence,
+    request: TradeRiskInput,
+    acceptance_record: object,
+) -> RiskDecision:
+    """Return a fail-closed calculation result; never creates or submits an order."""
+    try:
+        if not isinstance(policy, RiskPolicy) or not isinstance(evidence, SymbolEvidence):
+            return RiskDecision(DENY, "MALFORMED_POLICY_OR_EVIDENCE")
+        if not isinstance(request, TradeRiskInput):
+            return RiskDecision(DENY, "MALFORMED_REQUEST")
+
+        acceptance_problem = _acceptance_problem(policy, acceptance_record)
+        if acceptance_problem:
+            return RiskDecision(DENY, acceptance_problem)
+
+        if policy.phase != 12 or not policy.policy_id or not policy.symbol or not policy.server:
+            return RiskDecision(DENY, "POLICY_IDENTITY_INVALID")
+        positive_policy = (
+            policy.max_lots, policy.max_stop_points, policy.max_trade_loss,
+            policy.max_window_loss, policy.max_costs_per_trade,
+        )
+        nonnegative_policy = (
+            policy.max_gap_points, policy.max_slippage_points, policy.max_spread_points,
+        )
+        if not all(_positive_decimal(x) for x in positive_policy):
+            return RiskDecision(DENY, "POLICY_LIMIT_INVALID")
+        if not all(_nonnegative_decimal(x) for x in nonnegative_policy):
+            return RiskDecision(DENY, "POLICY_LIMIT_INVALID")
+        if (isinstance(policy.max_open_positions, bool) or not isinstance(policy.max_open_positions, int)
+                or policy.max_open_positions < 1 or isinstance(policy.metadata_max_age_seconds, bool)
+                or not isinstance(policy.metadata_max_age_seconds, int) or policy.metadata_max_age_seconds <= 0):
+            return RiskDecision(DENY, "POLICY_COUNT_OR_AGE_INVALID")
+        if not policy.account_currency:
+            return RiskDecision(DENY, "POLICY_CURRENCY_MISSING")
+
+        if evidence.verification_status != "VERIFIED" or evidence.source != "BROKER_SYMBOL_SNAPSHOT":
+            return RiskDecision(DENY, "SYMBOL_EVIDENCE_UNVERIFIED")
+        if not _SHA256.fullmatch(evidence.evidence_sha256 or "") or not evidence.verifier_ref:
+            return RiskDecision(DENY, "SYMBOL_EVIDENCE_PROVENANCE_MISSING")
+        if (evidence.symbol != policy.symbol or evidence.server != policy.server
+                or evidence.account_currency != policy.account_currency):
+            return RiskDecision(DENY, "SYMBOL_EVIDENCE_SCOPE_MISMATCH")
+        if not all(_positive_decimal(x) for x in (
+            evidence.tick_size, evidence.tick_value_per_lot, evidence.point_size,
+            evidence.volume_min, evidence.volume_max, evidence.volume_step,
+        )):
+            return RiskDecision(DENY, "SYMBOL_ECONOMICS_INVALID")
+        if evidence.volume_max < evidence.volume_min:
+            return RiskDecision(DENY, "SYMBOL_VOLUME_RANGE_INVALID")
+
+        now = _instant(request.now_utc)
+        captured = _instant(evidence.captured_at_utc)
+        if now is None or captured is None or captured > now:
+            return RiskDecision(DENY, "SYMBOL_EVIDENCE_TIME_INVALID")
+        age = (now - captured).total_seconds()
+        if age > policy.metadata_max_age_seconds:
+            return RiskDecision(DENY, "SYMBOL_EVIDENCE_STALE")
+
+        if not _positive_decimal(request.requested_lots):
+            return RiskDecision(DENY, "REQUESTED_LOTS_INVALID")
+        if request.requested_lots > policy.max_lots:
+            return RiskDecision(DENY, "MAX_LOTS_EXCEEDED")
+        if request.requested_lots < evidence.volume_min or request.requested_lots > evidence.volume_max:
+            return RiskDecision(DENY, "BROKER_VOLUME_RANGE_BREACH")
+        if request.requested_lots % evidence.volume_step != 0:
+            return RiskDecision(DENY, "BROKER_VOLUME_STEP_MISMATCH")
+        if not _positive_decimal(request.stop_points) or request.stop_points > policy.max_stop_points:
+            return RiskDecision(DENY, "STOP_DISTANCE_INVALID_OR_OVER_CAP")
+        if not _nonnegative_decimal(request.spread_points) or request.spread_points > policy.max_spread_points:
+            return RiskDecision(DENY, "SPREAD_INVALID_OR_OVER_CAP")
+        if not _nonnegative_decimal(request.gap_reserve_points) or request.gap_reserve_points > policy.max_gap_points:
+            return RiskDecision(DENY, "GAP_RESERVE_INVALID_OR_OVER_CAP")
+        if not _nonnegative_decimal(request.slippage_reserve_points) or request.slippage_reserve_points > policy.max_slippage_points:
+            return RiskDecision(DENY, "SLIPPAGE_RESERVE_INVALID_OR_OVER_CAP")
+        if not _nonnegative_decimal(request.commission_and_swap_reserve):
+            return RiskDecision(DENY, "COST_RESERVE_INVALID")
+        if request.commission_and_swap_reserve > policy.max_costs_per_trade:
+            return RiskDecision(DENY, "COST_RESERVE_OVER_CAP")
+        if not _nonnegative_decimal(request.current_window_loss):
+            return RiskDecision(DENY, "WINDOW_LOSS_INVALID")
+        if (isinstance(request.open_positions, bool) or not isinstance(request.open_positions, int)
+                or request.open_positions < 0):
+            return RiskDecision(DENY, "OPEN_POSITION_COUNT_INVALID")
+        if request.open_positions >= policy.max_open_positions:
+            return RiskDecision(DENY, "CONCURRENCY_LIMIT_REACHED")
+
+        value_per_point = evidence.tick_value_per_lot * evidence.point_size / evidence.tick_size
+        stressed_points = request.stop_points + request.gap_reserve_points + request.slippage_reserve_points
+        planned_loss = request.requested_lots * stressed_points * value_per_point + request.commission_and_swap_reserve
+        if not planned_loss.is_finite() or planned_loss <= 0:
+            return RiskDecision(DENY, "PLANNED_LOSS_INVALID")
+        if planned_loss > policy.max_trade_loss:
+            return RiskDecision(DENY, "TRADE_LOSS_CAP_EXCEEDED")
+        projected_window_loss = request.current_window_loss + planned_loss
+        if projected_window_loss > policy.max_window_loss:
+            return RiskDecision(DENY, "WINDOW_LOSS_CAP_EXCEEDED", planned_loss=planned_loss)
+        return RiskDecision(
+            "REVIEW_ONLY", "RISK_LIMITS_WITHIN_POLICY",
+            planned_loss=planned_loss,
+            remaining_window_loss=policy.max_window_loss - projected_window_loss,
+            value_per_point_per_lot=value_per_point,
+        )
+    except (ArithmeticError, TypeError, ValueError, OverflowError):
+        return RiskDecision(DENY, "MALFORMED_OR_UNSAFE_INPUT")
