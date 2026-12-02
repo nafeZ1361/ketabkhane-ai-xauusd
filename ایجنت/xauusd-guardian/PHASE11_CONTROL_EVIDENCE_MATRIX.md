@@ -47,3 +47,11 @@ Latest completed PR candidate before the final documentation/pin refresh:
 - Dedicated workflow run `46916645771`: **157 passed**, exit 0; Python 3.11.8; pip check exit 0; compileall exit 0; source unchanged.
 - Artifact ID `15624449052`; ZIP SHA-256 `64d9df8f0cff9e8d16bbeee4c11b780fc10d3b4e7db5136110f449fbf83d9c3e`.
 - This run predates the final Inspector harness pin update and documentation refresh; it is not the final Phase 11 Inspector verdict.
+
+
+## Final PR candidate validation
+
+- Head `02f568521f46038d3a23b8d8a08587ac1d9b4cc5`; synthetic merge candidate `903b955b432a0eb34d9f0276d3287134352ac968`.
+- Independent Inspector run `46917410073`: technical readiness PASS, acceptance BLOCKED solely by Phase 1 provisional owner sign-off; 286 focused, 647 full, 157 Phase 11 controls, 4/4 mutation probes, read-only 30/30 directories and 295/295 files denied, source unchanged.
+- Inspector artifact `15627010175`; report SHA-256 `670942c40f60f370e26c908900b3b26b6602d9e2652ec254a5630c4c3532b3ef`.
+- Supporting ordinary CI and focused fixture run IDs are recorded in `PHASE11_READINESS_GAP_REGISTER.md`.
