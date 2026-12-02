@@ -17,7 +17,6 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import object as _object  # type-only marker; no runtime behavior
 
 DENY = "DENY"
 RECONCILED = "STRUCTURALLY_RECONCILED"
@@ -134,8 +133,8 @@ def reconcile_exposure(
     max_age_seconds: int,
     expected_symbol: str,
     expected_server: str,
-    expected_mode: str = "DEMO",
     expected_account_currency: str,
+    expected_mode: str = "DEMO",
 ) -> ReconciliationResult:
     """Compare expected positions with a supplied snapshot; any uncertainty denies."""
     try:
