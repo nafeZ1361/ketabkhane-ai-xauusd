@@ -10,6 +10,8 @@ on:
       target_commit:
         description: Exact candidate SHA to inspect
         required: true
+  push:
+    branches: [work/guardian-phase12-prep-20261202]
   pull_request:
     branches: [work/guardian-phase11-demo-readiness-20261202]
     paths:
