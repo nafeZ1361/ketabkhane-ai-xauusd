@@ -1,0 +1,183 @@
+name: Guardian Phase 9 Independent Audit
+
+on:
+  push:
+    branches: [work/guardian-phase9-independent-audit-20261202]
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase9-independent-audit.yml"
+  pull_request:
+    branches: [work/guardian-phase8-integration-20261129]
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase9-independent-audit.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: guardian-phase9-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freeze:
+    runs-on: windows-latest
+    outputs:
+      target: ${{ steps.f.outputs.target }}
+      tree: ${{ steps.f.outputs.tree }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: f
+        shell: pwsh
+        run: |
+          $head = (git rev-parse HEAD).Trim()
+          $tree = (git show -s --format=%T HEAD).Trim()
+          if ($head -ne "$env:GITHUB_SHA") { throw "Freeze mismatch" }
+          "target=$head" >> $env:GITHUB_OUTPUT
+          "tree=$tree" >> $env:GITHUB_OUTPUT
+
+  inspect:
+    needs: freeze
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.freeze.outputs.target }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Freeze Guardian source archive
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch" }
+          if ((git show -s --format=%T HEAD).Trim() -ne "${{ needs.freeze.outputs.tree }}") { throw "Tree SHA mismatch" }
+          $tmp = Join-Path $env:RUNNER_TEMP "guardian-p9-archive"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          $tar = Join-Path $env:RUNNER_TEMP "guardian-p9.tar"
+          git archive --format=tar --output=$tar "${{ needs.freeze.outputs.target }}" "ایجنت/xauusd-guardian"
+          if ($LASTEXITCODE -ne 0) { throw "git archive failed" }
+          tar -xf $tar -C $tmp
+          if ($LASTEXITCODE -ne 0) { throw "tar extraction failed" }
+          $plan = Get-ChildItem $tmp -Recurse -File -Filter "PHASE9_PLAN.md" | Select-Object -First 1
+          if (-not $plan) { throw "Phase 9 plan missing" }
+          $root = Join-Path $env:RUNNER_TEMP "guardian-p9-source"
+          Move-Item $plan.Directory.FullName $root
+          "GUARDIAN_ROOT=$root" >> $env:GITHUB_ENV
+
+      - name: Checkout pinned Inspector
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nafeZ1361/ketabkhane-ai-xauusd
+          ref: 3a0085f3f4b0b9d8705d719d5c07c2f2c41ee2e8
+          path: .guardian-inspector
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Install hash-locked environment
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p9-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock")
+          if ($LASTEXITCODE -ne 0) { throw "hash-locked install failed" }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "GUARDIAN_P9_PYTHON=$python" >> $env:GITHUB_ENV
+
+      - name: Create non-admin Inspector and read-only source ACL
+        shell: pwsh
+        run: |
+          $account = "GuardianP9Inspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector equals runner" }
+          if (@(Get-LocalGroupMember Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is admin" }
+          $principal = "$env:COMPUTERNAME\$account"
+          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p9-inspector-temp"
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          icacls $env:RUNNER_TEMP /grant ($principal + ":(X)")
+          if ($LASTEXITCODE -ne 0) { throw "Temp traversal ACL failed" }
+          icacls $scratch /grant ($principal + ":(OI)(CI)(M)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Evidence scratch ACL failed" }
+          $admin = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$admin) -notmatch "Failed processing 0 files")) { throw "Admin ACL preservation failed" }
+          $inh = & icacls $env:GUARDIAN_ROOT /inheritance:r /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$inh) -notmatch "Failed processing 0 files")) { throw "ACL inheritance removal failed" }
+          $ro = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" ("*" + $sid + ":(RX)") /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$ro) -notmatch "Failed processing 0 files")) { throw "Read-only ACL assignment failed" }
+          "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
+          "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$scratch" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+
+      - name: Run independent Inspector under separate identity
+        shell: pwsh
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\run_as_inspector.ps1"
+          $script = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase9_inspector.py"
+          $json = Join-Path $env:INSPECTOR_TEMP "guardian-p9-audit.json"
+          $md = Join-Path $env:INSPECTOR_TEMP "guardian-p9-audit.md"
+          & $helper -Python $env:GUARDIAN_P9_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p9-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_TEMP,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","3a0085f3f4b0b9d8705d719d5c07c2f2c41ee2e8","--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
+          $helperOk = $?
+          $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p9-inspector.log.exit-code.txt"
+          $childExit = if (Test-Path $exitFile) { [int](Get-Content $exitFile -Raw).Trim() } else { 125 }
+          if (-not $helperOk -or $childExit -ne 0) { throw "Inspector failed: helper=$helperOk child=$childExit" }
+          if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Audit report missing" }
+
+      - name: Verify audit completion
+        shell: pwsh
+        run: |
+          $r = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p9-audit.json") -Raw | ConvertFrom-Json
+          if ($r.verdict -notin @("AUDIT_COMPLETE_CLEAN","AUDIT_COMPLETE_WITH_FINDINGS")) { throw "Audit blocked" }
+          if (-not $r.process_gate_pass -or -not $r.inspector_identity.distinct -or -not $r.checks.source_unchanged -or -not $r.checks.read_only_probe.passed) { throw "Audit integrity gate failed" }
+          if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target mismatch" }
+          if ($r.harness_commit -ne "3a0085f3f4b0b9d8705d719d5c07c2f2c41ee2e8") { throw "Harness mismatch" }
+          Write-Host "Phase 9 audit: $($r.verdict); findings=$($r.findings.Count)"
+
+      - name: Hash and upload audit evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem $env:INSPECTOR_TEMP -File -Filter "guardian-p9-*"
+          $lines = foreach ($file in $files) { "$((Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant())  $($file.Name)" }
+          if ($lines) { $lines | Set-Content (Join-Path $env:RUNNER_TEMP "guardian-p9-evidence.sha256") -Encoding ascii }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: guardian-phase9-independent-audit
+          path: |
+            ${{ runner.temp }}/guardian-p9-evidence.sha256
+            ${{ runner.temp }}/guardian-p9-inspector-temp/guardian-p9-audit.json
+            ${{ runner.temp }}/guardian-p9-inspector-temp/guardian-p9-audit.json.sha256
+            ${{ runner.temp }}/guardian-p9-inspector-temp/guardian-p9-audit.md
+            ${{ runner.temp }}/guardian-p9-inspector-temp/guardian-p9-audit.md.sha256
+            ${{ runner.temp }}/guardian-p9-inspector-temp/guardian-p9-inspector.log*
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove temporary Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianP9Inspector" -ErrorAction SilentlyContinue) { Remove-LocalUser -Name "GuardianP9Inspector" }
