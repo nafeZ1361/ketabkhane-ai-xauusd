@@ -838,3 +838,22 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Evidence:** Inspector run `46922086061`; Guardian CI `46922085986`; readiness evidence `46922085981`; Inspector artifact `15629505970` (SHA-256 `13a5fe9805948726df22e839c3a8e5587bd7674fac47b2d955cd54eb815d2d4b`).
 
 **Scope:** This acceptance covers engineering/readiness completion only. DEMO execution remains disabled; A-04 and A-05 remain unchanged/not granted; LIVE operation remains prohibited; no broker/MT5/account/order operation was performed; Phase 12 is not authorized by D-056. Phase 12, if pursued, requires its separate authorization and inspection gates under D-030/A-09.
+
+## D-057 — Phase 12 boundary and gate hardening (v2): authorization as data, not as booleans (2026-12-02)
+
+**Decision: the Phase 12 boundary and gate are re-frozen at `phase12.execution_boundary.v2`.** This is an engineering hardening decision taken by an automation agent. It grants nothing: no approval is created, no risk contract is accepted, and Phase 12 execution remains unauthorized.
+
+**Defects closed.** All were reproduced before the change and are pinned by tests afterwards:
+
+1. *Caller-supplied authorization booleans.* v1 accepted `a09_present`, `a09_hash_valid`, `risk_data_authorized`, `demo_window_authorized` as evidence, so a caller could assert its own authorization. v2 deletes them; the request carries the append-only records, whose digests, links, type, phase, scope, window, expiry, prerequisites and single-use state are recomputed by `scripts/phase12_boundary.py` with `scripts/phase12_records.py`.
+2. *Exception instead of decision.* Malformed input (naive timestamp, `None` account, string window, `float('inf')` or `Decimal('NaN')` stop distance) raised out of the contract, leaving no decision at all. The contract now denies with a deterministic reason and never raises.
+3. *Fail-open on infinity.* A stop distance of `Decimal('Infinity')` satisfied `stop_loss_points <= 0` as false and produced `allowed=True`. Numeric fields are now type- and finiteness-checked before comparison.
+4. *Trust of an unverified chain root.* `phase12_gate._chain_intact` compared one link without verifying the parent digest. The gate now verifies every record and every link in the complete chain.
+5. *Substring "frozen" test.* `boundary_contract_frozen` only looked for a version literal in the source text, so any edited file containing it passed. It now compares the module digest against `evidence/phase12/risk-manifest.json`.
+6. *Boolean gate surface.* `evaluate_phase12_gates(...)` accepted seven booleans and returned PASS for truthy strings. It is replaced by `evaluate_phase12_gate(root)`, which derives every prerequisite from repository state.
+
+**Evidence (local, this candidate).** Focused Phase 12 suite 181 passed / 0 failed; full Guardian suite 828 passed / 0 failed; `compileall src scripts tests` exit 0; `scripts/phase12_manifest.py --check` exit 0; `scripts/phase12_gate.py` exit 2 with `EXECUTION_AUTHORIZATION_MISSING`, `EXECUTION_AUTHORIZATION_UNUSABLE`, `RISK_DATA_CONTRACT_MISSING`, `INSPECTOR_PASS_MISSING`. Manifest digest `ff911840a1758f49200b605c4021be69827127b9cd177c5a50bfff691f811c75`.
+
+**A-09 is intact but unusable.** Its digest and chain link verify; it predates the record schema and declares neither `record_type` nor `single_use` nor machine-checkable scope/expiry. Denying it is the intended fail-closed outcome. Historical A-08/A-09 are unchanged and were not rewritten.
+
+**Not authorized by this decision:** DEMO execution, A-04, any risk contract, LIVE/CONTEST operation, MT5 connection, account-financial reads, order construction or submission. Phase 12 stays BLOCKED until the owner chooses a risk path and a fresh independent Inspector PASS exists on the exact candidate SHA.

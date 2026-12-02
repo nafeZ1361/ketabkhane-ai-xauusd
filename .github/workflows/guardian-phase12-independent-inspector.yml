@@ -1,0 +1,198 @@
+name: Guardian Phase 12 Independent Inspector
+
+# Read-only, non-executing verification of a single frozen Phase 12 candidate.
+# It never trades, never connects to MT5, never reads account fields and never
+# grants authorization. A successful run is evidence, not acceptance.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_commit:
+        description: Exact candidate SHA to inspect
+        required: true
+      harness_commit:
+        description: Exact SHA of the Inspector harness (must differ from the candidate)
+        required: true
+  pull_request:
+    branches: [work/guardian-phase12-prep-20261202]
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase12-independent-inspector.yml"
+      - ".github/guardian-inspector/phase12_inspector.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardian-phase12-inspector-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freeze:
+    runs-on: windows-latest
+    outputs:
+      target: ${{ steps.freeze.outputs.target }}
+      tree: ${{ steps.freeze.outputs.tree }}
+      harness: ${{ steps.freeze.outputs.harness }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.target_commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: freeze
+        shell: pwsh
+        run: |
+          $target = (git rev-parse HEAD).Trim()
+          $expected = "${{ inputs.target_commit || github.sha }}"
+          if ($target -ne $expected) { throw "Freeze target mismatch: $target != $expected" }
+          $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          $harness = "${{ inputs.harness_commit }}"
+          if ([string]::IsNullOrWhiteSpace($harness)) {
+            # Pull-request runs have no harness input: use the candidate and let
+            # the Inspector report INDEPENDENCE_NOT_ESTABLISHED explicitly.
+            $harness = $target
+            Write-Host "::warning::No harness SHA supplied; independence will not be established."
+          }
+          "target=$target" >> $env:GITHUB_OUTPUT
+          "tree=$tree" >> $env:GITHUB_OUTPUT
+          "harness=$harness" >> $env:GITHUB_OUTPUT
+
+  inspect:
+    needs: freeze
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.freeze.outputs.target }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Freeze read-only Guardian source archive
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne "${{ needs.freeze.outputs.target }}") { throw "Frozen target mismatch" }
+          if ((git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim() -ne "${{ needs.freeze.outputs.tree }}") { throw "Guardian tree mismatch" }
+          $tmp = Join-Path $env:RUNNER_TEMP "guardian-p12-archive"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          $tar = Join-Path $env:RUNNER_TEMP "guardian-p12.tar"
+          git archive --format=tar --output=$tar "${{ needs.freeze.outputs.target }}" "ایجنت/xauusd-guardian"
+          if ($LASTEXITCODE -ne 0) { throw "Source archive failed" }
+          tar -xf $tar -C $tmp
+          if ($LASTEXITCODE -ne 0) { throw "Source extraction failed" }
+          $contract = Get-ChildItem $tmp -Recurse -File -Filter "PHASE12_EXECUTION_BOUNDARY_CONTRACT.md" | Select-Object -First 1
+          if (-not $contract) { throw "Phase 12 contract missing from the archive" }
+          $root = Join-Path $env:RUNNER_TEMP "guardian-p12-source"
+          Move-Item $contract.Directory.FullName $root
+          "GUARDIAN_ROOT=$root" >> $env:GITHUB_ENV
+
+      - name: Checkout the pinned Inspector harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: nafeZ1361/ketabkhane-ai-xauusd
+          ref: ${{ needs.freeze.outputs.harness }}
+          path: .phase12-inspector
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Install hash-locked environment
+        shell: pwsh
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock")
+          if ($LASTEXITCODE -ne 0) { throw "Hash-locked dependency install failed" }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p12-evidence"
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          "GUARDIAN_P12_PYTHON=$python" >> $env:GITHUB_ENV
+          "INSPECTOR_EVIDENCE=$scratch" >> $env:GITHUB_ENV
+          "INSPECTOR_ACCOUNT=GuardianP12Inspector" >> $env:GITHUB_ENV
+
+      - name: Create distinct non-admin Inspector and make the source read-only
+        shell: pwsh
+        run: |
+          $account = "GuardianP12Inspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector SID equals runner SID" }
+          if (@(Get-LocalGroupMember Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
+          $principal = "$env:COMPUTERNAME\$account"
+          icacls $env:RUNNER_TEMP /grant ($principal + ":(X)")
+          if ($LASTEXITCODE -ne 0) { throw "Runner temp traversal ACL failed" }
+          icacls $env:INSPECTOR_EVIDENCE /grant ($principal + ":(OI)(CI)(M)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Evidence directory ACL failed" }
+          $venvRoot = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
+          icacls $venvRoot /grant ($principal + ":(OI)(CI)(RX)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Python environment ACL failed" }
+          $root = $env:GUARDIAN_ROOT
+          $admin = & icacls $root /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$admin) -notmatch "Failed processing 0 files")) { throw "Admin ACL preservation failed" }
+          $inh = & icacls $root /inheritance:r /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$inh) -notmatch "Failed processing 0 files")) { throw "Source inheritance removal failed" }
+          $ro = & icacls $root /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" ("*" + $sid + ":(RX)") /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$ro) -notmatch "Failed processing 0 files")) { throw "Read-only source ACL failed" }
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+
+      - name: Run the Inspector under the separate identity
+        shell: pwsh
+        run: |
+          $helper = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\run_as_inspector.ps1"
+          $script = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\phase12_inspector.py"
+          $json = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json"
+          $md = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.md"
+          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_EVIDENCE,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","${{ needs.freeze.outputs.harness }}","--harness-root",(Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector"),"--python",$env:GUARDIAN_P12_PYTHON)
+          if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Inspector reports missing" }
+
+      - name: Enforce the Inspector report fields
+        shell: pwsh
+        run: |
+          $r = Get-Content (Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json") -Raw | ConvertFrom-Json
+          if ($r.target_commit -ne "${{ needs.freeze.outputs.target }}") { throw "Target SHA mismatch in report" }
+          if ($r.independence -eq "ESTABLISHED" -and "${{ needs.freeze.outputs.harness }}" -eq "${{ needs.freeze.outputs.target }}") { throw "Independence claimed from a self-hosted harness" }
+          if ($r.checks.approval_chain.ok -ne $true) { throw "Approval chain did not verify" }
+          if ($r.checks.manifest.ok -ne $true) { throw "Risk manifest did not verify" }
+          if ($r.checks.boundary_surface.ok -ne $true) { throw "Boundary surface check failed" }
+          if ($r.checks.mutation_probes.ok -ne $true) { throw "A mutation probe was not detected" }
+          Write-Host "Inspector verdict: $($r.verdict) / independence: $($r.independence). This run does not accept Phase 12 and does not authorize execution."
+
+      - name: Hash and upload Inspector evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem $env:INSPECTOR_EVIDENCE -File -Recurse)
+          $lines = foreach ($file in $files) { "$((Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant())  $($file.Name)" }
+          if ($lines) { $lines | Set-Content (Join-Path $env:RUNNER_TEMP "guardian-p12-evidence.sha256") -Encoding ascii }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: guardian-phase12-independent-inspector
+          path: |
+            ${{ runner.temp }}/guardian-p12-evidence.sha256
+            ${{ runner.temp }}/guardian-p12-evidence/*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove the temporary Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianP12Inspector" -ErrorAction SilentlyContinue) { Remove-LocalUser -Name "GuardianP12Inspector" }

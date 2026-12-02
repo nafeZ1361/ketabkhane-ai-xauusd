@@ -1,6 +1,6 @@
 # PHASE 12 — CONTROLLED DEMO EXECUTION VALIDATION
 
-Status: **PREPARATION — PHASE 11 ACCEPTED; BLOCKED ON A-04/RISK AND INDEPENDENT INSPECTION (2026-12-02)**  
+Status: **PREPARATION — PHASE 11 ACCEPTED; BOUNDARY AND GATE HARDENED (v2); STILL BLOCKED ON A-04/RISK AND INDEPENDENT INSPECTION (2026-12-02)**  
 Authority: D-030 + append-only approval A-09. No execution is authorized before all prerequisites pass.  
 Prerequisite: Phase 11 accepted under D-056 with independent read-only Inspector PASS (run 46922086061).
 
@@ -8,7 +8,23 @@ Prerequisite: Phase 11 accepted under D-056 with independent read-only Inspector
 
 The repository snapshot contains a valid `A-09.json` — its body hashes to its own `record_sha256` and its `prev_sha256` matches `A-08.record_sha256` — and **no `A-04`** authorization record. The execution boundary is frozen in `PHASE12_EXECUTION_BOUNDARY_CONTRACT.md` and `scripts/phase12_boundary.py`. The Phase 12 gate evaluator therefore returns BLOCKED and exit code 2. This is intentional fail-closed behavior; no approval record is synthesized.
 
-The new non-executing evaluator is scripts/phase12_gate.py. It performs no MT5 import, account read, order construction, or order submission. Its unit tests cover the A-09/A-04 blocker path, the alternative fixed-volume-contract path, digest and chain verification of the approval record, and the frozen boundary contract (positive/negative cases plus one mutation probe per guard).
+A-09 verifies as a record but is **not usable** as execution authorization: it predates the record schema and carries free-text `expires`, prose `phase`, and no `record_type`, `prerequisites` or `single_use` field. The gate reports `EXECUTION_AUTHORIZATION_MISSING` and `EXECUTION_AUTHORIZATION_UNUSABLE` for exactly that reason. Denying it is the honest outcome; a digest is tamper evidence, never proof of consent.
+
+## Phase 12 engineering artefacts (boundary v2, 2026-12-02)
+
+| Artefact | Role |
+|---|---|
+| `scripts/phase12_boundary.py` | pure admissibility contract; recomputes approval evidence instead of trusting booleans |
+| `scripts/phase12_records.py` | append-only record schema: digest, chain, use authorization, replay ledger |
+| `scripts/phase12_gate.py` | non-executing gate; derives every prerequisite from repository state, takes a path and never a verdict |
+| `scripts/phase12_manifest.py` | deterministic artifact/risk manifest builder and `--check` verifier |
+| `evidence/phase12/risk-manifest.json` | frozen manifest: artifact digests, chain digest, risk-path state |
+| `RISK_MANIFEST_PHASE12.md` | what the manifest pins, and what it refuses to imply |
+| `A04_MINIMUM_FIELD_PROPOSAL.md` | path A proposal — PROPOSED, NOT GRANTED |
+| `RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md` | path B proposal — PROPOSED, NOT ACCEPTED |
+| `tests/unit/test_phase12_*.py` | 181 focused cases including 13 mutation probes |
+
+The evaluator performs no MT5 import, account read, order construction, or order submission. Its tests cover the blocker paths, chain integrity of the real approval chain, tampered and replayed records, malformed input that must deny rather than raise, and one mutation probe per guard.
 
 ## Hard boundary
 

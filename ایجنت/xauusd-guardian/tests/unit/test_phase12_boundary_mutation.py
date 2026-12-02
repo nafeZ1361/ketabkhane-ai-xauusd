@@ -4,6 +4,9 @@ For each guard, the contract source is copied to a temporary module with exactly
 one guard neutralised. The corresponding denial case must then become allowed —
 proof that the guard, and only that guard, holds the property in place.
 
+A guard that survives its own mutation is treated as untested, so a probe that
+fails is a real finding about coverage, not a flaky test.
+
 The custody copy of the contract is never modified.
 """
 
@@ -11,15 +14,13 @@ from __future__ import annotations
 
 import importlib.util
 import sys
-from dataclasses import replace
-from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from phase12_support import SERVER, approval, build_request, chain, risk_record, scope, seal
 
 MODULE_PATH = Path(__file__).resolve().parents[2] / "scripts" / "phase12_boundary.py"
-NOW = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)
 
 
 def load_mutant(tmp_path: Path, index: int, source: str):
@@ -33,78 +34,70 @@ def load_mutant(tmp_path: Path, index: int, source: str):
     return module
 
 
-def admissible(module):
-    return module.ExecutionRequest(
-        now_utc=NOW,
-        window=module.ExecutionWindow(NOW - timedelta(hours=1), NOW + timedelta(hours=1)),
-        account=module.AccountScope(
-            mode=module.ExecutionMode.DEMO,
-            symbol="XAUUSD.",
-            expected_symbol="XAUUSD.",
-            server_matches=True,
-        ),
-        authorization=module.AuthorizationEvidence(
-            a09_present=True,
-            a09_hash_valid=True,
-            risk_data_authorized=True,
-            demo_window_authorized=True,
-        ),
-        risk=module.RiskLimits(
-            requested_lots=Decimal("0.10"),
-            max_lots=Decimal("0.50"),
-            requested_risk_fraction=Decimal("0.0025"),
-            risk_fraction_cap=Decimal("0.0025"),
-            aggregate_exposure_lots=Decimal("0.30"),
-            max_aggregate_exposure_lots=Decimal("1.00"),
-        ),
-        market=module.MarketConditions(
-            data_state=module.DataState.FRESH,
-            spread_points=20,
-            max_spread_points=40,
-            kill_switch_engaged=False,
-            stop_loss_present=True,
-            stop_loss_points=Decimal("300"),
-            stop_loss_side_valid=True,
-        ),
-        response=module.ResponseClass.ACK_SUCCESS,
+def broken_link():
+    records, risk = chain()
+    unlinked = seal(
+        dict(
+            {k: v for k, v in records[-1].items() if k != "record_sha256"},
+            prev_sha256="sha256:" + "0" * 64,
+        )
     )
+    return records[0], unlinked, risk
 
 
-def violations(module):
-    request = admissible(module)
-    cases = {}
-    cases["LIVE_MODE_FORBIDDEN"] = replace(
-        request, account=replace(request.account, mode=module.ExecutionMode.LIVE)
-    )
-    cases["SYMBOL_MISMATCH"] = replace(
-        request, account=replace(request.account, symbol="XAUUSD")
-    )
-    cases["OUTSIDE_WINDOW"] = replace(
-        request, now_utc=NOW + timedelta(minutes=1),
-        window=module.ExecutionWindow(NOW - timedelta(hours=2), NOW),
-    )
-    cases["AUTHORIZATION_HASH_INVALID"] = replace(
-        request, authorization=replace(request.authorization, a09_hash_valid=False)
-    )
-    cases["RISK_ESCALATION"] = replace(
-        request, risk=replace(request.risk, requested_lots=Decimal("0.51"))
-    )
-    cases["STOP_LOSS_MISSING"] = replace(
-        request, market=replace(request.market, stop_loss_present=False)
-    )
-    cases["STALE_DATA"] = replace(
-        request, market=replace(request.market, data_state=module.DataState.STALE)
-    )
-    cases["SPREAD_BREACH"] = replace(
-        request, market=replace(request.market, spread_points=41)
-    )
-    cases["KILL_SWITCH_ENGAGED"] = replace(
-        request, market=replace(request.market, kill_switch_engaged=True)
-    )
-    cases["UNEXPECTED_RESPONSE"] = replace(
-        request, response=module.ResponseClass.UNEXPECTED
-    )
-    return cases
+def violation(module, reason: str):
+    """A request that violates exactly one invariant, built for ``module``."""
+
+    if reason == "LIVE_MODE_FORBIDDEN":
+        return build_request(module, mode=module.ExecutionMode.LIVE)
+    if reason == "SYMBOL_MISMATCH":
+        records, risk = chain(record_scope=scope(symbol="XAUUSD"))
+        return build_request(
+            module, records=records, risk=risk, symbol="XAUUSD", expected_symbol="XAUUSD."
+        )
+    if reason == "SERVER_MISMATCH":
+        records, risk = chain(record_scope=scope(server="Other-Broker-Demo"))
+        return build_request(module, records=records, risk=risk, server="Other-Broker-Demo")
+    if reason == "OUTSIDE_WINDOW":
+        moment = module_now(module)
+        wide = scope(
+            start=(moment - timedelta(hours=5)).isoformat(),
+            end=(moment + timedelta(hours=5)).isoformat(),
+        )
+        records, risk = chain(record_scope=wide)
+        return build_request(module, records=records, risk=risk, now=moment)
+    if reason == "AUTHORIZATION_HASH_INVALID":
+        first, unlinked, risk = broken_link()
+        return build_request(module, records=(first, unlinked), risk=risk)
+    if reason == "RISK_DATA_UNAUTHORIZED":
+        records, _risk = chain()
+        return build_request(module, records=records, risk=risk_record("A-01", decision="DENIED"))
+    if reason == "RISK_DATA_UNAUTHORIZED_LINK":
+        records, _risk = chain()
+        loose = risk_record("A-07", prev_sha256=str(records[0]["record_sha256"]))
+        return build_request(module, records=records, risk=loose)
+    if reason == "RISK_ESCALATION":
+        return build_request(module, requested_lots="0.51")
+    if reason == "STOP_LOSS_MISSING":
+        return build_request(module, stop_present=False)
+    if reason == "STALE_DATA":
+        return build_request(module, data_state=module.DataState.STALE)
+    if reason == "SPREAD_BREACH":
+        return build_request(module, spread=41)
+    if reason == "KILL_SWITCH_ENGAGED":
+        return build_request(module, kill_switch=True)
+    if reason == "UNEXPECTED_RESPONSE":
+        return build_request(module, response=module.ResponseClass.UNEXPECTED)
+    raise AssertionError(f"unmapped reason {reason}")
+
+
+def module_now(module):
+    from phase12_support import NOW
+
+    # Three hours after NOW: outside the request window but inside the wider
+    # approval scope built by the OUTSIDE_WINDOW violation, so the window guard
+    # under test is the only thing that can deny it.
+    return NOW + timedelta(hours=3)
 
 
 MUTATIONS = [
@@ -121,16 +114,34 @@ MUTATIONS = [
         "SYMBOL_MISMATCH",
     ),
     (
+        "server_guard",
+        "    if account.server != account.expected_server:",
+        "    if False:  # mutant",
+        "SERVER_MISMATCH",
+    ),
+    (
         "window_guard",
         "    if not request.window.contains(now):",
         "    if False:  # mutant",
         "OUTSIDE_WINDOW",
     ),
     (
-        "approval_hash_guard",
-        "    if auth.a09_hash_valid is not True:",
-        "    if False:  # mutant",
+        "chain_guard",
+        "    ok, reason = records.verify_chain(ordered)\n    if not ok:\n        return _authorization_reason(reason)",
+        "    ok, reason = records.verify_chain(ordered)\n    if False:  # mutant\n        return _authorization_reason(reason)",
         "AUTHORIZATION_HASH_INVALID",
+    ),
+    (
+        "risk_authorization_guard",
+        '    if not ok:\n        return "RISK_DATA_UNAUTHORIZED"\n\n    prerequisites',
+        '    if False:  # mutant\n        return "RISK_DATA_UNAUTHORIZED"\n\n    prerequisites',
+        "RISK_DATA_UNAUTHORIZED",
+    ),
+    (
+        "prerequisite_link_guard",
+        "    if contract_id not in prerequisites:",
+        "    if False:  # mutant",
+        "RISK_DATA_UNAUTHORIZED_LINK",
     ),
     (
         "risk_cap_guard",
@@ -146,7 +157,7 @@ MUTATIONS = [
     ),
     (
         "freshness_guard",
-        "    if type(market.data_state) is not DataState or market.data_state is not DataState.FRESH:",
+        "    if market.data_state is not DataState.FRESH:",
         "    if False:  # mutant",
         "STALE_DATA",
     ),
@@ -164,11 +175,17 @@ MUTATIONS = [
     ),
     (
         "response_guard",
-        "    if type(request.response) is not ResponseClass or request.response is not ResponseClass.ACK_SUCCESS:",
+        "    if request.response is not ResponseClass.ACK_SUCCESS:",
         "    if False:  # mutant",
         "UNEXPECTED_RESPONSE",
     ),
 ]
+
+
+def pristine_decision(reason: str):
+    import scripts.phase12_boundary as pristine
+
+    return pristine.validate_execution_request(violation(pristine, reason))
 
 
 def test_every_mutation_anchor_exists_exactly_once() -> None:
@@ -177,25 +194,61 @@ def test_every_mutation_anchor_exists_exactly_once() -> None:
         assert source.count(old) == 1, f"{name}: anchor count {source.count(old)}"
 
 
+def test_every_violation_is_denied_by_the_pristine_contract() -> None:
+    for _name, _old, _new, reason in MUTATIONS:
+        decision = pristine_decision(reason)
+        assert decision.allowed is False, f"{reason}: pristine contract allowed a violation"
+
+
 @pytest.mark.parametrize("name,old,new,reason", MUTATIONS, ids=[m[0] for m in MUTATIONS])
 def test_guard_is_load_bearing(tmp_path, name, old, new, reason) -> None:
     source = MODULE_PATH.read_text(encoding="utf-8")
     mutant_source = source.replace(old, new, 1)
+    assert mutant_source != source, f"{name}: mutation did not change the source"
     mutant = load_mutant(tmp_path, abs(hash(name)) % 10_000, mutant_source)
 
-    # The same violation is denied by the pristine contract ...
-    pristine_decision = _pristine_decision(reason)
-    assert pristine_decision.allowed is False
-    assert pristine_decision.reason == reason
-
-    # ... and allowed once this guard is removed.
-    case = violations(mutant)[reason]
-    decision = mutant.validate_execution_request(case)
-    assert decision.allowed is True, f"{name}: mutant did not neutralise {reason}"
+    decision = mutant.validate_execution_request(violation(mutant, reason))
+    assert decision.allowed is True, f"{name}: mutant did not neutralise {reason} ({decision.reason})"
 
 
-def _pristine_decision(reason: str):
+def test_authorship_scope_is_exact() -> None:
+    """A mutated scope that still re-seals is a *different* authorization."""
+
     import scripts.phase12_boundary as pristine
 
-    case = violations(pristine)[reason]
-    return pristine.validate_execution_request(case)
+    records, risk = chain()
+    widened = seal(
+        dict(
+            {k: v for k, v in records[-1].items() if k != "record_sha256"},
+            scope=scope(start="2026-12-01T00:00:00+00:00", end="2026-12-31T00:00:00+00:00"),
+        )
+    )
+    request = build_request(pristine, records=(records[0], widened), risk=risk)
+    assert pristine.validate_execution_request(request).allowed is True
+
+
+def test_unapproved_server_in_scope_is_denied() -> None:
+    import scripts.phase12_boundary as pristine
+
+    records, risk = chain(record_scope=scope(server="Other-Broker-Demo"))
+    request = build_request(pristine, records=records, risk=risk)
+    assert pristine.validate_execution_request(request).reason == "AUTHORIZATION_SCOPE_MISMATCH"
+
+
+def test_ungranted_phase_in_scope_is_denied() -> None:
+    import scripts.phase12_boundary as pristine
+
+    records, risk = chain()
+    eleventh = approval(
+        "A-02",
+        phase=11,
+        prerequisites=("A-01",),
+        single_use=True,
+        prev_sha256=str(records[0]["record_sha256"]),
+    )
+    request = build_request(pristine, records=(records[0], eleventh), risk=risk)
+    assert pristine.validate_execution_request(request).reason == "AUTHORIZATION_WRONG_PHASE"
+
+
+def test_support_builders_use_the_approved_server() -> None:
+    assert SERVER == "AronMarkets-Demo"

@@ -1,21 +1,37 @@
 """Phase 12 pre-execution gate evaluator.
 
-This module is deliberately non-executing: it reads only repository-local gate
-state supplied by the caller and returns BLOCKED until every authorization and
-risk prerequisite is explicitly present. It never imports MT5, reads account
-financial fields, constructs orders, or submits execution requests.
+Non-executing: it reads repository-local gate state and returns BLOCKED until
+every authorization and risk prerequisite is explicitly present. It never
+imports MT5, reads account financial fields, constructs orders or submits
+execution requests.
+
+Version 2 removes the boolean surface. The gate no longer accepts
+``approval_a09_present=True``-style arguments from a caller; it reads the
+append-only records, the artifact manifest and the Inspector verdict, and
+recomputes every prerequisite itself. A caller may still hand the gate a
+directory, but not a verdict.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-BOUNDARY_CONTRACT_PATH = Path("scripts") / "phase12_boundary.py"
-BOUNDARY_CONTRACT_VERSION = "phase12.execution_boundary.v1"
+try:  # package import (pytest from the guardian root)
+    from scripts import phase12_records as records
+except ImportError:  # pragma: no cover - direct script execution
+    import phase12_records as records  # type: ignore[no-redef]
+
+BOUNDARY_MODULE = Path("scripts") / "phase12_boundary.py"
+BOUNDARY_CONTRACT_V1 = "phase12.execution_boundary.v1"
+BOUNDARY_CONTRACT_VERSION = "phase12.execution_boundary.v2"
+RISK_MANIFEST = Path("evidence") / "phase12" / "risk-manifest.json"
+INSPECTOR_VERDICT = Path("evidence") / "phase12" / "inspector-verdict.json"
+PHASE = 12
 
 
 class GateStatus(str, Enum):
@@ -33,20 +49,15 @@ class Phase12GateResult:
         return 0 if self.status is GateStatus.PASS else 2
 
 
-def _record_digest(body: dict) -> str:
-    """Same canonical form as scripts/record_approval.py."""
-    return "sha256:" + hashlib.sha256(
-        json.dumps(body, sort_keys=True).encode("utf-8")
-    ).hexdigest()
+def _sha256_file(path: Path) -> str:
+    """Line-ending-independent digest, so a Windows checkout and a Linux
+    checkout of the same commit agree with the committed manifest."""
+
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def verify_approval_record(path: Path) -> tuple[bool, str]:
-    """Verify an append-only approval record without trusting its contents.
-
-    Returns (valid, reason). A record is valid when its body hashes to its own
-    ``record_sha256``. The chain link is reported separately so a broken chain
-    cannot be mistaken for a tampered body.
-    """
+    """Tamper evidence for one append-only record. Never trusts its contents."""
 
     if not path.is_file():
         return False, "MISSING"
@@ -54,71 +65,170 @@ def verify_approval_record(path: Path) -> tuple[bool, str]:
         record = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False, "UNREADABLE"
-    if not isinstance(record, dict):
-        return False, "MALFORMED"
-    stored = record.get("record_sha256")
-    if not isinstance(stored, str):
-        return False, "NO_DIGEST"
-    body = {key: value for key, value in record.items() if key != "record_sha256"}
-    if _record_digest(body) != stored:
-        return False, "DIGEST_MISMATCH"
+    ok, reason = records.verify_integrity(record)
+    if not ok:
+        return False, reason
     return True, "VALID"
 
 
-def _chain_intact(root: Path, path: Path, previous: Path) -> bool:
-    if not (path.is_file() and previous.is_file()):
-        return False
-    try:
-        record = json.loads(path.read_text(encoding="utf-8"))
-        prior = json.loads(previous.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
-    return record.get("prev_sha256") == prior.get("record_sha256")
+def load_chain(approvals: Path) -> tuple[list[object], bool, str]:
+    """Read every present approval record and verify the complete chain."""
+
+    if not approvals.is_dir():
+        return [], False, records.EMPTY_CHAIN
+    loaded: list[object] = []
+    for path in sorted(approvals.glob("A-*.json")):
+        try:
+            loaded.append(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            loaded.append({"approval_id": path.stem, "record_sha256": "", "prev_sha256": ""})
+    ordered = records.sort_records(loaded)
+    ok, reason = records.verify_chain(ordered)
+    return ordered, ok, reason
 
 
 def boundary_contract_frozen(root: Path) -> bool:
-    """True only when the frozen contract is present and declares its version."""
+    """True only when the boundary source matches the digest in the manifest.
 
-    contract = root / BOUNDARY_CONTRACT_PATH
-    if not contract.is_file():
-        return False
-    try:
-        source = contract.read_text(encoding="utf-8")
-    except OSError:
-        return False
-    return f'CONTRACT_VERSION = "{BOUNDARY_CONTRACT_VERSION}"' in source
-
-
-def evaluate_phase12_gates(
-    *,
-    approval_a09_present: bool,
-    approval_a09_hash_valid: bool,
-    approval_a04_present: bool,
-    execution_boundary_frozen: bool,
-    fixed_volume_contract_accepted: bool,
-    risk_manifest_frozen: bool,
-    independent_inspector_pass: bool,
-) -> Phase12GateResult:
-    """Evaluate prerequisites without performing any external side effect.
-
-    A-04 or an independently accepted fixed-volume contract is required before
-    any account-financial data or sizing-dependent execution can proceed.
+    A substring test on the source was rejected: any edited file that still
+    contains the version literal passed. The manifest is the authority, and the
+    manifest itself must re-verify against the files on disk.
     """
 
-    blockers: list[str] = []
-    if not approval_a09_present:
-        blockers.append("A09_MISSING")
-    elif not approval_a09_hash_valid:
-        blockers.append("A09_HASH_INVALID")
+    manifest = load_manifest(root)
+    if manifest is None:
+        return False
+    entry = manifest.get("artifacts", {}).get(BOUNDARY_MODULE.as_posix())
+    if not isinstance(entry, str):
+        return False
+    module = root / BOUNDARY_MODULE
+    if not module.is_file():
+        return False
+    if _sha256_file(module) != entry:
+        return False
+    return BOUNDARY_CONTRACT_VERSION in module.read_text(encoding="utf-8")
 
-    if not (approval_a04_present or fixed_volume_contract_accepted):
+
+def load_manifest(root: Path) -> dict | None:
+    path = root / RISK_MANIFEST
+    if not path.is_file():
+        return None
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return manifest if isinstance(manifest, dict) else None
+
+
+def manifest_problems(root: Path) -> list[str]:
+    """Recompute every artifact digest declared by the manifest."""
+
+    manifest = load_manifest(root)
+    if manifest is None:
+        return ["MISSING"]
+    if manifest.get("schema") != "phase12.artifact_manifest.v1":
+        return ["WRONG_SCHEMA"]
+    if manifest.get("phase") != PHASE:
+        return ["WRONG_PHASE"]
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict) or not artifacts:
+        return ["NO_ARTIFACTS"]
+    problems: list[str] = []
+    for relative, expected in sorted(artifacts.items()):
+        if not isinstance(relative, str) or not isinstance(expected, str):
+            problems.append("MALFORMED_ENTRY")
+            continue
+        path = root / relative
+        if not path.is_file():
+            problems.append(f"MISSING:{relative}")
+        elif _sha256_file(path) != expected:
+            problems.append(f"DIGEST_MISMATCH:{relative}")
+    return problems
+
+
+def risk_path_authorized(root: Path, ordered: list[object]) -> bool:
+    """True only for an accepted RISK_AUTHORIZATION record naming phase 12.
+
+    A-04 is a separate record type and is treated the same way: it must exist in
+    the chain, verify, and declare ``ACCEPTED``. Nothing is inferred from prose.
+    """
+
+    ids = set(records.chain_ids(ordered))
+    execution = ordered[-1] if ordered else None
+    prerequisites = ()
+    if isinstance(execution, dict):
+        declared = execution.get("prerequisites")
+        if isinstance(declared, (list, tuple)):
+            prerequisites = tuple(str(item) for item in declared)
+    for record in ordered:
+        if not isinstance(record, dict):
+            continue
+        if record.get("record_type") != "RISK_AUTHORIZATION":
+            continue
+        if record.get("decision") != "ACCEPTED":
+            continue
+        if record.get("approval_id") not in ids:
+            continue
+        if record.get("approval_id") not in prerequisites:
+            continue
+        if records.use_metadata_problem(record, record_type="RISK_AUTHORIZATION", phase=PHASE):
+            continue
+        return True
+    return False
+
+
+def inspector_pass(root: Path) -> bool:
+    """A machine-readable Inspector verdict may only ever *deny* here."""
+
+    path = root / INSPECTOR_VERDICT
+    if not path.is_file():
+        return False
+    try:
+        verdict = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(verdict, dict):
+        return False
+    if verdict.get("verdict") != "PASS":
+        return False
+    if verdict.get("phase") != PHASE:
+        return False
+    if verdict.get("independence") != "ESTABLISHED":
+        return False
+    if not isinstance(verdict.get("target_commit"), str):
+        return False
+    return True
+
+
+def evaluate_phase12_gate(root: Path) -> Phase12GateResult:
+    """Evaluate every Phase 12 prerequisite from repository state alone."""
+
+    ordered, chain_ok, _chain_reason = load_chain(root / "approvals")
+    has_execution_record = any(
+        isinstance(record, dict) and record.get("record_type") == "EXECUTION_AUTHORIZATION"
+        for record in ordered
+    )
+
+    blockers: list[str] = []
+    if not has_execution_record:
+        blockers.append("EXECUTION_AUTHORIZATION_MISSING")
+    if not chain_ok:
+        blockers.append("APPROVAL_CHAIN_INVALID")
+
+    execution = ordered[-1] if ordered else None
+    if records.use_metadata_problem(execution, record_type="EXECUTION_AUTHORIZATION", phase=PHASE) is not None:
+        blockers.append("EXECUTION_AUTHORIZATION_UNUSABLE")
+
+    if not risk_path_authorized(root, ordered):
         blockers.append("RISK_DATA_CONTRACT_MISSING")
 
-    if not execution_boundary_frozen:
+    if not boundary_contract_frozen(root):
         blockers.append("EXECUTION_BOUNDARY_NOT_FROZEN")
-    if not risk_manifest_frozen:
+
+    if manifest_problems(root):
         blockers.append("RISK_MANIFEST_NOT_FROZEN")
-    if not independent_inspector_pass:
+
+    if not inspector_pass(root):
         blockers.append("INSPECTOR_PASS_MISSING")
 
     if blockers:
@@ -127,28 +237,20 @@ def evaluate_phase12_gates(
 
 
 def repository_gate_state(root: Path) -> Phase12GateResult:
-    """Conservative repository-only check for the current preparation snapshot.
+    """Backwards-compatible alias; both paths evaluate repository state only."""
 
-    Approval records are read and verified, never synthesized. A missing A-04 and
-    an absent fixed-volume contract keep the gate BLOCKED, and an unverified
-    record is reported as invalid rather than assumed good.
-    """
+    return evaluate_phase12_gate(root)
 
-    approvals = root / "approvals"
-    a09 = approvals / "A-09.json"
-    a08 = approvals / "A-08.json"
-    a04 = approvals / "A-04.json"
 
-    a09_valid, _reason = verify_approval_record(a09)
-    if a09_valid:
-        a09_valid = _chain_intact(root, a09, a08)
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    root = Path(argv[0]) if argv else Path(".")
+    result = evaluate_phase12_gate(root)
+    print(f"phase12 gate: {result.status.value} exit={result.exit_code}")
+    for blocker in result.blockers:
+        print(f"  blocker: {blocker}")
+    return result.exit_code
 
-    return evaluate_phase12_gates(
-        approval_a09_present=a09.is_file(),
-        approval_a09_hash_valid=a09_valid,
-        approval_a04_present=a04.is_file(),
-        execution_boundary_frozen=boundary_contract_frozen(root),
-        fixed_volume_contract_accepted=False,
-        risk_manifest_frozen=False,
-        independent_inspector_pass=False,
-    )
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
