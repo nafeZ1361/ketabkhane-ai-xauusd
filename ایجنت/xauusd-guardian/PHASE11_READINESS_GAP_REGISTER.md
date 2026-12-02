@@ -34,6 +34,21 @@ Authority: D-029; controlling acceptance criteria remain unchanged in `PHASE11_P
 6. Obtain an independent read-only Inspector PASS on the exact frozen Phase 11 snapshot.
 7. Publish a completion report that distinguishes Phase 11 engineering readiness from the separately gated Phase 12 DEMO test.
 
+## Existing targeted test inventory (source inspection only)
+
+The pinned Phase 10 source snapshot already contains these targeted tests:
+
+| Control area | Test file | Existing test functions |
+|---|---|---:|
+| Kill switch | `tests/unit/test_firewall_kill_switch.py` | 8 |
+| Authorization policy | `tests/unit/test_firewall_policy.py` | 10 |
+| Risk boundary arithmetic | `tests/unit/test_firewall_risk.py` | 13 |
+| Audit integrity/redaction | `tests/unit/test_audit_trail.py` | 9 |
+| Monitoring and read-only behaviour | `tests/unit/test_monitoring.py` | 38 |
+| Logging redaction | `tests/unit/test_logging_redaction.py` | 11 |
+
+This inventory was derived by enumerating test function names from the exact Phase 11 branch head `0707c926a247517dc3f852254e29dabba101d7bb`. It is not a test execution result. The Phase 11 work must still run the relevant focused and full suites, add any missing recovery/rollback fixture cases, and preserve the exact run evidence and hashes.
+
 ## Explicit non-findings / limitations
 
 - This initial source review does not prove that the corresponding test cases pass; test coverage and execution evidence remain to be collected.
