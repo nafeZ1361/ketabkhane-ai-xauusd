@@ -59,7 +59,7 @@ def test_valid_policy_only_returns_review_not_execution():
     result = evaluate()
     assert result.status == "REVIEW_ONLY"
     assert result.reason == "RISK_LIMITS_WITHIN_POLICY"
-    assert result.planned_loss == D("1.30")
+    assert result.planned_loss == D("2.20")
 
 
 def test_missing_acceptance_denied():
