@@ -19,7 +19,7 @@ Prepare and independently verify the system for a separately authorized DEMO val
 10. Final engineering completion report explicitly separates engineering acceptance from the later, separately inspected Phase 12 DEMO validation.
 
 ## Deliverables
-Readiness checklist, control evidence matrix (`PHASE11_CONTROL_EVIDENCE_MATRIX.md`), safe operator procedure (`PHASE11_RECOVERY_RUNBOOK.md`), automated focused-fixture evidence workflow (`.github/workflows/guardian-phase11-readiness-evidence.yml`), pinned independent Inspector workflow (`.github/workflows/guardian-phase11-independent-inspector.yml`, harness `f65ccd65faf9e976e5e878bcd94bb82d474713ff`), fixture-based validation, recovery proof, final evidence package, independent inspection, completion report.
+Readiness checklist, control evidence matrix (`PHASE11_CONTROL_EVIDENCE_MATRIX.md`), safe operator procedure (`PHASE11_RECOVERY_RUNBOOK.md`), automated focused-fixture evidence workflow (`.github/workflows/guardian-phase11-readiness-evidence.yml`), pinned independent Inspector workflow (`.github/workflows/guardian-phase11-independent-inspector.yml`, harness `ab503874200944b540b00511ccbc25afb9af3856`), fixture-based validation, recovery proof, final evidence package, independent inspection, completion report.
 
 ## Post-completion validation
 Guardian may later perform the separately authorized Phase 12 DEMO validation under D-030/A-09 only after Phase 11 independent PASS. It is one-use, 4h30m, DEMO-only and separately inspected; it does not authorize LIVE trading.
