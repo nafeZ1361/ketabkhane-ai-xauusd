@@ -39,7 +39,8 @@ def phase11_docs(root: Path):
     if "PRE-REGISTERED / NOT STARTED" in state and "| 11 DEMO readiness |" in state:
         findings.append({"severity":"BLOCKER","id":"PHASE11-STATE-STALE","detail":"Project state has a stale Phase 11 status."})
     # This is intentionally a blocker, not an automated waiver.
-    if "Phase 1 remains provisional pending human sign-off" in (root/"PHASE11_READINESS_GAP_REGISTER.md").read_text(encoding="utf-8"):
+    phase1_text = (root/"PHASE11_READINESS_GAP_REGISTER.md").read_text(encoding="utf-8").lower()
+    if "phase 1" in phase1_text and "provisional" in phase1_text and ("sign-off" in phase1_text or "sign off" in phase1_text):
         findings.append({"severity":"BLOCKER","id":"PHASE1-PROVISIONAL","detail":"Phase 1 remains provisional pending legitimate human/owner sign-off; automated inspection cannot provide it."})
     else:
         findings.append({"severity":"BLOCKER","id":"PHASE1-DISPOSITION-MISSING","detail":"Phase 1 disposition is not transparently documented."})
