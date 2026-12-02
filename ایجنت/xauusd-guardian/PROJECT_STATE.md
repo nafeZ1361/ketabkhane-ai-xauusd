@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-02 (Phase 9 audit complete with findings under D-053; Phase 10 remediation pending)
+Last updated: 2026-12-02 (Phase 8 technical gates passed on prior frozen snapshot; documentation evidence recorded in D-051; re-verification pending)
 
 Last updated: 2026-11-29 (Phase 7 accepted D-049; Phase 8 implementation in progress; Phase 5 100/100)
 
@@ -19,8 +19,8 @@ Last updated: 2026-11-29 (Phase 7 accepted D-049; Phase 8 implementation in prog
 | 6 Backtest | **ACCEPTED — B1–B11 PASS; independent Inspector PASS** | D-046 / D-047; target `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`; workflow `46286994967`; focused 24, full 573, compileall 0, static 0, mutation detected; artifact `15320174199` |
 | 7 Monitoring | **ACCEPTED — D-049; independent Inspector PASS** | Exact target `66509a1861744230e8b3034c3fcafea6119d8fc7`; workflow `46291735254`; focused 57, full 625, compileall 0, static 0, stale-heartbeat and audit-integrity mutations detected; 271-file manifest `f84f1324f285c7b9bff33a173157f2008b2bce28e343fd5747b3fecf18e8547e` stable; evidence artifact `15322497022` SHA-256 `f1f9a08f83e484d197bcb020eaa48744a96ea5586b2b916bf99aad1ae9d93766`. PR #17 Draft/open/unmerged; no merge or trading capability added. |
 | 8 Integration | **IMPLEMENTATION COMPLETE — independent acceptance pending** | D-050 frozen; PR #18 Draft/open/unmerged. CI passed; independent Inspector Run #69 PASS on exact SHA `c740c70ea770c6cfc2af0c52bd5f89b0ba623f38`: focused 22/22, full 647/647, compileall 0, static findings 0, read-only write probe denied, 291 source files unchanged. Branch synchronization with accepted Phase 7 records and a fresh Inspector run on the merged SHA remain required. |
-| 9 Independent audit | **AUDIT COMPLETE WITH FINDINGS — D-053** | Snapshot `517e644...`; 286 focused / 647 full; 9 MUST-FIX / 1 ADVISORY; evidence in `evidence/phase9/`. |
-| 10 Remediation | **READY — NOT STARTED** | Resolve D-053 findings; do not modify the frozen Phase 9 audit snapshot; new verification required after remediation. |
+| 9 Independent audit | NOT STARTED | |
+| 10 Remediation | NOT STARTED | |
 | 11 DEMO readiness | PRE-REGISTERED / WAITING FOR PHASE 10 | Readiness only; no order activity in Phase 11. A-09 governs a separate post-acceptance Phase 12 test |
 | 12 DEMO execution validation | **PRE-REGISTERED / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test after Phase 11 independent PASS; A-04 and risk-sizing/account-data gate still unresolved |
 
@@ -360,11 +360,3 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
 - The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
 - Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
-
-
-## Phase 9 audit result — D-053 (2026-12-02)
-
-- Audited exact Phase 8 Guardian snapshot: `517e644e431da4e8489a437665f3393576285465`.
-- Verdict: `AUDIT_COMPLETE_WITH_FINDINGS`; 9 MUST-FIX documentation/state findings and 1 ADVISORY. Audit execution gates passed: 286 focused / 647 full tests, compileall 0, pip check 0, four mutation probes detected, read-only probes 30/30 directories and 292/292 files denied, 273-file manifest unchanged.
-- Inspector runs: 46896247439 and 46896258084 SUCCESS; cross-version CI 46896258115 SUCCESS. Reports and hashes are recorded in `PHASE9_PLAN.md`, `DECISIONS_LOG.md` and `evidence/phase9/`.
-- Phase 10 is the next registered work stage for D-053 findings; it has not started. PR #18 and PR #23 remain Draft/open/unmerged. No trading permission or DEMO/LIVE activation.
