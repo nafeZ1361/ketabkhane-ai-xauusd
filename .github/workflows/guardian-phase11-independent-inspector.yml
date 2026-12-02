@@ -4,34 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [work/guardian-phase11-demo-readiness-20261202]
-    paths-ignore:
-      - "ایجنت/xauusd-guardian/PHASE12*"
-      - "ایجنت/xauusd-guardian/A04_MINIMUM_FIELD_PROPOSAL.md"
-      - "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md"
-      - "ایجنت/xauusd-guardian/RISK_MANIFEST_PHASE12.md"
-      - "ایجنت/xauusd-guardian/scripts/phase12_*.py"
-      - "ایجنت/xauusd-guardian/tests/unit/phase12_support.py"
-      - "ایجنت/xauusd-guardian/tests/unit/test_phase12_*.py"
-      - "ایجنت/xauusd-guardian/evidence/phase12/**"
-      - ".github/workflows/guardian-phase12-*.yml"
-      - ".github/guardian-inspector/phase12_inspector.py"
-      - "docs/agent-log/*phase12*"
-      - "ایجنت/agent-log/*phase12*"
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase11-independent-inspector.yml"
   pull_request:
     branches: [work/guardian-phase11-demo-readiness-20261202]
-    paths-ignore:
-      - "ایجنت/xauusd-guardian/PHASE12*"
-      - "ایجنت/xauusd-guardian/A04_MINIMUM_FIELD_PROPOSAL.md"
-      - "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md"
-      - "ایجنت/xauusd-guardian/RISK_MANIFEST_PHASE12.md"
-      - "ایجنت/xauusd-guardian/scripts/phase12_*.py"
-      - "ایجنت/xauusd-guardian/tests/unit/phase12_support.py"
-      - "ایجنت/xauusd-guardian/tests/unit/test_phase12_*.py"
-      - "ایجنت/xauusd-guardian/evidence/phase12/**"
-      - ".github/workflows/guardian-phase12-*.yml"
-      - ".github/guardian-inspector/phase12_inspector.py"
-      - "docs/agent-log/*phase12*"
-      - "ایجنت/agent-log/*phase12*"
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-phase11-independent-inspector.yml"
+      - ".github/workflows/guardian-phase11-readiness-evidence.yml"
 
 permissions:
   contents: read
