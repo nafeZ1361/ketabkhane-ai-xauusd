@@ -1,0 +1,39 @@
+# Phase 11 — Control Evidence Matrix
+
+Status: SOURCE/TEST INVENTORY COMPLETE; CI execution evidence is linked below. This matrix is not a Phase 11 Inspector verdict or acceptance.
+
+## Existing control test inventory
+
+The following are pre-existing tests in the Phase 10 accepted runtime/test tree. They are not new Phase 11 tests. Their execution is evidenced by the Guardian CI workflow; ordinary CI does not prove a separate Inspector identity or a live environment.
+
+| Control | Test file | Existing test functions | Verified coverage from test names/assertions |
+|---|---|---:|---|
+| Kill switch | `tests/unit/test_firewall_kill_switch.py` | 8 | Missing/corrupt/non-canonical state fails ACTIVE; activation persists across restart; recovery is explicit; stale generation rejected; no auto-clear; persistence failure fails safe |
+| Authorization | `tests/unit/test_firewall_policy.py` | 10 | Only policy status allowed; privileged/unknown operations denied; wrong phase/account denied; A-09 cannot authorize Phase 5 execution; payload/type/injection rejection |
+| Risk arithmetic | `tests/unit/test_firewall_risk.py` | 13 | Exact max and smaller step-aligned size accepted; unsafe sizes, invalid equity/stop/lot inputs denied; immutable spec and deterministic result |
+| Audit integrity | `tests/unit/test_audit_trail.py` | 9 | Hash-chain restart verification; redaction before serialization; tamper/deletion/reordering detection; append refuses tampered/sealed trails; no truncation |
+| Redaction | `tests/unit/test_logging_redaction.py` | 11 | Credential/identifier masking; recursive sensitive-field scrubbing; formatter cannot disable redaction; nested lists/tuples and structured run_id redaction |
+| Monitoring | `tests/unit/test_monitoring.py` | 38 | SQLite read-only; missing/stale/invalid worker state blocks; audit tampering blocks; clock/data/storage failures block or degrade; reports redact sensitive fields, verify integrity, and do not overwrite |
+
+Total: **89 existing test functions**. This count is an inventory of the current test source, not a count of newly authored Phase 11 tests.
+
+## Relevant implementation contracts inspected
+
+- `src/guardian/firewall/kill_switch.py`: invalid or unreadable state maps to ACTIVE; persistence uses a same-directory temporary file, fsync, atomic replace, and read-back verification; recovery requires the expected current generation.
+- `src/guardian/firewall/policy.py` and `risk.py`: authorization and risk arithmetic are pure control logic; risk inputs require explicit equity and stop values. Phase 11 must supply only synthetic fixtures and must not source account financial fields.
+- `MONITORING_OPERATIONS.md`: monitoring uses SQLite `mode=ro` and `PRAGMA query_only=ON`; audit and worker state are read-only; missing/invalid telemetry is BLOCKED/DEGRADED.
+
+## CI evidence
+
+Latest completed pre-documentation-evidence run:
+- CI — Test & Evidence Gate: run `46912641767`; Python 3.10: 120 passed, 0 failed, 0 errors; Python 3.12: 120 passed, 0 failed, 0 errors.
+- Guardian CI: run `46912641598`; Windows Python 3.11 test step succeeded; `python -m compileall -q src scripts tests` succeeded.
+- A subsequent CI pair was started for the current documentation snapshot: CI — Test & Evidence Gate run `46913175050`; Guardian CI run `46913174074`. Their final conclusions must be checked before this document is treated as current-head CI evidence.
+
+## What this matrix does not prove
+
+1. It does not show that all Phase 11 acceptance criteria are satisfied.
+2. It does not replace a fixture execution report with exact command, exit code, environment and output hashes for each required control.
+3. It does not authorize reading account financial fields or connecting to a broker.
+4. It does not resolve Phase 1 provisional status pending legitimate human/owner sign-off.
+5. It does not replace an independent, read-only Inspector PASS on the exact frozen Phase 11 snapshot.
