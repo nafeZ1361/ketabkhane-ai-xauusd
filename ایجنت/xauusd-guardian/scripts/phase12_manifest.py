@@ -176,6 +176,18 @@ def check_manifest(root: Path) -> tuple[bool, list[str]]:
                     problems.append(
                         f"artifact-drift:{relative}:expected={before.get(relative)}:actual={after.get(relative)}"
                     )
+    sidecar = path.with_suffix(".json.sha256")
+    try:
+        recorded_digest = sidecar.read_text(encoding="ascii").split()[0]
+    except (OSError, IndexError):
+        recorded_digest = "MISSING"
+    actual_digest = hashlib.sha256(
+        path.read_bytes().replace(b"\\r\\n", b"\\n")
+    ).hexdigest()
+    if recorded_digest != actual_digest:
+        problems.append(
+            f"sidecar-drift:expected={recorded_digest}:actual={actual_digest}"
+        )
     return (not problems), problems
 
 
