@@ -1,6 +1,6 @@
 # PHASE 11 — DEMO READINESS
 
-Status: IN PROGRESS — READINESS ASSESSMENT ONLY; NOT DEMO-READY (2026-12-02). Phase 10 accepted under D-054. Initial gaps: see PHASE11_READINESS_GAP_REGISTER.md. DEMO remains disabled.
+Status: **ACCEPTED — D-056 (2026-12-02)** for engineering/readiness scope. Phase 10 accepted under D-054. Independent Inspector and CI/evidence PASS. DEMO remains disabled.
 Phase 1 prerequisite: **ACCEPTED under D-055**; the three WORTH CONSIDERING residuals W1-W3 remain disclosed and accepted. This does not authorize DEMO or Phase 12.
 Authority: D-029.
 
