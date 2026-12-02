@@ -65,7 +65,7 @@ def test_matching_closed_history_reconciles():
     b = event("e2", "CLOSED", prev=a.event_sha256)
     h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z"),))
     result = reconcile_closed_history(
-        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, ledger_head_sha256=b.event_sha256, broker_snapshot=h,
+        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     )
@@ -77,7 +77,7 @@ def test_stale_history_denied():
     b = event("e2", "CLOSED", prev=a.event_sha256)
     h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:00:00Z"),))
     assert reconcile_closed_history(
-        ledger_events=(a, b), broker_snapshot=h,
+        ledger_events=(a, b), ledger_head_sha256=b.event_sha256, broker_snapshot=h,
         now_utc="2026-12-03T10:06:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     ).reason == "SNAPSHOT_STALE"
@@ -86,7 +86,7 @@ def test_stale_history_denied():
 def test_history_digest_tamper_denied():
     h = history(())
     assert reconcile_closed_history(
-        ledger_events=(), ledger_head_sha256="", broker_snapshot=replace(h, evidence_sha256="0"*64),
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=replace(h, evidence_sha256="0"*64),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     ).reason == "SNAPSHOT_DIGEST_MISMATCH"
@@ -95,7 +95,7 @@ def test_history_digest_tamper_denied():
 def test_wrong_history_source_denied():
     h = history(())
     assert reconcile_closed_history(
-        ledger_events=(), ledger_head_sha256="", broker_snapshot=replace(h, source="INTERNAL_LEDGER"),
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=replace(h, source="INTERNAL_LEDGER"),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     ).reason == "SNAPSHOT_SOURCE_UNVERIFIED"
@@ -143,7 +143,7 @@ def test_closed_trade_mutation_denied():
 def test_invalid_history_trade_denied():
     h = history((HistoryTrade("1001", "XAUUSD.", "BUY", D("0"), "2026-12-03T10:00:00Z"),))
     assert reconcile_closed_history(
-        ledger_events=(), broker_snapshot=h,
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=h,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     ).reason == "HISTORY_TRADE_INVALID"
@@ -171,7 +171,7 @@ def test_future_snapshot_denied():
 
 def test_result_never_admits_execution():
     assert reconcile_closed_history(
-        ledger_events=(), ledger_head_sha256="", broker_snapshot=history(()),
+        ledger_events=(), ledger_head_sha256="GENESIS", broker_snapshot=history(()),
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.",
     ).status not in {"PASS", "ALLOW", "EXECUTE"}
@@ -182,7 +182,7 @@ def test_missing_head_anchor_denied():
     b = event("e2", "CLOSED", prev=a.event_sha256)
     h = history(())
     assert reconcile_closed_history(
-        ledger_events=(a, b), ledger_head_sha256="",
+        ledger_events=(a, b), ledger_head_sha256="GENESIS",
         broker_snapshot=h, now_utc="2026-12-03T10:02:00Z",
         max_age_seconds=300, expected_symbol="XAUUSD.",
     ).reason == "LEDGER_HEAD_MISMATCH"
