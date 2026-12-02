@@ -1,0 +1,85 @@
+{
+  "schema": "guardian-phase9-audit-summary/v1",
+  "decision": "D-053",
+  "verdict": "AUDIT_COMPLETE_WITH_FINDINGS",
+  "process_gate_pass": true,
+  "audited_guardian_commit": "517e644e431da4e8489a437665f3393576285465",
+  "pinned_inspector_commit": "43ccd4184bfc6d66e2b1c1b8f1a8e5474ed44ab3",
+  "runs": [
+    {
+      "run_id": 46896247439,
+      "event": "push",
+      "conclusion": "success",
+      "artifact_id": 15611569264,
+      "artifact_sha256": "5909f313cb93f2e4c64325d07bb8fcdfa04be112c126f3e6b96df533d34e64aa"
+    },
+    {
+      "run_id": 46896258084,
+      "event": "pull_request",
+      "conclusion": "success",
+      "artifact_id": 15611549406,
+      "artifact_sha256": "40cffb045d28e4016d57c63378aa06dcb8464965ced0e51188b5bb18b25bf207"
+    },
+    {
+      "run_id": 46896258115,
+      "event": "pull_request",
+      "workflow": "CI — Test & Evidence Gate",
+      "conclusion": "success"
+    }
+  ],
+  "results": {
+    "source_file_count": 273,
+    "source_manifest_sha256": "fb7c74d4d64364a90690e93245159ac47f430984d3e6ae826a0e517e857b7901",
+    "source_unchanged": true,
+    "focused_tests": 286,
+    "full_tests": 647,
+    "compileall_exit_code": 0,
+    "pip_install_exit_code": 0,
+    "pip_check_exit_code": 0,
+    "mutation_probes": {
+      "detected": 4,
+      "total": 4
+    },
+    "readonly_probe": {
+      "directories_attempted": 30,
+      "directories_denied": 30,
+      "files_attempted": 292,
+      "files_denied": 292
+    },
+    "historical_workflow_records_verified": 8,
+    "static_safety_findings": 0,
+    "artifact_manifest_entries_verified_per_artifact": 11
+  },
+  "embedded_report_hashes": {
+    "machine_json_sha256": "3b1094207cfeb3c3db6943a9937b808dd0942163776eb47295400fce0d3a3205",
+    "human_markdown_sha256": "0ff9840f010de61acdbb1c5b0d71acdac30c6273030fd9e56fbfebf87b2be56c"
+  },
+  "findings": {
+    "must_fix": [
+      "DOC-PHASE2_PLAN.md",
+      "DOC-PHASE3_PLAN.md",
+      "DOC-PHASE4_PLAN.md",
+      "DOC-PHASE5_PLAN.md",
+      "DOC-PHASE6_PLAN.md",
+      "DOC-PROJECT-STATE-P8",
+      "DOC-PHASE8-SHA",
+      "DOC-PHASE8-RUNS",
+      "DOC-PHASE9-STATUS"
+    ],
+    "advisory": [
+      "PHASE1-PROVISIONAL"
+    ]
+  },
+  "safety_boundary": {
+    "mt5_broker_access": false,
+    "account_financial_reads": false,
+    "order_construction_or_submission": false,
+    "demo_live_activation": false,
+    "phase10_remediation_started": false,
+    "phase12_activity": false,
+    "pr18_merged": false,
+    "pr23_merged": false,
+    "external_human_review_claimed": false
+  },
+  "artifact_report": "Original machine and human reports, logs and SHA manifests are retained in GitHub Actions artifacts for runs 46896247439 and 46896258084."
+}
