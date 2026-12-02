@@ -32,6 +32,7 @@ def fixtures():
         gap_reserve_points=D("10"), slippage_reserve_points=D("10"),
         commission_and_swap_reserve=D("1"), cost_currency="USD",
         equity_snapshot=D("10000"), equity_currency="USD",
+        equity_captured_at_utc="2026-12-03T10:00:30Z", equity_source="A04_AUTHORIZED_SINGLE_READ",
         current_window_loss=D("0"), window_loss_currency="USD",
         open_positions=0, now_utc="2026-12-03T10:01:00Z",
     )
@@ -256,3 +257,21 @@ def test_risk_fraction_at_or_above_one_denied():
     a["policy_sha256"] = invalid.canonical_sha256()
     a["record_sha256"] = phase12_records.record_digest(a)
     assert evaluate_risk(invalid, e, r, a).reason == "RISK_FRACTION_INVALID"
+
+
+def test_stale_equity_snapshot_denied():
+    p, e, r, a = fixtures()
+    stale = replace(r, equity_captured_at_utc="2026-12-03T09:00:00Z")
+    assert evaluate_risk(p, e, stale, a).reason == "EQUITY_SNAPSHOT_STALE"
+
+
+def test_future_equity_snapshot_denied():
+    p, e, r, a = fixtures()
+    future = replace(r, equity_captured_at_utc="2026-12-03T10:02:00Z")
+    assert evaluate_risk(p, e, future, a).reason == "EQUITY_SNAPSHOT_TIME_INVALID"
+
+
+def test_unauthorized_equity_source_denied():
+    p, e, r, a = fixtures()
+    untrusted = replace(r, equity_source="CACHED_OR_UNVERIFIED")
+    assert evaluate_risk(p, e, untrusted, a).reason == "EQUITY_SOURCE_UNAUTHORIZED"
