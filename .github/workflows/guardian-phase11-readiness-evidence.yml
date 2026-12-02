@@ -69,7 +69,8 @@ jobs:
             "tests/unit/test_firewall_risk.py",
             "tests/unit/test_audit_trail.py",
             "tests/unit/test_monitoring.py",
-            "tests/unit/test_logging_redaction.py"
+            "tests/unit/test_logging_redaction.py",
+            "tests/unit/test_config.py"
           )
           $out = Join-Path $env:RUNNER_TEMP "phase11-focused-tests.stdout.txt"
           $err = Join-Path $env:RUNNER_TEMP "phase11-focused-tests.stderr.txt"
@@ -110,7 +111,7 @@ jobs:
             target_sha = $env:GITHUB_SHA
             run_id = $env:GITHUB_RUN_ID
             python = (python --version 2>&1 | Out-String).Trim()
-            focused_test_files = @("test_firewall_kill_switch.py","test_firewall_policy.py","test_firewall_risk.py","test_audit_trail.py","test_monitoring.py","test_logging_redaction.py")
+            focused_test_files = @("test_firewall_kill_switch.py","test_firewall_policy.py","test_firewall_risk.py","test_audit_trail.py","test_monitoring.py","test_logging_redaction.py","test_config.py")
             focused_passed = $passed
             focused_exit_code = if ($env:PHASE11_FOCUSED_EXIT -eq "0") { 0 } else { 1 }
             source_unchanged = $same
@@ -124,7 +125,7 @@ jobs:
           }
           $hashes | Set-Content (Join-Path $env:RUNNER_TEMP "phase11-evidence.sha256") -Encoding ascii
           if (-not $same) { throw "Source changed during fixture run" }
-          if ($passed -lt 89) { throw "Expected at least 89 existing control test functions to pass; observed $passed" }
+          if ($passed -lt 110) { throw "Expected at least 110 existing control test functions to pass; observed $passed" }
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
