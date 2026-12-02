@@ -39,11 +39,14 @@ PHASE12_FILES = (
     "A04_MINIMUM_FIELD_PROPOSAL.md",
     "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md",
     "RISK_MANIFEST_PHASE12.md",
+    "PHASE12_RISK_VALIDATOR_DESIGN.md",
     "scripts/phase12_boundary.py",
+    "scripts/phase12_risk_contract.py",
     "scripts/phase12_gate.py",
     "scripts/phase12_manifest.py",
     "scripts/phase12_records.py",
     "tests/unit/test_phase12_boundary.py",
+    "tests/unit/test_phase12_risk_contract.py",
     "tests/unit/test_phase12_boundary_mutation.py",
     "tests/unit/test_phase12_gate.py",
     "tests/unit/test_phase12_manifest.py",
@@ -223,7 +226,7 @@ def check_chain(root: Path, report: Report) -> None:
 
 def check_boundary_surface(root: Path, report: Report) -> None:
     problems: list[str] = []
-    for name in ("phase12_boundary.py", "phase12_records.py"):
+    for name in ("phase12_boundary.py", "phase12_records.py", "phase12_risk_contract.py"):
         path = root / "scripts" / name
         if not path.is_file():
             problems.append(f"missing:{name}")
@@ -301,6 +304,7 @@ def run_pytest(root: Path, python: str, scratch: Path, report: Report) -> None:
         "no:cacheprovider",
         f"--junitxml={junit}",
         "tests/unit/test_phase12_boundary.py",
+        "tests/unit/test_phase12_risk_contract.py",
         "tests/unit/test_phase12_boundary_mutation.py",
         "tests/unit/test_phase12_gate.py",
         "tests/unit/test_phase12_manifest.py",
