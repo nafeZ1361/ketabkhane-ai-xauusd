@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: nafeZ1361/ketabkhane-ai-xauusd
-          ref: cbadf995ca1f5829cd329784d08bbff453597dbf
+          ref: cb10408d7d6360b746e4b5f60c2d79e5f5409c74
           path: .guardian-inspector
           persist-credentials: false
           fetch-depth: 1
@@ -145,13 +145,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inspector scratch write ACL assignment failed" }
           icacls $venv /grant "${principal}:(OI)(CI)(RX)" /T /C
           if ($LASTEXITCODE -ne 0) { throw "Inspector Python runtime read/execute grant failed" }
-          # Rebuild the frozen snapshot ACL instead of layering a deny ACE over
-          # inherited hosted-runner permissions. Only SYSTEM and Administrators
-          # retain full control; the distinct Inspector receives read/execute only.
-          icacls $env:GUARDIAN_ROOT /inheritance:r /T /C
-          if ($LASTEXITCODE -ne 0) { throw "Frozen source inheritance removal failed" }
-          icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(RX)" /T /C
-          if ($LASTEXITCODE -ne 0) { throw "Frozen source explicit read-only ACL assignment failed" }
+          # Preserve administrator traversal before removing inherited ACLs.
+          # Fail closed on any per-file icacls failure; /C is deliberately omitted.
+          $adminOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          $adminText = $adminOutput -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $adminText -notmatch "Failed processing 0 files") {
+            throw "Could not preserve SYSTEM/Administrators control across the complete source tree: $adminText"
+          }
+          $inheritOutput = & icacls $env:GUARDIAN_ROOT /inheritance:r /T 2>&1
+          $inheritText = $inheritOutput -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $inheritText -notmatch "Failed processing 0 files") {
+            throw "Frozen source inheritance removal was incomplete: $inheritText"
+          }
+          # Apply explicit read/execute to the Inspector on every object, not
+          # merely the root directory. SYSTEM and Administrators retain full control.
+          $readonlyOutput = & icacls $env:GUARDIAN_ROOT /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*${sid}:(OI)(CI)(RX)" /T 2>&1
+          $readonlyText = $readonlyOutput -join "`n"
+          if ($LASTEXITCODE -ne 0 -or $readonlyText -notmatch "Failed processing 0 files") {
+            throw "Frozen source read-only ACL assignment was incomplete: $readonlyText"
+          }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
@@ -166,7 +178,7 @@ jobs:
           $harness = Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector\.github\guardian-inspector\phase8_inspector.py"
           $out = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json"
           $exitFile = Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector.log.exit-code.txt"
-          & $helper -Python $env:GUARDIAN_P8_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p8-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}")
+          & $helper -Python $env:GUARDIAN_P8_PYTHON -WorkingDirectory $env:GUARDIAN_ROOT -EvidenceRoot $env:INSPECTOR_TEMP -LogName "guardian-p8-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target_commit }}" -Arguments @($harness,"--project-root",$env:GUARDIAN_ROOT,"--output",$out,"--target-commit","${{ needs.freeze.outputs.target_commit }}","--harness-commit","cb10408d7d6360b746e4b5f60c2d79e5f5409c74","--inspector-sid",$env:INSPECTOR_SID,"--runner-sid",$env:INSPECTOR_RUNNER_SID)
           $helperSucceeded = $?
           Write-Host "Inspector helper invocation succeeded: $helperSucceeded"
           if (Test-Path $exitFile) {
@@ -209,9 +221,12 @@ jobs:
         run: |
           if ($env:INSPECTOR_SID -eq $env:INSPECTOR_RUNNER_SID) { throw "Inspector identity is not distinct" }
           $harnessHead = (git -C (Join-Path $env:GITHUB_WORKSPACE ".guardian-inspector") rev-parse HEAD).Trim()
-          if ($harnessHead -ne "cbadf995ca1f5829cd329784d08bbff453597dbf") { throw "Pinned harness mismatch" }
+          if ($harnessHead -ne "cb10408d7d6360b746e4b5f60c2d79e5f5409c74") { throw "Pinned harness mismatch" }
           $summary = Get-Content (Join-Path $env:INSPECTOR_TEMP "guardian-p8-inspector-result.json") -Raw | ConvertFrom-Json
           if ($summary.verdict -ne "PASS") { throw "Independent Phase 8 Inspector verdict is not PASS" }
+          if ($summary.harness_commit -ne $harnessHead) { throw "Evidence harness commit mismatch" }
+          if (-not $summary.inspector_identity.distinct -or $summary.inspector_identity.inspector_sid -eq $summary.inspector_identity.runner_sid) { throw "Evidence does not prove a distinct Inspector identity" }
+          if ($summary.read_only_probe_scope -ne "all_source_directories_and_existing_files") { throw "Read-only probe scope is incomplete" }
           Write-Host "Independent Phase 8 inspection PASS"
 
       - name: Upload independent evidence
@@ -220,8 +235,14 @@ jobs:
         with:
           name: guardian-phase8-independent-inspector
           path: |
-            ${{ runner.temp }}/guardian-p8-inspector*
-            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector*
+            ${{ runner.temp }}/guardian-p8-inspector-evidence.sha256
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector-result.json
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector-result.json.sha256
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.exit-code.txt
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stderr.txt
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stdout
+            ${{ runner.temp }}/guardian-p8-inspector-temp/guardian-p8-inspector.log.stderr
           if-no-files-found: warn
           retention-days: 30
 
