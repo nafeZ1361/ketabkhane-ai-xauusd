@@ -112,7 +112,7 @@ def _instant(value: object) -> datetime | None:
     return parsed.astimezone(timezone.utc)
 
 
-def _acceptance_problem(policy: RiskPolicy, acceptance: object) -> str | None:
+def _acceptance_problem(policy: RiskPolicy, acceptance: object, now_utc: object) -> str | None:
     problem = records.use_metadata_problem(
         acceptance, record_type="RISK_AUTHORIZATION", phase=12
     )
@@ -127,6 +127,17 @@ def _acceptance_problem(policy: RiskPolicy, acceptance: object) -> str | None:
         return "RISK_POLICY_SCOPE_MISMATCH"
     if scope.get("server") != policy.server:
         return "RISK_POLICY_SCOPE_MISMATCH"
+    now = _instant(now_utc)
+    granted = _instant(acceptance.get("granted_utc"))
+    expires = _instant(acceptance.get("expires_utc"))
+    window_start = _instant(scope.get("window_start_utc"))
+    window_end = _instant(scope.get("window_end_utc"))
+    if None in (now, granted, expires, window_start, window_end):
+        return "RISK_POLICY_TIME_INVALID"
+    if now < granted or now >= expires or now < window_start or now > window_end:
+        return "RISK_POLICY_NOT_CURRENT"
+    if acceptance.get("single_use") is not True:
+        return "RISK_POLICY_NOT_SINGLE_USE"
     if acceptance.get("policy_id") != policy.policy_id:
         return "RISK_POLICY_ID_MISMATCH"
     if acceptance.get("policy_sha256") != policy.canonical_sha256():
@@ -147,7 +158,7 @@ def evaluate_risk(
         if not isinstance(request, TradeRiskInput):
             return RiskDecision(DENY, "MALFORMED_REQUEST")
 
-        acceptance_problem = _acceptance_problem(policy, acceptance_record)
+        acceptance_problem = _acceptance_problem(policy, acceptance_record, request.now_utc)
         if acceptance_problem:
             return RiskDecision(DENY, acceptance_problem)
 
