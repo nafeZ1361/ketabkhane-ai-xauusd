@@ -16,8 +16,8 @@ if (-not (Test-Path $Python) -or -not (Test-Path $WorkingDirectory) -or -not (Te
 $stdoutPath = Join-Path $EvidenceRoot $LogName
 $stderrPath = Join-Path $EvidenceRoot "$LogName.stderr.txt"
 $exitPath = Join-Path $EvidenceRoot "$LogName.exit-code.txt"
-$launcherPath = Join-Path $tempRoot "guardian-inspector-launch.py"
-$configPath = Join-Path $tempRoot "guardian-inspector-launch.json"
+$launcherPath = Join-Path $EvidenceRoot "guardian-inspector-launch.py"
+$configPath = Join-Path $EvidenceRoot "guardian-inspector-launch.json"
 # Child evidence is written directly into EvidenceRoot so both the Inspector
 # identity and the runner can access it under the explicitly assigned ACL.
 $innerStdout = Join-Path $EvidenceRoot "$LogName.stdout"
