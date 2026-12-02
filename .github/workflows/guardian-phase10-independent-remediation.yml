@@ -38,22 +38,23 @@ jobs:
           $target = (git rev-parse HEAD).Trim()
           if ($target -ne "$env:GITHUB_SHA") { throw "Frozen target does not equal event SHA" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
-          $allowed = @(
-            "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
-            "ایجنت/xauusd-guardian/PHASE10_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE2_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE3_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE4_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE5_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE6_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE8_PLAN.md",
-            "ایجنت/xauusd-guardian/PHASE9_PLAN.md",
-            "ایجنت/xauusd-guardian/PROJECT_STATE.md",
-            ".github/workflows/guardian-phase10-independent-remediation.yml"
+          $allowedNames = @(
+            "DECISIONS_LOG.md","PHASE10_PLAN.md","PHASE2_PLAN.md","PHASE3_PLAN.md",
+            "PHASE4_PLAN.md","PHASE5_PLAN.md","PHASE6_PLAN.md","PHASE8_PLAN.md",
+            "PHASE9_PLAN.md","PROJECT_STATE.md"
           )
-          $changed = @(git diff --name-only 9eadf40780161ddd43b88b74cb598a38f8a91257 HEAD)
+          $changed = @(git -c core.quotepath=false diff --name-only 9eadf40780161ddd43b88b74cb598a38f8a91257 HEAD)
           if ($LASTEXITCODE -ne 0) { throw "Could not enumerate Phase 10 change set" }
-          $unexpected = @($changed | Where-Object { $_ -notin $allowed })
+          $unexpected = @()
+          foreach ($rawPath in $changed) {
+            $p = $rawPath.Trim('"').Replace('\','/')
+            if ($p -eq ".github/workflows/guardian-phase10-independent-remediation.yml") { continue }
+            $matched = $false
+            foreach ($name in $allowedNames) {
+              if ($p.EndsWith("/xauusd-guardian/$name")) { $matched = $true; break }
+            }
+            if (-not $matched) { $unexpected += $rawPath }
+          }
           if ($unexpected.Count -gt 0) { throw "Out-of-scope paths detected: $($unexpected -join ', ')" }
           "target=$target" >> $env:GITHUB_OUTPUT
           "tree=$tree" >> $env:GITHUB_OUTPUT
