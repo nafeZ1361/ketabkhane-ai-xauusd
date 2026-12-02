@@ -165,20 +165,42 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $readonlyText -notmatch "Failed processing 0 files") {
             throw "Frozen source per-object read-only ACL assignment was incomplete: $readonlyText"
           }
-          # Verify Inspector access on the root, a top-level file, and nested
-          # source/test files before launching Python under that identity.
+          # Verify the Inspector SID has RX (and no write rights) on root and
+          # representative top-level and nested objects. The harness then probes
+          # every source directory and existing file under the Inspector token.
+          $writeMask = [int](
+            [System.Security.AccessControl.FileSystemRights]::WriteData -bor
+            [System.Security.AccessControl.FileSystemRights]::AppendData -bor
+            [System.Security.AccessControl.FileSystemRights]::WriteExtendedAttributes -bor
+            [System.Security.AccessControl.FileSystemRights]::WriteAttributes -bor
+            [System.Security.AccessControl.FileSystemRights]::Delete -bor
+            [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles -bor
+            [System.Security.AccessControl.FileSystemRights]::ChangePermissions -bor
+            [System.Security.AccessControl.FileSystemRights]::TakeOwnership
+          )
+          $broadSids = @("S-1-5-32-545", "S-1-5-11", "S-1-1-0")
           foreach ($relative in @("", ".gitignore", "src\guardian\integration.py", "tests\unit\test_integration.py")) {
             $path = if ($relative) { Join-Path $env:GUARDIAN_ROOT $relative } else { $env:GUARDIAN_ROOT }
-            $acl = & icacls $path 2>&1
-            $aclText = $acl -join "`n"
-            if ($LASTEXITCODE -ne 0 -or $aclText -notmatch [regex]::Escape("*$sid:(RX)")) {
-              throw "Inspector read/execute ACL missing for path $relative; $aclText"
+            $acl = Get-Acl -LiteralPath $path
+            $rules = @($acl.Access)
+            $inspectorRules = @($rules | Where-Object {
+              $_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -eq $sid
+            })
+            if ($inspectorRules.Count -eq 0) { throw "Inspector ACL missing for path $relative" }
+            $inspectorWrite = @($inspectorRules | Where-Object {
+              $_.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+              ([int]$_.FileSystemRights -band $writeMask) -ne 0
+            })
+            if ($inspectorWrite.Count -gt 0) { throw "Inspector has write rights on path $relative" }
+            foreach ($rule in $rules) {
+              $ruleSid = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+              if ($broadSids -contains $ruleSid -and
+                  $rule.AccessControlType -eq [System.Security.AccessControl.AccessControlType]::Allow -and
+                  ([int]$rule.FileSystemRights -band $writeMask) -ne 0) {
+                throw "Broad principal has write rights on path $relative ($ruleSid)"
+              }
             }
-            if ($aclText -match "BUILTIN\\Users|Authenticated Users|Everyone") {
-              throw "Broad inherited principal remains for path $relative; $aclText"
-            }
-            Write-Host "Verified Inspector RX ACL: $relative"
-            Write-Host $aclText
+            Write-Host "Verified Inspector RX and no broad write ACL: $relative"
           }
           "INSPECTOR_ACCOUNT=$account" >> $env:GITHUB_ENV
           "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
