@@ -30,7 +30,8 @@ def fixtures():
     request = TradeRiskInput(
         requested_lots=D("0.01"), stop_points=D("100"), spread_points=D("10"),
         gap_reserve_points=D("10"), slippage_reserve_points=D("10"),
-        commission_and_swap_reserve=D("1"), current_window_loss=D("0"),
+        commission_and_swap_reserve=D("1"), cost_currency="USD",
+        current_window_loss=D("0"), window_loss_currency="USD",
         open_positions=0, now_utc="2026-12-03T10:01:00Z",
     )
     acceptance = {
@@ -206,3 +207,12 @@ def test_reusable_policy_record_denied():
     a["single_use"] = False
     a["record_sha256"] = phase12_records.record_digest(a)
     assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_SINGLE_USE"
+
+def test_cost_currency_mismatch_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, cost_currency="EUR")).reason == "COST_CURRENCY_MISMATCH"
+
+
+def test_window_loss_currency_mismatch_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, window_loss_currency="EUR")).reason == "WINDOW_LOSS_CURRENCY_MISMATCH"
