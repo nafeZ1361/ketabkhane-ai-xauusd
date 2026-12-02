@@ -1,8 +1,8 @@
 # PHASE 12 — CONTROLLED DEMO EXECUTION VALIDATION
 
-Status: PRE-REGISTERED / BLOCKED ON PHASE 11 AND ACCOUNT-DATA/RISK GATES (2026-11-23)
+Status: **PREPARATION — PHASE 11 ACCEPTED; BLOCKED ON A-04/RISK AND EXECUTION-BOUNDARY REMEDIATION (2026-12-02)**
 Authority: D-030 + append-only approval A-09. No execution is authorized before all prerequisites pass.
-Prerequisite: Phase 11 accepted with independent read-only Inspector PASS.
+Prerequisite: Phase 11 accepted under D-056 with independent read-only Inspector PASS (run 46922086061).
 
 ## Mission
 
