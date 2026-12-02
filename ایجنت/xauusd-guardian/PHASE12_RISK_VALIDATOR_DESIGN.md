@@ -59,3 +59,5 @@ This engineering prototype does not accept Path B, grant A-04/A-05, make A-09 us
 ## Test coverage added
 
 The new unit suite covers policy-record digest tampering, wrong decision, expiry and window scope, single-use semantics, symbol/server/currency mismatch, unverified/stale/future metadata, invalid tick economics, broker volume step/range, stop/spread/gap/slippage/cost caps, per-trade and cumulative window-loss caps, concurrency, malformed numeric types, and NaN. These tests are part of the independent Inspector's focused test command. They are **not yet claimed as passing** until a fresh CI and Inspector run completes on the exact final candidate SHA.
+
+The request explicitly tags both commission/swap reserve and cumulative window loss with a currency code. Either must exactly match the policy account currency; the validator performs no FX conversion and denies mismatches.
