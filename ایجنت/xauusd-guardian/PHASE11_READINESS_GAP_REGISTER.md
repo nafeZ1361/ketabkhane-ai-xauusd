@@ -70,7 +70,7 @@ The two CI workflows passed on the stated runtime/test source snapshot. No new C
 
 ## Current verdict
 
-`BLOCKED — READINESS ASSESSMENT ONLY`. DEMO remains disabled. Phase 1 human sign-off is still outstanding; no automated actor may close it.
+`TECHNICAL_READINESS_PASS_WITH_OPEN_OWNER_GATE — PHASE 11 ACCEPTANCE BLOCKED`. The independent Inspector reports technical PASS on the exact PR merge candidate, with one finding: `PHASE1-PROVISIONAL`. Phase 1 human/owner sign-off is still outstanding; no automated actor may close it. DEMO remains disabled.
 
 Phase 11 work may continue only as offline, synthetic, read-only readiness engineering. DEMO remains disabled; no order may be constructed or sent. This register does not waive any frozen criterion or authorize Phase 12.
 
@@ -96,7 +96,7 @@ A separate pinned harness was prepared on branch `trusted/phase11-inspector-harn
 - The Phase 11 workflow checks out that exact harness SHA separately, freezes the PR target SHA/tree, limits the changed-path set to Phase 11 docs/workflows, creates a distinct non-admin Inspector identity, assigns read-only ACLs to the frozen source, and preserves the Phase 1 human-signoff blocker.
 - The expected technical result is a technical readiness verdict distinct from acceptance. If technical checks pass, the Phase 1 owner gate must still remain BLOCKED; the workflow is not permitted to turn it into acceptance.
 
-Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. The first pinned run on candidate `a205c213d1dc98577ffe5304c9d05ed6bc5b1538` correctly enforced read-only identity and completed 286 focused tests, 647 full tests, 157 Phase 11 control tests, compileall and 4/4 mutations. It reported BLOCKED because its status parser falsely matched the phrase 'Phase 10 accepted' on the Phase 11 status line. The regex is corrected in the new pinned harness `f65ccd65faf9e976e5e878bcd94bb82d474713ff`; the rerun on the final snapshot is required before any technical PASS claim.
+Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. The first pinned run on candidate `a205c213d1dc98577ffe5304c9d05ed6bc5b1538` correctly enforced read-only identity and completed 286 focused tests, 647 full tests, 157 Phase 11 control tests, compileall and 4/4 mutations. It reported BLOCKED because its status parser falsely matched the phrase 'Phase 10 accepted' on the Phase 11 status line. The regex was corrected in pinned harness `f65ccd65faf9e976e5e878bcd94bb82d474713ff`. The corrected Inspector has now passed technical readiness on the exact PR synthetic merge candidate; only the Phase 1 owner gate remains.
 
 
 ## Latest PR candidate evidence (pre-final documentation refresh)
@@ -107,3 +107,38 @@ Workflow file: `.github/workflows/guardian-phase11-independent-inspector.yml`. T
 - Guardian CI run `46916645596`: Windows Python 3.11 tests and compileall succeeded.
 - Dedicated Phase 11 fixture run `46916645771`: 157 passed; focused exit 0; hash-locked dependency install and pip check exit 0; compileall exit 0; source_unchanged=true. Evidence artifact `15624449052`, ZIP SHA-256 `64d9df8f0cff9e8d16bbeee4c11b780fc10d3b4e7db5136110f449fbf83d9c3e`; JSON SHA-256 `95d2f0835638fc1ad30dd6769230d0942392d63884b62289e8f6f0f23f77bd81`; source manifest SHA-256 `81e81657c034c0a6054dd5a9d992f0950f1145f29c7558fb6735a21e606de4ec`.
 - These runs are on the exact candidate above, not on subsequent documentation-only commits. A final run is required after the last docs/pin update.
+
+
+## Final Phase 11 technical inspection evidence
+
+**Exact PR snapshot**
+- PR #25 head: `02f568521f46038d3a23b8d8a08587ac1d9b4cc5`.
+- Base: `83509a0a01e38f054b2942b6fa666b68a0505f38`.
+- Frozen synthetic merge candidate: `903b955b432a0eb34d9f0276d3287134352ac968`.
+- Pinned Inspector harness: `f65ccd65faf9e976e5e878bcd94bb82d474713ff`.
+- Independent PR Inspector run: [46917410073](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46917410073), completed successfully.
+- Verdict: `TECHNICAL_READINESS_PASS_WITH_OPEN_OWNER_GATE`; `technical_readiness=PASS`; `acceptance_gate=BLOCKED`.
+- Sole finding: `PHASE1-PROVISIONAL` — legitimate human/owner sign-off is still outstanding.
+
+**Inspector results**
+- Focused tests: 286/286.
+- Full Guardian suite: 647/647.
+- Phase 11 control fixtures: 157/157.
+- Mutation probes: 4/4 detected.
+- Read-only probe: 30/30 directories and 295/295 files denied writes.
+- Source manifest: 276 files; SHA-256 `60f2ec9ce1414c1df4d180c0ee38bca6cffbbe48c2512d04afb2d61ec4c332b5`; unchanged before/after.
+- Compileall exit 0.
+- Inspector identity distinct from runner; source remained read-only.
+
+**Machine evidence**
+- Artifact ID: `15627010175`.
+- Artifact ZIP SHA-256: `4304348b2af2c73c3c67dcc91d1af4d34c7cf1ed111b011f6f216ed0004d3c38`.
+- Inspector JSON SHA-256: `eb93708b8fee9210ac684396ddbe3eadbae365c7f22809c48eb63ca1e93c63d3`.
+- Inspector report SHA-256: `670942c40f60f370e26c908900b3b26b6602d9e2652ec254a5630c4c3532b3ef`.
+
+**Supporting CI and focused evidence on the same PR head**
+- CI — Test & Evidence Gate run `46917410013`: Python 3.10 and 3.12 each 120/120; 95.77% coverage.
+- Guardian CI run `46917410136`: passed; Windows Python 3.11 and compileall.
+- Dedicated Phase 11 focused fixture run `46917390430`: 157 passed; Python 3.11.8; hash-locked install/pip check and compileall exit 0; source unchanged. Artifact `15626336076`, ZIP SHA-256 `364be306adc07f2e6a66b6f4aa96637d98e2d2fbdd9562badcff5b69763b51fd`.
+
+No broker, terminal, account, financial fields, order construction, order submission, position operations, DEMO activation or LIVE operation were performed. Technical readiness PASS is not Phase 11 acceptance or Phase 12 authorization.
