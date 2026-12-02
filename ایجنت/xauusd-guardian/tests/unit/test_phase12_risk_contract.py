@@ -153,9 +153,11 @@ def test_slippage_reserve_cap_enforced():
 
 
 def test_trade_loss_cap_enforced():
-    p, e, r, _ = fixtures()
+    p, e, r, a = fixtures()
     tight = replace(p, max_trade_loss=D("1"))
-    assert evaluate(policy=tight).reason == "TRADE_LOSS_CAP_EXCEEDED"
+    a["policy_sha256"] = tight.canonical_sha256()
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(tight, e, r, a).reason == "TRADE_LOSS_CAP_EXCEEDED"
 
 
 def test_window_loss_cap_enforced():
