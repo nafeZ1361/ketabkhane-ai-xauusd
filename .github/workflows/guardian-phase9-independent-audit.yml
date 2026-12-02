@@ -36,7 +36,7 @@ jobs:
         run: |
           $accepted = "517e644e431da4e8489a437665f3393576285465"
           $currentGuardianTree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
-          $acceptedGuardianTree = (git rev-parse "$accepted:ایجنت/xauusd-guardian").Trim()
+          $acceptedGuardianTree = (git rev-parse "$($accepted):ایجنت/xauusd-guardian").Trim()
           if ($currentGuardianTree -ne $acceptedGuardianTree) { throw "Guardian tree differs from accepted Phase 8 snapshot" }
           "target=$accepted" >> $env:GITHUB_OUTPUT
           "tree=$acceptedGuardianTree" >> $env:GITHUB_OUTPUT
