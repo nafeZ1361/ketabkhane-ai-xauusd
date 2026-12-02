@@ -25,10 +25,11 @@ Total: **89 existing test functions**. This count is an inventory of the current
 
 ## CI evidence
 
-Latest completed pre-documentation-evidence run:
-- CI — Test & Evidence Gate: run `46912641767`; Python 3.10: 120 passed, 0 failed, 0 errors; Python 3.12: 120 passed, 0 failed, 0 errors.
-- Guardian CI: run `46912641598`; Windows Python 3.11 test step succeeded; `python -m compileall -q src scripts tests` succeeded.
-- A subsequent CI pair was started for the current documentation snapshot: CI — Test & Evidence Gate run `46913175050`; Guardian CI run `46913174074`. Their final conclusions must be checked before this document is treated as current-head CI evidence.
+Latest completed pre-matrix CI candidate:
+- Candidate branch head: `dab3b92e230df6183e62ea72e41c8dba8174d5a0`.
+- CI — Test & Evidence Gate: run `46913175050`; Python 3.10: 120 passed, 0 failed, 0 errors; Python 3.12: 120 passed, 0 failed, 0 errors; coverage 95.77% on both jobs. Artifacts `15624741389` (SHA-256 `9e3006bfdf2fedbc18d4c40bfac16f943568ece897f19f27d1cb524cb6ba34d5`) and `15622477485` (SHA-256 `a00e5bceb7c4ec7b327f7f92d9c771cd6586d80bd55c59c47337f98fa65b5209`).
+- Guardian CI: run `46913174074`; Windows Python 3.11 test step succeeded and `python -m compileall -q src scripts tests` succeeded.
+- Important limitation: these runs were completed on head `dab3b92...`; the matrix and subsequent plan-only update were committed afterwards. Fresh CI for the final PR head is still required. These runs are not an independent Inspector verdict.
 
 ## What this matrix does not prove
 
