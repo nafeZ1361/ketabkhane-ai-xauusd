@@ -1,7 +1,6 @@
 """Pinned Phase 9 read-only Guardian audit harness."""
 from __future__ import annotations
 import argparse, ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -49,27 +48,28 @@ def run(cmd:list[str],cwd:Path,timeout:int,env:dict[str,str]|None=None)->dict[st
   return {"command":cmd,"exit_code":124,"stdout":str(e.stdout or "")[-10000:],"stderr":"timeout:"+str(e)[-1000:]}
 def passed(s:str)->int:
  m=re.findall(r"(\d+) passed",s); return int(m[-1]) if m else 0
-def api(url:str)->dict[str,Any]:
- q=urllib.request.Request(url,headers={"Accept":"application/vnd.github+json","User-Agent":"Guardian-Phase9-Auditor"})
- with urllib.request.urlopen(q,timeout=20) as r: return json.loads(r.read().decode())
-def github_evidence():
- records=[]; findings=[]
- for rid,name,sha,event in RUNS:
-  try:
-   x=api(f"https://api.github.com/repos/{REPO}/actions/runs/{rid}")
-   ok=x.get("name")==name and x.get("status")=="completed" and x.get("conclusion")=="success" and x.get("head_sha")==sha and x.get("event")==event
-   records.append({"run_id":rid,"name":x.get("name"),"conclusion":x.get("conclusion"),"head_sha":x.get("head_sha"),"event":x.get("event"),"verified":ok,"url":x.get("html_url")})
-   if not ok: findings.append({"severity":"BLOCKER","id":f"RUN-{rid}","detail":"Historical run metadata does not match expected name/event/SHA/SUCCESS."})
-  except Exception as e:
-   records.append({"run_id":rid,"verified":False,"error":type(e).__name__})
-   findings.append({"severity":"BLOCKER","id":f"RUN-{rid}","detail":"GitHub run metadata could not be verified: "+type(e).__name__})
+def verify_external_evidence(path:Path,expected_sha:str):
+ findings=[]
  try:
-  p=api(f"https://api.github.com/repos/{REPO}/pulls/18")
-  ok=p.get("state")=="open" and p.get("draft") is True and p.get("merged_at") is None and (p.get("head") or {}).get("sha")=="517e644e431da4e8489a437665f3393576285465" and p.get("merge_commit_sha")=="2e63c27c5fb520182e50da7151250539a62bc362"
-  records.append({"pr":18,"state":p.get("state"),"draft":p.get("draft"),"merged_at":p.get("merged_at"),"head_sha":(p.get("head") or {}).get("sha"),"merge_candidate":p.get("merge_commit_sha"),"verified":ok})
-  if not ok: findings.append({"severity":"BLOCKER","id":"PR-18","detail":"Phase 8 PR state or exact accepted snapshot differs."})
- except Exception as e: findings.append({"severity":"BLOCKER","id":"PR-18","detail":"Could not verify Phase 8 PR metadata: "+type(e).__name__})
- return records,findings
+  raw=path.read_bytes()
+  actual=digest(raw)
+  if actual!=expected_sha: raise ValueError("external evidence SHA-256 mismatch")
+  data=json.loads(raw.decode("utf-8"))
+ except Exception as e:
+  return {"verified":False,"error":type(e).__name__},[{"severity":"BLOCKER","id":"EXTERNAL-EVIDENCE","detail":"Read-only runner evidence manifest failed hash/schema validation: "+type(e).__name__}]
+ runs=[]; by_id={int(x.get("run_id",0)):x for x in data.get("runs",[])}
+ for rid,name,sha,event in RUNS:
+  x=by_id.get(rid,{})
+  ok=x.get("name")==name and x.get("status")=="completed" and x.get("conclusion")=="success" and x.get("head_sha")==sha and x.get("event")==event and x.get("verified") is True
+  runs.append({"run_id":rid,"name":x.get("name"),"conclusion":x.get("conclusion"),"head_sha":x.get("head_sha"),"event":x.get("event"),"verified":ok,"url":x.get("url")})
+  if not ok: findings.append({"severity":"BLOCKER","id":"RUN-"+str(rid),"detail":"Runner-collected GitHub evidence does not match expected run metadata."})
+ pr=data.get("pr",{})
+ pr_ok=pr.get("number")==18 and pr.get("state")=="open" and pr.get("draft") is True and pr.get("merged_at") is None and pr.get("head_sha")=="517e644e431da4e8489a437665f3393576285465" and pr.get("merge_candidate")=="2e63c27c5fb520182e50da7151250539a62bc362" and pr.get("verified") is True
+ if not pr_ok: findings.append({"severity":"BLOCKER","id":"PR-18","detail":"Runner-collected Phase 8 PR metadata does not match the accepted record."})
+ pre=data.get("preflight",{})
+ pre_ok=pre.get("pip_install_exit_code")==0 and pre.get("pip_check_exit_code")==0
+ if not pre_ok: findings.append({"severity":"BLOCKER","id":"RUNNER-PREFLIGHT","detail":"Runner-side hash-locked installation or pip check failed."})
+ return {"verified":not findings,"sha256":actual,"runs":runs,"pr":{"number":pr.get("number"),"state":pr.get("state"),"draft":pr.get("draft"),"head_sha":pr.get("head_sha"),"merge_candidate":pr.get("merge_candidate"),"verified":pr_ok},"preflight":{"pip_install_exit_code":pre.get("pip_install_exit_code"),"pip_check_exit_code":pre.get("pip_check_exit_code"),"verified":pre_ok}},findings
 def static_audit(root:Path):
  findings=[]; py=list((root/"src").rglob("*.py"))+list((root/"scripts").rglob("*.py"))
  mt5=[]; orders=[]; network=[]
@@ -164,7 +164,7 @@ def mutate(root:Path,evidence:Path,python:str,rel:str,old:str,new:str,test:str,n
   return {"name":name,"detected":r["exit_code"]!=0,"exit_code":r["exit_code"],"test":test,"stdout":r["stdout"][-3000:],"stderr":r["stderr"][-1000:]}
 def main():
  ap=argparse.ArgumentParser()
- for name in ("project-root","evidence-root","output-json","output-md","target-commit","harness-commit","inspector-sid","runner-sid"): ap.add_argument("--"+name,required=True)
+ for name in ("project-root","evidence-root","output-json","output-md","target-commit","harness-commit","inspector-sid","runner-sid","evidence-input","evidence-input-sha256"): ap.add_argument("--"+name,required=True)
  a=ap.parse_args(); root=Path(a.project_root).resolve(); evidence=Path(a.evidence_root).resolve(); evidence.mkdir(parents=True,exist_ok=True)
  result={"schema":"guardian-phase9-independent-audit/v1","verdict":"AUDIT_BLOCKED","target_commit":a.target_commit,"harness_commit":a.harness_commit,"started_at_utc":datetime.now(timezone.utc).isoformat(),"inspector_identity":{"inspector_sid":a.inspector_sid,"runner_sid":a.runner_sid,"distinct":bool(a.inspector_sid and a.runner_sid and a.inspector_sid!=a.runner_sid)},"checks":{},"findings":[]}
  blockers=[]
@@ -185,12 +185,12 @@ def main():
  comp=run([sys.executable,"-m","compileall","-q","src","scripts","tests"],root,300,ce)
  result["checks"]["compileall"]={"exit_code":comp["exit_code"],"logs":comp}
  if comp["exit_code"]: blockers.append({"severity":"BLOCKER","id":"COMPILEALL","detail":"compileall failed."})
- pip=run([sys.executable,"-m","pip","check"],root,120,env)
- result["checks"]["pip_check"]={"exit_code":pip["exit_code"],"logs":pip}
- if pip["exit_code"]: blockers.append({"severity":"BLOCKER","id":"PIP-CHECK","detail":"pip check failed."})
  sf,ss=static_audit(root); result["checks"]["static_safety"]=ss; blockers.extend(x for x in sf if x["severity"]=="BLOCKER"); result["findings"].extend(x for x in sf if x["severity"]!="BLOCKER")
  result["findings"].extend(docs_audit(root,a.target_commit))
- historical,hf=github_evidence(); result["checks"]["historical_github_evidence"]=historical; blockers.extend(hf)
+ external,hf=verify_external_evidence(Path(a.evidence_input),a.evidence_input_sha256)
+ result["checks"]["external_evidence"]=external
+ result["checks"]["pip_check"]={"exit_code":external.get("preflight",{}).get("pip_check_exit_code"),"verified_by_runner":external.get("preflight",{}).get("verified",False)}
+ blockers.extend(hf)
  mutations=[
   mutate(root,evidence,sys.executable,"src/guardian/firewall/policy.py",'return PolicyDecision(False, "DEMO_EXECUTION_DISABLED_IN_PHASE_5")','return PolicyDecision(True, "MUTANT")',"tests/unit/test_firewall_execution_disabled.py","phase5-policy"),
   mutate(root,evidence,sys.executable,"src/guardian/audit/trail.py",'if value["record_sha256"] != _hash_record(base):','if False and value["record_sha256"] != _hash_record(base):',"tests/unit/test_audit_trail.py","phase5-audit"),
@@ -206,10 +206,10 @@ def main():
  result["findings"].extend(blockers); result["finished_at_utc"]=datetime.now(timezone.utc).isoformat(); result["process_gate_pass"]=not blockers
  result["verdict"]="AUDIT_BLOCKED" if blockers else ("AUDIT_COMPLETE_WITH_FINDINGS" if result["findings"] else "AUDIT_COMPLETE_CLEAN")
  jb=(json.dumps(result,sort_keys=True,indent=2,ensure_ascii=False)+"\n").encode(); jp=Path(a.output_json); jp.parent.mkdir(parents=True,exist_ok=True); jp.write_bytes(jb); jh=digest(jb); jp.with_suffix(jp.suffix+".sha256").write_text(f"{jh}  {jp.name}\n",encoding="ascii")
- lines=["# Guardian Phase 9 — Independent Audit","",f"Verdict: {result['verdict']}",f"Target commit: {a.target_commit}",f"Pinned harness: {a.harness_commit}",f"Distinct Inspector SID: {result['inspector_identity']['distinct']}",f"Source files: {len(before)}",f"Manifest SHA-256: {before_hash}",f"Source unchanged: {unchanged}",f"Read-only probe: {ro['passed']}",f"Focused tests: {result['checks']['focused']['passed']} (exit {focused['exit_code']})",f"Full tests: {result['checks']['full_suite']['passed']} (exit {full['exit_code']})",f"compileall exit: {comp['exit_code']}",f"pip check exit: {pip['exit_code']}",f"Mutation probes: {sum(1 for x in mutations if x['detected'])}/{len(mutations)}","","## Findings"]
+ lines=["# Guardian Phase 9 — Independent Audit","",f"Verdict: {result['verdict']}",f"Target commit: {a.target_commit}",f"Pinned harness: {a.harness_commit}",f"Distinct Inspector SID: {result['inspector_identity']['distinct']}",f"Source files: {len(before)}",f"Manifest SHA-256: {before_hash}",f"Source unchanged: {unchanged}",f"Read-only probe: {ro['passed']}",f"Focused tests: {result['checks']['focused']['passed']} (exit {focused['exit_code']})",f"Full tests: {result['checks']['full_suite']['passed']} (exit {full['exit_code']})",f"compileall exit: {comp['exit_code']}",f"Runner pip check exit: {result['checks']['pip_check']['exit_code']}",f"Mutation probes: {sum(1 for x in mutations if x['detected'])}/{len(mutations)}","","## Findings"]
  lines += [f"- {x['severity']} — {x['id']}: {x['detail']}" for x in result["findings"]] or ["- No findings."]
  lines += ["","Inspector did not remediate or edit the frozen source. This is not a human external review, trading authorization, DEMO/LIVE approval, profitability assessment, or Phase 10 remediation.",f"Machine report SHA-256: {jh}",""]
  mb=("\n".join(lines)).encode(); mp=Path(a.output_md); mp.write_bytes(mb); mp.with_suffix(mp.suffix+".sha256").write_text(f"{digest(mb)}  {mp.name}\n",encoding="ascii")
- print(json.dumps({"verdict":result["verdict"],"target":a.target_commit,"manifest_sha256":before_hash,"source_unchanged":unchanged,"read_only":ro["passed"],"focused":result["checks"]["focused"]["passed"],"full":result["checks"]["full_suite"]["passed"],"compileall":comp["exit_code"],"pip_check":pip["exit_code"],"mutations":[{"name":x["name"],"detected":x["detected"],"exit_code":x["exit_code"]} for x in mutations],"findings":result["findings"]},sort_keys=True))
+ print(json.dumps({"verdict":result["verdict"],"target":a.target_commit,"manifest_sha256":before_hash,"source_unchanged":unchanged,"read_only":ro["passed"],"focused":result["checks"]["focused"]["passed"],"full":result["checks"]["full_suite"]["passed"],"compileall":comp["exit_code"],"pip_check":result["checks"]["pip_check"]["exit_code"],"mutations":[{"name":x["name"],"detected":x["detected"],"exit_code":x["exit_code"]} for x in mutations],"findings":result["findings"]},sort_keys=True))
  return 0 if result["process_gate_pass"] else 1
 if __name__=="__main__": raise SystemExit(main())
