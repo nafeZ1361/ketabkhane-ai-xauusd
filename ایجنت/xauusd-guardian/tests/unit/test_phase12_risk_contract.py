@@ -15,7 +15,7 @@ def fixtures():
         server="AronMarkets-Demo", account_currency="USD",
         max_lots=D("0.01"), max_stop_points=D("300"), max_gap_points=D("50"),
         max_slippage_points=D("20"), max_spread_points=D("30"),
-        max_trade_loss=D("100"), max_window_loss=D("200"),
+        max_risk_fraction=D("0.01"), max_trade_loss=D("100"), max_window_loss=D("200"),
         max_costs_per_trade=D("5"), max_open_positions=1,
         metadata_max_age_seconds=300,
     )
@@ -31,6 +31,7 @@ def fixtures():
         requested_lots=D("0.01"), stop_points=D("100"), spread_points=D("10"),
         gap_reserve_points=D("10"), slippage_reserve_points=D("10"),
         commission_and_swap_reserve=D("1"), cost_currency="USD",
+        equity_snapshot=D("10000"), equity_currency="USD",
         current_window_loss=D("0"), window_loss_currency="USD",
         open_positions=0, now_utc="2026-12-03T10:01:00Z",
     )
@@ -222,3 +223,36 @@ def test_cost_currency_mismatch_denied():
 def test_window_loss_currency_mismatch_denied():
     p, e, r, _ = fixtures()
     assert evaluate(request=replace(r, window_loss_currency="EUR")).reason == "WINDOW_LOSS_CURRENCY_MISMATCH"
+
+
+def test_equity_relative_cap_enforced_when_lower_than_fixed_ceiling():
+    p, e, r, a = fixtures()
+    # Synthetic test-only values; not production policy or approved limits.
+    result = evaluate_risk(p, e, replace(r, equity_snapshot=D("100")), a)
+    assert result.reason == "EQUITY_RISK_CAP_EXCEEDED"
+    assert result.planned_loss == D("2.30")
+
+
+def test_fixed_monetary_ceiling_limits_larger_equity_relative_budget():
+    p, e, r, a = fixtures()
+    # Synthetic test-only values; effective cap is min(1% of 10000, 100) = 100.
+    result = evaluate_risk(p, e, replace(r, equity_snapshot=D("20000")), a)
+    assert result.status == "REVIEW_ONLY"
+
+
+def test_equity_currency_mismatch_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, equity_currency="EUR")).reason == "EQUITY_CURRENCY_MISMATCH"
+
+
+def test_missing_or_nonpositive_equity_snapshot_denied():
+    p, e, r, _ = fixtures()
+    assert evaluate(request=replace(r, equity_snapshot=D("0"))).reason == "EQUITY_SNAPSHOT_INVALID"
+
+
+def test_risk_fraction_at_or_above_one_denied():
+    p, e, r, a = fixtures()
+    invalid = replace(p, max_risk_fraction=D("1"))
+    a["policy_sha256"] = invalid.canonical_sha256()
+    a["record_sha256"] = phase12_records.record_digest(a)
+    assert evaluate_risk(invalid, e, r, a).reason == "RISK_FRACTION_INVALID"
