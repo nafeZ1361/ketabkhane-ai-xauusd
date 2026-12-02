@@ -42,7 +42,7 @@ jobs:
         run: |
           $target = (git rev-parse HEAD).Trim()
           if ($target -ne "$env:GITHUB_SHA") { throw "Target SHA mismatch" }
-          $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Sort-Object FullName)
+          $files = @(Get-ChildItem src, scripts, tests -Recurse -File | Where-Object { $_.Extension -ne ".pyc" -and $_.FullName -notmatch "\\(__pycache__|\.pytest_cache)\\" } | Sort-Object FullName)
           $rows = foreach ($f in $files) {
             $rel = $f.FullName.Substring((Get-Location).Path.Length + 1).Replace('\','/')
             "$((Get-FileHash -Algorithm SHA256 $f.FullName).Hash.ToLowerInvariant())  $rel"
@@ -59,6 +59,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Hash-locked dependency installation failed" }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          "PHASE11_PIP_CHECK_EXIT=0" >> $env:GITHUB_ENV
 
       - name: Run existing Phase 11 control fixtures
         run: |
@@ -83,6 +84,7 @@ jobs:
         run: |
           python -m compileall -q src scripts tests
           if ($LASTEXITCODE -ne 0) { throw "compileall failed" }
+          "PHASE11_COMPILE_EXIT=0" >> $env:GITHUB_ENV
 
       - name: Verify source unchanged and emit evidence
         if: always()
@@ -112,7 +114,8 @@ jobs:
             focused_passed = $passed
             focused_exit_code = if ($env:PHASE11_FOCUSED_EXIT -eq "0") { 0 } else { 1 }
             source_unchanged = $same
-            pip_check_exit_code = if ($LASTEXITCODE -eq 0) { 0 } else { 1 }
+            pip_check_exit_code = if ($env:PHASE11_PIP_CHECK_EXIT -eq "0") { 0 } else { 1 }
+            compileall_exit_code = if ($env:PHASE11_COMPILE_EXIT -eq "0") { 0 } else { 1 }
           }
           $json = Join-Path $env:RUNNER_TEMP "phase11-readiness-evidence.json"
           $evidence | ConvertTo-Json -Depth 8 | Set-Content $json -Encoding utf8
