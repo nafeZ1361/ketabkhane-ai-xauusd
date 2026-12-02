@@ -813,3 +813,19 @@ Safety unchanged: no MT5/broker access, account financial reads, order construct
 - No Guardian runtime behavior, dependencies, migrations, data, or safety boundaries changed.
 
 No MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation, external human-review claim, or PR merge. Phase 11 is not started and requires separate owner direction. PR #24 remains Draft/open/unmerged.
+
+
+## D-055 — Phase 1 owner acceptance (2026-12-02)
+
+**Decision: Phase 1 ACCEPTED.** The project owner explicitly approved Phase 1 based on the independent final review `reports/AUDIT-PHASE1-F7F8.md`, which records all seven checks PASS, F7/F8 closed, 93 tests passed, and no MUST-FIX findings.
+
+**Accepted residual risks (WORTH CONSIDERING; retained, not silently closed):**
+- **W1:** `scripts/preflight.py` has no direct automated test; its current call to `build_resolver_service` is correct, but a future entry-point refactor could bypass that wiring.
+- **W2:** `expected_company` remains optional in the service constructor signature; current configuration rejects blank values, but a future additional construction site could omit the gate.
+- **W3:** the two wiring tests cover config-to-service construction, not the `scripts/preflight.py` entry point itself. Documentation wording was corrected to avoid claiming end-to-end coverage.
+
+The audit's separate schema-version note (`preflight.py` evidence schema version 1 versus contract schema version 2) remains disclosed as an observation; it was not one of the three W1–W3 Worth Considering items and was not changed by this acceptance.
+
+**Owner authorization provenance:** explicit approval was given by the project owner in the ChatGPT conversation on 2026-12-02. This entry records that instruction; it does not claim a GitHub review, cryptographic signature, or approval by an independent Inspector.
+
+**Effect:** removes the Phase 1 provisional owner-signoff gate. This decision does not authorize PR merge, DEMO activation, account-financial reads, order construction/submission, LIVE operation, or Phase 12 execution. Existing safety and approval boundaries remain unchanged.
