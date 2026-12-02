@@ -4,7 +4,7 @@ Status: **IMPLEMENTED AS A PURE CALCULATION PROTOTYPE — NOT AN ACCEPTED RISK C
 
 Implementation: `scripts/phase12_risk_contract.py`  
 Tests: `tests/unit/test_phase12_risk_contract.py`  
-Contract identifier: `phase12.risk.fixed_volume.v2`
+Contract identifier: `phase12.risk.hybrid_equity_fixed_cap.v1`
 
 ## Purpose
 
@@ -16,7 +16,7 @@ A future accepted policy must supply, at minimum:
 
 - exact symbol, server, and account currency;
 - maximum lots and maximum stop distance;
-- maximum per-trade monetary loss and maximum cumulative window loss;
+- maximum equity-relative risk fraction, a fixed monetary per-trade ceiling, and maximum cumulative window loss;
 - maximum gap and slippage reserves;
 - maximum spread and transaction-cost reserve;
 - maximum concurrent positions;
@@ -30,11 +30,11 @@ The module derives the monetary value of one point per lot from a captured symbo
 
 `value_per_point_per_lot = tick_value_per_lot × point_size ÷ tick_size`
 
-It then calculates a conservative planned loss:
+The approved per-trade ceiling is the lower of the equity-relative budget and the fixed monetary ceiling:\n\n`effective_trade_loss_cap = min(equity_snapshot × approved_risk_fraction, approved_fixed_max_trade_loss)`\n\nThe equity snapshot is an explicit input supplied by a future separately authorized single-use A-04 read; this offline prototype does not obtain it. It then calculates a conservative planned loss:
 
 `planned_loss = lots × (stop_points + spread_points + gap_reserve_points + slippage_reserve_points) × value_per_point_per_lot + commission_and_swap_reserve`
 
-The calculation is denied if the policy's per-trade cap or cumulative window-loss cap would be exceeded. Spread, volume minimum/maximum/step, symbol/server/currency identity, metadata age, and concurrency are checked before returning a review-only result.
+The calculation is denied if planned loss exceeds the effective per-trade cap or the cumulative window-loss cap. Equity and all monetary inputs must use the exact policy account currency; no FX conversion is attempted. Spread, volume minimum/maximum/step, symbol/server/currency identity, metadata age, and concurrency are checked before returning a review-only result.
 
 ## Evidence and trust limitations
 
@@ -46,7 +46,7 @@ The calculation is denied if the policy's per-trade cap or cumulative window-los
 
 ## Required next engineering gates
 
-1. Define and approve the monetary limits; until then the production policy is absent and all real requests remain denied.
+1. Define and approve the risk fraction, fixed per-trade monetary ceiling, and cumulative window-loss limit; until then the production policy is absent and all real requests remain denied.
 2. Build an independently auditable, restart-safe exposure ledger and a read-only reconciliation evidence format. No broker connection is part of this implementation.
 3. Prove metadata provenance and exact XAUUSD. economics from an authorized evidence source. No values are inferred from contract size alone.
 4. Add boundary integration only after the risk policy and reconciliation model are accepted; preserve the boundary's v2 approval-record model.
@@ -58,6 +58,6 @@ This engineering prototype does not accept Path B, grant A-04/A-05, make A-09 us
 
 ## Test coverage added
 
-The new unit suite covers policy-record digest tampering, wrong decision, expiry and window scope, single-use semantics, symbol/server/currency mismatch, unverified/stale/future metadata, invalid tick economics, broker volume step/range, stop/spread/gap/slippage/cost caps, per-trade and cumulative window-loss caps, concurrency, malformed numeric types, and NaN. These tests are part of the independent Inspector's focused test command. They are **not yet claimed as passing** until a fresh CI and Inspector run completes on the exact final candidate SHA.
+Synthetic unit fixtures exercise both branches of the hybrid cap (equity-relative cap binding and fixed monetary ceiling binding); these fixture values are test data only and are not production recommendations or owner-approved limits. The unit suite also covers policy-record digest tampering, wrong decision, expiry and window scope, single-use semantics, symbol/server/currency mismatch, unverified/stale/future metadata, invalid tick economics, broker volume step/range, stop/spread/gap/slippage/cost caps, per-trade and cumulative window-loss caps, concurrency, malformed numeric types, and NaN. These tests are part of the independent Inspector's focused test command. They are **not yet claimed as passing** until a fresh CI and Inspector run completes on the exact final candidate SHA.
 
 The request explicitly tags both commission/swap reserve and cumulative window loss with a currency code. Either must exactly match the policy account currency; the validator performs no FX conversion and denies mismatches.
