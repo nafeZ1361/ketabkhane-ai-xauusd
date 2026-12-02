@@ -18,9 +18,9 @@ $stderrPath = Join-Path $EvidenceRoot "$LogName.stderr.txt"
 $exitPath = Join-Path $EvidenceRoot "$LogName.exit-code.txt"
 $launcherPath = Join-Path $tempRoot "guardian-inspector-launch.py"
 $configPath = Join-Path $tempRoot "guardian-inspector-launch.json"
-$innerStdout = Join-Path $tempRoot "$LogName.stdout"
-$innerStderr = Join-Path $tempRoot "$LogName.stderr"
-$innerExit = Join-Path $tempRoot "$LogName.exit"
+$innerStdout = Join-Path $EvidenceRoot "$LogName.stdout"
+$innerStderr = Join-Path $EvidenceRoot "$LogName.stderr"
+$innerExit = Join-Path $EvidenceRoot "$LogName.exit"
 $profilePath = Join-Path $env:SystemDrive "Users\$account"
 
 $securePassword = ConvertTo-SecureString $password -AsPlainText -Force
@@ -59,7 +59,10 @@ try {
         [Environment]::SetEnvironmentVariable($entry.Key, [string]$entry.Value, "Process")
     }
 
-    foreach ($path in @($innerStdout, $innerStderr)) {
+    # Pre-create runner-owned evidence files in EvidenceRoot. Start-Process opens
+    # these files before switching credentials, so the Inspector can write them
+    # while the runner retains read access for post-run diagnostics.
+    foreach ($path in @($stdoutPath, $stderrPath, $innerStdout, $innerStderr)) {
         New-Item -ItemType File -Force -Path $path | Out-Null
     }
 
