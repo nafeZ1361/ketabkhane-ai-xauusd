@@ -1,6 +1,6 @@
 # PHASE 10 — REMEDIATION
 
-Status: **IN PROGRESS — D-053 findings accepted for scoped remediation (2026-12-02)**
+Status: **ACCEPTED — D-054 (2026-12-02)**. All nine D-053 MUST-FIX documentation/state findings are remediated and independently verified; the Phase 1 advisory remains open.
 Authority: D-029.
 
 ## Activation record — D-053 (2026-12-02)
@@ -34,3 +34,26 @@ Resolve only findings accepted for remediation after Phase 9. Preserve accepted 
 
 ## Deliverables
 Remediation changes, tests, evidence, updated decision/state records, and independent re-inspection package.
+
+
+## D-054 — Phase 10 remediation acceptance (2026-12-02)
+
+**Status: ACCEPTED — all nine D-053 MUST-FIX findings are closed.** The remediation changed only documentation/state records and the read-only Inspector workflow; Guardian runtime behavior, dependencies, migrations, data, and safety boundaries were not changed.
+
+### Frozen verification evidence
+- Phase 10 branch snapshot: `4cbaf6fc62be0ec24ea6137a72b8824d7b61e5de`; push Inspector [run 46907632034](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46907632034): SUCCESS.
+- GitHub PR synthetic merge candidate: `ac9c16f498b84bd4305479859fc135c31547b38f`; PR Inspector [run 46907645115](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46907645115): SUCCESS; Freeze and Inspect jobs passed.
+- Pinned read-only Inspector harness: `2bfbb7faf83f0640798325b9c58de4815b212d4d`; distinct non-admin Inspector SID; source ACL read-only.
+- Focused tests: **286/286**; full Guardian suite: **647/647**; compileall exit **0**; hash-locked pip install and pip check exit **0**.
+- Mutation probes: **4/4 detected**. Read-only probes: **30/30 directories** and **292/292 files** denied write access.
+- Source manifest: **273 files**, SHA-256 `7fd03b4e4fb7bc38cda50abe39d290bb678cc76aed36be234ec787f4bd747953`; before/after identical.
+- Static safety: no forbidden order references, no MetaTrader5 imports in production Python, no unapproved network imports, and all 8 lock entries hash-pinned.
+- CI Test & Evidence Gate [run 46907645151](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46907645151): SUCCESS. guardian-ci [run 46907645114](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46907645114): SUCCESS.
+- Evidence artifact ID `15616439542`; ZIP SHA-256 `a473e568c207eccc692ae9dcf4405f1b7cc200507c91aee898ca0fd69772d1d1`. All 12 entries in its SHA-256 manifest independently recomputed and matched.
+- Machine report SHA-256 `8ed542f4fc4a985b2432e1d22d23255bcf03cd03beab45981090798f05eb82ac`; human report SHA-256 `696f2eeb963a6b83497aeccf8c18472e9a4ed587337bbc4f721cfc2a75d35d0b`; both report sidecars matched.
+
+### Remaining advisory and boundaries
+- The only Inspector finding is `PHASE1-PROVISIONAL` (ADVISORY): Phase 1 remains provisional pending human sign-off. D-054 does not waive or silently accept it.
+- No MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation, or trading permission.
+- No external human review is claimed; independence is automated technical separation with a distinct non-admin Inspector identity.
+- PR #24 remains Draft/open/unmerged. Phase 11 has not started and requires a separate owner direction.
