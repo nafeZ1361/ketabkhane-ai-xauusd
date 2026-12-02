@@ -24,6 +24,9 @@ $innerStdout = Join-Path $EvidenceRoot "$LogName.stdout"
 $innerStderr = Join-Path $EvidenceRoot "$LogName.stderr"
 $innerExit = Join-Path $EvidenceRoot "$LogName.exit"
 $profilePath = Join-Path $env:SystemDrive "Users\$account"
+$gitExecutable = (Get-Command git.exe -ErrorAction Stop).Source
+$gitDirectory = Split-Path -Parent $gitExecutable
+$harnessDirectory = Join-Path $WorkingDirectory ".phase12-inspector"
 
 $launcher = @'
 import json
@@ -91,7 +94,12 @@ try {
         WINDIR = $env:SystemRoot
         COMSPEC = "$env:SystemRoot\System32\cmd.exe"
         PATHEXT = ".COM;.EXE;.BAT;.CMD"
-        PATH = "$(Split-Path -Parent $Python);$env:SystemRoot\System32;$env:SystemRoot"
+        PATH = "$(Split-Path -Parent $Python);$gitDirectory;$env:SystemRoot\System32;$env:SystemRoot"
+        GIT_CONFIG_COUNT = "2"
+        GIT_CONFIG_KEY_0 = "safe.directory"
+        GIT_CONFIG_VALUE_0 = $WorkingDirectory
+        GIT_CONFIG_KEY_1 = "safe.directory"
+        GIT_CONFIG_VALUE_1 = $harnessDirectory
         USERNAME = $account
         USERDOMAIN = $env:COMPUTERNAME
         USERPROFILE = $profilePath
