@@ -43,6 +43,12 @@ PHASE12_FILES = (
     "scripts/phase12_gate.py",
     "scripts/phase12_manifest.py",
     "scripts/phase12_records.py",
+    "scripts/phase12_risk_contract.py",
+    "scripts/phase12_exposure_reconciliation.py",
+    "scripts/phase12_event_ledger.py",
+    "PHASE12_RISK_VALIDATOR_DESIGN.md",
+    "PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md",
+    "PHASE12_EVENT_LEDGER_DESIGN.md",
     "tests/unit/test_phase12_boundary.py",
     "tests/unit/test_phase12_boundary_mutation.py",
     "tests/unit/test_phase12_gate.py",
@@ -305,6 +311,9 @@ def run_pytest(root: Path, python: str, scratch: Path, report: Report) -> None:
         "tests/unit/test_phase12_gate.py",
         "tests/unit/test_phase12_manifest.py",
         "tests/unit/test_phase12_records.py",
+        "tests/unit/test_phase12_risk_contract.py",
+        "tests/unit/test_phase12_exposure_reconciliation.py",
+        "tests/unit/test_phase12_event_ledger.py",
     ]
     try:
         completed = subprocess.run(
