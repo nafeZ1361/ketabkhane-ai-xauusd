@@ -24,13 +24,13 @@
     "scripts/phase12_gate.py": "6bb1d195e99e9574b5bf1284e07c0a171ce44522ca0cef48ff69dcd3330921e0",
     "scripts/phase12_manifest.py": "f59bbeec651e1013d75839a3eaa99130b192672a93db2b6a34fc64448b92272f",
     "scripts/phase12_records.py": "fab90a82cd3942c4e2bf81ba43cc4da85c3eee72197f2172a86296cbdc943cc5",
-    "scripts/phase12_risk_contract.py": "d0b8cc2574025a6b6a91be23d51087c0622c779db957c49058a7154dfba96914",
+    "scripts/phase12_risk_contract.py": "b5d65d86c2009f6214606f5c0e817a257406608fb30389df4f9d6b344b9fa1f3",
     "tests/unit/test_phase12_boundary.py": "fcb38fa24fec954e539d76cf030e28bedb36fa473d6d00d31ebd03458dbe74b0",
     "tests/unit/test_phase12_boundary_mutation.py": "cbc529becf41c3b591ee2ac48777bd554cbb0733741ec86b19d3a4ff52795834",
     "tests/unit/test_phase12_gate.py": "d06d14f426c1f1e2424290bae3ba8a5c55d54013d7adcdae611f982fc78ff2cd",
     "tests/unit/test_phase12_manifest.py": "818cbaa85b2a867c2f34a6ab85ed33b5c08a7d7056f287a0b0e8868836434c10",
     "tests/unit/test_phase12_records.py": "9476b8167646e637c9b56fb2265cf6ed67d42c15ab0bba139142876d9eff2dcb",
-    "tests/unit/test_phase12_risk_contract.py": "1763a2ee6333c74cebd795cea890aee2ef48bd3dc9b7f6b6816b3cc92c855acb"
+    "tests/unit/test_phase12_risk_contract.py": "45f6be52bfe34f3a6e5ba93bfed47d90405277f4ed169d0c4758c94fe227fe8a"
   },
   "contract": "phase12.execution_boundary.v2",
   "notes": [
