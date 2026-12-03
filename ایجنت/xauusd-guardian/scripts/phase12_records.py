@@ -236,8 +236,8 @@ def use_metadata_problem(record: object, *, record_type: str, phase: int) -> str
             return SCOPE_INVALID
         if scope.get("background_polling") is not False or scope.get("cross_decision_reuse") is not False:
             return SCOPE_INVALID
-        history_start = _instant(scope.get("history_window_start_utc"))
-        history_end = _instant(scope.get("history_window_end_utc"))
+        history_start = parse_instant(scope.get("history_window_start_utc"))
+        history_end = parse_instant(scope.get("history_window_end_utc"))
         if history_start is None or history_end is None or history_start >= history_end:
             return SCOPE_INVALID
         if record.get("single_use") is not False:
