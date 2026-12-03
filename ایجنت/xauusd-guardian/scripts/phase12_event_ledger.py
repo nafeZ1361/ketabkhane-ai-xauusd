@@ -125,7 +125,7 @@ def verify_event_chain(
             ):
                 return False, "EVENT_ID_DUPLICATE_OR_MISSING"
             if not isinstance(event.event_type, str) or event.event_type not in {
-                "OPENED", "CLOSED", "MODIFIED"
+                "OPENED", "PARTIALLY_FILLED", "CLOSED", "MODIFIED"
             }:
                 return False, "EVENT_TYPE_INVALID"
             if (
@@ -155,6 +155,13 @@ def verify_event_chain(
                 if current is not None:
                     return False, "EVENT_TICKET_ALREADY_OPEN"
                 open_tickets[event.ticket] = (event.symbol, event.side, event.lots)
+            elif event.event_type == "PARTIALLY_FILLED":
+                if current is None:
+                    return False, "EVENT_TICKET_NOT_OPEN"
+                if current[:2] != (event.symbol, event.side):
+                    return False, "EVENT_IDENTITY_MUTATION"
+                # PARTIALLY_FILLED.lots is the incremental fill, not the new total.
+                open_tickets[event.ticket] = (event.symbol, event.side, current[2] + event.lots)
             elif event.event_type == "MODIFIED":
                 if current is None:
                     return False, "EVENT_TICKET_NOT_OPEN"
