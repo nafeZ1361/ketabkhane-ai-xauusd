@@ -120,10 +120,14 @@ def risk_path_state(root: Path) -> dict[str, str]:
         a04_records[0], record_type="ACCOUNT_DATA_AUTHORIZATION", phase=PHASE
     ) is None
     contract_authorized = gate.risk_path_authorized(root, ordered)
-    if contract_authorized:
-        status = "AUTHORIZED_BY_RECORD_REVIEW_PENDING"
-    elif a04_valid and not records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED:
+    owner_authenticity_verified = records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED
+    # A structurally valid risk record is not an accepted contract until the
+    # owner-authenticity verifier is configured. Keep the unverified state
+    # dominant so the manifest cannot overstate authorization.
+    if a04_valid and not owner_authenticity_verified:
         status = "OWNER_AUTHENTICITY_UNVERIFIED"
+    elif contract_authorized:
+        status = "AUTHORIZED_BY_RECORD_REVIEW_PENDING"
     elif a04_valid:
         status = "A04_PRESENT_REVIEW_PENDING"
     else:
@@ -131,7 +135,9 @@ def risk_path_state(root: Path) -> dict[str, str]:
     a04_status = "PRESENT" if a04_valid else ("INVALID" if a04_present else "ABSENT")
     return {
         "a04": a04_status,
-        "fixed_volume_contract": "ACCEPTED" if contract_authorized else "NOT_ACCEPTED",
+        "fixed_volume_contract": (
+            "ACCEPTED" if contract_authorized and owner_authenticity_verified else "NOT_ACCEPTED"
+        ),
         "status": status,
     }
 
