@@ -169,6 +169,25 @@ def test_wrong_symbol_denied():
     ).reason == "SYMBOL_MISMATCH"
 
 
+def test_closed_trade_after_snapshot_denied():
+    a = event("e1", "OPENED")
+    closed = replace(
+        event("e2", "CLOSED", prev=a.event_sha256),
+        occurred_at_utc="2026-12-03T10:03:00Z",
+    )
+    closed = replace(closed, event_sha256=event_sha256(closed))
+    q = HistoryTrade("1001", "XAUUSD.", "BUY", D("0.01"), "2026-12-03T10:03:00Z")
+    h = history((q,))
+    result = reconcile_closed_history(
+        ledger_events=(a, closed), ledger_head_sha256=closed.event_sha256,
+        broker_snapshot=h, now_utc="2026-12-03T10:04:00Z",
+        max_age_seconds=300, expected_symbol="XAUUSD.",
+        expected_server="AronMarkets-Demo", expected_account_currency="USD",
+    )
+    assert result.status == DENY
+    assert result.reason == "CLOSED_TRADE_AFTER_SNAPSHOT"
+
+
 def test_future_snapshot_denied():
     h = replace(history(()), captured_at_utc="2026-12-03T10:03:00Z")
     h = replace(h, evidence_sha256=history_snapshot_sha256(h))
