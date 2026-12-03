@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-03 (Phase 1 accepted by owner under D-055 with W1-W3 retained as non-blocking residual risks; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056 (2026-12-02)** after final independent Inspector PASS and CI/evidence PASS; Phase 12 engineering **TECHNICAL PASS — owner authorization blocked**; DEMO remains disabled.)
+Last updated: 2026-12-03 (Phase 1 accepted under D-055; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056**; Phase 12 CI/Inspector technical gates passed on candidate a4ad1cd and Trusted Attestation passed in run 47185810544; owner authorization and numeric risk policy remain blocked; DEMO remains disabled.)
 
 
 ## Phase status
@@ -21,7 +21,7 @@ Last updated: 2026-12-03 (Phase 1 accepted by owner under D-055 with W1-W3 retai
 | 9 Independent audit | **AUDIT_COMPLETE_WITH_FINDINGS (D-053, 2026-12-02)** | Exact Phase 8 snapshot `517e644e431da4e8489a437665f3393576285465`; Inspector run `46899217027` SUCCESS; 9 MUST-FIX documentation/state findings and 1 ADVISORY; no source remediation by auditor. PR #23 Draft/open/unmerged. |
 | 10 Remediation | **ACCEPTED — D-054 (2026-12-02)** | Nine D-053 MUST-FIX findings remediated; independent Phase 10 Inspector, full CI, and artifact/hash verification passed. The Phase 1 advisory remains open. PR #24 Draft/open/unmerged. |
 | 11 DEMO readiness | **ACCEPTED — D-056 (2026-12-02)** | Phase 11 acceptance is recorded after D-055 owner acceptance plus fresh independent Inspector/CI verification on the post-D-055 candidate. Independent Inspector run 46922086061 passed; CI/readiness evidence passed. DEMO remains disabled; no order activity. |
-| 12 DEMO execution validation | **TECHNICAL PASS — OWNER AUTHORIZATION BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS. Boundary v2 + gate v2 hardened authorization evidence; 181 focused Phase 12 cases with 13 mutation probes; deterministic risk manifest `evidence/phase12/risk-manifest.json`; Phase 12 Independent Inspector run #127 passed on exact HEAD `f210bb9e...`. A-04 remains absent, the hybrid numeric policy remains unapproved, and the existing A-09 record is unusable as current execution authorization because it predates the required record schema. No execution performed. |
+| 12 DEMO execution validation | **TECHNICAL GATES PASS — OWNER AUTHORIZATION BLOCKED** | Candidate `a4ad1cd53abd94f1732aaa95c7f535b2cff4d437`: Guardian CI, Test & Evidence Gate, Phase 11 Inspector and Phase 12 Inspector passed (runs `47181925115`, `47181925304`, `47181925442`, `47181925203`). Trusted Inspector Attestation passed (run `47185810544`, job `144537305651`): separately pinned harness, non-admin Windows identity, report enforcement, signed artifact attestation and provenance/candidate binding verification; artifact `15764148997`, digest `sha256:f2799683d1c7ed5c8fbcace853ff996acf82d653087ad1e0d5e4f5f1f21c3db5`. A-04 remains absent; numeric risk policy remains unapproved; A-09 is not current execution authorization. No account read or execution performed. New product target: `GUARDIAN_INTELLIGENCE_TARGET.md`. |
 
 ## Phase 11 acceptance — explicit status, safety boundary, and evidence
 
@@ -369,9 +369,19 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
 
 
-Phase 11 technical readiness: **PASS on PR candidate 903b955b432a0eb34d9f0276d3287134352ac968**. Independent Inspector run 46917410073 completed with technical PASS; the acceptance gate remains BLOCKED solely because Phase 1 is still provisional pending legitimate human/owner sign-off. DEMO remains disabled; Phase 12 has not started.
+Historical Phase 11 readiness note (superseded by D-056): candidate 903b955b432a0eb34d9f0276d3287134352ac968 passed technical inspection; Phase 11 was subsequently accepted under D-056. Phase 12 has since started; see the current Phase 12 row above.
 
 
 ## Phase 1 owner acceptance — D-055 (2026-12-02)
 
 Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven checks PASS, F7/F8 closed, 93 tests passed, and no MUST-FIX findings. The owner explicitly confirmed acceptance in the ChatGPT conversation. The three WORTH CONSIDERING residuals W1-W3 remain disclosed and accepted; they were not represented as fixed. The separate schema-version observation remains disclosed and unchanged. No runtime, test, dependency, approval, or trading-capability change was made by this decision. DEMO remains disabled.
+
+
+## Guardian intelligence target recorded — 2026-12-03
+
+- Added `GUARDIAN_INTELLIGENCE_TARGET.md` as the product-goal authority for account separation and dynamic capital, hybrid/daily/cumulative risk, market and broker intelligence, historical similarity, ML governance, experience memory, independent safety, performance evaluation and delivery gates.
+- Owner-confirmed account currency: **USD**. Owner-described DEMO (~$3,000) and REAL (~$100) amounts are dynamic examples only, not fixed balances, allocations or risk budgets.
+- DEMO and REAL must have isolated identities, snapshots, histories, policies and risk calculations. Never transfer capital or exposure data between them.
+- Updated the Phase 12 A-04 and numerical-policy proposals to reflect USD and the dynamic account rule. Fixed per-trade/cumulative/daily loss limits and 0.25% confirmation remain unapproved.
+- Trusted Attestation passed on candidate `a4ad1cd...` in run `47185810544`; artifact digest is recorded in the Phase 12 row above.
+- This documentation change does not authorize account reads, DEMO execution, LIVE/CONTEST activity, PR merge or Phase 13. PR #26 remains Draft/open/unmerged pending fresh exact-head checks and formal owner authorization.
