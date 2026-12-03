@@ -76,8 +76,8 @@ def violation(module, reason: str):
         records, risk = chain(record_scope=wide)
         return build_request(module, records=records, risk=risk, now=moment)
     if reason == "AUTHORIZATION_HASH_INVALID":
-        first, unlinked, risk = broken_link()
-        return build_request(module, records=(first, unlinked), risk=risk)
+        records, risk = broken_link()
+        return build_request(module, records=records, risk=risk)
     if reason == "RISK_DATA_UNAUTHORIZED":
         records, _risk = chain()
         denied_risk = seal(
