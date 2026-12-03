@@ -142,9 +142,10 @@ def verify_chain(records: Iterable[object]) -> tuple[bool, str]:
     """Verify every supplied record and every link between them.
 
     ``records`` must be the complete set of *present* approval records, ordered
-    by ascending ``approval_id`` number. Gaps are tolerated because refused or
-    never-requested approvals legitimately leave no record (A-04, A-05); a gap
-    must never be silently bridged by skipping the verification of a parent.
+    by ascending ``approval_id`` number. Gaps are tolerated at the integrity layer because refused or
+    never-requested approvals may leave no record. The policy gate separately
+    requires A-04 before risk or execution authorization can be used; a valid
+    hash chain with a missing A-04 is therefore still blocked.
     """
 
     ordered = list(records)
