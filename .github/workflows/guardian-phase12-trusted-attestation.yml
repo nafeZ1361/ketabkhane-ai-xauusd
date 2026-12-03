@@ -156,8 +156,19 @@ jobs:
           $helper = Join-Path $env:GITHUB_WORKSPACE "trusted\.github\guardian-inspector\run_as_inspector.ps1"
           $script = Join-Path $env:GITHUB_WORKSPACE "trusted\.github\guardian-inspector\phase12_inspector.py"
           $root = Join-Path $env:GITHUB_WORKSPACE "candidate\ایجنت\xauusd-guardian"
-          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_SCRATCH -FinalEvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-trusted-inspector.log" -TargetCommit $env:TARGET -Arguments @($script,"--project-root",$root,"--evidence-root",$env:INSPECTOR_SCRATCH,"--output-json",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.json"),"--output-md",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.md"),"--target-commit",$env:TARGET,"--harness-commit","b74684e4f14173a40483616d6d5a590dedac3062","--harness-root",(Join-Path $env:GITHUB_WORKSPACE "trusted"),"--python",$env:GUARDIAN_P12_PYTHON)
-          if ($LASTEXITCODE -ne 0) { throw "Trusted Inspector helper failed: $LASTEXITCODE" }
+          try {
+            & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_SCRATCH -FinalEvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-trusted-inspector.log" -TargetCommit $env:TARGET -Arguments @($script,"--project-root",$root,"--evidence-root",$env:INSPECTOR_SCRATCH,"--output-json",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.json"),"--output-md",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.md"),"--target-commit",$env:TARGET,"--harness-commit","b74684e4f14173a40483616d6d5a590dedac3062","--harness-root",(Join-Path $env:GITHUB_WORKSPACE "trusted"),"--python",$env:GUARDIAN_P12_PYTHON)
+            if ($LASTEXITCODE -ne 0) { throw "Trusted Inspector helper failed: $LASTEXITCODE" }
+          } catch {
+            foreach ($name in @("guardian-p12-trusted-inspector.log","guardian-p12-trusted-inspector.log.stderr.txt","phase12-inspector.json","phase12-inspector.md")) {
+              $path = Join-Path $env:INSPECTOR_EVIDENCE $name
+              if (Test-Path $path) {
+                Write-Host "===== $name ====="
+                Get-Content $path -Raw
+              }
+            }
+            throw
+          }
 
       - name: Enforce trusted Inspector report fields
         shell: pwsh
