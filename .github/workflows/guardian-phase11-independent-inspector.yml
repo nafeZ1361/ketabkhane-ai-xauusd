@@ -46,7 +46,7 @@ jobs:
             $target = (git rev-parse HEAD).Trim()
             if ($target -ne "$env:GITHUB_SHA") { throw "Freeze target mismatch" }
           }
-          $tree = (git rev-parse "$target:ایجنت/xauusd-guardian").Trim()
+          $tree = (git rev-parse "${target}:ایجنت/xauusd-guardian").Trim()
           $base = "83509a0a01e38f054b2942b6fa666b68a0505f38"
           $allowed = @(
             "ایجنت/xauusd-guardian/PHASE11_PLAN.md",
