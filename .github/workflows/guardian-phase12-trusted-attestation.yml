@@ -71,8 +71,9 @@ jobs:
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
           test "$actual" = "${{ steps.target.outputs.target }}"
-          test "$(git rev-parse HEAD:ایجنت/xauusd-guardian)" = "$(git rev-parse HEAD:ایجنت/xauusd-guardian)"
-          test -f PHASE12_EXECUTION_BOUNDARY_CONTRACT.md
+          tree="$(git rev-parse HEAD:ایجنت/xauusd-guardian)"
+          echo "guardian_tree=$tree" >> "$GITHUB_OUTPUT"
+          test -f ایجنت/xauusd-guardian/PHASE12_EXECUTION_BOUNDARY_CONTRACT.md
 
       - name: Run trusted Inspector against candidate
         shell: bash
