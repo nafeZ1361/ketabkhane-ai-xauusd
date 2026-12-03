@@ -193,6 +193,8 @@ def _account_data_authorization_problem(
     if len(account_records) != 1:
         return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
     account_record = account_records[0]
+    if not records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED:
+        return "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
     if account_record.get("approval_id") != "A-04":
         return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
@@ -224,6 +226,17 @@ def _account_data_authorization_problem(
     if account_snapshot_result.currency != policy.account_currency:
         return "ACCOUNT_SNAPSHOT_CURRENCY_MISMATCH"
     account_scope = account_record.get("scope")
+    if not isinstance(account_scope, Mapping):
+        return "ACCOUNT_DATA_SCOPE_INVALID"
+    a04_max_age = account_scope.get("max_snapshot_age_seconds")
+    if isinstance(a04_max_age, bool) or not isinstance(a04_max_age, int) or a04_max_age <= 0:
+        return "ACCOUNT_DATA_FRESHNESS_UNSET"
+    snapshot_captured = _instant(account_snapshot_result.captured_at_utc)
+    snapshot_now = _instant(request.now_utc)
+    if snapshot_captured is None or snapshot_now is None or snapshot_captured > snapshot_now:
+        return "ACCOUNT_DATA_SNAPSHOT_TIME_INVALID"
+    if (snapshot_now - snapshot_captured).total_seconds() > min(a04_max_age, policy.metadata_max_age_seconds):
+        return "ACCOUNT_DATA_SNAPSHOT_STALE"
     approved_history_start = _instant(
         account_scope.get("history_window_start_utc") if isinstance(account_scope, Mapping) else None
     )
