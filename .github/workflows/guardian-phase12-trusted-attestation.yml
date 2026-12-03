@@ -112,6 +112,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $account = "GdnP12Insp"
+          if ([string]::IsNullOrWhiteSpace($account) -or $account.Length -gt 20) { throw "Inspector account name must be 1-20 characters" }
           if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
           $bytes = New-Object byte[] 32
           [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
