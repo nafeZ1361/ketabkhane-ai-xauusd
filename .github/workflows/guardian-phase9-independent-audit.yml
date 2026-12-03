@@ -6,6 +6,11 @@ on:
     paths:
       - '.github/phase9-auditor/**'
       - '.github/workflows/guardian-phase9-independent-audit.yml'
+  pull_request:
+    branches: [work/guardian-phase8-integration-20261129]
+    paths:
+      - '.github/phase9-auditor/**'
+      - '.github/workflows/guardian-phase9-independent-audit.yml'
   workflow_dispatch:
 
 permissions:
