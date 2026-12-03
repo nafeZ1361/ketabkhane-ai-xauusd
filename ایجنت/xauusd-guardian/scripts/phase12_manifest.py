@@ -60,6 +60,7 @@ ARTIFACTS = (
     "tests/unit/test_phase12_gate.py",
     "tests/unit/test_phase12_manifest.py",
     "tests/unit/test_phase12_records.py",
+    "tests/unit/phase12_support.py",
     "PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md",
     "PHASE12_HYBRID_RISK_DECISION.md",
     "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md",
@@ -110,18 +111,24 @@ def approval_state(root: Path) -> dict[str, object]:
 
 def risk_path_state(root: Path) -> dict[str, str]:
     ordered, _ok, _reason = gate.load_chain(root / "approvals")
-    has_a04 = any(
-        isinstance(record, dict) and record.get("approval_id") == "A-04" for record in ordered
-    )
+    a04_records = [
+        record for record in ordered
+        if isinstance(record, dict) and record.get("approval_id") == "A-04"
+    ]
+    a04_present = len(a04_records) == 1
+    a04_valid = a04_present and records.use_metadata_problem(
+        a04_records[0], record_type="ACCOUNT_DATA_AUTHORIZATION", phase=PHASE
+    ) is None
     contract_authorized = gate.risk_path_authorized(root, ordered)
     if contract_authorized:
         status = "AUTHORIZED_BY_RECORD_REVIEW_PENDING"
-    elif has_a04:
+    elif a04_valid:
         status = "A04_PRESENT_REVIEW_PENDING"
     else:
         status = "BLOCKED"
+    a04_status = "PRESENT" if a04_valid else ("INVALID" if a04_present else "ABSENT")
     return {
-        "a04": "PRESENT" if has_a04 else "ABSENT",
+        "a04": a04_status,
         "fixed_volume_contract": "ACCEPTED" if contract_authorized else "NOT_ACCEPTED",
         "status": status,
     }
