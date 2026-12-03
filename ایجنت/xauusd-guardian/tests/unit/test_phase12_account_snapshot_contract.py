@@ -337,6 +337,12 @@ def test_day_start_after_snapshot_capture_is_denied():
 
 
 def test_day_start_equal_to_snapshot_capture_is_valid():
-    result = validate(day_start_utc=NOW)
+    s = replace(
+        fixtures(),
+        day_start_equity=D("3012"),
+        day_peak_adjusted_equity=D("3012"),
+    )
+    result = validate(s, day_start_utc=NOW)
     assert result.status == REVIEW_ONLY
     assert result.net_daily_pnl_including_open == D("0")
+    assert result.deposit_total == D("0")
