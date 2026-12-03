@@ -75,6 +75,8 @@ def account_data_scope(
         "retention": "EPHEMERAL_MEMORY_ONLY",
         "background_polling": False,
         "cross_decision_reuse": False,
+        "history_window_start_utc": "2026-12-03T00:00:00Z",
+        "history_window_end_utc": "2026-12-03T14:30:00Z",
     })
     return value
 
