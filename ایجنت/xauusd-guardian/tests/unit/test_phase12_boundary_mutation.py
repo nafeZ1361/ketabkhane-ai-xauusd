@@ -19,6 +19,13 @@ from pathlib import Path
 
 import pytest
 from phase12_support import SERVER, approval, build_request, chain, risk_record, scope, seal
+from scripts import phase12_records as approval_records
+
+
+@pytest.fixture(autouse=True)
+def enable_synthetic_owner_verifier(monkeypatch):
+    """Exercise downstream policy guards with synthetic test-only owner evidence."""
+    monkeypatch.setattr(approval_records, "OWNER_AUTHENTICITY_VERIFIER_CONFIGURED", True)
 
 MODULE_PATH = Path(__file__).resolve().parents[2] / "scripts" / "phase12_boundary.py"
 
@@ -232,7 +239,7 @@ def test_unapproved_server_in_scope_is_denied() -> None:
 
     records, risk = chain(record_scope=scope(server="Other-Broker-Demo"))
     request = build_request(pristine, records=records, risk=risk)
-    assert pristine.validate_execution_request(request).reason == "AUTHORIZATION_SCOPE_MISMATCH"
+    assert pristine.validate_execution_request(request).reason == "ACCOUNT_DATA_AUTHORIZATION_SCOPE_MISMATCH"
 
 
 def test_ungranted_phase_in_scope_is_denied() -> None:
