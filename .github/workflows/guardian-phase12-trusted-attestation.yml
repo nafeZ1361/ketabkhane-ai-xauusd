@@ -105,13 +105,13 @@ jobs:
           "GUARDIAN_P12_PYTHON=$python" >> $env:GITHUB_ENV
           "INSPECTOR_EVIDENCE=$evidence" >> $env:GITHUB_ENV
           "INSPECTOR_SCRATCH=$scratch" >> $env:GITHUB_ENV
-          "INSPECTOR_ACCOUNT=GuardianP12TrustedInspector" >> $env:GITHUB_ENV
+          "INSPECTOR_ACCOUNT=GdnP12Insp" >> $env:GITHUB_ENV
 
       - name: Create distinct non-admin Inspector and make candidate read-only
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $account = "GuardianP12TrustedInspector"
+          $account = "GdnP12Insp"
           if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
           $bytes = New-Object byte[] 32
           [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
@@ -240,6 +240,6 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          if (Get-LocalUser -Name "GuardianP12TrustedInspector" -ErrorAction SilentlyContinue) {
-            Remove-LocalUser -Name "GuardianP12TrustedInspector"
+          if (Get-LocalUser -Name "GdnP12Insp" -ErrorAction SilentlyContinue) {
+            Remove-LocalUser -Name "GdnP12Insp"
           }
