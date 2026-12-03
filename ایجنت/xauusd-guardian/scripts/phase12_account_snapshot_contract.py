@@ -59,7 +59,9 @@ class AccountSnapshot:
     currency: str
     balance: Decimal
     equity: Decimal
+    day_start_equity: Decimal
     non_trading_equity_adjustment: Decimal
+    day_start_non_trading_equity_adjustment: Decimal
     captured_at_utc: str
     history_start_utc: str
     history_end_utc: str
@@ -171,8 +173,12 @@ def validate_account_snapshot(
             return AccountSnapshotResult(DENY, "BALANCE_INVALID")
         if not _decimal(snapshot.equity, nonnegative=True):
             return AccountSnapshotResult(DENY, "EQUITY_INVALID")
+        if not _decimal(snapshot.day_start_equity, nonnegative=True):
+            return AccountSnapshotResult(DENY, "DAY_START_EQUITY_INVALID")
         if not _decimal(snapshot.non_trading_equity_adjustment):
             return AccountSnapshotResult(DENY, "EQUITY_ADJUSTMENT_INVALID")
+        if not _decimal(snapshot.day_start_non_trading_equity_adjustment):
+            return AccountSnapshotResult(DENY, "DAY_START_EQUITY_ADJUSTMENT_INVALID")
         if not isinstance(snapshot.history_complete, bool) or not snapshot.history_complete:
             return AccountSnapshotResult(DENY, "DEAL_HISTORY_INCOMPLETE")
         if not isinstance(max_age_seconds, int) or isinstance(max_age_seconds, bool) or max_age_seconds <= 0:
@@ -257,14 +263,31 @@ def validate_account_snapshot(
             occurred = _instant(flow.occurred_at_utc)
             if occurred is None or occurred < history_start or occurred > history_end:
                 return AccountSnapshotResult(DENY, "CASH_FLOW_TIMESTAMP_INVALID")
-            if flow.kind == "DEPOSIT":
-                deposits += flow.amount
-            elif flow.kind == "WITHDRAWAL":
-                withdrawals += flow.amount
-            else:
+            if occurred >= day_start:
+                if flow.kind == "DEPOSIT":
+                    deposits += flow.amount
+                elif flow.kind == "WITHDRAWAL":
+                    withdrawals += flow.amount
+                else:
+                    return AccountSnapshotResult(DENY, "CASH_FLOW_KIND_INVALID")
+            elif flow.kind not in {"DEPOSIT", "WITHDRAWAL"}:
                 return AccountSnapshotResult(DENY, "CASH_FLOW_KIND_INVALID")
 
-        net_daily = realized_daily + floating
+        # Daily P/L is measured from day-start equity and adjusted for external
+        # cash flows and non-trading equity adjustments. Closed-deal P/L and
+        # current floating P/L remain separate diagnostic components; adding
+        # them would double-count positions that crossed the day boundary.
+        daily_non_trading_adjustment = (
+            snapshot.non_trading_equity_adjustment
+            - snapshot.day_start_non_trading_equity_adjustment
+        )
+        net_daily = (
+            snapshot.equity
+            - snapshot.day_start_equity
+            - deposits
+            + withdrawals
+            - daily_non_trading_adjustment
+        )
         return AccountSnapshotResult(
             REVIEW_ONLY,
             "SYNTHETIC_SNAPSHOT_VALID_NO_ACCOUNT_ACCESS_OR_TRADE_AUTHORIZATION",
