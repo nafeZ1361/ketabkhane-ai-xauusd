@@ -454,6 +454,50 @@ def check_trusted_dependency_lock(harness_root: str | None, report: Report) -> N
         report.fail("TRUSTED_LOCK_INVALID", "trusted test dependency lock hash or package allowlist mismatch")
 
 
+def check_runner_isolation(harness_root: str | None, report: Report) -> None:
+    """Static adversarial contract for detached writers and forged scratch evidence."""
+
+    if not harness_root:
+        report.checks["runner_isolation"] = {"ok": False, "reason": "harness root missing"}
+        report.fail("RUNNER_HELPER_MISSING", "no pinned harness root supplied")
+        return
+    helper_path = Path(harness_root) / ".github" / "guardian-inspector" / "run_as_inspector.ps1"
+    try:
+        source = helper_path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError) as error:
+        report.checks["runner_isolation"] = {"ok": False, "reason": str(error)}
+        report.fail("RUNNER_HELPER_UNREADABLE", str(error))
+        return
+    required = {
+        "outer_process_exit": "$outerExitCode = [int]$process.ExitCode",
+        "detached_process_enumeration": "Get-Process -IncludeUserName",
+        "detached_process_termination": "Stop-Process -Id $item.Id -Force",
+        "post_termination_check": "$remainingAfterKill.Count -gt 0",
+        "scratch_acl_revocation": "$aclResult = & $icacls $EvidenceRoot /remove:g $principal /T /C",
+        "runner_owned_report_copy": "Copy-Item $source (Join-Path $FinalEvidenceRoot $name) -Force",
+        "outer_exit_enforcement": "if ($outerExitCode -ne 0)",
+    }
+    missing = [label for label, token in required.items() if token not in source]
+    order_tokens = [
+        "Stop-Process -Id $item.Id -Force",
+        "$remainingAfterKill.Count -gt 0",
+        "$aclResult = & $icacls $EvidenceRoot /remove:g $principal /T /C",
+        "Copy-Item $source (Join-Path $FinalEvidenceRoot $name) -Force",
+    ]
+    positions = [source.find(token) for token in order_tokens]
+    if any(position < 0 for position in positions) or positions != sorted(positions):
+        missing.append("enforcement_order")
+    if re.search(r"Get-Content[^\\n]*\\$innerExit|Copy-Item\\s+\\$innerExit", source, re.IGNORECASE):
+        missing.append("untrusted_inner_exit_file_used")
+    if "FinalEvidenceRoot" in source.split("$minimal = @{", 1)[-1].split("}", 1)[0]:
+        missing.append("final_evidence_exposed_to_inspector")
+    ok = not missing
+    report.artifacts["run_as_inspector.ps1"] = sha256_file(helper_path)
+    report.checks["runner_isolation"] = {"ok": ok, "missing_or_unsafe": missing}
+    if not ok:
+        report.fail("RUNNER_ISOLATION_INVALID", ", ".join(missing))
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     root = Path(args.project_root).resolve()
     scratch = Path(args.evidence_root).resolve()
@@ -462,6 +506,7 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
     report = Report()
     harness_commit = resolve_harness(args, report)
     check_trusted_dependency_lock(args.harness_root, report)
+    check_runner_isolation(args.harness_root, report)
     check_git(args.target_commit, args.expected_commit, report)
     check_manifest(root, report)
     check_chain(root, report)
