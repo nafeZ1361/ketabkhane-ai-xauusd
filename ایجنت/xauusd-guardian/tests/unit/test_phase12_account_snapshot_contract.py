@@ -1,0 +1,193 @@
+from dataclasses import replace
+from decimal import Decimal as D
+
+from scripts.phase12_account_snapshot_contract import (
+    AccountSnapshot,
+    CashFlow,
+    ClosedDeal,
+    DENY,
+    OpenPosition,
+    PendingOrder,
+    REVIEW_ONLY,
+    SYNTHETIC_SOURCE,
+    validate_account_snapshot,
+)
+
+NOW = "2026-12-03T10:01:00Z"
+DAY_START = "2026-12-03T00:00:00Z"
+
+
+def fixtures():
+    position = OpenPosition("p-1", "XAUUSD.", "BUY", D("0.10"), D("12"), D("8"))
+    pending = PendingOrder("o-1", "XAUUSD.", "SELL", D("0.05"), D("4"))
+    deal = ClosedDeal("d-1", "2026-12-03T09:30:00Z", D("30"), D("-1"), D("-0.5"), D("-0.5"))
+    flows = (
+        CashFlow("cf-1", "2026-12-03T08:00:00Z", "DEPOSIT", D("100")),
+        CashFlow("cf-2", "2026-12-03T08:30:00Z", "WITHDRAWAL", D("20")),
+    )
+    snapshot = AccountSnapshot(
+        account_id="demo-123",
+        server="AronMarkets-Demo",
+        mode="DEMO",
+        currency="USD",
+        balance=D("3000"),
+        equity=D("3012"),
+        non_trading_equity_adjustment=D("0"),
+        captured_at_utc=NOW,
+        history_start_utc="2026-12-02T00:00:00Z",
+        history_end_utc=NOW,
+        history_complete=True,
+        source=SYNTHETIC_SOURCE,
+        open_positions=(position,),
+        pending_orders=(pending,),
+        closed_deals=(deal,),
+        cash_flows=flows,
+    )
+    return snapshot
+
+
+def validate(snapshot=None, **kwargs):
+    return validate_account_snapshot(
+        snapshot or fixtures(),
+        now_utc=kwargs.get("now_utc", NOW),
+        day_start_utc=kwargs.get("day_start_utc", DAY_START),
+        max_age_seconds=kwargs.get("max_age_seconds", 120),
+        expected_account_id=kwargs.get("expected_account_id", "demo-123"),
+        expected_server=kwargs.get("expected_server", "AronMarkets-Demo"),
+        expected_symbol=kwargs.get("expected_symbol", "XAUUSD."),
+        expected_currency=kwargs.get("expected_currency", "USD"),
+    )
+
+
+def test_valid_snapshot_reports_distinct_account_and_daily_values():
+    result = validate()
+    assert result.status == REVIEW_ONLY
+    assert result.balance == D("3000")
+    assert result.equity == D("3012")
+    assert result.open_floating_pnl == D("12")
+    assert result.realized_daily_pnl == D("28")
+    assert result.net_daily_pnl_including_open == D("40")
+
+
+def test_cash_flows_are_reported_separately_and_excluded_from_daily_pnl():
+    result = validate()
+    assert result.deposit_total == D("100")
+    assert result.withdrawal_total == D("20")
+    assert result.net_daily_pnl_including_open == D("40")
+
+
+def test_open_and_pending_order_risk_are_both_aggregated():
+    result = validate()
+    assert result.open_position_risk == D("8")
+    assert result.pending_order_risk == D("4")
+    assert result.aggregate_reserved_risk == D("12")
+
+
+def test_valid_result_never_authorizes_execution():
+    assert validate().status == REVIEW_ONLY
+    assert validate().status not in {"PASS", "ALLOW", "AUTHORIZED", "EXECUTE"}
+
+
+def test_wrong_account_or_server_denied():
+    assert validate(expected_account_id="other").reason == "ACCOUNT_SCOPE_MISMATCH"
+    assert validate(expected_server="Other-Demo").reason == "ACCOUNT_SCOPE_MISMATCH"
+
+
+def test_live_environment_denied():
+    result = validate(replace(fixtures(), mode="LIVE"))
+    assert result.status == DENY
+    assert result.reason == "ENVIRONMENT_NOT_DEMO"
+
+
+def test_real_broker_source_denied_in_offline_contract():
+    assert validate(replace(fixtures(), source="BROKER")).reason == "SOURCE_NOT_SYNTHETIC_FIXTURE"
+
+
+def test_stale_snapshot_denied():
+    old = replace(fixtures(), captured_at_utc="2026-12-03T09:00:00Z")
+    assert validate(old).reason == "ACCOUNT_SNAPSHOT_STALE"
+
+
+def test_incomplete_history_denied():
+    assert validate(replace(fixtures(), history_complete=False)).reason == "DEAL_HISTORY_INCOMPLETE"
+
+
+def test_balance_equity_mismatch_denied():
+    assert validate(replace(fixtures(), equity=D("3001"))).reason == "BALANCE_EQUITY_RECONCILIATION_FAILED"
+
+
+def test_future_snapshot_denied():
+    future = replace(fixtures(), captured_at_utc="2026-12-03T10:02:00Z")
+    assert validate(future).reason == "TIMESTAMP_SCOPE_INVALID"
+
+
+def test_missing_or_naive_timestamp_denied():
+    assert validate(replace(fixtures(), captured_at_utc="")).reason == "TIMESTAMP_INVALID"
+    assert validate(replace(fixtures(), captured_at_utc="2026-12-03T10:00:00")).reason == "TIMESTAMP_INVALID"
+
+
+def test_duplicate_open_position_denied():
+    s = fixtures()
+    assert validate(replace(s, open_positions=s.open_positions * 2)).reason == "DUPLICATE_POSITION_ID"
+
+
+def test_invalid_or_unknown_open_position_risk_denied():
+    s = fixtures()
+    bad = replace(s.open_positions[0], risk_to_stop=D("-1"))
+    assert validate(replace(s, open_positions=(bad,))).reason == "OPEN_POSITION_INVALID"
+
+
+def test_missing_stop_risk_denied_as_invalid():
+    s = fixtures()
+    bad = replace(s.open_positions[0], risk_to_stop=None)
+    assert validate(replace(s, open_positions=(bad,))).reason == "OPEN_POSITION_INVALID"
+
+
+def test_duplicate_pending_order_denied():
+    s = fixtures()
+    assert validate(replace(s, pending_orders=s.pending_orders * 2)).reason == "DUPLICATE_PENDING_ORDER_ID"
+
+
+def test_pending_order_without_risk_denied():
+    s = fixtures()
+    bad = replace(s.pending_orders[0], risk_if_filled=None)
+    assert validate(replace(s, pending_orders=(bad,))).reason == "PENDING_ORDER_INVALID"
+
+
+def test_duplicate_closed_deal_denied():
+    s = fixtures()
+    assert validate(replace(s, closed_deals=s.closed_deals * 2)).reason == "DUPLICATE_CLOSED_DEAL_ID"
+
+
+def test_closed_deal_costs_are_included_in_realized_pnl():
+    result = validate()
+    assert result.realized_daily_pnl == D("28")
+
+
+def test_invalid_cash_flow_type_denied():
+    s = fixtures()
+    bad = replace(s.cash_flows[0], kind="TRADING_PROFIT")
+    assert validate(replace(s, cash_flows=(bad,))).reason == "CASH_FLOW_KIND_INVALID"
+
+
+def test_cash_flow_does_not_accept_negative_amount():
+    s = fixtures()
+    bad = replace(s.cash_flows[0], amount=D("-100"))
+    assert validate(replace(s, cash_flows=(bad,))).reason == "CASH_FLOW_AMOUNT_INVALID"
+
+
+def test_wrong_currency_denied():
+    assert validate(expected_currency="EUR").reason == "ACCOUNT_CURRENCY_OR_SYMBOL_SCOPE_MISMATCH"
+
+
+def test_wrong_symbol_denied():
+    assert validate(expected_symbol="XAUUSD").reason == "OPEN_POSITION_INVALID"
+
+
+def test_boolean_max_age_denied():
+    assert validate(max_age_seconds=True).reason == "MAX_AGE_INVALID"
+
+
+def test_missing_history_start_before_day_boundary_denied():
+    s = replace(fixtures(), history_start_utc="2026-12-03T00:30:00Z")
+    assert validate(s).reason == "TIMESTAMP_SCOPE_INVALID"
