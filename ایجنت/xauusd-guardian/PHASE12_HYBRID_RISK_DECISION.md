@@ -26,7 +26,7 @@ planned_loss =
     + commission_and_swap_reserve
 ```
 
-A proposal is denied if planned loss exceeds the effective per-trade ceiling or the separately approved cumulative window-loss ceiling. All monetary values must use the exact account currency. No implicit FX conversion is permitted.
+A proposal is denied if planned loss exceeds the effective per-trade ceiling or the separately approved cumulative window-loss ceiling. The cumulative amount is derived from the sum of each losing closed deal's net loss (gross result plus commission, swap and fees), without allowing winning deals to erase earlier losses, plus independently reconciled reserved risk for every open position and pending order, plus the proposed trade's planned loss. All monetary values must use the exact account currency. No implicit FX conversion is permitted.
 
 ## 2. Why this design is selected
 
