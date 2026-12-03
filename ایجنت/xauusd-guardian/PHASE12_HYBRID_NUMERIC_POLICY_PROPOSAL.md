@@ -53,7 +53,44 @@ Historical examples such as 1% / $100 or 2% / $200 daily loss were illustrative 
 
 Do not read account financial fields to fill this gap. The owner has confirmed the intended read-only A-04 field scope, but the formal authenticated A-04 record is still absent. No account-financial read is authorized.
 
-## 5. Remaining owner inputs to finalize the numeric schedule
+
+## 5. Owner's latest risk-structure direction — candidate, not final approval
+
+The owner clarified that the proposed profit-linked figure means **0.30% of realized profit for the current trading day**, not 30% of that profit. Record this as a design input only; it is not permission to increase risk or a production limit.
+
+Proposed interpretation for engineering review:
+- Base per-trade risk remains a candidate **0.25% of the approved Guardian capital allocation**.
+- A profit-linked component, if retained after validation, is calculated as **0.30% of positive, realized, cash-flow-adjusted trading profit for the same trading day**. Unrealized profit, deposits and withdrawals are excluded.
+- This profit-linked amount must be a separate, hard-capped risk budget; it must never increase the approved fixed monetary per-trade ceiling, cumulative-loss ceiling, or daily-loss ceiling. It must not be added to account capital or used to recover losses.
+- If realized daily profit is zero or negative, the profit-linked component is zero.
+- The engineering team must test rounding, currency, day-boundary, restart/replay, partial close, fees, swap, and deposit/withdrawal handling before recommending activation.
+
+Illustration only: if eligible realized net trading profit is USD 50, 0.30% equals USD 0.15. This is not an approved extra loss allowance.
+
+## 6. Proposed daily loss-protection ladder — owner direction recorded, thresholds pending approval
+
+The owner wants a daily aggregate loss boundary in the **2%–3%** range and stricter entry checks after losses. The following staged ladder is a conservative engineering proposal, not an approved numeric policy:
+
+| Daily loss from approved day-start reference | Proposed Guardian response |
+|---|---|
+| 1.0% | Warning; refresh and reconcile all account/exposure data; raise entry-quality threshold |
+| 1.5% | Strong restriction; require additional independent signal/context confirmations and lower permitted sizing |
+| 2.0% | Stop opening new trades for the rest of the trading day; continue safety monitoring and manage existing exposure only under separately authorized rules |
+| 3.0% | Emergency hard boundary; must not be treated as a normal operating target. Independent kill-switch/escalation behaviour required |
+
+Daily loss must be cash-flow-adjusted and include realized net trading losses plus reserved risk on open positions and pending orders, without double-counting carried positions. The reference point, timezone/day boundary, treatment of floating P/L, and whether the 2% stop or 3% emergency boundary is the final owner-selected cap must be explicitly approved. Until then all thresholds remain candidates and the production risk path remains BLOCKED.
+
+## 7. Owner decisions still required
+
+1. Confirm or amend the 0.25% base risk fraction.
+2. Approve the fixed maximum monetary loss per trade in USD.
+3. Approve the maximum cumulative loss and final daily stop boundary (2% or 3%), including exact calculation basis.
+4. Approve Guardian capital allocation.
+5. Approve or reject the 0.30%-of-realized-daily-profit component and its hard cap.
+6. Approve max lots, max stop distance, reserves, concurrency, spread ceiling, metadata age, history window and snapshot freshness.
+
+
+## 8. Remaining owner inputs to finalize the numeric schedule
 
 1. Fixed maximum monetary loss per trade (USD).
 2. Maximum cumulative loss for the authorized window (USD).
@@ -64,7 +101,7 @@ Do not read account financial fields to fill this gap. The owner has confirmed t
 
 The active account's Balance and Equity are to be obtained dynamically only after valid A-04 authorization; they are not owner-supplied static reference capital.
 
-## 6. Fail-closed enforcement
+## 9. Fail-closed enforcement
 
 - Missing or invalid policy field => `DENY`.
 - Missing, stale, future-dated or unauthorized equity snapshot => `DENY`.
@@ -76,7 +113,7 @@ The active account's Balance and Equity are to be obtained dynamically only afte
 - Missing/unverified symbol economics, stop, spread, gap/slippage or transaction-cost reserve => `DENY`.
 - No fallback to a fixed lot, cached equity, previous snapshot, default or guessed value.
 
-## 7. Gate state and next evidence
+## 10. Gate state and next evidence
 
 - Account currency: **USD — OWNER-CONFIRMED**.
 - DEMO approximately $3,000 / REAL approximately $100: **OWNER-REPORTED EXAMPLES; DYNAMIC; NOT RISK BUDGETS**.
