@@ -253,8 +253,12 @@ def test_authorship_scope_is_exact() -> None:
             scope=scope(start="2026-12-01T00:00:00+00:00", end="2026-12-31T00:00:00+00:00"),
         )
     )
-    request = build_request(pristine, records=(records[0], widened), risk=risk)
-    assert pristine.validate_execution_request(request).allowed is True
+    request = build_request(pristine, records=(*records[:-1], widened), risk=risk)
+    decision = pristine.validate_execution_request(request)
+    # The complete, re-sealed chain is structurally valid, but no unverified
+    # hash-only record may become an execution authorization.
+    assert decision.allowed is False
+    assert decision.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
 
 
 def test_unapproved_server_in_scope_is_denied() -> None:
