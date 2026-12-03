@@ -10,10 +10,9 @@ Complete all engineering, safety, testing, audit, and readiness work without req
 ## Current state
 
 - Phases 0–11: completed/accepted as recorded in `PROJECT_STATE.md`.
-- Phase 12 engineering: **TECHNICAL PASS** on the current frozen candidate.
-- Current Phase 12 HEAD: `1e404978ba3eba3959c46575528519df91dca8cd`.
-- Current independent Phase 12 Inspector: run `47076758511`, PASS, independence established, 266/266 tests passed, 5/5 mutation probes detected.
-- Current CI: Guardian CI and Python 3.10/3.12 evidence gates PASS.
+- Phase 12 engineering baseline: **TECHNICAL PASS** on inspected target `93dc01e0072c2725a2b445cb2da9a6d3b7746f08` (run `47120225688`; 266/266 tests; 5/5 mutation probes; independence established).
+- Fresh documentation revision: capital-management architecture added in commit `67fdb2363b135abada4ab2995b9b9392bdaec6a8`; fresh CI and independent Inspector verification on the new exact head are required before claiming that revision is accepted.
+- Baseline CI: Guardian CI and Python 3.10/3.12 evidence gates PASS on the inspected baseline.
 - A-04: **NOT GRANTED**.
 - Numeric hybrid risk policy: **NOT APPROVED**.
 - DEMO execution: **NOT AUTHORIZED**.
@@ -68,6 +67,18 @@ Required owner inputs remain unset until explicitly approved:
 - metadata/equity freshness limits.
 
 No numeric value from historical configuration or synthetic tests may be treated as an approved production value.
+
+## Capital management architecture addition
+
+The modular design proposal is recorded in `CAPITAL_MANAGEMENT_ARCHITECTURE.md`. It separates:
+- owner-authorized capital allocation and allocation ledger;
+- reserved/available allocation and restart-safe exposure ledger;
+- per-trade, aggregate, daily/weekly/window loss and drawdown controls;
+- position sizing bounded by all limits and rounded down;
+- market-condition risk reduction / denial;
+- capital protection, reconciliation and redacted reporting.
+
+This is an engineering proposal only. It adds no numeric values, no account-field reads, no MT5 connection, no order construction/submission, and no execution authority. Guardian allocation is a budget, never a loss allowance. Missing or unauthorized capital data fails closed. Owner approval is still required for allocation, currency, capital reference, and all monetary/drawdown limits.
 
 ## Safety boundary
 
