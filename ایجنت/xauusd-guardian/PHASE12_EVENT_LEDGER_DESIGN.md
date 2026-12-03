@@ -7,7 +7,7 @@ Tests: `tests/unit/test_phase12_event_ledger.py`
 
 The contract provides two independent controls:
 
-1. **Append-only event chain:** every event carries the digest of the immediately preceding event and its own canonical SHA-256 digest. The chain is checked against an externally persisted expected head digest; event order and OPENED/MODIFIED/CLOSED ticket lifecycle are validated. Missing, duplicate, reordered, or malformed events fail closed.
+1. **Append-only event chain:** every event carries the digest of the immediately preceding event and its own canonical SHA-256 digest. The chain is checked against an externally persisted expected head digest; event order and OPENED/PARTIALLY_FILLED/MODIFIED/CLOSED ticket lifecycle are validated. PARTIALLY_FILLED events add incremental volume to an already-open ticket; the cumulative total must match the reconciled broker history. Missing, duplicate, reordered, or malformed events fail closed.
 2. **Closed-history reconciliation:** closed `CLOSED` events are compared with a broker closed-history snapshot supplied by a caller (capture provenance is not authenticated by this module). Missing tickets, unexpected tickets, changed side/lots/timestamps, stale snapshots, wrong source, or digest tampering deny reconciliation.
 
 This module does not connect to MT5 and does not read balance, equity, margin, profit, credentials, or account identifiers. It never creates or submits orders.
@@ -20,7 +20,7 @@ The event chain is restart-safe only when the persisted event sequence and its l
 
 This contract does not prove:
 - broker-side event completeness between snapshots;
-- partial-fill sequencing beyond the event fields supplied;
+- broker-side partial-fill completeness beyond the event fields supplied;
 - economic correctness of closed-trade profit/cost fields;
 - account identity;
 - live broker connectivity.
@@ -33,4 +33,4 @@ The `source` label and SHA-256 digest are caller-supplied. The digest is tamper 
 
 ### Ledger limitations
 
-The current lifecycle contract supports exact-volume OPENED → optional MODIFIED → CLOSED transitions. Partial closes/fills, split broker tickets, netting/hedging conversion, and broker-side event completeness are not proven. The persisted expected head digest must be obtained from a trusted append-only checkpoint; a self-consistent chain without that external anchor is insufficient.
+The current lifecycle contract supports OPENED → zero or more incremental PARTIALLY_FILLED events → optional MODIFIED → exact-volume CLOSED transitions. Partial closes, split broker tickets, netting/hedging conversion, and broker-side event completeness are not proven. The persisted expected head digest must be obtained from a trusted append-only checkpoint; a self-consistent chain without that external anchor is insufficient.
