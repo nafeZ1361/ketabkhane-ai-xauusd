@@ -27,12 +27,13 @@ def _account_data_record():
     )
 
 
-def evaluate_risk(policy, evidence, request, acceptance_record, account_data_record=None):
-    if account_data_record is None:
-        account_data_record = _account_data_record()
+def evaluate_risk(policy, evidence, request, acceptance_record, approval_chain=None):
+    if approval_chain is None:
+        account_record = _account_data_record()
+        approval_chain = (account_record,) if acceptance_record is None else (account_record, acceptance_record)
     return _evaluate_risk(
         policy, evidence, request, acceptance_record,
-        account_data_record=account_data_record,
+        approval_chain=approval_chain,
     )
 
 
@@ -78,7 +79,7 @@ def fixtures():
         "expires_utc": "2026-12-03T14:30:00Z",
         "prerequisites": ["A-04"], "single_use": True,
         "policy_id": policy.policy_id, "policy_sha256": policy.canonical_sha256(),
-        "prev_sha256": "GENESIS",
+        "prev_sha256": account_record["record_sha256"],
     }
     acceptance["record_sha256"] = phase12_records.record_digest(acceptance)
     return policy, evidence, request, acceptance
@@ -342,7 +343,7 @@ def test_negative_aggregate_reserved_risk_is_denied():
 
 def test_equity_marker_alone_cannot_replace_a04_record():
     p, e, r, a = fixtures()
-    result = _evaluate_risk(p, e, r, a, account_data_record=None)
+    result = _evaluate_risk(p, e, r, a, approval_chain=(a,))
     assert result.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
