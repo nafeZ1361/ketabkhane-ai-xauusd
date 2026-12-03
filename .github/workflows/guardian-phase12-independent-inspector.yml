@@ -44,7 +44,7 @@ jobs:
           $expected = "${{ inputs.target_commit || github.event.pull_request.head.sha || github.sha }}"
           if ($target -ne $expected) { throw "Freeze target mismatch: $target != $expected" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
-          $harness = "248490063ad79ad80c0449a2ce976767410331f1"
+          $harness = "b74684e4f14173a40483616d6d5a590dedac3062"
           "target=$target" >> $env:GITHUB_OUTPUT
           "tree=$tree" >> $env:GITHUB_OUTPUT
           "harness=$harness" >> $env:GITHUB_OUTPUT
