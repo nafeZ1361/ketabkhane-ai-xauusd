@@ -82,7 +82,7 @@ def test_stop_backtest_rejects_bad_market_spec_and_data() -> None:
         ), atr_period=1)
     bars = sample_bars()
     with pytest.raises(BacktestError):
-        run_stop_backtest(bars[:-1], spec())
+        run_stop_backtest(bars[:49], spec())
 
 
 def test_stop_backtest_keeps_reference_backtest_separate() -> None:
