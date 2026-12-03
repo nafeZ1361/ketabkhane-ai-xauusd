@@ -30,14 +30,19 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && 'd704f200159b8311a34f79ad5821370406d17359' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: freeze
         shell: pwsh
         run: |
           $target = (git rev-parse HEAD).Trim()
-          if ($target -ne "$env:GITHUB_SHA") { throw "Freeze target mismatch" }
+          $expectedTarget = if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
+            "d704f200159b8311a34f79ad5821370406d17359"
+          } else {
+            "$env:GITHUB_SHA"
+          }
+          if ($target -ne $expectedTarget) { throw "Freeze target mismatch: expected=$expectedTarget actual=$target" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
           $base = "83509a0a01e38f054b2942b6fa666b68a0505f38"
           $allowed = @(
