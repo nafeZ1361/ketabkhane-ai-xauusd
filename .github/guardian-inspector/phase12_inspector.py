@@ -499,7 +499,7 @@ def check_runner_isolation(harness_root: str | None, report: Report) -> None:
 
 
 def check_workflow_security(
-    harness_root: str | None, harness_commit: str, report: Report
+    harness_root: str | None, candidate_repo_root: Path, harness_commit: str, report: Report
 ) -> None:
     """Verify the candidate workflow cannot weaken the pinned Inspector boundary."""
 
@@ -507,8 +507,9 @@ def check_workflow_security(
         report.checks["workflow_security"] = {"ok": False, "reason": "harness root missing"}
         report.fail("INSPECTOR_WORKFLOW_MISSING", "no pinned harness root supplied")
         return
-    workspace = Path(harness_root).resolve().parent
-    workflow_path = workspace / ".github" / "workflows" / "guardian-phase12-independent-inspector.yml"
+    # Candidate checkout is nested at GITHUB_WORKSPACE/candidate.
+    # Resolve the candidate repository root from its Guardian project root.
+    workflow_path = candidate_repo_root / ".github" / "workflows" / "guardian-phase12-independent-inspector.yml"
     try:
         source = workflow_path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeError) as error:
@@ -568,7 +569,7 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
     harness_commit = resolve_harness(args, report)
     check_trusted_dependency_lock(args.harness_root, report)
     check_runner_isolation(args.harness_root, report)
-    check_workflow_security(args.harness_root, args.harness_commit, report)
+    check_workflow_security(args.harness_root, root.parent.parent, args.harness_commit, report)
     check_git(args.target_commit, args.expected_commit, report)
     check_manifest(root, report)
     check_chain(root, report)
