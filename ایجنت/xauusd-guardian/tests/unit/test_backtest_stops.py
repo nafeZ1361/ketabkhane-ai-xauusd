@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+import pytest
+
+from guardian.contracts.market import MarketBar, Timeframe
+from guardian.domain.backtest import BacktestError, BacktestSpec
+from guardian.domain.backtest_stops import StopBacktestSpec, _atr_sma, run_stop_backtest
+
+
+def bars_from(closes: list[float]) -> list[MarketBar]:
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    return [
+        MarketBar(
+            symbol="XAUUSD.", timeframe=Timeframe.M5,
+            time_utc=start + timedelta(minutes=5 * i),
+            open=value, high=value + 1.0, low=value - 1.0, close=value,
+            tick_volume=10, spread_points=2, real_volume=0.0,
+        )
+        for i, value in enumerate(closes)
+    ]
+
+
+def sample_bars() -> list[MarketBar]:
+    closes = (
+        [float(150 - i) for i in range(50)]
+        + [float(102 + i) for i in range(40)]
+        + [float(141 - i) for i in range(40)]
+        + [float(102 + i) for i in range(40)]
+    )
+    return bars_from(closes)
+
+
+def spec(**overrides: object) -> StopBacktestSpec:
+    market_values: dict[str, object] = {
+        "symbol": "XAUUSD.", "point_size": Decimal("0.01"),
+        "slippage_points": Decimal("1"),
+        "commission_per_round_trip": Decimal("0.03"),
+    }
+    market_values.update(overrides)
+    return StopBacktestSpec(BacktestSpec(**market_values))
+
+
+def test_stop_backtest_is_deterministic_and_emits_r_outcomes() -> None:
+    bars = sample_bars()
+    first = run_stop_backtest(bars, spec())
+    second = run_stop_backtest(bars, spec())
+    assert first.content_sha256 == second.content_sha256
+    assert first.input_sha256 == second.input_sha256
+    assert first.trades
+    assert all(t.initial_risk_price > 0 for t in first.trades)
+    assert all(t.cost_r >= 0 for t in first.trades)
+    assert all(t.net_r_multiple == t.gross_r_multiple - t.cost_r for t in first.trades)
+    assert all(t.to_risk_outcome().r_multiple == t.gross_r_multiple for t in first.trades)
+
+
+def test_atr_uses_only_closed_prefix_and_is_positive() -> None:
+    bars = sample_bars()
+    value = _atr_sma(bars, 60, 14)
+    changed_future = list(bars)
+    changed_future[-1] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[-1].time_utc, open=9999, high=10000, low=9998, close=9999,
+        spread_points=2,
+    )
+    assert _atr_sma(changed_future, 60, 14) == value
+    assert value > 0
+
+
+def test_atr_rejects_insufficient_history() -> None:
+    with pytest.raises(BacktestError, match="insufficient"):
+        _atr_sma(sample_bars(), 10, 14)
+
+
+def test_stop_backtest_rejects_bad_market_spec_and_data() -> None:
+    with pytest.raises(BacktestError):
+        StopBacktestSpec(BacktestSpec(
+            symbol="XAUUSD.", point_size=Decimal("0.01"),
+            slippage_points=Decimal("0"), commission_per_round_trip=Decimal("0"),
+        ), atr_period=1)
+    bars = sample_bars()
+    with pytest.raises(BacktestError):
+        run_stop_backtest(bars[:-1], spec())
+
+
+def test_stop_backtest_keeps_reference_backtest_separate() -> None:
+    from guardian.domain import backtest
+    assert hasattr(backtest, "run_backtest")
+    assert not hasattr(backtest, "run_stop_backtest")
