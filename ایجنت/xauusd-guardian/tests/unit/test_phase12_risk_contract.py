@@ -16,7 +16,7 @@ def fixtures():
         max_lots=D("0.01"), max_stop_points=D("300"), max_gap_points=D("50"),
         max_slippage_points=D("20"), max_spread_points=D("30"),
         max_risk_fraction=D("0.01"), max_trade_loss=D("100"), max_window_loss=D("200"),
-        max_costs_per_trade=D("5"), max_open_positions=1,
+        max_daily_loss=D("50"), max_costs_per_trade=D("5"), max_open_positions=1,
         metadata_max_age_seconds=300,
     )
     evidence = SymbolEvidence(
@@ -34,7 +34,9 @@ def fixtures():
         equity_snapshot=D("10000"), equity_currency="USD",
         equity_captured_at_utc="2026-12-03T10:00:30Z", equity_source="A04_AUTHORIZED_SINGLE_READ",
         current_window_loss=D("0"), window_loss_currency="USD",
-        open_positions=0, now_utc="2026-12-03T10:01:00Z",
+        aggregate_reserved_risk=D("0"), reserved_risk_currency="USD",
+        current_daily_pnl=D("0"), daily_pnl_currency="USD",
+        open_positions=0, pending_orders=0, now_utc="2026-12-03T10:01:00Z",
     )
     acceptance = {
         "approval_id": "A-10", "record_type": "RISK_AUTHORIZATION",
@@ -275,3 +277,35 @@ def test_unauthorized_equity_source_denied():
     p, e, r, a = fixtures()
     untrusted = replace(r, equity_source="CACHED_OR_UNVERIFIED")
     assert evaluate_risk(p, e, untrusted, a).reason == "EQUITY_SOURCE_UNAUTHORIZED"
+
+
+def test_reserved_open_and_pending_risk_counts_toward_cumulative_ceiling():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, aggregate_reserved_risk=D("198")), a)
+    assert result.reason == "WINDOW_LOSS_CAP_EXCEEDED"
+
+
+def test_daily_loss_stop_uses_cashflow_adjusted_daily_pnl():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, current_daily_pnl=D("-50")), a)
+    assert result.reason == "DAILY_LOSS_STOP"
+
+
+def test_daily_profit_does_not_increase_the_approved_daily_loss_limit():
+    p, e, r, a = fixtures()
+    # The limit remains $50; a large positive daily P/L does not change policy.
+    result = evaluate_risk(p, e, replace(r, current_daily_pnl=D("5000")), a)
+    assert result.status == "REVIEW_ONLY"
+    assert p.max_daily_loss == D("50")
+
+
+def test_pending_orders_count_toward_concurrency_limit():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, pending_orders=1), a)
+    assert result.reason == "CONCURRENCY_LIMIT_REACHED"
+
+
+def test_negative_aggregate_reserved_risk_is_denied():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, aggregate_reserved_risk=D("-1")), a)
+    assert result.reason == "AGGREGATE_RESERVED_RISK_INVALID"
