@@ -58,10 +58,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Checkout trusted Inspector harness from this base commit
+      - name: Checkout the separately pinned trusted Inspector harness
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: b74684e4f14173a40483616d6d5a590dedac3062
           path: trusted
           fetch-depth: 1
           persist-credentials: false
