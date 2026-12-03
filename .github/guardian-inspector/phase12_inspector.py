@@ -56,6 +56,7 @@ PHASE12_FILES = (
     "tests/unit/test_phase12_gate.py",
     "tests/unit/test_phase12_manifest.py",
     "tests/unit/test_phase12_records.py",
+    "tests/unit/phase12_support.py",
     "tests/unit/test_phase12_risk_contract.py",
     "PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md",
     "PHASE12_HYBRID_RISK_DECISION.md",
