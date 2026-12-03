@@ -5,24 +5,35 @@ Status: **CANDIDATE ONLY — NOT APPROVED — NOT ACTIVE**
 Contract: `phase12.risk.hybrid_equity_fixed_cap.v1`  
 Decision: `PHASE12_HYBRID_RISK_DECISION.md`
 
-## 1. Proposed numerical starting point
+## 1. Owner-confirmed account facts and numerical candidates
 
-| Parameter | Candidate | Status / basis |
+| Parameter | Value / state | Status / basis |
 |---|---:|---|
-| Equity-relative risk fraction | **0.25% per trade** (`0.0025`) | Candidate for owner review only. The repository has a historical `risk_percent = 0.25` setting, but its unit/conversion is unresolved; this proposal explicitly defines 0.25% as a fraction of equity and does not silently reinterpret the old setting. |
-| Fixed maximum monetary loss per trade | **UNSET — owner input required** | Must be an absolute amount in the exact account currency. No account currency or approved capital/loss tolerance is recorded, so assigning a number would be fabricated. |
-| Maximum cumulative loss per window | **UNSET — owner input required** | Must be separately approved in the same currency. |
-| Maximum lots / stop distance / gap reserve / slippage reserve / commission-swap reserve | **UNSET — owner input required** | No production defaults. |
-| Maximum concurrent positions / metadata age / spread ceiling | **UNSET or separately evidenced** | Must be explicitly frozen in the final policy; do not infer from sample tests. |
+| Account currency | **USD** | Owner-confirmed. Every account snapshot and risk amount must use the exact USD account currency; no implicit FX conversion. |
+| DEMO amount described by owner | **approximately $3,000** | User-reported example/current amount only. Dynamic, not a hard-coded balance, allocation, risk budget or authorization. |
+| REAL amount described by owner | **approximately $100** | User-reported example/current amount only. Dynamic, separate from DEMO, not a hard-coded balance, allocation, risk budget or authorization. |
+| Equity-relative risk fraction | **0.25% per trade** (`0.0025`) | Candidate for owner review only. The repository's historical `risk_percent = 0.25` unit/conversion is unresolved; this proposal does not reinterpret it or approve 0.25%. |
+| Fixed maximum monetary loss per trade | **UNSET — owner approval required** | Absolute USD amount; no value may be guessed. |
+| Maximum cumulative loss per window | **UNSET — owner approval required** | Absolute USD amount, separately approved. |
+| Daily loss ceiling | **UNSET — owner approval required** | Must be separately specified; daily profit never increases it. |
+| Guardian capital allocation | **UNSET — owner approval required** | Separate owner policy value, not inferred from Balance or Equity. |
+| Maximum lots / stop distance / gap / slippage / commission-swap reserves | **UNSET — owner input or verified broker evidence required** | No production defaults. |
+| Maximum concurrent positions / metadata age / spread ceiling | **UNSET or separately evidenced** | Must be explicitly frozen in the final policy. |
 
-I'm not a financial advisor. The 0.25% figure is an engineering candidate, not personalized investment advice or an approved risk limit.
+## 2. Dynamic account capital rule
 
-## 2. Governing formula
+The owner clarified that account capital must not be treated as a fixed reference number. Guardian must identify the active account and environment, then use a fresh, authorized snapshot of that exact account. A DEMO snapshot must never size a REAL decision, and vice versa.
+
+The reported $3,000 DEMO and $100 REAL amounts are not values to hard-code or reuse. Balance and Equity can change through trading, deposits and withdrawals. The formal authenticated A-04 record is still absent, so account financial reads remain prohibited until that authorization is validly issued and independently verified.
+
+Guardian allocation remains a separate owner-supplied policy value. It is not automatically equal to Balance or Equity.
+
+## 3. Governing formula
 
 ```
-equity_risk_budget = equity_snapshot * 0.0025
+equity_risk_budget = equity_snapshot * approved_risk_fraction
 effective_trade_loss_cap =
-    min(equity_risk_budget, fixed_max_trade_loss)
+    min(equity_risk_budget, approved_fixed_max_trade_loss)
 ```
 
 ```
@@ -34,45 +45,47 @@ planned_loss =
 
 Return `REVIEW_ONLY` only when every required input is valid and planned loss is within both the per-trade ceiling and the separately approved cumulative window ceiling. Otherwise return `DENY`. This calculation never authorizes or submits an order.
 
-## 3. Why the fixed amount cannot responsibly be filled in yet
+## 4. Why fixed amounts cannot be filled in yet
 
-A fixed monetary cap is meaningful only when its currency and magnitude are grounded in the owner's account size and loss tolerance. No account capital/equity amount, account currency, fixed per-trade loss tolerance or cumulative window-loss tolerance has been provided as an approved value in the project history.
+The currency is now known to be USD, but the owner has not approved a fixed monetary loss tolerance, cumulative loss tolerance, daily loss ceiling or Guardian allocation. The reported account amounts are dynamic examples, not risk approvals. Assigning a loss amount from them would be inventing policy.
 
-Historical examples such as 1% / $100 or 2% / $200 daily loss were illustrative only and are not approvals. The older 0.25% configuration is also not an approval; this proposal uses 0.25% only as a clearly labelled candidate.
+Historical examples such as 1% / $100 or 2% / $200 daily loss were illustrative only and are not approvals. The older 0.25% configuration is also not an approval.
 
-Do not read account financial fields to fill this gap. The owner has confirmed the intended read-only A-04 field scope (Balance, Equity, open positions, pending orders, closed-deal history, deposits and withdrawals), but the formal authenticated A-04 record is still absent. No account-financial read is authorized.
+Do not read account financial fields to fill this gap. The owner has confirmed the intended read-only A-04 field scope, but the formal authenticated A-04 record is still absent. No account-financial read is authorized.
 
-## 4. Mandatory owner inputs to finalize the numeric schedule
+## 5. Remaining owner inputs to finalize the numeric schedule
 
-The owner must supply or explicitly choose:
+1. Fixed maximum monetary loss per trade (USD).
+2. Maximum cumulative loss for the authorized window (USD).
+3. Confirm, amend or reject the 0.25% candidate.
+4. Daily loss ceiling (USD or explicitly defined percentage and basis).
+5. Guardian capital allocation, if it is intended to be a subset of account capital.
+6. Remaining operational limits: max lots, max stop distance, cost reserves, max concurrent positions, spread ceiling, metadata age and approved history window/freshness.
 
-1. Exact account currency (e.g. USD or EUR).
-2. A reference capital amount for policy sizing, supplied by the owner without any agent reading the account.
-3. Absolute fixed maximum monetary loss per trade.
-4. Absolute cumulative maximum loss for the authorized window.
-5. Confirmation, amendment or rejection of the 0.25% candidate.
+The active account's Balance and Equity are to be obtained dynamically only after valid A-04 authorization; they are not owner-supplied static reference capital.
 
-All remaining policy limits must also be explicitly set or justified from independently verified symbol/broker evidence before the policy can be frozen.
-
-## 5. Fail-closed enforcement
+## 6. Fail-closed enforcement
 
 - Missing or invalid policy field => `DENY`.
 - Missing, stale, future-dated or unauthorized equity snapshot => `DENY`.
+- Account/environment identity mismatch => `DENY`.
 - Currency mismatch => `DENY`; no FX conversion.
+- DEMO data used for REAL sizing, or REAL data used for DEMO sizing => `DENY`.
 - Planned loss above either per-trade ceiling => `DENY`.
-- Cumulative loss above its ceiling => `DENY`.
+- Cumulative or daily loss above its ceiling => `DENY`.
 - Missing/unverified symbol economics, stop, spread, gap/slippage or transaction-cost reserve => `DENY`.
 - No fallback to a fixed lot, cached equity, previous snapshot, default or guessed value.
 
-## 6. Gate state and next evidence
+## 7. Gate state and next evidence
 
-This proposal does not change the manifest or approval chain:
-
+- Account currency: **USD — OWNER-CONFIRMED**.
+- DEMO approximately $3,000 / REAL approximately $100: **OWNER-REPORTED EXAMPLES; DYNAMIC; NOT RISK BUDGETS**.
+- Account identity separation: **REQUIRED PRODUCT RULE**.
 - Owner's read-only A-04 scope: **CONFIRMED IN CONVERSATION**.
 - Formal authenticated A-04 record: **ABSENT / NOT ISSUED**.
 - Numeric hybrid policy: **NOT APPROVED**.
-- Equity read: **PROHIBITED**.
+- Equity read: **PROHIBITED UNTIL VALID A-04**.
 - Risk path: **BLOCKED**.
 - DEMO execution: **NOT AUTHORIZED**.
 
-After owner decisions, implement the approved policy record through the append-only approval workflow, independently verify all inputs and provenance, update the manifest/sidecar, and rerun CI plus the independent Inspector on the exact frozen candidate SHA. Keep PR #26 Draft/open/unmerged until separately instructed.
+After owner decisions, implement the approved policy record through the authenticated owner-authorization workflow, independently verify all inputs and provenance, update the manifest/sidecar, and rerun CI plus the independent Inspector on the exact frozen candidate SHA. Keep PR #26 Draft/open/unmerged until separately instructed.
