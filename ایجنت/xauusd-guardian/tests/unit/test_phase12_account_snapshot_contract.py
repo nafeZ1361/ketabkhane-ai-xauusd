@@ -329,3 +329,14 @@ def test_carried_position_pnl_is_not_double_counted_in_daily_pnl():
     assert result.closed_deal_net_pnl_today == D("100")
     assert result.open_floating_pnl == D("-20")
     assert result.net_daily_pnl_including_open == D("5")
+
+def test_day_start_after_snapshot_capture_is_denied():
+    result = validate(day_start_utc="2026-12-03T10:01:01Z")
+    assert result.status == DENY
+    assert result.reason == "TIMESTAMP_SCOPE_INVALID"
+
+
+def test_day_start_equal_to_snapshot_capture_is_valid():
+    result = validate(day_start_utc=NOW)
+    assert result.status == REVIEW_ONLY
+    assert result.net_daily_pnl_including_open == D("0")
