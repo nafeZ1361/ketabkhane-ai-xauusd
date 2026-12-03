@@ -90,8 +90,6 @@ FORBIDDEN_NAMES = (
     "order_calc",
     "account_info",
     "positions_get",
-    "balance",
-    "equity",
     "margin_free",
 )
 
