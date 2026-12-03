@@ -22,7 +22,7 @@ except ImportError:  # pragma: no cover
     import phase12_records as records  # type: ignore[no-redef]
     from phase12_account_snapshot_contract import AccountSnapshotResult, REVIEW_ONLY  # type: ignore[no-redef]
 
-CONTRACT_ID = "phase12.risk.fixed_volume.v2"
+CONTRACT_ID = "phase12.risk.hybrid_equity_fixed_cap.v1"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 DENY = "DENY"
 
