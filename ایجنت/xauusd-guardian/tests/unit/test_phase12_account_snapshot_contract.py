@@ -242,3 +242,8 @@ def test_intraday_peak_must_not_be_below_current_or_day_start_equity():
 def test_invalid_day_start_equity_denied():
     s = replace(fixtures(), day_start_equity=D("-1"))
     assert validate(s).reason == "DAY_START_EQUITY_INVALID"
+
+
+def test_history_cannot_extend_beyond_snapshot_capture():
+    s = replace(fixtures(), history_end_utc="2026-12-03T10:01:01Z")
+    assert validate(s).reason == "TIMESTAMP_SCOPE_INVALID"
