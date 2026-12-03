@@ -44,7 +44,7 @@ jobs:
           $expected = "${{ inputs.target_commit || github.event.pull_request.head.sha || github.sha }}"
           if ($target -ne $expected) { throw "Freeze target mismatch: $target != $expected" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
-          $harness = "90c44b7899f677943b16ae3fbcc5fc232a8b8df3"
+          $harness = "248490063ad79ad80c0449a2ce976767410331f1"
           "target=$target" >> $env:GITHUB_OUTPUT
           "tree=$tree" >> $env:GITHUB_OUTPUT
           "harness=$harness" >> $env:GITHUB_OUTPUT
@@ -181,6 +181,7 @@ jobs:
           if ($r.checks.boundary_surface.ok -ne $true) { throw "Boundary surface check failed" }
           if ($r.checks.trusted_dependency_lock.ok -ne $true) { throw "Trusted test dependency lock did not verify" }
           if ($r.checks.runner_isolation.ok -ne $true) { throw "Inspector runner isolation contract failed" }
+          if ($r.checks.workflow_security.ok -ne $true) { throw "Inspector workflow security contract failed" }
           if ($r.checks.mutation_probes.ok -ne $true) { throw "A mutation probe was not detected" }
           Write-Host "Inspector verdict: $($r.verdict) / independence: $($r.independence). This run does not accept Phase 12 and does not authorize execution."
 
