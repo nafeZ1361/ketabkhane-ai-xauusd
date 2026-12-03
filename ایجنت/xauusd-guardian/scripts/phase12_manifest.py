@@ -70,6 +70,9 @@ ARTIFACTS = (
     "scripts/phase12_capital_management.py",
     "tests/unit/test_phase12_account_snapshot_contract.py",
     "tests/unit/test_phase12_capital_management.py",
+    "src/guardian/domain/risk/experiment.py",
+    "tests/unit/test_risk_experiment.py",
+    "RISK_EXPERIMENT_LAB.md",
 )
 
 
