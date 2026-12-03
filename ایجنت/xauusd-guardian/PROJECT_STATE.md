@@ -397,3 +397,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Trusted Attestation run `47185810544` passed on earlier candidate `a4ad1cd...`; it is not evidence for the updated documentation candidate.
 - Current code-to-target audit branch has fresh CI/Inspector workflows pending on its latest frozen SHA. No acceptance or execution permission is inferred from this static audit.
 - Phase 13 / Brain2 remains gated on formal Phase 12 acceptance. A-04 remains absent; numeric risk policy remains unapproved; account financial reads and DEMO execution remain disabled.
+
+
+## A-04 scope-alignment correction — 2026-12-03
+
+- Static review found `Mt5ReadOnlyAdapter.account_identity()` exposed `leverage`, although the A-04 proposal excludes leverage settings.
+- Removed leverage from the identity output; the identity contract now returns only trade mode, server, company and currency.
+- Added a regression test that fails if the adapter accesses leverage, Balance, Equity, margin or profit.
+- This is a source change and requires fresh exact-head CI and independent Inspector results. It does not grant A-04 or authorize any account financial read.
