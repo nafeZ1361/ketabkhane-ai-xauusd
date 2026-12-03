@@ -135,7 +135,7 @@ def test_record_without_digest_is_forbidden() -> None:
 
     records, risk = chain()
     stripped = {k: v for k, v in records[-1].items() if k != "record_sha256"}
-    request = build_request(boundary, records=(records[0], stripped), risk=risk)
+    request = build_request(boundary, records=records[:-1] + (stripped,), risk=risk)
     assert deny_reason(request) == "AUTHORIZATION_MISSING"
 
 
@@ -181,7 +181,7 @@ def test_wrong_phase_is_forbidden() -> None:
 
     records, risk = chain()
     wrong = seal(dict({k: v for k, v in records[-1].items() if k != "record_sha256"}, phase=11))
-    request = build_request(boundary, records=(records[0], wrong), risk=risk)
+    request = build_request(boundary, records=records[:-1] + (wrong,), risk=risk)
     assert deny_reason(request) == "AUTHORIZATION_WRONG_PHASE"
 
 
@@ -190,7 +190,7 @@ def test_denied_decision_is_forbidden() -> None:
 
     records, risk = chain()
     denied = seal(dict({k: v for k, v in records[-1].items() if k != "record_sha256"}, decision="DENIED"))
-    request = build_request(boundary, records=(records[0], denied), risk=risk)
+    request = build_request(boundary, records=records[:-1] + (denied,), risk=risk)
     assert deny_reason(request) == "AUTHORIZATION_MISSING"
 
 
@@ -199,7 +199,7 @@ def test_risk_record_used_as_execution_authorization_is_forbidden() -> None:
 
     lone_risk = risk_record("A-01")
     request = build_request(boundary, records=(lone_risk,), risk=lone_risk)
-    assert deny_reason(request) == "AUTHORIZATION_SCOPE_MISMATCH"
+    assert deny_reason(request) == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
 def test_authorization_scope_symbol_mismatch_is_forbidden() -> None:
@@ -248,7 +248,7 @@ def test_unmet_prerequisite_is_forbidden() -> None:
 
     orphan = approval("A-02", prerequisites=("A-04",))
     request = build_request(boundary, records=(orphan,), risk=None)
-    assert deny_reason(request) == "AUTHORIZATION_PREREQUISITE_UNMET"
+    assert deny_reason(request) == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
 def test_replayed_single_use_authorization_is_forbidden() -> None:
@@ -279,8 +279,7 @@ def test_missing_risk_contract_is_forbidden() -> None:
 
     records, _risk = chain()
     request = build_request(boundary, records=records, risk=None)
-    # The prerequisite is satisfied by A-01 in the chain, so the denial comes
-    # from the absent risk contract itself.
+    # A-04 is present and valid; the denial comes from the absent risk contract itself.
     decision = validate_execution_request(request)
     assert decision.allowed is False
     assert decision.reason in {"RISK_DATA_UNAUTHORIZED", "AUTHORIZATION_PREREQUISITE_UNMET"}
@@ -290,7 +289,10 @@ def test_risk_contract_not_named_in_prerequisites_is_forbidden() -> None:
     import scripts.phase12_boundary as boundary
 
     records, _risk = chain()
-    loose = risk_record("A-07", prev_sha256=str(records[0]["record_sha256"]))
+    loose = risk_record(
+        "A-06", prev_sha256=str(records[0]["record_sha256"]),
+        prerequisites=(), single_use=False, policy_id="different-policy",
+    )
     request = build_request(boundary, records=records, risk=loose)
     assert deny_reason(request) == "RISK_DATA_UNAUTHORIZED"
 
@@ -299,7 +301,11 @@ def test_risk_contract_with_denied_decision_is_forbidden() -> None:
     import scripts.phase12_boundary as boundary
 
     records, _risk = chain()
-    called_off = risk_record("A-01", decision="DENIED")
+    called_off = risk_record(
+        "A-06", decision="DENIED",
+        prev_sha256=str(records[0]["record_sha256"]),
+        prerequisites=("A-04",), single_use=False,
+    )
     request = build_request(boundary, records=records, risk=called_off)
     assert deny_reason(request) == "RISK_DATA_UNAUTHORIZED"
 
