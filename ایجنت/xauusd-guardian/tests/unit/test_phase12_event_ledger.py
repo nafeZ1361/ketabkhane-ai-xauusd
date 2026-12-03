@@ -38,17 +38,15 @@ def test_valid_chain():
 
 
 def test_partial_fills_accumulate_and_reconcile_to_closed_volume():
-    opened = event("e1", "OPENED")
-    first_fill = replace(opened, event_id="e2", lots=D("0.02"), event_type="OPENED")
-    first_fill = replace(first_fill, prev_sha256=opened.event_sha256)
+    first_fill = replace(event("e1", "OPENED"), lots=D("0.02"))
     first_fill = replace(first_fill, event_sha256=event_sha256(first_fill))
     second_fill = replace(
-        event("e3", "PARTIALLY_FILLED", prev=first_fill.event_sha256),
+        event("e2", "PARTIALLY_FILLED", prev=first_fill.event_sha256),
         lots=D("0.03"),
     )
     second_fill = replace(second_fill, event_sha256=event_sha256(second_fill))
     closed = replace(
-        event("e4", "CLOSED", prev=second_fill.event_sha256),
+        event("e3", "CLOSED", prev=second_fill.event_sha256),
         lots=D("0.05"),
     )
     closed = replace(closed, event_sha256=event_sha256(closed))
@@ -56,14 +54,13 @@ def test_partial_fills_accumulate_and_reconcile_to_closed_volume():
         HistoryTrade("1001", "XAUUSD.", "BUY", D("0.05"), "2026-12-03T10:00:00Z"),
     ))
     result = reconcile_closed_history(
-        ledger_events=(opened, first_fill, second_fill, closed),
+        ledger_events=(first_fill, second_fill, closed),
         ledger_head_sha256=closed.event_sha256, broker_snapshot=broker,
         now_utc="2026-12-03T10:02:00Z", max_age_seconds=300,
         expected_symbol="XAUUSD.", expected_server="AronMarkets-Demo",
         expected_account_currency="USD",
     )
     assert result.status == RECONCILED
-
 
 def test_partial_fill_without_open_ticket_is_denied():
     fill = event("e1", "PARTIALLY_FILLED")
