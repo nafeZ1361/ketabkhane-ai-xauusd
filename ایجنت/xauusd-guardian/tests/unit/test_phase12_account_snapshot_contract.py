@@ -171,6 +171,16 @@ def test_duplicate_closed_deal_denied():
 def test_closed_deal_costs_are_included_in_realized_pnl():
     result = validate()
     assert result.closed_deal_net_pnl_today == D("28")
+    assert result.realized_loss_in_window == D("0")
+
+
+def test_cumulative_realized_losses_are_not_offset_by_winning_deals():
+    s = fixtures()
+    losing = ClosedDeal("d-loss", "2026-12-03T09:40:00Z", D("-20"), D("-1"), D("0"), D("0"))
+    winning = ClosedDeal("d-win", "2026-12-03T09:45:00Z", D("100"), D("-1"), D("0"), D("0"))
+    result = validate(replace(s, closed_deals=(losing, winning)))
+    assert result.closed_deal_net_pnl_today == D("78")
+    assert result.realized_loss_in_window == D("21")
 
 
 def test_invalid_cash_flow_type_denied():
