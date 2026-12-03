@@ -487,7 +487,7 @@ def check_runner_isolation(harness_root: str | None, report: Report) -> None:
     positions = [source.find(token) for token in order_tokens]
     if any(position < 0 for position in positions) or positions != sorted(positions):
         missing.append("enforcement_order")
-    if re.search(r"Get-Content[^\\n]*\\$innerExit|Copy-Item\\s+\\$innerExit", source, re.IGNORECASE):
+    if re.search(r"Get-Content[^\n]*\$innerExit|Copy-Item\s+\$innerExit", source, re.IGNORECASE):
         missing.append("untrusted_inner_exit_file_used")
     if "FinalEvidenceRoot" in source.split("$minimal = @{", 1)[-1].split("}", 1)[0]:
         missing.append("final_evidence_exposed_to_inspector")
