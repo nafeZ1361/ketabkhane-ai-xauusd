@@ -251,6 +251,8 @@ def check_boundary_surface(root: Path, report: Report) -> None:
         "phase12_risk_contract.py",
         "phase12_exposure_reconciliation.py",
         "phase12_event_ledger.py",
+        "phase12_account_snapshot_contract.py",
+        "phase12_capital_management.py",
     ):
         path = root / "scripts" / name
         if not path.is_file():
