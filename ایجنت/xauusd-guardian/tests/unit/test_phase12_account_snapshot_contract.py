@@ -24,6 +24,7 @@ def fixtures():
     flows = (
         CashFlow("cf-1", "2026-12-03T08:00:00Z", "DEPOSIT", D("100")),
         CashFlow("cf-2", "2026-12-03T08:30:00Z", "WITHDRAWAL", D("20")),
+        CashFlow("cf-3", "2026-12-02T18:00:00Z", "DEPOSIT", D("500")),
     )
     snapshot = AccountSnapshot(
         account_id="demo-123",
@@ -32,7 +33,9 @@ def fixtures():
         currency="USD",
         balance=D("3000"),
         equity=D("3012"),
+        day_start_equity=D("2892"),
         non_trading_equity_adjustment=D("0"),
+        day_start_non_trading_equity_adjustment=D("0"),
         captured_at_utc=NOW,
         history_start_utc="2026-12-02T00:00:00Z",
         history_end_utc=NOW,
@@ -191,3 +194,31 @@ def test_boolean_max_age_denied():
 def test_missing_history_start_before_day_boundary_denied():
     s = replace(fixtures(), history_start_utc="2026-12-03T00:30:00Z")
     assert validate(s).reason == "TIMESTAMP_SCOPE_INVALID"
+
+
+
+def test_daily_pnl_uses_day_start_equity_and_excludes_prior_day_cash_flows():
+    result = validate()
+    assert result.net_daily_pnl_including_open == D("40")
+    assert result.deposit_total == D("100")
+    assert result.withdrawal_total == D("20")
+
+
+def test_daily_pnl_excludes_change_in_non_trading_equity_adjustment():
+    s = replace(
+        fixtures(),
+        equity=D("3022"),
+        non_trading_equity_adjustment=D("10"),
+    )
+    result = validate(s)
+    assert result.net_daily_pnl_including_open == D("40")
+
+
+def test_daily_pnl_is_not_sum_of_closed_deal_and_current_floating_pnl():
+    result = validate()
+    assert result.realized_daily_pnl == D("28")
+    assert result.open_floating_pnl == D("12")
+    # Day-start equity attribution is authoritative; summing these components
+    # would double-count P/L for positions carried across the day boundary.
+    assert result.net_daily_pnl_including_open == D("40")
+    assert result.realized_daily_pnl + result.open_floating_pnl == D("40")
