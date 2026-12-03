@@ -312,7 +312,7 @@ def reconcile_closed_history(
         # events cannot reconcile into a false success.
         for collection in (expected, actual):
             for trade in collection.values():
-                closed_at = _instant(trade.occurred_at_utc)
+                closed_at = _instant(trade.closed_at_utc)
                 if closed_at is None or closed_at > captured or closed_at > now:
                     return LedgerResult(DENY, "CLOSED_TRADE_AFTER_SNAPSHOT")
             if any(trade.symbol != expected_symbol for trade in collection.values()):
