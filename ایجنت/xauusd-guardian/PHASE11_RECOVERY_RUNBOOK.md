@@ -46,3 +46,5 @@ These cases are implemented in `tests/unit/test_firewall_kill_switch.py`. CI suc
 ## Explicit non-authorization
 
 This runbook does not authorize clearing a real kill switch, changing approval records, enabling execution, accessing account data, or starting Phase 12. A Phase 11 PASS still requires the remaining control evidence, exact frozen manifest, legitimate Phase 1 disposition, and independent read-only Inspector PASS.
+
+<!-- Rerun branch marker: validates the immutable D-056 snapshot; this marker does not modify D-056 evidence. -->
