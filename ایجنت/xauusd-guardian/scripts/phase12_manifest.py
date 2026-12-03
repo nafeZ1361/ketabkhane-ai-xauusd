@@ -122,6 +122,8 @@ def risk_path_state(root: Path) -> dict[str, str]:
     contract_authorized = gate.risk_path_authorized(root, ordered)
     if contract_authorized:
         status = "AUTHORIZED_BY_RECORD_REVIEW_PENDING"
+    elif a04_valid and not records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED:
+        status = "OWNER_AUTHENTICITY_UNVERIFIED"
     elif a04_valid:
         status = "A04_PRESENT_REVIEW_PENDING"
     else:
