@@ -156,6 +156,8 @@ def run_stop_backtest(bars: Sequence[MarketBar], spec: StopBacktestSpec) -> Stop
         costs = (entry_spread_cost + spread_cost + (Decimal(2) * slip) + commission) / risk
         net = gross - costs
         exit_time = bar.time_utc.astimezone(timezone.utc)
+        if reason in ("STOP_INTRABAR", "END_OF_DATA"):
+            exit_time += timedelta(minutes=5)
         trades.append(StopBacktestTrade(
             side=side,
             entry_time_utc=position["entry_time"],
@@ -210,14 +212,14 @@ def run_stop_backtest(bars: Sequence[MarketBar], spec: StopBacktestSpec) -> Stop
                 if bid_open <= stop:
                     finish(bar, bid_open, "STOP_GAP", spread_points=bar.spread_points)
                 elif bid_low <= stop:
-                    finish(bar, stop - spread, "STOP_INTRABAR", spread_points=bar.spread_points)
+                    finish(bar, stop, "STOP_INTRABAR", spread_points=bar.spread_points)
             else:
                 ask_open = bid_open + spread
                 ask_high = bid_high + spread
                 if ask_open >= stop:
                     finish(bar, bid_open, "STOP_GAP", spread_points=bar.spread_points)
                 elif ask_high >= stop:
-                    finish(bar, stop, "STOP_INTRABAR", spread_points=bar.spread_points)
+                    finish(bar, stop - spread, "STOP_INTRABAR", spread_points=bar.spread_points)
 
         # Signal becomes actionable only after this bar closes.
         direction = signal_map.get(bar.time_utc.astimezone(timezone.utc))
