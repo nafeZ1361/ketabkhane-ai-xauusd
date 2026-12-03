@@ -520,14 +520,14 @@ def check_workflow_security(
     if not pin or pin.group(1) != harness_commit:
         missing.append("harness_pin_mismatch")
     required = [
-        "permissions:\\n  contents: read",
+        "permissions:\n  contents: read",
         "pull_request:",
         "persist-credentials: false",
         '$trustedLock = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\\.github\\guardian-inspector\\requirements-hashed.lock"',
         "& $python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r $trustedLock",
         'icacls $env:INSPECTOR_SCRATCH /grant ($principal + ":(OI)(CI)(M)")',
         'icacls $env:GITHUB_WORKSPACE /grant ($principal + ":(OI)(CI)(RX)")',
-        '("-" + "FinalEvidenceRoot")',
+        "-FinalEvidenceRoot $env:INSPECTOR_EVIDENCE",
         "trusted_dependency_lock.ok -ne $true",
         "runner_isolation.ok -ne $true",
         "persist-credentials: false",
@@ -535,6 +535,11 @@ def check_workflow_security(
     for token in required:
         if token not in source:
             missing.append("missing:" + token)
+    permissions = re.search(r"(?ms)^permissions:\\s*\\n((?:[ \\t]+.*\\n)+)", source)
+    if not permissions or permissions.group(1).strip() != "contents: read":
+        missing.append("permissions_not_read_only")
+    if source.count("persist-credentials: false") < 2:
+        missing.append("checkout_credentials_not_disabled")
     final_acl = next((line for line in source.splitlines() if "$finalAcl =" in line), "")
     if not final_acl or "$sid" in final_acl or "$runnerSid" not in final_acl:
         missing.append("final_evidence_acl_not_runner_only")
