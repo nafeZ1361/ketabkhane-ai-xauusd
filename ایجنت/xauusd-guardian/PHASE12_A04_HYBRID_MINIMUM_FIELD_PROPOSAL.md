@@ -4,7 +4,19 @@ Status: **OWNER SCOPE CONFIRMED IN CONVERSATION — FORMAL AUTHORIZATION RECORD 
 
 Scope: Phase 12 controlled DEMO preparation only. This proposal documents the owner's requested read-only account snapshot. It does not create, sign, or grant an authorization record.
 
-## 1. Owner-approved read-only data scope
+## 1. Owner-confirmed account separation and currency
+
+- Account currency: **USD — owner-confirmed**.
+- The owner described a DEMO account currently around **USD 3,000** and a separate REAL account around **USD 100**.
+- Those amounts are user-reported examples/current amounts, not fixed balances, permanent reference capital, risk budgets, Guardian allocations or permissions. Balance and Equity can change through trading, deposits and withdrawals.
+- DEMO and REAL must be represented as distinct account/environment identities with separate snapshots, histories, policies, permissions and risk calculations.
+- Never use DEMO capital, positions, pending orders, history or policy to calculate REAL risk; never use REAL data for DEMO sizing.
+- Guardian must identify the active account and environment before any authorized snapshot. Unknown or mismatched identity means DENY.
+- Guardian allocation is a separate owner-supplied policy value; it is not inferred from Balance or Equity.
+
+These clarifications do not authorize any account read. Formal authenticated A-04 is still absent.
+
+## 2. Owner-approved read-only data scope
 
 For each new analysis/decision, the Guardian may request one fresh, complete snapshot containing only:
 
@@ -14,9 +26,7 @@ For each new analysis/decision, the Guardian may request one fresh, complete sna
 - Closed-deal history for the explicitly approved history window, including gross outcome and commission, swap and fees.
 - Deposits and withdrawals, separately identified and never classified as trading P/L.
 
-The Guardian allocation is **not a broker account field**. It is a separate owner-supplied policy value with its own approval and currency. It must not be inferred from Balance, Equity, free margin, or account history.
-
-## 2. Read frequency and handling
+## 3. Read frequency and handling
 
 | Attribute | Required constraint |
 |---|---|
@@ -26,8 +36,9 @@ The Guardian allocation is **not a broker account field**. It is a separate owne
 | Retention | Raw financial values remain ephemeral in memory only |
 | Logs / telemetry / artifacts | No raw Balance, Equity, P/L, deposit, withdrawal, account number or position-level financial values |
 | Source | Dedicated read-only adapter; independently inspected before activation |
-| Environment | DEMO only |
-| Currency | Exact account currency; no implicit FX conversion |
+| Environment | DEMO only under this A-04 proposal |
+| Currency | Exact USD account currency; no implicit FX conversion |
+| Account separation | DEMO and REAL identities, snapshots, histories and risk policies must never be mixed |
 | History window | UNSET until explicitly approved; missing value means DENY |
 | Snapshot freshness | UNSET until explicitly approved; missing value means DENY |
 | Provenance | Every snapshot must bind to the exact verified A-04 record and its scope |
@@ -35,7 +46,7 @@ The Guardian allocation is **not a broker account field**. It is a separate owne
 
 A snapshot is not a permission to trade. Its values are used only after the account-data authorization and all separate risk/execution gates have been independently verified.
 
-## 3. Explicit exclusions
+## 4. Explicit exclusions
 
 This scope does not authorize:
 
@@ -48,7 +59,7 @@ This scope does not authorize:
 - A risk percentage, fixed per-trade monetary ceiling, cumulative monetary ceiling, daily loss limit or Guardian capital allocation.
 - Execution without separate authenticated risk and execution approvals, verified broker/symbol economics, reconciled exposure, frozen boundary checks and independent Inspector PASS.
 
-## 4. Required accounting rules
+## 5. Required accounting rules
 
 - Balance and Equity remain distinct.
 - Open-position risk and pending-order risk are both included in reserved exposure.
@@ -61,18 +72,21 @@ This scope does not authorize:
 - At the daily loss stop, deny new entries.
 - Unknown or incomplete reconciliation means DENY.
 
-## 5. Formal authorization requirements
+## 6. Formal authorization requirements
 
 The owner's explicit conversation instruction confirms the intended scope above. The repository must still receive a genuine, authenticated A-04 record through the approved owner-authorization workflow.
 
-The record must declare the exact field set, DEMO account/server/symbol scope, approved history window, approved freshness limit, one-snapshot-per-decision rule, ephemeral handling, and expiry/revocation conditions. It must be cryptographically or otherwise verifiably bound to the actual owner approval source. A public SHA-256 hash chain alone is tamper evidence and is not proof of owner identity or consent.
+The record must declare the exact field set, permitted DEMO account/server/symbol scope, approved history window, approved freshness limit, one-snapshot-per-decision rule, ephemeral handling, and expiry/revocation conditions. It must be cryptographically or otherwise verifiably bound to the actual owner approval source. A public SHA-256 hash chain alone is tamper evidence and is not proof of owner identity or consent.
 
 No agent may create, simulate, sign or self-approve A-04, RISK_AUTHORIZATION or EXECUTION_AUTHORIZATION.
 
 A-04 does not approve the numeric hybrid risk policy and does not authorize order execution. The 0.25% equity-relative figure remains a candidate only; fixed per-trade and cumulative monetary ceilings remain unset.
 
-## 6. Current gate state
+## 7. Current gate state
 
+- Account currency: **USD — OWNER-CONFIRMED**.
+- DEMO / REAL account separation: **REQUIRED**.
+- Reported DEMO ~$3,000 and REAL ~$100: **DYNAMIC EXAMPLES; NOT RISK BUDGETS**.
 - Owner read-only scope: **CONFIRMED IN CONVERSATION**.
 - Formal authenticated A-04 record: **ABSENT / NOT ISSUED**.
 - Live account reads: **NOT ENABLED**.
