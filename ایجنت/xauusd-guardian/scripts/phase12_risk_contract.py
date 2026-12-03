@@ -40,6 +40,7 @@ class RiskPolicy:
     max_risk_fraction: Decimal
     max_trade_loss: Decimal
     max_window_loss: Decimal
+    max_daily_loss: Decimal
     max_costs_per_trade: Decimal
     max_open_positions: int
     metadata_max_age_seconds: int
@@ -86,7 +87,12 @@ class TradeRiskInput:
     equity_source: str
     current_window_loss: Decimal
     window_loss_currency: str
+    aggregate_reserved_risk: Decimal
+    reserved_risk_currency: str
+    current_daily_pnl: Decimal
+    daily_pnl_currency: str
     open_positions: int
+    pending_orders: int
     now_utc: str
 
 
@@ -173,7 +179,7 @@ def evaluate_risk(
             return RiskDecision(DENY, "POLICY_IDENTITY_INVALID")
         positive_policy = (
             policy.max_lots, policy.max_stop_points, policy.max_risk_fraction,
-            policy.max_trade_loss, policy.max_window_loss, policy.max_costs_per_trade,
+            policy.max_trade_loss, policy.max_window_loss, policy.max_daily_loss, policy.max_costs_per_trade,
         )
         nonnegative_policy = (
             policy.max_gap_points, policy.max_slippage_points, policy.max_spread_points,
@@ -251,10 +257,23 @@ def evaluate_risk(
             return RiskDecision(DENY, "WINDOW_LOSS_CURRENCY_MISMATCH")
         if not _nonnegative_decimal(request.current_window_loss):
             return RiskDecision(DENY, "WINDOW_LOSS_INVALID")
+        if request.reserved_risk_currency != policy.account_currency:
+            return RiskDecision(DENY, "RESERVED_RISK_CURRENCY_MISMATCH")
+        if not _nonnegative_decimal(request.aggregate_reserved_risk):
+            return RiskDecision(DENY, "AGGREGATE_RESERVED_RISK_INVALID")
+        if request.daily_pnl_currency != policy.account_currency:
+            return RiskDecision(DENY, "DAILY_PNL_CURRENCY_MISMATCH")
+        if not isinstance(request.current_daily_pnl, Decimal) or not request.current_daily_pnl.is_finite():
+            return RiskDecision(DENY, "DAILY_PNL_INVALID")
+        if request.current_daily_pnl <= -policy.max_daily_loss:
+            return RiskDecision(DENY, "DAILY_LOSS_STOP")
         if (isinstance(request.open_positions, bool) or not isinstance(request.open_positions, int)
                 or request.open_positions < 0):
             return RiskDecision(DENY, "OPEN_POSITION_COUNT_INVALID")
-        if request.open_positions >= policy.max_open_positions:
+        if (isinstance(request.pending_orders, bool) or not isinstance(request.pending_orders, int)
+                or request.pending_orders < 0):
+            return RiskDecision(DENY, "PENDING_ORDER_COUNT_INVALID")
+        if request.open_positions + request.pending_orders >= policy.max_open_positions:
             return RiskDecision(DENY, "CONCURRENCY_LIMIT_REACHED")
 
         value_per_point = evidence.tick_value_per_lot * evidence.point_size / evidence.tick_size
@@ -267,7 +286,7 @@ def evaluate_risk(
         if planned_loss > effective_trade_cap:
             reason = "TRADE_LOSS_CAP_EXCEEDED" if effective_trade_cap == policy.max_trade_loss else "EQUITY_RISK_CAP_EXCEEDED"
             return RiskDecision(DENY, reason, planned_loss=planned_loss)
-        projected_window_loss = request.current_window_loss + planned_loss
+        projected_window_loss = request.current_window_loss + request.aggregate_reserved_risk + planned_loss
         if projected_window_loss > policy.max_window_loss:
             return RiskDecision(DENY, "WINDOW_LOSS_CAP_EXCEEDED", planned_loss=planned_loss)
         return RiskDecision(
