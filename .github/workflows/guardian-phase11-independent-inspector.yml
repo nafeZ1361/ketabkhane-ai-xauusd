@@ -38,7 +38,7 @@ jobs:
         run: |
           $rerunBranch = "refs/heads/work/phase11-rerun-d056-20261203"
           $acceptedD056 = "d704f200159b8311a34f79ad5821370406d17359"
-          if ("${{ github.ref }}" -eq $rerunBranch) {
+          if ("$env:GITHUB_REF" -eq $rerunBranch -or "$env:GITHUB_HEAD_REF" -eq "work/phase11-rerun-d056-20261203") {
             $target = $acceptedD056
             git cat-file -e "$target^{commit}"
             if ($LASTEXITCODE -ne 0) { throw "Accepted D-056 target is not reachable" }
