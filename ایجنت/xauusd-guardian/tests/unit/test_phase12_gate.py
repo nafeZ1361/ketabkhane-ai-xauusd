@@ -177,10 +177,10 @@ def test_manifest_with_wrong_phase_blocks(tmp_path: Path) -> None:
 
 def test_absent_risk_record_blocks(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    (root / "approvals" / "A-01.json").unlink()
-    execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
-    execution["prev_sha256"] = "GENESIS"
-    write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
+    (root / "approvals" / "A-06.json").unlink()
+    execution = json.loads((root / "approvals" / "A-07.json").read_text(encoding="utf-8"))
+    execution["prev_sha256"] = json.loads((root / "approvals" / "A-04.json").read_text(encoding="utf-8"))["record_sha256"]
+    write(root, "approvals/A-07.json", json.dumps(seal(execution), indent=2))
     result = gate.evaluate_phase12_gate(root)
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
 
@@ -188,7 +188,7 @@ def test_absent_risk_record_blocks(tmp_path: Path) -> None:
 def test_risk_record_not_named_in_prerequisites_blocks(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
     execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
-    execution["prerequisites"] = []
+    execution["prerequisites"] = ["A-04"]
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
     result = gate.evaluate_phase12_gate(root)
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
@@ -196,8 +196,8 @@ def test_risk_record_not_named_in_prerequisites_blocks(tmp_path: Path) -> None:
 
 def test_denied_risk_record_blocks(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    denied = risk_record("A-01", decision="DENIED")
-    write(root, "approvals/A-01.json", json.dumps(denied, indent=2))
+    denied = risk_record("A-06", decision="DENIED", prev_sha256=json.loads((root / "approvals" / "A-04.json").read_text(encoding="utf-8"))["record_sha256"], prerequisites=("A-04",), single_use=False)
+    write(root, "approvals/A-06.json", json.dumps(denied, indent=2))
     execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
     execution["prev_sha256"] = denied["record_sha256"]
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
@@ -207,8 +207,8 @@ def test_denied_risk_record_blocks(tmp_path: Path) -> None:
 
 def test_risk_path_requires_phase_12(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    wrong_phase = risk_record("A-01", phase=11)
-    write(root, "approvals/A-01.json", json.dumps(wrong_phase, indent=2))
+    wrong_phase = risk_record("A-06", phase=11, prev_sha256=json.loads((root / "approvals" / "A-04.json").read_text(encoding="utf-8"))["record_sha256"], prerequisites=("A-04",), single_use=False)
+    write(root, "approvals/A-06.json", json.dumps(wrong_phase, indent=2))
     execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
     execution["prev_sha256"] = wrong_phase["record_sha256"]
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
@@ -257,9 +257,9 @@ def test_inspector_verdict_is_never_authorization(tmp_path: Path) -> None:
 
 def test_tampered_record_breaks_the_chain(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    record = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
+    record = json.loads((root / "approvals" / "A-07.json").read_text(encoding="utf-8"))
     record["decision"] = "DENIED"
-    write(root, "approvals/A-02.json", json.dumps(record, indent=2))
+    write(root, "approvals/A-07.json", json.dumps(record, indent=2))
     result = gate.evaluate_phase12_gate(root)
     assert "APPROVAL_CHAIN_INVALID" in result.blockers
     assert "EXECUTION_AUTHORIZATION_UNUSABLE" in result.blockers
@@ -313,3 +313,12 @@ def test_gate_main_runs_against_the_repository(capsys) -> None:
     captured = capsys.readouterr().out
     assert code == 2
     assert "BLOCKED" in captured
+
+
+def test_missing_a04_blocks_even_when_risk_and_execution_records_exist(tmp_path: Path) -> None:
+    root = make_root(tmp_path, verdict=GOOD_VERDICT)
+    (root / "approvals" / "A-04.json").unlink()
+    result = gate.evaluate_phase12_gate(root)
+    assert "ACCOUNT_DATA_AUTHORIZATION_MISSING" in result.blockers
+    assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
+    assert result.status is gate.GateStatus.BLOCKED
