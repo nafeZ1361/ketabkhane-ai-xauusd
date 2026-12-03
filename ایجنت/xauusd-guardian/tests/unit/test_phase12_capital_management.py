@@ -153,9 +153,12 @@ def test_valid_calculation_never_grants_trade_permission():
 
 
 def test_missing_snapshot_denied():
-    s, a = fixtures()
-    result = calculate(snapshot=None, allocation=a)
-    assert result.status == REVIEW_ONLY  # default fixture is used only by helper
+    _, a = fixtures()
+    result = calculate_capital_budget(
+        None, a, now_utc="2026-12-03T10:01:00Z", max_age_seconds=300
+    )
+    assert result.status == DENY
+    assert result.reason == "CAPITAL_SNAPSHOT_INVALID"
 
 
 def test_source_constant_is_explicitly_synthetic():
