@@ -157,23 +157,36 @@ def risk_path_authorized(root: Path, ordered: list[object]) -> bool:
 
     ids = set(records.chain_ids(ordered))
     execution = ordered[-1] if ordered else None
-    prerequisites = ()
-    if isinstance(execution, dict):
-        declared = execution.get("prerequisites")
-        if isinstance(declared, (list, tuple)):
-            prerequisites = tuple(str(item) for item in declared)
+    if not isinstance(execution, dict):
+        return False
+    execution_prerequisites = execution.get("prerequisites")
+    if not isinstance(execution_prerequisites, (list, tuple)):
+        return False
+    account_records = [
+        item for item in ordered
+        if isinstance(item, dict) and item.get("record_type") == "ACCOUNT_DATA_AUTHORIZATION"
+    ]
+    if len(account_records) != 1:
+        return False
+    account_record = account_records[0]
+    if account_record.get("approval_id") != "A-04":
+        return False
+    if records.use_metadata_problem(
+        account_record, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=PHASE
+    ) is not None:
+        return False
+
     for record in ordered:
-        if not isinstance(record, dict):
+        if not isinstance(record, dict) or record.get("record_type") != "RISK_AUTHORIZATION":
             continue
-        if record.get("record_type") != "RISK_AUTHORIZATION":
-            continue
-        if record.get("decision") != "ACCEPTED":
-            continue
-        if record.get("approval_id") not in ids:
-            continue
-        if record.get("approval_id") not in prerequisites:
+        if record.get("decision") != "ACCEPTED" or record.get("approval_id") not in ids:
             continue
         if records.use_metadata_problem(record, record_type="RISK_AUTHORIZATION", phase=PHASE):
+            continue
+        risk_prerequisites = record.get("prerequisites")
+        if not isinstance(risk_prerequisites, (list, tuple)) or "A-04" not in risk_prerequisites:
+            continue
+        if "A-04" not in execution_prerequisites or record.get("approval_id") not in execution_prerequisites:
             continue
         return True
     return False
