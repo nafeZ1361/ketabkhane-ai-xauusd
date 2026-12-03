@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-02 (Phase 1 accepted by owner under D-055 with W1-W3 retained as non-blocking residual risks; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056 (2026-12-02)** after final independent Inspector PASS and CI/evidence PASS; DEMO remains disabled.)
+Last updated: 2026-12-03 (Phase 1 accepted by owner under D-055 with W1-W3 retained as non-blocking residual risks; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056 (2026-12-02)** after final independent Inspector PASS and CI/evidence PASS; Phase 12 engineering **TECHNICAL PASS — owner authorization blocked**; DEMO remains disabled.)
 
 
 ## Phase status
@@ -20,8 +20,8 @@ Last updated: 2026-12-02 (Phase 1 accepted by owner under D-055 with W1-W3 retai
 | 8 Integration | **ACCEPTED (D-052, 2026-12-02)** | Exact accepted source snapshot `517e644e431da4e8489a437665f3393576285465`; push Inspector #86 (`46891426762`) and PR Inspector #87 (`46891431849`) PASS; focused 22/22, full 647/647, compileall 0, static findings 0, 292-file source unchanged, read-only write probe denied. PR #18 remains Draft/open/unmerged. |
 | 9 Independent audit | **AUDIT_COMPLETE_WITH_FINDINGS (D-053, 2026-12-02)** | Exact Phase 8 snapshot `517e644e431da4e8489a437665f3393576285465`; Inspector run `46899217027` SUCCESS; 9 MUST-FIX documentation/state findings and 1 ADVISORY; no source remediation by auditor. PR #23 Draft/open/unmerged. |
 | 10 Remediation | **ACCEPTED — D-054 (2026-12-02)** | Nine D-053 MUST-FIX findings remediated; independent Phase 10 Inspector, full CI, and artifact/hash verification passed. The Phase 1 advisory remains open. PR #24 Draft/open/unmerged. |
-| 11 DEMO readiness | **TECHNICAL READINESS PASS — ACCEPTANCE RECHECK PENDING** | PR #25 remains Draft/open/unmerged. Latest independent Inspector run 46918446041 passed technical readiness on candidate a8806350f6ba3b409729c9a5aa4fbdab091805fe; CI, Guardian CI and 157 focused fixtures passed on head ba94fd9a7ca656059efa166f4bd9db927e51b099. D-055 resolves the sole Phase 1 owner-signoff finding. Fresh independent Inspector and CI verification are required on the post-D-055 documentation snapshot before recording Phase 11 acceptance. DEMO disabled; no order activity. |
-| 12 DEMO execution validation | **PREPARATION / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS. Boundary v2 + gate v2 harden authorization evidence (records recomputed, caller booleans removed), 180 focused Phase 12 tests with 13 mutation probes, deterministic risk manifest `evidence/phase12/risk-manifest.json`. Still BLOCKED on `EXECUTION_AUTHORIZATION_MISSING` (A-09 predates the record schema), `RISK_DATA_CONTRACT_MISSING` (A-04 absent; no accepted fixed-volume contract — see `A04_MINIMUM_FIELD_PROPOSAL.md` / `RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md`), `INSPECTOR_PASS_MISSING` (no independent run on this candidate). No execution performed. |
+| 11 DEMO readiness | **ACCEPTED — D-056 (2026-12-02)** | Phase 11 acceptance is recorded after D-055 owner acceptance plus fresh independent Inspector/CI verification on the post-D-055 candidate. Independent Inspector run 46922086061 passed; CI/readiness evidence passed. DEMO remains disabled; no order activity. |
+| 12 DEMO execution validation | **TECHNICAL PASS — OWNER AUTHORIZATION BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS. Boundary v2 + gate v2 hardened authorization evidence; 181 focused Phase 12 cases with 13 mutation probes; deterministic risk manifest `evidence/phase12/risk-manifest.json`; Phase 12 Independent Inspector run #127 passed on exact HEAD `f210bb9e...`. A-04 remains absent, the hybrid numeric policy remains unapproved, and the existing A-09 record is unusable as current execution authorization because it predates the required record schema. No execution performed. |
 
 ## Approvals held
 
@@ -34,9 +34,9 @@ Last updated: 2026-12-02 (Phase 1 accepted by owner under D-055 with W1-W3 retai
 
 ## Open approvals
 
-- (none for Phase 2 — A-08 granted; A-04/A-05 below remain closed)- A-04 balance/equity access — NOT REQUESTED (synthetic fixtures only)
-- A-05 DEMO-level order checks / DEMO execution — NOT GRANTED (historical; Phase 12 one-time scope is separately authorized by A-09)
-- A-09 post-completion Phase 12 autonomous DEMO validation — GRANTED, conditional on Phase 11 independent PASS; one use only
+- (none for Phase 2 — A-08 granted; A-04/A-05 below remain closed)- A-04 account equity access — NOT GRANTED (minimum-field proposal exists; no approval record)
+- A-05 DEMO-level order checks / DEMO execution — NOT GRANTED (historical)
+- A-09 post-completion Phase 12 autonomous DEMO validation — RECORD EXISTS but is **UNUSABLE as current execution authorization** because it predates the required approval-record schema; the Phase 12 gate correctly denies execution
 - D-003 symbol policy amendment `spot_metal_usd_v2` — **PENDING**
 
 ## Blockers
