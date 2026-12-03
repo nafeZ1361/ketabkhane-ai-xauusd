@@ -37,7 +37,7 @@
     "scripts/phase12_records.py": "9c3b4728a6b6ea857a316b8068fe8896dbd9333cdd1d95e693d0b490cb1b95c8",
     "scripts/phase12_risk_contract.py": "6db0d272d573c31a032ea8549e417c92a21c8dae5028995a065df61ac929c2ab",
     "tests/unit/test_phase12_account_snapshot_contract.py": "7c46d0000d17e777f528ae1a74b3566f0275d01ce6b9563468a15049c628efec",
-    "tests/unit/test_phase12_boundary.py": "ebac6e7f85c4f44da6df09ce487d4703a025ccc84aae682f607f750d9f2c7ec1",
+    "tests/unit/test_phase12_boundary.py": "9738714e882e8f4a9ece55b3c5526749c9db59bbcc5a3aa096deea76d3f8be69",
     "tests/unit/test_phase12_boundary_mutation.py": "cbc529becf41c3b591ee2ac48777bd554cbb0733741ec86b19d3a4ff52795834",
     "tests/unit/test_phase12_capital_management.py": "2e2a6e747930f0142bba8453be44d4fb0527dfc09e07d7086d1a96405d536f35",
     "tests/unit/test_phase12_event_ledger.py": "1bff3891ee0aa4edd3c5a230b067340f54513a13e9339ec40247d2240c51174d",
