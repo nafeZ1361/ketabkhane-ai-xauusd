@@ -498,6 +498,61 @@ def check_runner_isolation(harness_root: str | None, report: Report) -> None:
         report.fail("RUNNER_ISOLATION_INVALID", ", ".join(missing))
 
 
+def check_workflow_security(
+    harness_root: str | None, harness_commit: str, report: Report
+) -> None:
+    """Verify the candidate workflow cannot weaken the pinned Inspector boundary."""
+
+    if not harness_root:
+        report.checks["workflow_security"] = {"ok": False, "reason": "harness root missing"}
+        report.fail("INSPECTOR_WORKFLOW_MISSING", "no pinned harness root supplied")
+        return
+    workspace = Path(harness_root).resolve().parent
+    workflow_path = workspace / ".github" / "workflows" / "guardian-phase12-independent-inspector.yml"
+    try:
+        source = workflow_path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError) as error:
+        report.checks["workflow_security"] = {"ok": False, "reason": str(error)}
+        report.fail("INSPECTOR_WORKFLOW_UNREADABLE", str(error))
+        return
+    missing = []
+    pin = re.search(r'\$harness\s*=\s*"([0-9a-f]{40})"', source)
+    if not pin or pin.group(1) != harness_commit:
+        missing.append("harness_pin_mismatch")
+    required = [
+        "permissions:\\n  contents: read",
+        "pull_request:",
+        "persist-credentials: false",
+        '$trustedLock = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\\.github\\guardian-inspector\\requirements-hashed.lock"',
+        "& $python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r $trustedLock",
+        'icacls $env:INSPECTOR_SCRATCH /grant ($principal + ":(OI)(CI)(M)")',
+        'icacls $env:GITHUB_WORKSPACE /grant ($principal + ":(OI)(CI)(RX)")',
+        '("-" + "FinalEvidenceRoot")',
+        "trusted_dependency_lock.ok -ne $true",
+        "runner_isolation.ok -ne $true",
+        "persist-credentials: false",
+    ]
+    for token in required:
+        if token not in source:
+            missing.append("missing:" + token)
+    final_acl = next((line for line in source.splitlines() if "$finalAcl =" in line), "")
+    if not final_acl or "$sid" in final_acl or "$runnerSid" not in final_acl:
+        missing.append("final_evidence_acl_not_runner_only")
+    source_acl = next((line for line in source.splitlines() if "$ro = & icacls $root" in line), "")
+    if not source_acl or ":(RX)" not in source_acl or "$sid" not in source_acl:
+        missing.append("source_not_read_only_for_inspector")
+    helper_call = next((line for line in source.splitlines() if "& $helper -Python" in line), "")
+    if "-EvidenceRoot $env:INSPECTOR_SCRATCH" not in helper_call or "-FinalEvidenceRoot $env:INSPECTOR_EVIDENCE" not in helper_call:
+        missing.append("scratch_and_final_evidence_not_separated")
+    if "pull_request_target:" in source or "contents: write" in source or "continue-on-error: true" in source:
+        missing.append("workflow_permissions_or_trigger_unsafe")
+    ok = not missing
+    report.artifacts["guardian-phase12-independent-inspector.yml"] = sha256_file(workflow_path)
+    report.checks["workflow_security"] = {"ok": ok, "harness_commit": harness_commit, "missing_or_unsafe": missing}
+    if not ok:
+        report.fail("INSPECTOR_WORKFLOW_SECURITY_INVALID", ", ".join(missing))
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     root = Path(args.project_root).resolve()
     scratch = Path(args.evidence_root).resolve()
@@ -507,6 +562,7 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
     harness_commit = resolve_harness(args, report)
     check_trusted_dependency_lock(args.harness_root, report)
     check_runner_isolation(args.harness_root, report)
+    check_workflow_security(args.harness_root, args.harness_commit, report)
     check_git(args.target_commit, args.expected_commit, report)
     check_manifest(root, report)
     check_chain(root, report)
