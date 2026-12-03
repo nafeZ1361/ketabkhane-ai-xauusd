@@ -73,6 +73,8 @@ ARTIFACTS = (
     "src/guardian/domain/risk/experiment.py",
     "tests/unit/test_risk_experiment.py",
     "RISK_EXPERIMENT_LAB.md",
+    "src/guardian/domain/backtest_stops.py",
+    "tests/unit/test_backtest_stops.py",
 )
 
 
