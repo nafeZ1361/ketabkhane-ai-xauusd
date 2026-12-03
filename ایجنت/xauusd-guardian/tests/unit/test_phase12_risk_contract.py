@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal as D
 import hashlib
+import pytest
 
 from phase12_support import approval, account_data_scope
 from scripts.phase12_account_snapshot_contract import (
@@ -9,6 +10,14 @@ from scripts.phase12_account_snapshot_contract import (
     validate_account_snapshot,
 )
 from scripts import phase12_records
+
+
+@pytest.fixture(autouse=True)
+def enable_synthetic_owner_verifier(monkeypatch):
+    """Use synthetic approval fixtures only; production stays fail-closed."""
+    monkeypatch.setattr(phase12_records, "OWNER_AUTHENTICITY_VERIFIER_CONFIGURED", True)
+
+
 from scripts.phase12_risk_contract import (
     RiskPolicy, SymbolEvidence, TradeRiskInput, evaluate_risk as _evaluate_risk,
 )
@@ -528,3 +537,11 @@ def test_account_snapshot_history_must_stay_inside_a04_window():
         approval_chain=(account, a),
     )
     assert result.reason == "ACCOUNT_DATA_HISTORY_WINDOW_MISMATCH"
+
+
+def test_a04_record_requires_owner_authenticity_verifier(monkeypatch):
+    p, e, r, a = fixtures()
+    monkeypatch.setattr(phase12_records, "OWNER_AUTHENTICITY_VERIFIER_CONFIGURED", False)
+    result = evaluate_risk(p, e, r, a)
+    assert result.status == "DENY"
+    assert result.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
