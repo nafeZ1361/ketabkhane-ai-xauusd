@@ -112,7 +112,7 @@ def test_tampered_policy_digest_denied():
 def test_tampered_acceptance_digest_denied():
     p, e, r, a = fixtures()
     a["record_sha256"] = "sha256:" + "0" * 64
-    assert evaluate_risk(p, e, r, a).reason == "RISK_POLICY_NOT_ACCEPTED"
+    assert evaluate_risk(p, e, r, a).reason == "APPROVAL_CHAIN_INVALID"
 
 
 def test_wrong_decision_denied():
@@ -343,7 +343,9 @@ def test_negative_aggregate_reserved_risk_is_denied():
 
 def test_equity_marker_alone_cannot_replace_a04_record():
     p, e, r, a = fixtures()
-    result = _evaluate_risk(p, e, r, a, approval_chain=(a,))
+    orphan = dict(a, prev_sha256="GENESIS")
+    orphan["record_sha256"] = phase12_records.record_digest(orphan)
+    result = _evaluate_risk(p, e, r, orphan, approval_chain=(orphan,))
     assert result.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
