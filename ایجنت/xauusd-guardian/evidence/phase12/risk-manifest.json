@@ -27,7 +27,7 @@
     "PHASE12_RISK_VALIDATOR_DESIGN.md": "657baa66eb0306385a3eec8fbc4f7dd4252fe4267d11743e6d5e28e2d03195c9",
     "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md": "75ed5996de1c9ddc6a15b1b3f464feff46e8f7130e63ce5117029c78bafa777c",
     "RISK_MANIFEST_PHASE12.md": "d647c860153cb1af94636cbd1aaa6ac7cc5fe7ff0030adb691c3f6eea37badc0",
-    "scripts/phase12_account_snapshot_contract.py": "c7f4a4a8a5f009abdd9a5a949f45f04c5b248867401df4b836263d4a17b942b0",
+    "scripts/phase12_account_snapshot_contract.py": "e90c77a4fb0707e75b2f33eed2aa937e0d7482573e3c8e7bcda606a7ca6f7923",
     "scripts/phase12_boundary.py": "1cc08aa221042dc2a0bd494785d9e235df5e077eb9f6c59202a8df4a9978ad72",
     "scripts/phase12_capital_management.py": "95aabb01b678e2f53411d113dfb7e2f5b4bd8d67eb60679eccc77c962fa39cc8",
     "scripts/phase12_event_ledger.py": "fb5cd385d7b577a2d9b66f3745f23d6093674b52fc6b6b070468c7992f5734a8",
