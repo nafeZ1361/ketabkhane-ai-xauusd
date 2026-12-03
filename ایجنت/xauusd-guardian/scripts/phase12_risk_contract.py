@@ -46,6 +46,8 @@ class RiskPolicy:
     max_costs_per_trade: Decimal
     max_open_positions: int
     metadata_max_age_seconds: int
+    post_loss_risk_multiplier: Decimal | None = None
+    post_loss_min_signal_confidence: Decimal | None = None
 
     def canonical_sha256(self) -> str:
         payload = asdict(self)
@@ -96,6 +98,7 @@ class TradeRiskInput:
     daily_pnl_currency: str
     open_positions: int
     pending_orders: int
+    signal_confidence: Decimal
     now_utc: str
 
 
@@ -106,6 +109,7 @@ class RiskDecision:
     planned_loss: Decimal | None = None
     remaining_window_loss: Decimal | None = None
     value_per_point_per_lot: Decimal | None = None
+    effective_trade_loss_cap: Decimal | None = None
 
 
 def _positive_decimal(value: object) -> bool:
@@ -305,6 +309,18 @@ def evaluate_risk(
             return RiskDecision(DENY, "POLICY_CURRENCY_MISSING")
         if policy.max_risk_fraction >= 1:
             return RiskDecision(DENY, "RISK_FRACTION_INVALID")
+        if policy.post_loss_risk_multiplier is not None and (
+            not _positive_decimal(policy.post_loss_risk_multiplier)
+            or policy.post_loss_risk_multiplier > 1
+        ):
+            return RiskDecision(DENY, "POST_LOSS_POLICY_INVALID")
+        if policy.post_loss_min_signal_confidence is not None and (
+            not isinstance(policy.post_loss_min_signal_confidence, Decimal)
+            or not policy.post_loss_min_signal_confidence.is_finite()
+            or policy.post_loss_min_signal_confidence < 0
+            or policy.post_loss_min_signal_confidence > 1
+        ):
+            return RiskDecision(DENY, "POST_LOSS_POLICY_INVALID")
 
         if evidence.verification_status != "VERIFIED" or evidence.source != "BROKER_SYMBOL_SNAPSHOT":
             return RiskDecision(DENY, "SYMBOL_EVIDENCE_UNVERIFIED")
@@ -374,6 +390,13 @@ def evaluate_risk(
             return RiskDecision(DENY, "DAILY_PNL_CURRENCY_MISMATCH")
         if not isinstance(request.current_daily_pnl, Decimal) or not request.current_daily_pnl.is_finite():
             return RiskDecision(DENY, "DAILY_PNL_INVALID")
+        if (
+            not isinstance(request.signal_confidence, Decimal)
+            or not request.signal_confidence.is_finite()
+            or request.signal_confidence < 0
+            or request.signal_confidence > 1
+        ):
+            return RiskDecision(DENY, "SIGNAL_CONFIDENCE_INVALID")
         if request.current_daily_pnl <= -policy.max_daily_loss:
             return RiskDecision(DENY, "DAILY_LOSS_STOP")
         if (isinstance(request.open_positions, bool) or not isinstance(request.open_positions, int)
@@ -392,9 +415,21 @@ def evaluate_risk(
             return RiskDecision(DENY, "PLANNED_LOSS_INVALID")
         equity_relative_cap = request.equity_snapshot * policy.max_risk_fraction
         effective_trade_cap = min(equity_relative_cap, policy.max_trade_loss)
+        if request.current_daily_pnl < 0:
+            if (
+                policy.post_loss_risk_multiplier is None
+                or policy.post_loss_min_signal_confidence is None
+            ):
+                return RiskDecision(DENY, "POST_LOSS_POLICY_UNSET")
+            if request.signal_confidence < policy.post_loss_min_signal_confidence:
+                return RiskDecision(DENY, "POST_LOSS_SIGNAL_QUALITY_TOO_LOW")
+            effective_trade_cap *= policy.post_loss_risk_multiplier
         if planned_loss > effective_trade_cap:
-            reason = "TRADE_LOSS_CAP_EXCEEDED" if effective_trade_cap == policy.max_trade_loss else "EQUITY_RISK_CAP_EXCEEDED"
-            return RiskDecision(DENY, reason, planned_loss=planned_loss)
+            if request.current_daily_pnl < 0:
+                reason = "POST_LOSS_RISK_CAP_EXCEEDED"
+            else:
+                reason = "TRADE_LOSS_CAP_EXCEEDED" if effective_trade_cap == policy.max_trade_loss else "EQUITY_RISK_CAP_EXCEEDED"
+            return RiskDecision(DENY, reason, planned_loss=planned_loss, effective_trade_loss_cap=effective_trade_cap)
         projected_window_loss = request.current_window_loss + request.aggregate_reserved_risk + planned_loss
         if projected_window_loss > policy.max_window_loss:
             return RiskDecision(DENY, "WINDOW_LOSS_CAP_EXCEEDED", planned_loss=planned_loss)
@@ -403,6 +438,7 @@ def evaluate_risk(
             planned_loss=planned_loss,
             remaining_window_loss=policy.max_window_loss - projected_window_loss,
             value_per_point_per_lot=value_per_point,
+            effective_trade_loss_cap=effective_trade_cap,
         )
     except (ArithmeticError, TypeError, ValueError, OverflowError):
         return RiskDecision(DENY, "MALFORMED_OR_UNSAFE_INPUT")
