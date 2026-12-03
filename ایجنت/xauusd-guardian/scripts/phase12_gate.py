@@ -177,15 +177,40 @@ def risk_path_authorized(root: Path, ordered: list[object]) -> bool:
     return False
 
 
-def inspector_pass(root: Path) -> bool:
-    """A machine-readable Inspector verdict may only ever *deny* here."""
+def _expected_candidate_sha() -> str | None:
+    """Resolve the candidate SHA from trusted runner context, never the report."""
 
+    explicit = os.environ.get("GUARDIAN_EXPECTED_TARGET_SHA", "").strip()
+    if explicit:
+        return explicit if re.fullmatch(r"[0-9a-f]{40}", explicit) else None
+
+    event_path = os.environ.get("GITHUB_EVENT_PATH", "").strip()
+    if event_path:
+        try:
+            event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        pull_request = event.get("pull_request") if isinstance(event, dict) else None
+        head = pull_request.get("head") if isinstance(pull_request, dict) else None
+        sha = head.get("sha") if isinstance(head, dict) else None
+        return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+    fallback = os.environ.get("GITHUB_SHA", "").strip()
+    return fallback if re.fullmatch(r"[0-9a-f]{40}", fallback) else None
+
+
+def inspector_pass(root: Path) -> bool:
+    """Accept only a PASS bound to the exact candidate SHA from runner context."""
+
+    expected_sha = _expected_candidate_sha()
+    if expected_sha is None:
+        return False
     path = root / INSPECTOR_VERDICT
     if not path.is_file():
         return False
     try:
         verdict = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, UnicodeError, ValueError):
         return False
     if not isinstance(verdict, dict):
         return False
@@ -195,7 +220,7 @@ def inspector_pass(root: Path) -> bool:
         return False
     if verdict.get("independence") != "ESTABLISHED":
         return False
-    if not isinstance(verdict.get("target_commit"), str):
+    if verdict.get("target_commit") != expected_sha:
         return False
     return True
 
