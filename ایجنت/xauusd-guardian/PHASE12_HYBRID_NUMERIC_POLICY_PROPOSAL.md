@@ -40,7 +40,7 @@ A fixed monetary cap is meaningful only when its currency and magnitude are grou
 
 Historical examples such as 1% / $100 or 2% / $200 daily loss were illustrative only and are not approvals. The older 0.25% configuration is also not an approval; this proposal uses 0.25% only as a clearly labelled candidate.
 
-Do not read account equity to fill this gap. A-04 remains absent, and no account-financial read is authorized.
+Do not read account financial fields to fill this gap. The owner has confirmed the intended read-only A-04 field scope (Balance, Equity, open positions, pending orders, closed-deal history, deposits and withdrawals), but the formal authenticated A-04 record is still absent. No account-financial read is authorized.
 
 ## 4. Mandatory owner inputs to finalize the numeric schedule
 
@@ -68,7 +68,8 @@ All remaining policy limits must also be explicitly set or justified from indepe
 
 This proposal does not change the manifest or approval chain:
 
-- A-04: **ABSENT / NOT GRANTED**.
+- Owner's read-only A-04 scope: **CONFIRMED IN CONVERSATION**.
+- Formal authenticated A-04 record: **ABSENT / NOT ISSUED**.
 - Numeric hybrid policy: **NOT APPROVED**.
 - Equity read: **PROHIBITED**.
 - Risk path: **BLOCKED**.
