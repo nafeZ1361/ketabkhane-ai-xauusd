@@ -99,14 +99,22 @@ jobs:
           python -m venv $venv
           if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
           $python = Join-Path $venv "Scripts\python.exe"
-          & $python -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:GUARDIAN_ROOT "requirements-hashed.lock")
+          $trustedLock = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\requirements-hashed.lock"
+          if (-not (Test-Path $trustedLock)) { throw "Pinned trusted Inspector lock missing" }
+          & $python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r $trustedLock
           if ($LASTEXITCODE -ne 0) { throw "Hash-locked dependency install failed" }
           & $python -m pip check
           if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
-          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p12-evidence"
+          $evidence = Join-Path $env:RUNNER_TEMP "guardian-p12-final-evidence"
+          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p12-inspector-scratch"
+          New-Item -ItemType Directory -Force $evidence | Out-Null
           New-Item -ItemType Directory -Force $scratch | Out-Null
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $finalAcl = & icacls $evidence /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" ("*" + $runnerSid + ":(OI)(CI)(F)") /T /C 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "Runner-owned final evidence ACL failed: $finalAcl" }
           "GUARDIAN_P12_PYTHON=$python" >> $env:GITHUB_ENV
-          "INSPECTOR_EVIDENCE=$scratch" >> $env:GITHUB_ENV
+          "INSPECTOR_EVIDENCE=$evidence" >> $env:GITHUB_ENV
+          "INSPECTOR_SCRATCH=$scratch" >> $env:GITHUB_ENV
           "INSPECTOR_ACCOUNT=GuardianP12Inspector" >> $env:GITHUB_ENV
 
       - name: Create distinct non-admin Inspector and make the source read-only
@@ -127,8 +135,8 @@ jobs:
           $principal = "$env:COMPUTERNAME\$account"
           icacls $env:RUNNER_TEMP /grant ($principal + ":(X)")
           if ($LASTEXITCODE -ne 0) { throw "Runner temp traversal ACL failed" }
-          icacls $env:INSPECTOR_EVIDENCE /grant ($principal + ":(OI)(CI)(M)") /T /C
-          if ($LASTEXITCODE -ne 0) { throw "Evidence directory ACL failed" }
+          icacls $env:INSPECTOR_SCRATCH /grant ($principal + ":(OI)(CI)(M)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Inspector scratch ACL failed" }
           $venvRoot = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
           icacls $venvRoot /grant ($principal + ":(OI)(CI)(RX)") /T /C
           if ($LASTEXITCODE -ne 0) { throw "Python environment ACL failed" }
@@ -144,7 +152,7 @@ jobs:
           "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
           "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
           Write-Output "::add-mask::$password"
-          $persist = "INSPECTOR_PASSWORD=$password`nINSPECTOR_TEMP=$env:INSPECTOR_EVIDENCE`n"
+          $persist = "INSPECTOR_PASSWORD=$password`nINSPECTOR_TEMP=$env:INSPECTOR_SCRATCH`n"
           [System.IO.File]::AppendAllText($env:GITHUB_ENV, $persist, [System.Text.UTF8Encoding]::new($false))
 
       - name: Run the Inspector under the separate identity
@@ -152,10 +160,12 @@ jobs:
         run: |
           $helper = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\run_as_inspector.ps1"
           $script = Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector\.github\guardian-inspector\phase12_inspector.py"
-          $json = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json"
-          $md = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.md"
-          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_EVIDENCE,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","${{ needs.freeze.outputs.harness }}","--harness-root",(Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector"),"--python",$env:GUARDIAN_P12_PYTHON)
-          if (-not (Test-Path $json) -or -not (Test-Path $md)) { throw "Inspector reports missing" }
+          $json = Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.json"
+          $md = Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.md"
+          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_SCRATCH -FinalEvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-inspector.log" -TargetCommit "${{ needs.freeze.outputs.target }}" -Arguments @($script,"--project-root",$env:GUARDIAN_ROOT,"--evidence-root",$env:INSPECTOR_SCRATCH,"--output-json",$json,"--output-md",$md,"--target-commit","${{ needs.freeze.outputs.target }}","--harness-commit","${{ needs.freeze.outputs.harness }}","--harness-root",(Join-Path $env:GITHUB_WORKSPACE ".phase12-inspector"),"--python",$env:GUARDIAN_P12_PYTHON)
+          $finalJson = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json"
+          $finalMd = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.md"
+          if (-not (Test-Path $finalJson) -or -not (Test-Path $finalMd)) { throw "Runner-owned Inspector reports missing" }
 
       - name: Enforce the Inspector report fields
         shell: pwsh
@@ -185,7 +195,7 @@ jobs:
           name: guardian-phase12-independent-inspector
           path: |
             ${{ runner.temp }}/guardian-p12-evidence.sha256
-            ${{ runner.temp }}/guardian-p12-evidence/*
+            ${{ runner.temp }}/guardian-p12-final-evidence/*
           if-no-files-found: warn
           retention-days: 30
 
