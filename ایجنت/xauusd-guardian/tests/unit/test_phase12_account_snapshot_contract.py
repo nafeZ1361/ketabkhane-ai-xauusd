@@ -258,3 +258,30 @@ def test_snapshot_must_bind_to_exact_a04_record_digest():
     assert validate(expected_authorization_record_sha256="sha256:" + "b" * 64).reason == (
         "ACCOUNT_DATA_AUTHORIZATION_PROVENANCE_MISMATCH"
     )
+
+
+def test_partial_fill_counts_filled_position_and_unfilled_order_remainder():
+    s = fixtures()
+    filled = replace(
+        s.open_positions[0], position_id="partial-filled",
+        volume=D("0.04"), risk_to_stop=D("6"),
+    )
+    remaining = PendingOrder(
+        "partial-remainder", "XAUUSD.", "BUY", D("0.06"), D("9")
+    )
+    result = validate(replace(s, open_positions=(filled,), pending_orders=(remaining,)))
+    assert result.status == REVIEW_ONLY
+    assert result.open_position_risk == D("6")
+    assert result.pending_order_risk == D("9")
+    assert result.aggregate_reserved_risk == D("15")
+
+
+def test_correlated_xauusd_positions_are_summed_not_netted():
+    s = fixtures()
+    second = OpenPosition(
+        "p-2", "XAUUSD.", "SELL", D("0.08"), D("-3"), D("11")
+    )
+    result = validate(replace(s, open_positions=s.open_positions + (second,)))
+    assert result.open_position_risk == D("19")
+    assert result.pending_order_risk == D("4")
+    assert result.aggregate_reserved_risk == D("23")
