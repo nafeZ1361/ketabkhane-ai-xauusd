@@ -26,6 +26,7 @@
     "PHASE12_HYBRID_RISK_DECISION.md": "e088d81a5e4b9d6765bea7d2698845b6e6604aee045407e94ca4aa9f367c72ee",
     "PHASE12_RISK_VALIDATOR_DESIGN.md": "657baa66eb0306385a3eec8fbc4f7dd4252fe4267d11743e6d5e28e2d03195c9",
     "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md": "75ed5996de1c9ddc6a15b1b3f464feff46e8f7130e63ce5117029c78bafa777c",
+    "RISK_EXPERIMENT_LAB.md": "6a49b2054324dc2c680260bc44fb5f5b078901efd3b218848e758d34f1bfc290",
     "RISK_MANIFEST_PHASE12.md": "d647c860153cb1af94636cbd1aaa6ac7cc5fe7ff0030adb691c3f6eea37badc0",
     "scripts/phase12_account_snapshot_contract.py": "0ee2cb33b53f1a5e0b16f27887d6f6a6e78f79fc32139e1f1130b32dcc3218da",
     "scripts/phase12_boundary.py": "1cc08aa221042dc2a0bd494785d9e235df5e077eb9f6c59202a8df4a9978ad72",
@@ -33,9 +34,10 @@
     "scripts/phase12_event_ledger.py": "fb5cd385d7b577a2d9b66f3745f23d6093674b52fc6b6b070468c7992f5734a8",
     "scripts/phase12_exposure_reconciliation.py": "b7c5b6553ae570f39f4d687c85a33202a101b3aa2c14accb60569a496bbb3b99",
     "scripts/phase12_gate.py": "516c85de13e75fcab427ecb8a10166eb95ad30473734e18ced17b4cc6623bead",
-    "scripts/phase12_manifest.py": "4fc1d58a52caf36175eca5d69a8e507a7c187055c99142a0eca5621521c747bc",
+    "scripts/phase12_manifest.py": "e83f75ab76a6e1899cd666b3f728e2cf260d3a200931bfb4dc18b1758e9b8893",
     "scripts/phase12_records.py": "2c4f1b824ae4a442aa31cdade2366777155981fdc38a619cf4c64a41660ee6c8",
     "scripts/phase12_risk_contract.py": "87f0fee12ad9442590df69c2ed8c131a3a873d66226009830e0e7e20abdc8997",
+    "src/guardian/domain/risk/experiment.py": "53b30bcee1a22940557ab5b548649fa3c0cc7b5b303faa5eab4fe8b36beee2ae",
     "tests/unit/phase12_support.py": "38b209eb9486d971ee2ab6e64b009a0f7da7ac3051cc9ed4b7eb01fbcc36d566",
     "tests/unit/test_phase12_account_snapshot_contract.py": "42ad65393ba7807b8a1bd053e33a7c224d92fff021babec340e87f7b7cfff6a5",
     "tests/unit/test_phase12_boundary.py": "d7dd4fcaccc53c0723ab754cf58c47a08b9a7caa205326f423c153e71e0a0a28",
@@ -46,7 +48,8 @@
     "tests/unit/test_phase12_gate.py": "8a6aa2c2a92e2f5bc840bd406929605d201dd4bd5854997df86a2d9016eadfed",
     "tests/unit/test_phase12_manifest.py": "f14fab6793eca47bd0804e58990af5aa567cb505f424171d4c48e94b578abe8a",
     "tests/unit/test_phase12_records.py": "248e6839e712b1409f62b055196c1813bcadbc9ae002a63648ec77bd858ad532",
-    "tests/unit/test_phase12_risk_contract.py": "14807af665284a1ff0d4d4403d6d548220ade330c379243037861a14a863cdbe"
+    "tests/unit/test_phase12_risk_contract.py": "14807af665284a1ff0d4d4403d6d548220ade330c379243037861a14a863cdbe",
+    "tests/unit/test_risk_experiment.py": "63834abef1536098bc83cb20588674dcb985a88fb5be9c7317c2182c8a2f292b"
   },
   "contract": "phase12.execution_boundary.v2",
   "notes": [
