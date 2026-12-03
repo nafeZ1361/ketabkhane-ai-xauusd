@@ -6,7 +6,7 @@ import pytest
 
 from phase12_support import approval, account_data_scope
 from scripts.phase12_account_snapshot_contract import (
-    AccountSnapshot, OpenPosition, PendingOrder, SYNTHETIC_SOURCE,
+    AccountSnapshot, ClosedDeal, OpenPosition, PendingOrder, SYNTHETIC_SOURCE,
     validate_account_snapshot,
 )
 from scripts import phase12_records
@@ -55,6 +55,13 @@ def _snapshot_result(policy, request, account_record):
     )
     equity = request.equity_snapshot
     day_start = equity - request.current_daily_pnl
+    closed_deals = (
+        (ClosedDeal(
+            "window-loss-1", "2026-12-03T10:00:15Z",
+            -request.current_window_loss, D("0"), D("0"), D("0"),
+        ),)
+        if request.current_window_loss > 0 else ()
+    )
     snapshot = AccountSnapshot(
         account_id="demo-123", server=policy.server, mode="DEMO",
         currency=policy.account_currency, balance=equity, equity=equity,
@@ -67,7 +74,7 @@ def _snapshot_result(policy, request, account_record):
         history_complete=True, source=SYNTHETIC_SOURCE,
         authorization_record_sha256=account_record["record_sha256"],
         open_positions=positions, pending_orders=pending,
-        closed_deals=(), cash_flows=(),
+        closed_deals=closed_deals, cash_flows=(),
     )
     return validate_account_snapshot(
         snapshot,
@@ -545,3 +552,17 @@ def test_a04_record_requires_owner_authenticity_verifier(monkeypatch):
     result = evaluate_risk(p, e, r, a)
     assert result.status == "DENY"
     assert result.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
+
+
+def test_window_loss_input_must_match_loss_sum_from_snapshot_history():
+    p, e, r, a = fixtures()
+    account = _account_data_record()
+    chain = (account, a)
+    snapshot_result = _snapshot_result(p, replace(r, current_window_loss=D("0")), account)
+    altered_request = replace(r, current_window_loss=D("1"))
+    result = _evaluate_risk(
+        p, e, altered_request, a,
+        account_snapshot_result=snapshot_result, approval_chain=chain,
+    )
+    assert result.status == "DENY"
+    assert result.reason == "ACCOUNT_SNAPSHOT_WINDOW_LOSS_MISMATCH"
