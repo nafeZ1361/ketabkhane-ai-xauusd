@@ -60,6 +60,15 @@ ARTIFACTS = (
     "tests/unit/test_phase12_gate.py",
     "tests/unit/test_phase12_manifest.py",
     "tests/unit/test_phase12_records.py",
+    "PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md",
+    "PHASE12_HYBRID_RISK_DECISION.md",
+    "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md",
+    "CAPITAL_MANAGEMENT_ARCHITECTURE.md",
+    "GUARDIAN_INTELLIGENCE_GAP_AUDIT.md",
+    "scripts/phase12_account_snapshot_contract.py",
+    "scripts/phase12_capital_management.py",
+    "tests/unit/test_phase12_account_snapshot_contract.py",
+    "tests/unit/test_phase12_capital_management.py",
 )
 
 
