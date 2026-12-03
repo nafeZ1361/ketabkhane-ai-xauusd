@@ -385,3 +385,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Updated the Phase 12 A-04 and numerical-policy proposals to reflect USD and the dynamic account rule. Fixed per-trade/cumulative/daily loss limits and 0.25% confirmation remain unapproved.
 - Trusted Attestation passed on candidate `a4ad1cd...` in run `47185810544`; artifact digest is recorded in the Phase 12 row above.
 - This documentation change does not authorize account reads, DEMO execution, LIVE/CONTEST activity, PR merge or Phase 13. PR #26 remains Draft/open/unmerged pending fresh exact-head checks and formal owner authorization.
+
+
+## Guardian target-to-code audit — 2026-12-03
+
+- Product target: `GUARDIAN_INTELLIGENCE_TARGET.md`.
+- Initial static implementation gap audit: `GUARDIAN_TARGET_GAP_AUDIT_20261203.md`.
+- The audit distinguishes existing foundations from live/authorized capability. Account snapshot and capital calculators are synthetic-only; the current Guardian signal path is EMA 20/50 on M5; research indicators/regime/feedback are not governed Guardian production models; historical similarity retrieval, integrated news risk and full episodic/semantic/procedural memory are missing or not evidenced.
+- Phase 12 risk contract already contains offline checks for hybrid per-trade limits, daily/window loss, open plus pending exposure, concurrency, cost reserves and conservative post-loss behaviour. Numeric values and owner authorizations remain unapproved.
+- Account currency is USD — owner-confirmed. DEMO (~USD 3,000) and REAL (~USD 100) remain dynamic owner-described examples, not fixed balances, allocations or risk budgets. No cross-account data use is permitted.
+- Trusted Attestation run `47185810544` passed on earlier candidate `a4ad1cd...`; it is not evidence for the updated documentation candidate.
+- Current code-to-target audit branch has fresh CI/Inspector workflows pending on its latest frozen SHA. No acceptance or execution permission is inferred from this static audit.
+- Phase 13 / Brain2 remains gated on formal Phase 12 acceptance. A-04 remains absent; numeric risk policy remains unapproved; account financial reads and DEMO execution remain disabled.
