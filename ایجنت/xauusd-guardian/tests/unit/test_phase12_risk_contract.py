@@ -3,13 +3,41 @@ from datetime import datetime, timezone
 from decimal import Decimal as D
 import hashlib
 
+from phase12_support import approval, account_data_scope
 from scripts import phase12_records
 from scripts.phase12_risk_contract import (
-    RiskPolicy, SymbolEvidence, TradeRiskInput, evaluate_risk,
+    RiskPolicy, SymbolEvidence, TradeRiskInput, evaluate_risk as _evaluate_risk,
 )
 
 
+def _account_data_record():
+    return approval(
+        "A-04",
+        record_type="ACCOUNT_DATA_AUTHORIZATION",
+        decision="GRANTED",
+        prev_sha256="GENESIS",
+        prerequisites=(),
+        single_use=False,
+        granted_utc="2026-12-03T09:00:00Z",
+        expires_utc="2026-12-03T14:30:00Z",
+        record_scope=account_data_scope(
+            start="2026-12-03T09:00:00Z",
+            end="2026-12-03T14:30:00Z",
+        ),
+    )
+
+
+def evaluate_risk(policy, evidence, request, acceptance_record, account_data_record=None):
+    if account_data_record is None:
+        account_data_record = _account_data_record()
+    return _evaluate_risk(
+        policy, evidence, request, acceptance_record,
+        account_data_record=account_data_record,
+    )
+
+
 def fixtures():
+    account_record = _account_data_record()
     policy = RiskPolicy(
         policy_id="owner-policy-p12-v1", phase=12, symbol="XAUUSD.",
         server="AronMarkets-Demo", account_currency="USD",
@@ -33,6 +61,7 @@ def fixtures():
         commission_and_swap_reserve=D("1"), cost_currency="USD",
         equity_snapshot=D("10000"), equity_currency="USD",
         equity_captured_at_utc="2026-12-03T10:00:30Z", equity_source="A04_AUTHORIZED_SINGLE_READ",
+        account_data_authorization_sha256=account_record["record_sha256"],
         current_window_loss=D("0"), window_loss_currency="USD",
         aggregate_reserved_risk=D("0"), reserved_risk_currency="USD",
         current_daily_pnl=D("0"), daily_pnl_currency="USD",
@@ -47,7 +76,7 @@ def fixtures():
         },
         "granted_utc": "2026-12-03T09:00:00Z",
         "expires_utc": "2026-12-03T14:30:00Z",
-        "prerequisites": [], "single_use": True,
+        "prerequisites": ["A-04"], "single_use": True,
         "policy_id": policy.policy_id, "policy_sha256": policy.canonical_sha256(),
         "prev_sha256": "GENESIS",
     }
@@ -309,3 +338,24 @@ def test_negative_aggregate_reserved_risk_is_denied():
     p, e, r, a = fixtures()
     result = evaluate_risk(p, e, replace(r, aggregate_reserved_risk=D("-1")), a)
     assert result.reason == "AGGREGATE_RESERVED_RISK_INVALID"
+
+
+def test_equity_marker_alone_cannot_replace_a04_record():
+    p, e, r, a = fixtures()
+    result = _evaluate_risk(p, e, r, a, account_data_record=None)
+    assert result.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+
+
+def test_equity_snapshot_must_bind_to_exact_a04_record_digest():
+    p, e, r, a = fixtures()
+    wrong = replace(r, account_data_authorization_sha256="0" * 64)
+    result = evaluate_risk(p, e, wrong, a)
+    assert result.reason == "ACCOUNT_DATA_PROVENANCE_MISMATCH"
+
+
+def test_risk_acceptance_must_name_a04_prerequisite():
+    p, e, r, a = fixtures()
+    a["prerequisites"] = []
+    a["record_sha256"] = phase12_records.record_digest(a)
+    result = evaluate_risk(p, e, r, a)
+    assert result.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
