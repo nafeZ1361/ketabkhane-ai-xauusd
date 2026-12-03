@@ -94,9 +94,16 @@ def violation(module, reason: str):
             module, records=(records[0], denied_risk, execution), risk=denied_risk
         )
     if reason == "RISK_DATA_UNAUTHORIZED_LINK":
-        records, _risk = chain()
-        loose = risk_record("A-07", prev_sha256=str(records[0]["record_sha256"]))
-        return build_request(module, records=records, risk=loose)
+        records, risk = chain()
+        execution = seal(
+            dict(
+                {k: v for k, v in records[-1].items() if k != "record_sha256"},
+                prerequisites=("A-06",),
+            )
+        )
+        return build_request(
+            module, records=(records[0], records[1], execution), risk=risk
+        )
     if reason == "RISK_ESCALATION":
         return build_request(module, requested_lots="0.51")
     if reason == "STOP_LOSS_MISSING":
@@ -160,7 +167,7 @@ MUTATIONS = [
     ),
     (
         "prerequisite_link_guard",
-        "    if contract_id not in prerequisites:",
+        '    if "A-04" not in execution_prerequisites or contract_id not in execution_prerequisites:',
         "    if False:  # mutant",
         "RISK_DATA_UNAUTHORIZED_LINK",
     ),
