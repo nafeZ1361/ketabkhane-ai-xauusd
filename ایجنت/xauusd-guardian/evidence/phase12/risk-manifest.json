@@ -30,7 +30,7 @@
     "scripts/phase12_account_snapshot_contract.py": "cd9f3243a46ad448c529ceaecf9eeabcbb834743f4970e57f6e3fe76d7f46c74",
     "scripts/phase12_boundary.py": "c22b9f1fb44888686aee9ebcc3d6e4c93b6f19cc509e65786d02132b7fc3ed37",
     "scripts/phase12_capital_management.py": "95aabb01b678e2f53411d113dfb7e2f5b4bd8d67eb60679eccc77c962fa39cc8",
-    "scripts/phase12_event_ledger.py": "638214fb6d3bddd0af94dc4038d04f0a533335151657ed4cb6f4dcfcadb49820",
+    "scripts/phase12_event_ledger.py": "adafe0fdc67c31b2e91a7839fb5617afd30cb2951a157f3eb91c0cef50d76887",
     "scripts/phase12_exposure_reconciliation.py": "b7c5b6553ae570f39f4d687c85a33202a101b3aa2c14accb60569a496bbb3b99",
     "scripts/phase12_gate.py": "6bb1d195e99e9574b5bf1284e07c0a171ce44522ca0cef48ff69dcd3330921e0",
     "scripts/phase12_manifest.py": "c3a20571f1c02b28642eae248f01e45eda6ee0286a304fd65826b9db23f9193e",
