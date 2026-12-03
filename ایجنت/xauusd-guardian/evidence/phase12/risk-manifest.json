@@ -22,8 +22,8 @@
     "PHASE12_EVENT_LEDGER_DESIGN.md": "b871d796e99dc6832a003aa85ef5b0a1f2f8d7fd7e5f0ff1c462a0e540e4a57d",
     "PHASE12_EXECUTION_BOUNDARY_CONTRACT.md": "14fe94f402263646ba0a4594935481bfa51072ac0194cf574ecf6be3a4600fb7",
     "PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md": "c68d3aae15284245d20a01cb4547701847ee6e8b98ddf5bcd2c7c1c7d6e2c9b6",
-    "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md": "16653dcbe3dc42c32324102344a50011ffc852f5b371395a778676ebbadc4eec",
-    "PHASE12_HYBRID_RISK_DECISION.md": "eb94131a5a7da04a38427965a582d6f7b0e13107677427a0499b8e8a71cb844b",
+    "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md": "2d4d50b552e79f07cf42ad05f022add11bdba2c9dd080f37a853cf11fb55cf6c",
+    "PHASE12_HYBRID_RISK_DECISION.md": "f2d699bbc3633a622b84152211d871db1f133b01d7152dc77656eb974ff3fe56",
     "PHASE12_RISK_VALIDATOR_DESIGN.md": "657baa66eb0306385a3eec8fbc4f7dd4252fe4267d11743e6d5e28e2d03195c9",
     "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md": "75ed5996de1c9ddc6a15b1b3f464feff46e8f7130e63ce5117029c78bafa777c",
     "RISK_MANIFEST_PHASE12.md": "d647c860153cb1af94636cbd1aaa6ac7cc5fe7ff0030adb691c3f6eea37badc0",
@@ -44,9 +44,9 @@
     "tests/unit/test_phase12_exposure_reconciliation.py": "79d835f16ae358dcf342558d07752508f8e556c9f5ea3f6b9c9e603561145e3a",
     "tests/unit/test_phase12_gate.py": "cf6c5e1a2d0bdb6d9c332fa1f6317e203c03378bea3e5dc72858379eb2537574",
     "tests/unit/test_phase12_manifest.py": "f14fab6793eca47bd0804e58990af5aa567cb505f424171d4c48e94b578abe8a",
-    "tests/unit/test_phase12_records.py": "de5936290c1c3934a203f14693ae0b45b929d4adb39b7e2ace68e662d9478847",
-    "tests/unit/test_phase12_risk_contract.py": "61e4b58e28548c239db7ff81ca54323e4016b865cfd73d208d8eb0373e0d859a",
-    "tests/unit/phase12_support.py": "a3940c742cb63c75dd3a313e6d3dc33433303b16e0adaa7c193c0d3a760be6a4"
+    "tests/unit/test_phase12_records.py": "248e6839e712b1409f62b055196c1813bcadbc9ae002a63648ec77bd858ad532",
+    "tests/unit/test_phase12_risk_contract.py": "3ee072e6af5237cbdd33397a23679d85a1c58ede6e92c383cb5d5cb5abfa01c5",
+    "tests/unit/phase12_support.py": "38b209eb9486d971ee2ab6e64b009a0f7da7ac3051cc9ed4b7eb01fbcc36d566"
   },
   "contract": "phase12.execution_boundary.v2",
   "notes": [
