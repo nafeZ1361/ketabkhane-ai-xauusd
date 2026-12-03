@@ -37,7 +37,7 @@
     "scripts/phase12_manifest.py": "5cdda0c380411c150be3d87807355f5a0bdea0e1415786f26642cad65aac54d0",
     "scripts/phase12_records.py": "2c4f1b824ae4a442aa31cdade2366777155981fdc38a619cf4c64a41660ee6c8",
     "scripts/phase12_risk_contract.py": "87f0fee12ad9442590df69c2ed8c131a3a873d66226009830e0e7e20abdc8997",
-    "src/guardian/domain/backtest_stops.py": "234afb7bc87cb5879009d94ee7f3d100a6e8e0e01a9e91b8cd8c4dee7b80985c",
+    "src/guardian/domain/backtest_stops.py": "49db50f4483e8c7c1055ec6787f6c8d6e19562a12b3b89638642d643bd0ebf5b",
     "src/guardian/domain/risk/experiment.py": "53b30bcee1a22940557ab5b548649fa3c0cc7b5b303faa5eab4fe8b36beee2ae",
     "tests/unit/phase12_support.py": "38b209eb9486d971ee2ab6e64b009a0f7da7ac3051cc9ed4b7eb01fbcc36d566",
     "tests/unit/test_backtest_stops.py": "236da2d14f4f0b923fcb259c1a77395275c0c789041bd72641b5b0b8b4cb3bd1",
