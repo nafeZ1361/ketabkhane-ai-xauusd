@@ -174,9 +174,10 @@ def verify_event_chain(
             previous = event.event_sha256
             previous_time = occurred
 
-        if expected_head_sha256 is not None:
-            if not isinstance(expected_head_sha256, str) or expected_head_sha256 != previous:
-                return False, "EVENT_HEAD_MISMATCH"
+        if expected_head_sha256 is None:
+            return False, "EVENT_HEAD_MISSING"
+        if not isinstance(expected_head_sha256, str) or expected_head_sha256 != previous:
+            return False, "EVENT_HEAD_MISMATCH"
         return True, VALID
     except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError, OverflowError):
         return False, "EVENT_MALFORMED_OR_UNSAFE"
