@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Python,
     [Parameter(Mandatory = $true)][string]$WorkingDirectory,
     [Parameter(Mandatory = $true)][string]$EvidenceRoot,
+    [Parameter(Mandatory = $true)][string]$FinalEvidenceRoot,
     [Parameter(Mandatory = $true)][string]$LogName,
     [Parameter(Mandatory = $true)][string]$TargetCommit,
     [Parameter(Mandatory = $true)][string[]]$Arguments
@@ -11,15 +12,14 @@ $account = $env:INSPECTOR_ACCOUNT
 $password = $env:INSPECTOR_PASSWORD
 $tempRoot = $env:INSPECTOR_TEMP
 if ([string]::IsNullOrWhiteSpace($account) -or [string]::IsNullOrWhiteSpace($password) -or [string]::IsNullOrWhiteSpace($tempRoot)) { throw "Inspector credentials/environment missing" }
-if (-not (Test-Path $Python) -or -not (Test-Path $WorkingDirectory) -or -not (Test-Path $EvidenceRoot)) { throw "Required path missing" }
+if (-not (Test-Path $Python) -or -not (Test-Path $WorkingDirectory) -or -not (Test-Path $EvidenceRoot) -or -not (Test-Path $FinalEvidenceRoot)) { throw "Required path missing" }
 
-$stdoutPath = Join-Path $EvidenceRoot $LogName
-$stderrPath = Join-Path $EvidenceRoot "$LogName.stderr.txt"
-$exitPath = Join-Path $EvidenceRoot "$LogName.exit-code.txt"
+# EvidenceRoot is disposable candidate-writable scratch. FinalEvidenceRoot is
+# runner-owned and is never writable by the Inspector identity.
+$stdoutPath = Join-Path $FinalEvidenceRoot $LogName
+$stderrPath = Join-Path $FinalEvidenceRoot "$LogName.stderr.txt"
 $launcherPath = Join-Path $EvidenceRoot "guardian-inspector-launch.py"
 $configPath = Join-Path $EvidenceRoot "guardian-inspector-launch.json"
-# Child evidence is written directly into EvidenceRoot so both the Inspector
-# identity and the runner can access it under the explicitly assigned ACL.
 $innerStdout = Join-Path $EvidenceRoot "$LogName.stdout"
 $innerStderr = Join-Path $EvidenceRoot "$LogName.stderr"
 $innerExit = Join-Path $EvidenceRoot "$LogName.exit"
@@ -83,6 +83,7 @@ sys.exit(result.returncode)
 $launcher | Set-Content -Path $launcherPath -Encoding utf8
 $securePassword = ConvertTo-SecureString $password -AsPlainText -Force
 $credential = [System.Management.Automation.PSCredential]::new("$env:COMPUTERNAME\$account", $securePassword)
+$principal = "$env:COMPUTERNAME\$account"
 
 $originalEnvironment = [Environment]::GetEnvironmentVariables("Process")
 try {
@@ -130,14 +131,33 @@ try {
     }
     $config | ConvertTo-Json -Depth 8 | Set-Content -Path $configPath -Encoding utf8
     $process = Start-Process -FilePath $Python -Credential $credential -LoadUserProfile -WorkingDirectory $WorkingDirectory -ArgumentList @($launcherPath, $configPath) -Wait -PassThru
-    if (-not (Test-Path $innerExit)) { throw "Inspector launcher did not write an exit code; outer exit=$($process.ExitCode)" }
-    $innerCode = [int](Get-Content $innerExit -Raw)
+    $outerExitCode = [int]$process.ExitCode
+
+    # A test may have spawned detached processes under the Inspector identity.
+    # Terminate all such processes, then revoke its scratch write grant before
+    # the runner reads or copies any report.
+    $remaining = @(Get-Process -IncludeUserName | Where-Object { $_.UserName -eq $principal })
+    foreach ($item in $remaining) {
+        try { Stop-Process -Id $item.Id -Force -ErrorAction Stop } catch { }
+    }
+    Start-Sleep -Milliseconds 250
+    $aclResult = & icacls $EvidenceRoot /remove:g $principal /T /C 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "Could not revoke Inspector scratch access: $aclResult" }
+
     if (Test-Path $innerStdout) { Copy-Item $innerStdout $stdoutPath -Force } else { [IO.File]::WriteAllText($stdoutPath, "") }
     if (Test-Path $innerStderr) { Copy-Item $innerStderr $stderrPath -Force } else { [IO.File]::WriteAllText($stderrPath, "") }
-    Set-Content -Path $exitPath -Value ([string]$innerCode) -Encoding ascii
+
+    foreach ($name in @("phase12-inspector.json", "phase12-inspector.md")) {
+        $source = Join-Path $EvidenceRoot $name
+        if (Test-Path $source) { Copy-Item $source (Join-Path $FinalEvidenceRoot $name) -Force }
+    }
+
     Write-Output "Inspector account: $account"
-    Write-Output "Inspector process exit: $innerCode"
-    if ($innerCode -ne 0) { throw "Inspector child process failed: $innerCode" }
+    Write-Output "Trusted outer Inspector process exit: $outerExitCode"
+    if ($outerExitCode -ne 0) { throw "Inspector child process failed: $outerExitCode" }
+    if (-not (Test-Path (Join-Path $FinalEvidenceRoot "phase12-inspector.json")) -or -not (Test-Path (Join-Path $FinalEvidenceRoot "phase12-inspector.md"))) {
+        throw "Inspector reports missing after scratch isolation"
+    }
 }
 finally {
     foreach ($key in @([Environment]::GetEnvironmentVariables("Process").Keys)) {
