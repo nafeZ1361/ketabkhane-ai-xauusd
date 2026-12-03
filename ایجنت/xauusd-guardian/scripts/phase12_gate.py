@@ -271,6 +271,8 @@ def evaluate_phase12_gate(root: Path) -> Phase12GateResult:
     ) is not None:
         blockers.append("ACCOUNT_DATA_AUTHORIZATION_MISSING")
 
+    if not records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED:
+        blockers.append("OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED")
     if not risk_path_authorized(root, ordered):
         blockers.append("RISK_DATA_CONTRACT_MISSING")
 
