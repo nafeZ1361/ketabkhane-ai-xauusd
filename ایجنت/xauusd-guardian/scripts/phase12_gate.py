@@ -260,6 +260,17 @@ def evaluate_phase12_gate(root: Path) -> Phase12GateResult:
     if records.use_metadata_problem(execution, record_type="EXECUTION_AUTHORIZATION", phase=PHASE) is not None:
         blockers.append("EXECUTION_AUTHORIZATION_UNUSABLE")
 
+    account_records = [
+        item for item in ordered
+        if isinstance(item, dict) and item.get("record_type") == "ACCOUNT_DATA_AUTHORIZATION"
+    ]
+    if len(account_records) != 1 or records.use_metadata_problem(
+        account_records[0] if account_records else None,
+        record_type="ACCOUNT_DATA_AUTHORIZATION",
+        phase=PHASE,
+    ) is not None:
+        blockers.append("ACCOUNT_DATA_AUTHORIZATION_MISSING")
+
     if not risk_path_authorized(root, ordered):
         blockers.append("RISK_DATA_CONTRACT_MISSING")
 
