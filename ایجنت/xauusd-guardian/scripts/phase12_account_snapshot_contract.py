@@ -85,6 +85,7 @@ class AccountSnapshotResult:
     equity: Decimal | None = None
     open_floating_pnl: Decimal | None = None
     closed_deal_net_pnl_today: Decimal | None = None
+    realized_loss_in_window: Decimal | None = None
     net_daily_pnl_including_open: Decimal | None = None
     intraday_peak_to_current_drawdown: Decimal | None = None
     open_position_risk: Decimal | None = None
@@ -255,6 +256,7 @@ def validate_account_snapshot(
             return AccountSnapshotResult(DENY, "BALANCE_EQUITY_RECONCILIATION_FAILED")
 
         closed_deal_net_today = Decimal("0")
+        realized_loss_in_window = Decimal("0")
         deal_ids: set[str] = set()
         for deal in deals:
             if not isinstance(deal, ClosedDeal) or not isinstance(deal.deal_id, str) or not deal.deal_id.strip():
@@ -267,8 +269,13 @@ def validate_account_snapshot(
             closed_at = _instant(deal.closed_at_utc)
             if closed_at is None or closed_at < history_start or closed_at > history_end:
                 return AccountSnapshotResult(DENY, "CLOSED_DEAL_TIMESTAMP_INVALID")
+            net_outcome = deal.gross_pnl + deal.commission + deal.swap + deal.fees
+            if net_outcome < 0:
+                # Losing deals accumulate independently; profitable deals never
+                # erase prior losses or enlarge the approved cumulative ceiling.
+                realized_loss_in_window += -net_outcome
             if day_start <= closed_at <= now:
-                closed_deal_net_today += deal.gross_pnl + deal.commission + deal.swap + deal.fees
+                closed_deal_net_today += net_outcome
 
         deposits = Decimal("0")
         withdrawals = Decimal("0")
