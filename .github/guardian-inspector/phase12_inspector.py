@@ -32,6 +32,8 @@ PASS = "PASS"
 FAIL = "FAIL"
 BLOCKED = "BLOCKED"
 NOT_ESTABLISHED = "INDEPENDENCE_NOT_ESTABLISHED"
+TRUSTED_LOCK_SHA256 = "a441086949b6c0a2c218d8df5382dfcd0cc6f7bd96af997bb8b84727438f33bf"
+TRUSTED_LOCK_PACKAGES = {"colorama", "iniconfig", "packaging", "pluggy", "pygments", "pytest"}
 
 PHASE12_FILES = (
     "A04_MINIMUM_FIELD_PROPOSAL.md",
@@ -416,6 +418,42 @@ def resolve_harness(args: argparse.Namespace, report: Report) -> str:
     return actual
 
 
+def check_trusted_dependency_lock(harness_root: str | None, report: Report) -> None:
+    """Verify the test-only lock from the pinned harness, never the candidate tree."""
+
+    if not harness_root:
+        report.checks["trusted_dependency_lock"] = {"ok": False, "reason": "harness root missing"}
+        report.fail("TRUSTED_LOCK_MISSING", "no pinned harness root supplied")
+        return
+    lock_path = Path(harness_root) / ".github" / "guardian-inspector" / "requirements-hashed.lock"
+    try:
+        raw = lock_path.read_bytes().replace(b"\\r\\n", b"\\n")
+        content = raw.decode("utf-8")
+    except (OSError, UnicodeError) as error:
+        report.checks["trusted_dependency_lock"] = {"ok": False, "reason": str(error)}
+        report.fail("TRUSTED_LOCK_UNREADABLE", str(error))
+        return
+    digest = hashlib.sha256(raw).hexdigest()
+    packages = []
+    malformed = []
+    for line in content.splitlines():
+        item = line.strip()
+        if not item or item.startswith("#"):
+            continue
+        if "==" not in item or "--hash=sha256:" not in item:
+            malformed.append(item)
+            continue
+        packages.append(item.split("==", 1)[0].strip().lower())
+    ok = digest == TRUSTED_LOCK_SHA256 and set(packages) == TRUSTED_LOCK_PACKAGES and len(packages) == len(TRUSTED_LOCK_PACKAGES) and not malformed
+    report.artifacts["requirements-hashed.lock"] = digest
+    report.checks["trusted_dependency_lock"] = {
+        "ok": ok, "sha256": digest, "packages": sorted(packages),
+        "source": "pinned-independent-inspector-harness", "malformed": malformed,
+    }
+    if not ok:
+        report.fail("TRUSTED_LOCK_INVALID", "trusted test dependency lock hash or package allowlist mismatch")
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     root = Path(args.project_root).resolve()
     scratch = Path(args.evidence_root).resolve()
@@ -423,6 +461,7 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
 
     report = Report()
     harness_commit = resolve_harness(args, report)
+    check_trusted_dependency_lock(args.harness_root, report)
     check_git(args.target_commit, args.expected_commit, report)
     check_manifest(root, report)
     check_chain(root, report)
