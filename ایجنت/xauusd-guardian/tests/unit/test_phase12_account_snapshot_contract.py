@@ -98,6 +98,7 @@ def test_correlated_xauusd_positions_and_pending_orders_are_aggregated():
     o2 = PendingOrder("o-2", "XAUUSD.", "BUY", D("0.02"), D("9"))
     result = validate(replace(
         s,
+        equity=D("3010"),
         open_positions=s.open_positions + (p2,),
         pending_orders=s.pending_orders + (o2,),
     ))
