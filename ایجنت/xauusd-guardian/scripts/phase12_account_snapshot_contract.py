@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
+import re
 
 DENY = "DENY"
 REVIEW_ONLY = "REVIEW_ONLY"
@@ -68,6 +69,7 @@ class AccountSnapshot:
     history_end_utc: str
     history_complete: bool
     source: str
+    authorization_record_sha256: str
     open_positions: tuple[OpenPosition, ...]
     pending_orders: tuple[PendingOrder, ...]
     closed_deals: tuple[ClosedDeal, ...]
@@ -92,6 +94,8 @@ class AccountSnapshotResult:
     withdrawal_total: Decimal | None = None
     open_position_count: int = 0
     pending_order_count: int = 0
+    captured_at_utc: str | None = None
+    authorization_record_sha256: str | None = None
 
 
 def _instant(value: object) -> datetime | None:
@@ -150,6 +154,7 @@ def validate_account_snapshot(
     expected_server: str,
     expected_symbol: str,
     expected_currency: str,
+    expected_authorization_record_sha256: str,
 ) -> AccountSnapshotResult:
     """Validate a synthetic DEMO snapshot and calculate auditable offline totals.
 
@@ -164,6 +169,12 @@ def validate_account_snapshot(
             return AccountSnapshotResult(DENY, "SNAPSHOT_INVALID")
         if snapshot.source != SYNTHETIC_SOURCE:
             return AccountSnapshotResult(DENY, "SOURCE_NOT_SYNTHETIC_FIXTURE")
+        if (
+            not isinstance(expected_authorization_record_sha256, str)
+            or not re.fullmatch(r"sha256:[0-9a-f]{64}", expected_authorization_record_sha256)
+            or snapshot.authorization_record_sha256 != expected_authorization_record_sha256
+        ):
+            return AccountSnapshotResult(DENY, "ACCOUNT_DATA_AUTHORIZATION_PROVENANCE_MISMATCH")
         if snapshot.mode != "DEMO":
             return AccountSnapshotResult(DENY, "ENVIRONMENT_NOT_DEMO")
         if (
@@ -316,6 +327,8 @@ def validate_account_snapshot(
             withdrawal_total=withdrawals,
             open_position_count=len(positions),
             pending_order_count=len(pending),
+            captured_at_utc=snapshot.captured_at_utc,
+            authorization_record_sha256=snapshot.authorization_record_sha256,
         )
     except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError, OverflowError):
         return AccountSnapshotResult(DENY, "MALFORMED_OR_UNSAFE_SNAPSHOT")
