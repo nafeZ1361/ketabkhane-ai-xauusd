@@ -197,6 +197,7 @@ def run_experiment(
     gross_profit = ZERO
     gross_loss = ZERO
     accepted = skipped = wins = losses = streak = max_streak = 0
+    ruin_boundary_hit = False
     decisions: list[TradeDecision] = []
 
     for index, trade in enumerate(outcomes):
@@ -231,6 +232,8 @@ def run_experiment(
         peak = max(peak, equity)
         current_drawdown = (peak - equity) / peak if peak > ZERO else ONE
         max_drawdown = max(max_drawdown, current_drawdown)
+        if equity <= spec.initial_equity * Decimal("0.50"):
+            ruin_boundary_hit = True
         decisions.append(TradeDecision(index, True, reason, before, risk, multiplier, net_pnl))
 
     net = equity - spec.initial_equity
@@ -248,7 +251,7 @@ def run_experiment(
         wins=wins,
         losses=losses,
         max_consecutive_losses=max_streak,
-        reached_50pct_ruin_boundary=equity <= spec.initial_equity * Decimal("0.50"),
+        reached_50pct_ruin_boundary=ruin_boundary_hit,
         decisions=tuple(decisions),
     )
 
