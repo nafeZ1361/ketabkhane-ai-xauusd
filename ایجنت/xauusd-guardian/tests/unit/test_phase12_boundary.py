@@ -54,11 +54,11 @@ def deny_reason(request: object) -> str:
     return decision.reason
 
 
-def test_admissible_request_is_allowed() -> None:
+def test_hash_chain_without_owner_authenticator_is_not_admissible() -> None:
     decision = validate_execution_request(build_request(__import__("scripts.phase12_boundary", fromlist=["x"])))
-    assert decision.allowed is True
-    assert decision.reason == "ADMISSIBLE"
-    assert decision.exit_code == 0
+    assert decision.allowed is False
+    assert decision.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
+    assert decision.exit_code == 2
 
 
 # --- mode, symbol, server -------------------------------------------------
@@ -260,7 +260,7 @@ def test_replayed_single_use_authorization_is_forbidden() -> None:
     assert deny_reason(request) == "AUTHORIZATION_REPLAYED"
 
 
-def test_consumed_non_single_use_authorization_still_allows() -> None:
+def test_consumed_non_single_use_authorization_still_requires_owner_authentication() -> None:
     import scripts.phase12_boundary as boundary
 
     records, risk = chain(single_use=False)
@@ -268,7 +268,8 @@ def test_consumed_non_single_use_authorization_still_allows() -> None:
     decision = validate_execution_request(
         build_request(boundary, records=records, risk=risk, consumed=consumed)
     )
-    assert decision.allowed is True
+    assert decision.allowed is False
+    assert decision.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
 
 
 # --- risk data authorization ---------------------------------------------
@@ -578,11 +579,13 @@ def test_admissible_chain_and_scope_are_the_only_path() -> None:
     import scripts.phase12_boundary as boundary
 
     records, risk = chain()
-    assert validate_execution_request(build_request(boundary, records=records, risk=risk)).allowed is True
+    first = validate_execution_request(build_request(boundary, records=records, risk=risk))
+    assert first.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
     widened = scope(start=(WINDOW_START - timedelta(hours=1)).isoformat(), end=WINDOW_END.isoformat())
     other, other_risk = chain(record_scope=widened)
     request = build_request(boundary, records=other, risk=other_risk)
-    assert validate_execution_request(request).allowed is True
+    second = validate_execution_request(request)
+    assert second.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
     assert digest(other[-1]) == other[-1]["record_sha256"]
     assert other[-1]["record_sha256"] != records[-1]["record_sha256"]
 
