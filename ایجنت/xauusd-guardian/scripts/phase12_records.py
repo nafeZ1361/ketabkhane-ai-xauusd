@@ -80,6 +80,8 @@ PREREQUISITE_UNMET = "PREREQUISITE_UNMET"
 REPLAY = "REPLAY"
 NOT_YET_GRANTED = "NOT_YET_GRANTED"
 VALID = "VALID"
+# Hash-chain integrity is not owner identity or consent. No trusted verifier is configured yet.
+OWNER_AUTHENTICITY_VERIFIER_CONFIGURED = False
 ACCOUNT_DATA_FIELDS = frozenset({"balance", "equity", "open_positions", "pending_orders", "closed_deal_history", "deposits", "withdrawals"})
 
 
