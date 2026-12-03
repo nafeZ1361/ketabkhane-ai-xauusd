@@ -35,7 +35,7 @@ DIGEST_PREFIX = "sha256:"
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _ID_RE = re.compile(r"^A-[0-9]{2}$")
 
-RECORD_TYPES = frozenset({"EXECUTION_AUTHORIZATION", "RISK_AUTHORIZATION"})
+RECORD_TYPES = frozenset({"ACCOUNT_DATA_AUTHORIZATION", "EXECUTION_AUTHORIZATION", "RISK_AUTHORIZATION"})
 DECISIONS = frozenset({"GRANTED", "DENIED", "ACCEPTED"})
 MODES = frozenset({"DEMO"})
 
@@ -80,6 +80,7 @@ PREREQUISITE_UNMET = "PREREQUISITE_UNMET"
 REPLAY = "REPLAY"
 NOT_YET_GRANTED = "NOT_YET_GRANTED"
 VALID = "VALID"
+ACCOUNT_DATA_FIELDS = frozenset({"balance", "equity", "open_positions", "pending_orders", "closed_deal_history", "deposits", "withdrawals"})
 
 
 def canonical_body(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -209,7 +210,7 @@ def use_metadata_problem(record: object, *, record_type: str, phase: int) -> str
         return NOT_GRANTED
     if decision == "DENIED":
         return NOT_GRANTED
-    if record_type == "EXECUTION_AUTHORIZATION" and decision != "GRANTED":
+    if record_type in {"EXECUTION_AUTHORIZATION", "ACCOUNT_DATA_AUTHORIZATION"} and decision != "GRANTED":
         return NOT_GRANTED
     if record_type == "RISK_AUTHORIZATION" and decision != "ACCEPTED":
         return NOT_GRANTED
@@ -217,6 +218,23 @@ def use_metadata_problem(record: object, *, record_type: str, phase: int) -> str
     problem = _scope_problem(record.get("scope"))
     if problem is not None:
         return problem
+    if record_type == "ACCOUNT_DATA_AUTHORIZATION":
+        scope = record.get("scope")
+        if not isinstance(scope, Mapping) or record.get("approval_id") != "A-04":
+            return SCOPE_INVALID
+        fields = scope.get("fields")
+        if not isinstance(fields, (list, tuple)) or any(not isinstance(item, str) for item in fields):
+            return SCOPE_INVALID
+        if frozenset(fields) != ACCOUNT_DATA_FIELDS or len(fields) != len(ACCOUNT_DATA_FIELDS):
+            return SCOPE_INVALID
+        if scope.get("read_frequency") != "ONE_FRESH_SNAPSHOT_PER_ANALYSIS_DECISION":
+            return SCOPE_INVALID
+        if scope.get("retention") != "EPHEMERAL_MEMORY_ONLY":
+            return SCOPE_INVALID
+        if scope.get("background_polling") is not False or scope.get("cross_decision_reuse") is not False:
+            return SCOPE_INVALID
+        if record.get("single_use") is not False:
+            return MALFORMED
 
     granted = parse_instant(record.get("granted_utc"))
     expires = parse_instant(record.get("expires_utc"))
@@ -292,6 +310,8 @@ def authorize_for_use(
     prerequisites = record["prerequisites"]
     assert isinstance(prerequisites, (list, tuple))
     available = set(chain_ids)
+    if record.get("approval_id") not in available:
+        return False, PREREQUISITE_UNMET
     missing = [item for item in prerequisites if item not in available]
     if missing:
         return False, PREREQUISITE_UNMET
