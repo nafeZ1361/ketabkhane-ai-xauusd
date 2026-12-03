@@ -530,6 +530,7 @@ def check_workflow_security(
         "-FinalEvidenceRoot $env:INSPECTOR_EVIDENCE",
         "trusted_dependency_lock.ok -ne $true",
         "runner_isolation.ok -ne $true",
+        "workflow_security.ok -ne $true",
         "persist-credentials: false",
     ]
     for token in required:
