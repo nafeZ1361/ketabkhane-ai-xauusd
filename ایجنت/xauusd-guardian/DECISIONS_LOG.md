@@ -813,3 +813,28 @@ Safety unchanged: no MT5/broker access, account financial reads, order construct
 - No Guardian runtime behavior, dependencies, migrations, data, or safety boundaries changed.
 
 No MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation, external human-review claim, or PR merge. Phase 11 is not started and requires separate owner direction. PR #24 remains Draft/open/unmerged.
+
+
+## D-055 — Phase 1 owner acceptance (2026-12-02)
+
+**Decision: Phase 1 ACCEPTED.** The project owner explicitly approved Phase 1 based on the independent final review `reports/AUDIT-PHASE1-F7F8.md`, which records all seven checks PASS, F7/F8 closed, 93 tests passed, and no MUST-FIX findings.
+
+**Accepted residual risks (WORTH CONSIDERING; retained, not silently closed):**
+- **W1:** `scripts/preflight.py` has no direct automated test; its current call to `build_resolver_service` is correct, but a future entry-point refactor could bypass that wiring.
+- **W2:** `expected_company` remains optional in the service constructor signature; current configuration rejects blank values, but a future additional construction site could omit the gate.
+- **W3:** the two wiring tests cover config-to-service construction, not the `scripts/preflight.py` entry point itself. Documentation wording was corrected to avoid claiming end-to-end coverage.
+
+The audit's separate schema-version note (`preflight.py` evidence schema version 1 versus contract schema version 2) remains disclosed as an observation; it was not one of the three W1–W3 Worth Considering items and was not changed by this acceptance.
+
+**Owner authorization provenance:** explicit approval was given by the project owner in the ChatGPT conversation on 2026-12-02. This entry records that instruction; it does not claim a GitHub review, cryptographic signature, or approval by an independent Inspector.
+
+**Effect:** removes the Phase 1 provisional owner-signoff gate. This decision does not authorize PR merge, DEMO activation, account-financial reads, order construction/submission, LIVE operation, or Phase 12 execution. Existing safety and approval boundaries remain unchanged.
+
+
+## D-056 — Phase 11 engineering readiness acceptance (2026-12-02)
+
+**Decision: Phase 11 ACCEPTED for engineering/readiness scope.** The final PR snapshot was independently inspected with the pinned read-only Inspector and passed. CI and Phase 11 readiness evidence also passed on the same inspected snapshot. The Inspector reported no findings after validating the D-055 Phase 1 owner decision.
+
+**Evidence:** Inspector run `46922086061`; Guardian CI `46922085986`; readiness evidence `46922085981`; Inspector artifact `15629505970` (SHA-256 `13a5fe9805948726df22e839c3a8e5587bd7674fac47b2d955cd54eb815d2d4b`).
+
+**Scope:** This acceptance covers engineering/readiness completion only. DEMO execution remains disabled; A-04 and A-05 remain unchanged/not granted; LIVE operation remains prohibited; no broker/MT5/account/order operation was performed; Phase 12 is not authorized by D-056. Phase 12, if pursued, requires its separate authorization and inspection gates under D-030/A-09.

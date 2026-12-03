@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verification; Phase 1 remains provisional pending human sign-off; Phase 11 is not started and requires separate owner direction.)
+Last updated: 2026-12-02 (Phase 1 accepted by owner under D-055 with W1-W3 retained as non-blocking residual risks; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056 (2026-12-02)** after final independent Inspector PASS and CI/evidence PASS; DEMO remains disabled.)
 
 
 ## Phase status
@@ -9,7 +9,7 @@ Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verifi
 |---|---|---|
 | 0 Reconnaissance | DONE | 2026-11-03, `READY_WITH_BLOCKERS` |
 | 0.5 Reconciliation | DONE | `PHASE_0_5_RESOLUTION.md` (workspace root), 4 blockers mapped |
-| 1 Foundation | **PASS** (provisional, awaiting human sign-off) | structure, config, contracts, logging, storage, migrations, tests, identity resolver; three independent audit passes, no must-fix open |
+| 1 Foundation | **ACCEPTED — D-055 (2026-12-02)** | Owner accepted the independent F7/F8 final audit: 7/7 checks PASS, 93 tests, no MUST-FIX. W1-W3 remain explicitly accepted residual risks; no implementation changes made. |
 | 2 Market data | **ACCEPTED** | Phase 2 accepted under A-08 (2026-11-05); see `reports/PHASE2-REMEDIATION-REPORT.md` and approval chain A-01→A-08 |
 | 3 Analysis/strategy | **ACCEPTED (2026-11-20, D-022)** | S1–S7 PASS. S7 closed by an inspector run executed entirely under the `GuardianInspector` token (standard, non-admin, member of `Users` only; every write-class right explicitly denied on the frozen snapshot — all six access probes DENIED, read/list OK; ACL inheritance check 146 objects / 0 problems): junit **302 / 0 / 0** (46 migration cases, 2 pragma cases), `journal_mode=wal` + `synchronous=2` (FULL, D-020), storage probes all green (`revert_migration` refuses with ledger `[1,2,3]`; W3 `main.`-qualified; TEMP-homonym fail-closed; provenance refusal), snapshot manifest reproduced by the inspector before/after. `INSPECTED_REVISION = 1d489dde + c4bb33565fbec4af549f8d7788c7bdf080f34f1ece5f6c39198075ade823ac83` (120 files). Verdict `PASS` with disclosed residuals (D-022). See `artifacts/phase3-closure-20261120T1255Z.md` and `artifacts/inspector-run-20261120T124202/`. F2/F3 ADVISORY |
 | 4 Risk | **ACCEPTED (2026-11-21, D-024)** | `PHASE4_PLAN.md`; `guardian/domain/risk/sizing.py` + 29 tests. S7 closed by an inspector run under the `GuardianInspector` token (write-denied snapshot; six/six probes DENIED; ACL check 247 objects / 0 problems) on commit `15a210a` (snapshot manifest `e939719f…56ca1`, 124 files; worktree == commit): junit **331 / 0 / 0** (46 migration + 2 pragma + 29 risk cases), `wal`+`synchronous=2`, storage probes green, independent black-box contract probe 31/31 (S1–S5 + cap), syntax gate green. Verdict `PASS` with disclosed residuals (R1/R2 in D-024). See `artifacts/phase4-inspection-20261121T1720Z.md` and `artifacts/inspector-run-20261121T164943/` |
@@ -20,8 +20,8 @@ Last updated: 2026-12-02 (Phase 10 accepted under D-054 after independent verifi
 | 8 Integration | **ACCEPTED (D-052, 2026-12-02)** | Exact accepted source snapshot `517e644e431da4e8489a437665f3393576285465`; push Inspector #86 (`46891426762`) and PR Inspector #87 (`46891431849`) PASS; focused 22/22, full 647/647, compileall 0, static findings 0, 292-file source unchanged, read-only write probe denied. PR #18 remains Draft/open/unmerged. |
 | 9 Independent audit | **AUDIT_COMPLETE_WITH_FINDINGS (D-053, 2026-12-02)** | Exact Phase 8 snapshot `517e644e431da4e8489a437665f3393576285465`; Inspector run `46899217027` SUCCESS; 9 MUST-FIX documentation/state findings and 1 ADVISORY; no source remediation by auditor. PR #23 Draft/open/unmerged. |
 | 10 Remediation | **ACCEPTED — D-054 (2026-12-02)** | Nine D-053 MUST-FIX findings remediated; independent Phase 10 Inspector, full CI, and artifact/hash verification passed. The Phase 1 advisory remains open. PR #24 Draft/open/unmerged. |
-| 11 DEMO readiness | **PRE-REGISTERED / NOT STARTED** | Phase 10 accepted under D-054. Phase 11 requires separate owner direction; readiness only, no order activity. A-09 governs a separate post-acceptance Phase 12 test. |
-| 12 DEMO execution validation | **PRE-REGISTERED / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test after Phase 11 independent PASS; A-04 and risk-sizing/account-data gate still unresolved |
+| 11 DEMO readiness | **TECHNICAL READINESS PASS — ACCEPTANCE RECHECK PENDING** | PR #25 remains Draft/open/unmerged. Latest independent Inspector run 46918446041 passed technical readiness on candidate a8806350f6ba3b409729c9a5aa4fbdab091805fe; CI, Guardian CI and 157 focused fixtures passed on head ba94fd9a7ca656059efa166f4bd9db927e51b099. D-055 resolves the sole Phase 1 owner-signoff finding. Fresh independent Inspector and CI verification are required on the post-D-055 documentation snapshot before recording Phase 11 acceptance. DEMO disabled; no order activity. |
+| 12 DEMO execution validation | **PRE-REGISTERED / BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS; A-04 and risk-sizing/account-data gate still unresolved |
 
 ## Approvals held
 
@@ -359,3 +359,11 @@ F1 accepted **10/10** on target `1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5`. Work
 - Both Inspector artifact ZIP digests matched GitHub metadata; all seven embedded manifest entries and result JSON sidecars were independently recomputed and passed. Source manifest SHA-256: `38752cb4fe00d390c0bc4fd673605c2708f7f4e73f96550d9c4043fd319cddca`.
 - The acceptance evidence and exact run references are recorded in PR #18, D-052. This decision does not authorize merge or Phase 9.
 - Safety boundary remains unchanged: no MT5/broker access, account financial reads, order construction/submission, DEMO/LIVE activation or trading permission. `RESEARCH_READY` is research orchestration only.
+
+
+Phase 11 technical readiness: **PASS on PR candidate 903b955b432a0eb34d9f0276d3287134352ac968**. Independent Inspector run 46917410073 completed with technical PASS; the acceptance gate remains BLOCKED solely because Phase 1 is still provisional pending legitimate human/owner sign-off. DEMO remains disabled; Phase 12 has not started.
+
+
+## Phase 1 owner acceptance — D-055 (2026-12-02)
+
+Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven checks PASS, F7/F8 closed, 93 tests passed, and no MUST-FIX findings. The owner explicitly confirmed acceptance in the ChatGPT conversation. The three WORTH CONSIDERING residuals W1-W3 remain disclosed and accepted; they were not represented as fixed. The separate schema-version observation remains disclosed and unchanged. No runtime, test, dependency, approval, or trading-capability change was made by this decision. DEMO remains disabled.
