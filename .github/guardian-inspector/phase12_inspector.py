@@ -57,6 +57,15 @@ PHASE12_FILES = (
     "tests/unit/test_phase12_manifest.py",
     "tests/unit/test_phase12_records.py",
     "tests/unit/test_phase12_risk_contract.py",
+    "PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md",
+    "PHASE12_HYBRID_RISK_DECISION.md",
+    "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md",
+    "CAPITAL_MANAGEMENT_ARCHITECTURE.md",
+    "GUARDIAN_INTELLIGENCE_GAP_AUDIT.md",
+    "scripts/phase12_account_snapshot_contract.py",
+    "scripts/phase12_capital_management.py",
+    "tests/unit/test_phase12_account_snapshot_contract.py",
+    "tests/unit/test_phase12_capital_management.py",
 )
 
 FORBIDDEN_IMPORTS = {
@@ -329,6 +338,8 @@ def run_pytest(root: Path, python: str, scratch: Path, report: Report) -> None:
         "tests/unit/test_phase12_risk_contract.py",
         "tests/unit/test_phase12_exposure_reconciliation.py",
         "tests/unit/test_phase12_event_ledger.py",
+        "tests/unit/test_phase12_account_snapshot_contract.py",
+        "tests/unit/test_phase12_capital_management.py",
     ]
     try:
         completed = subprocess.run(
