@@ -350,3 +350,14 @@ def test_a04_record_is_not_an_execution_or_risk_authorization():
     assert records.use_metadata_problem(
         account_record, record_type="RISK_AUTHORIZATION", phase=12
     ) == records.WRONG_TYPE
+
+
+def test_a04_requires_explicit_history_window():
+    account_record = chain()[0][0]
+    altered = dict(account_record)
+    altered["scope"] = dict(account_record["scope"])
+    altered["scope"].pop("history_window_start_utc")
+    altered = seal(altered)
+    assert records.use_metadata_problem(
+        altered, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    ) == records.SCOPE_INVALID
