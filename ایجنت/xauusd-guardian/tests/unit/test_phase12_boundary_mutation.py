@@ -78,7 +78,21 @@ def violation(module, reason: str):
         return build_request(module, records=(first, unlinked), risk=risk)
     if reason == "RISK_DATA_UNAUTHORIZED":
         records, _risk = chain()
-        return build_request(module, records=records, risk=risk_record("A-01", decision="DENIED"))
+        denied_risk = seal(
+            dict(
+                {k: v for k, v in records[1].items() if k != "record_sha256"},
+                decision="DENIED",
+            )
+        )
+        execution = seal(
+            dict(
+                {k: v for k, v in records[2].items() if k != "record_sha256"},
+                prev_sha256=denied_risk["record_sha256"],
+            )
+        )
+        return build_request(
+            module, records=(records[0], denied_risk, execution), risk=denied_risk
+        )
     if reason == "RISK_DATA_UNAUTHORIZED_LINK":
         records, _risk = chain()
         loose = risk_record("A-07", prev_sha256=str(records[0]["record_sha256"]))
@@ -140,8 +154,8 @@ MUTATIONS = [
     ),
     (
         "risk_authorization_guard",
-        '    if not ok:\n        return "RISK_DATA_UNAUTHORIZED"\n\n    prerequisites',
-        '    if False:  # mutant\n        return "RISK_DATA_UNAUTHORIZED"\n\n    prerequisites',
+        '    if not ok:\n        return "RISK_DATA_UNAUTHORIZED"\n    if not isinstance(contract, dict):',
+        '    if False:  # mutant\n        return "RISK_DATA_UNAUTHORIZED"\n    if not isinstance(contract, dict):',
         "RISK_DATA_UNAUTHORIZED",
     ),
     (
