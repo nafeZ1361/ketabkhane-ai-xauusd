@@ -78,6 +78,7 @@ WINDOW_MISMATCH = "WINDOW_MISMATCH"
 EXPIRED = "EXPIRED"
 PREREQUISITE_UNMET = "PREREQUISITE_UNMET"
 REPLAY = "REPLAY"
+NOT_YET_GRANTED = "NOT_YET_GRANTED"
 VALID = "VALID"
 
 
@@ -271,6 +272,8 @@ def authorize_for_use(
     if now_utc.tzinfo is None:
         return False, MALFORMED
     moment = now_utc.astimezone(timezone.utc)
+    if moment < granted:
+        return False, NOT_YET_GRANTED
     if moment >= expires:
         return False, EXPIRED
     approved_start = parse_instant(scope["window_start_utc"])
