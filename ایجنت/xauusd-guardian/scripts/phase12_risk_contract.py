@@ -17,8 +17,10 @@ from typing import Any, Iterable, Mapping
 
 try:
     from scripts import phase12_records as records
+    from scripts.phase12_account_snapshot_contract import AccountSnapshotResult, REVIEW_ONLY
 except ImportError:  # pragma: no cover
     import phase12_records as records  # type: ignore[no-redef]
+    from phase12_account_snapshot_contract import AccountSnapshotResult, REVIEW_ONLY  # type: ignore[no-redef]
 
 CONTRACT_ID = "phase12.risk.fixed_volume.v2"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -167,6 +169,7 @@ def _account_data_authorization_problem(
     request: TradeRiskInput,
     acceptance_record: object,
     approval_chain: Iterable[object] | None,
+    account_snapshot_result: object,
 ) -> str | None:
     if approval_chain is None:
         return "APPROVAL_CHAIN_MISSING"
@@ -208,6 +211,26 @@ def _account_data_authorization_problem(
         return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
     if request.account_data_authorization_sha256 != account_record.get("record_sha256"):
         return "ACCOUNT_DATA_PROVENANCE_MISMATCH"
+    if not isinstance(account_snapshot_result, AccountSnapshotResult):
+        return "ACCOUNT_SNAPSHOT_INVALID"
+    if account_snapshot_result.status != REVIEW_ONLY:
+        return "ACCOUNT_SNAPSHOT_" + account_snapshot_result.reason
+    if account_snapshot_result.authorization_record_sha256 != account_record.get("record_sha256"):
+        return "ACCOUNT_SNAPSHOT_AUTHORIZATION_MISMATCH"
+    if account_snapshot_result.currency != policy.account_currency:
+        return "ACCOUNT_SNAPSHOT_CURRENCY_MISMATCH"
+    if (
+        account_snapshot_result.equity != request.equity_snapshot
+        or account_snapshot_result.captured_at_utc != request.equity_captured_at_utc
+    ):
+        return "EQUITY_SNAPSHOT_PROVENANCE_MISMATCH"
+    if (
+        account_snapshot_result.aggregate_reserved_risk != request.aggregate_reserved_risk
+        or account_snapshot_result.net_daily_pnl_including_open != request.current_daily_pnl
+        or account_snapshot_result.open_position_count != request.open_positions
+        or account_snapshot_result.pending_order_count != request.pending_orders
+    ):
+        return "ACCOUNT_SNAPSHOT_RISK_MISMATCH"
 
     now = _instant(request.now_utc)
     if now is None:
@@ -233,6 +256,7 @@ def evaluate_risk(
     evidence: SymbolEvidence,
     request: TradeRiskInput,
     acceptance_record: object,
+    account_snapshot_result: object | None = None,
     approval_chain: Iterable[object] | None = None,
 ) -> RiskDecision:
     """Return a fail-closed calculation result; never creates or submits an order."""
@@ -242,7 +266,9 @@ def evaluate_risk(
         if not isinstance(request, TradeRiskInput):
             return RiskDecision(DENY, "MALFORMED_REQUEST")
 
-        account_problem = _account_data_authorization_problem(policy, request, acceptance_record, approval_chain)
+        account_problem = _account_data_authorization_problem(
+            policy, request, acceptance_record, approval_chain, account_snapshot_result
+        )
         if account_problem:
             return RiskDecision(DENY, account_problem)
 
