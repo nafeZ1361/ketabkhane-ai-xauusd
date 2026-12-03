@@ -273,7 +273,7 @@ def test_ungranted_phase_in_scope_is_denied() -> None:
 
     records, risk = chain()
     eleventh = approval(
-        "A-02",
+        "A-07",
         phase=11,
         prerequisites=("A-01",),
         single_use=True,
