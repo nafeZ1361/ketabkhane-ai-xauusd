@@ -277,3 +277,9 @@ def test_non_monotonic_event_time_denied():
     b = replace(event("e2", "CLOSED", prev=a.event_sha256), occurred_at_utc="2026-12-03T09:59:00Z")
     b = replace(b, event_sha256=event_sha256(b))
     assert verify_event_chain((a, b), b.event_sha256) == (False, "EVENT_ORDER_INVALID")
+
+
+def test_missing_expected_head_is_denied_even_for_consistent_chain():
+    a = event("e1", "OPENED")
+    assert verify_event_chain((a,), None) == (False, "EVENT_HEAD_MISSING")
+    assert verify_event_chain((), None) == (False, "EVENT_HEAD_MISSING")
