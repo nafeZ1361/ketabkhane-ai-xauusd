@@ -210,12 +210,12 @@ def run_stop_backtest(bars: Sequence[MarketBar], spec: StopBacktestSpec) -> Stop
                 if bid_open <= stop:
                     finish(bar, bid_open, "STOP_GAP", spread_points=bar.spread_points)
                 elif bid_low <= stop:
-                    finish(bar, stop, "STOP_INTRABAR", spread_points=bar.spread_points)
+                    finish(bar, stop - spread, "STOP_INTRABAR", spread_points=bar.spread_points)
             else:
                 ask_open = bid_open + spread
                 ask_high = bid_high + spread
                 if ask_open >= stop:
-                    finish(bar, ask_open, "STOP_GAP", spread_points=bar.spread_points)
+                    finish(bar, bid_open, "STOP_GAP", spread_points=bar.spread_points)
                 elif ask_high >= stop:
                     finish(bar, stop, "STOP_INTRABAR", spread_points=bar.spread_points)
 
