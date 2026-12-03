@@ -207,7 +207,7 @@ def test_authorization_scope_symbol_mismatch_is_forbidden() -> None:
 
     records, risk = chain(record_scope=scope(symbol="GOLD"))
     request = build_request(boundary, records=records, risk=risk)
-    assert deny_reason(request) == "AUTHORIZATION_SCOPE_MISMATCH"
+    assert deny_reason(request) == "ACCOUNT_DATA_AUTHORIZATION_SCOPE_MISMATCH"
 
 
 def test_authorization_scope_live_mode_is_forbidden() -> None:
