@@ -516,3 +516,15 @@ def test_snapshot_result_must_match_risk_request_exposure():
         p, e, r, a, account_snapshot_result=altered, approval_chain=chain
     )
     assert result.reason == "ACCOUNT_SNAPSHOT_RISK_MISMATCH"
+
+
+def test_account_snapshot_history_must_stay_inside_a04_window():
+    p, e, r, a = fixtures()
+    account = _account_data_record()
+    snapshot_result = _snapshot_result(p, r, account)
+    outside = replace(snapshot_result, history_start_utc="2026-12-02T00:00:00Z")
+    result = _evaluate_risk(
+        p, e, r, a, account_snapshot_result=outside,
+        approval_chain=(account, a),
+    )
+    assert result.reason == "ACCOUNT_DATA_HISTORY_WINDOW_MISMATCH"
