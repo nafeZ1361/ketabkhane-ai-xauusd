@@ -138,3 +138,12 @@ A daily stop on new entries does not automatically close existing positions. Any
 - DEMO execution: NOT AUTHORIZED.
 - LIVE and CONTEST: FORBIDDEN.
 - Phase 13 remains gated on formal Phase 12 acceptance.
+
+
+### F. Track daily loss and intraday drawdown as two different controls
+
+The daily policy should not collapse all performance into one net-P/L number. Maintain at least two independent measurements:
+- **Day-start loss budget:** net trading P/L since the configured session-day boundary, with deposits and withdrawals excluded and trading costs included.
+- **Intraday peak-to-trough drawdown:** decline from the day's high-water equity/P&L point, including authorized floating P/L when available.
+
+Also retain realized and unrealized components separately. A profitable morning followed by a material retracement can still require stricter entries even while net daily P/L remains positive. Positive P/L may tighten or preserve risk; it must never enlarge an approved hard loss ceiling. Define whether a daily stop blocks only new entries or invokes a separately authorized position-management action. The default on reaching a stop is to block new entries and preserve existing positions under their already-authorized protection policy; do not silently close or modify orders.
