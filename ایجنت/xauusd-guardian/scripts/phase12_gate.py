@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import sys
 from dataclasses import dataclass
 from enum import Enum
@@ -191,9 +193,10 @@ def _expected_candidate_sha() -> str | None:
         except (OSError, ValueError):
             return None
         pull_request = event.get("pull_request") if isinstance(event, dict) else None
-        head = pull_request.get("head") if isinstance(pull_request, dict) else None
-        sha = head.get("sha") if isinstance(head, dict) else None
-        return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
+        if isinstance(pull_request, dict):
+            head = pull_request.get("head")
+            sha = head.get("sha") if isinstance(head, dict) else None
+            return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
     fallback = os.environ.get("GITHUB_SHA", "").strip()
     return fallback if re.fullmatch(r"[0-9a-f]{40}", fallback) else None
