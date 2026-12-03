@@ -186,6 +186,7 @@ _AUTHORIZATION_REASONS = {
     records.WINDOW_MISMATCH: "AUTHORIZATION_WINDOW_MISMATCH",
     records.EXPIRED: "AUTHORIZATION_EXPIRED",
     records.PREREQUISITE_UNMET: "AUTHORIZATION_PREREQUISITE_UNMET",
+    records.NOT_YET_GRANTED: "AUTHORIZATION_NOT_YET_GRANTED",
     records.REPLAY: "AUTHORIZATION_REPLAYED",
 }
 
@@ -247,6 +248,28 @@ def _check_authorization(request: ExecutionRequest) -> str | None:
 
     authorization = ordered[-1]
     ids = records.chain_ids(ordered)
+    account_records = [
+        item for item in ordered
+        if isinstance(item, dict) and item.get("record_type") == "ACCOUNT_DATA_AUTHORIZATION"
+    ]
+    if len(account_records) != 1:
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+    account_record = account_records[0]
+    ok, reason = records.authorize_for_use(
+        account_record,
+        record_type="ACCOUNT_DATA_AUTHORIZATION",
+        phase=AUTHORIZED_PHASE,
+        now_utc=request.now_utc,
+        window_start_utc=request.window.start_utc,
+        window_end_utc=request.window.end_utc,
+        symbol=request.account.symbol,
+        server=request.account.server,
+        chain_ids=ids,
+        consumed_digests=frozenset(),
+    )
+    if not ok:
+        return "ACCOUNT_DATA_" + _authorization_reason(reason)
+
     ok, reason = records.authorize_for_use(
         authorization,
         record_type="EXECUTION_AUTHORIZATION",
@@ -263,7 +286,7 @@ def _check_authorization(request: ExecutionRequest) -> str | None:
         return _authorization_reason(reason)
 
     contract = evidence.risk_contract
-    ok, _reason = records.authorize_for_use(
+    ok, reason = records.authorize_for_use(
         contract,
         record_type="RISK_AUTHORIZATION",
         phase=AUTHORIZED_PHASE,
@@ -277,12 +300,24 @@ def _check_authorization(request: ExecutionRequest) -> str | None:
     )
     if not ok:
         return "RISK_DATA_UNAUTHORIZED"
-
-    prerequisites = records.canonical_body(authorization).get("prerequisites")
-    if not isinstance(prerequisites, (list, tuple)):
+    if not isinstance(contract, dict):
         return "RISK_DATA_UNAUTHORIZED"
-    contract_id = records.canonical_body(contract).get("approval_id")  # type: ignore[arg-type]
-    if contract_id not in prerequisites:
+
+    contract_id = contract.get("approval_id")
+    chain_contracts = [
+        item for item in ordered
+        if isinstance(item, dict) and item.get("approval_id") == contract_id
+    ]
+    if len(chain_contracts) != 1 or records.canonical_body(chain_contracts[0]) != records.canonical_body(contract):
+        return "RISK_DATA_UNAUTHORIZED"
+
+    risk_prerequisites = contract.get("prerequisites")
+    execution_prerequisites = authorization.get("prerequisites") if isinstance(authorization, dict) else None
+    if not isinstance(risk_prerequisites, (list, tuple)) or "A-04" not in risk_prerequisites:
+        return "RISK_DATA_UNAUTHORIZED"
+    if not isinstance(execution_prerequisites, (list, tuple)):
+        return "RISK_DATA_UNAUTHORIZED"
+    if "A-04" not in execution_prerequisites or contract_id not in execution_prerequisites:
         return "RISK_DATA_UNAUTHORIZED"
     return None
 
