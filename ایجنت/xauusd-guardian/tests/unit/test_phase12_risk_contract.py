@@ -4,6 +4,10 @@ from decimal import Decimal as D
 import hashlib
 
 from phase12_support import approval, account_data_scope
+from scripts.phase12_account_snapshot_contract import (
+    AccountSnapshot, OpenPosition, PendingOrder, SYNTHETIC_SOURCE,
+    validate_account_snapshot,
+)
 from scripts import phase12_records
 from scripts.phase12_risk_contract import (
     RiskPolicy, SymbolEvidence, TradeRiskInput, evaluate_risk as _evaluate_risk,
@@ -27,12 +31,62 @@ def _account_data_record():
     )
 
 
+def _snapshot_result(policy, request, account_record):
+    position_count = int(request.open_positions) if isinstance(request.open_positions, int) else 0
+    pending_count = int(request.pending_orders) if isinstance(request.pending_orders, int) else 0
+    total_count = position_count + pending_count
+    risk_each = request.aggregate_reserved_risk / D(total_count) if total_count else D("0")
+    positions = tuple(
+        OpenPosition(f"p-{i}", policy.symbol, "BUY", D("0.01"), D("0"), risk_each)
+        for i in range(position_count)
+    )
+    pending = tuple(
+        PendingOrder(f"o-{i}", policy.symbol, "SELL", D("0.01"), risk_each)
+        for i in range(pending_count)
+    )
+    equity = request.equity_snapshot
+    day_start = equity - request.current_daily_pnl
+    snapshot = AccountSnapshot(
+        account_id="demo-123", server=policy.server, mode="DEMO",
+        currency=policy.account_currency, balance=equity, equity=equity,
+        day_start_equity=day_start, day_peak_adjusted_equity=max(day_start, equity),
+        non_trading_equity_adjustment=D("0"),
+        day_start_non_trading_equity_adjustment=D("0"),
+        captured_at_utc=request.equity_captured_at_utc,
+        history_start_utc="2026-12-03T00:00:00Z",
+        history_end_utc=request.equity_captured_at_utc,
+        history_complete=True, source=SYNTHETIC_SOURCE,
+        authorization_record_sha256=account_record["record_sha256"],
+        open_positions=positions, pending_orders=pending,
+        closed_deals=(), cash_flows=(),
+    )
+    return validate_account_snapshot(
+        snapshot,
+        now_utc=request.now_utc,
+        day_start_utc="2026-12-03T00:00:00Z",
+        max_age_seconds=policy.metadata_max_age_seconds,
+        expected_account_id="demo-123",
+        expected_server=policy.server,
+        expected_symbol=policy.symbol,
+        expected_currency=policy.account_currency,
+        expected_authorization_record_sha256=account_record["record_sha256"],
+    )
+
+
 def evaluate_risk(policy, evidence, request, acceptance_record, approval_chain=None):
     if approval_chain is None:
         account_record = _account_data_record()
         approval_chain = (account_record,) if acceptance_record is None else (account_record, acceptance_record)
+    else:
+        account_record = next(
+            (item for item in approval_chain
+             if isinstance(item, dict) and item.get("approval_id") == "A-04"),
+            _account_data_record(),
+        )
+    snapshot_result = _snapshot_result(policy, request, account_record)
     return _evaluate_risk(
         policy, evidence, request, acceptance_record,
+        account_snapshot_result=snapshot_result,
         approval_chain=approval_chain,
     )
 
@@ -45,7 +99,7 @@ def fixtures():
         max_lots=D("0.01"), max_stop_points=D("300"), max_gap_points=D("50"),
         max_slippage_points=D("20"), max_spread_points=D("30"),
         max_risk_fraction=D("0.01"), max_trade_loss=D("100"), max_window_loss=D("200"),
-        max_daily_loss=D("50"), max_costs_per_trade=D("5"), max_open_positions=1,
+        max_daily_loss=D("50"), max_costs_per_trade=D("5"), max_open_positions=2,
         metadata_max_age_seconds=300,
     )
     evidence = SymbolEvidence(
@@ -206,7 +260,7 @@ def test_cost_cap_enforced():
 
 def test_concurrency_cap_enforced():
     p, e, r, _ = fixtures()
-    assert evaluate(request=replace(r, open_positions=1)).reason == "CONCURRENCY_LIMIT_REACHED"
+    assert evaluate(request=replace(r, open_positions=2)).reason == "CONCURRENCY_LIMIT_REACHED"
 
 
 def test_boolean_is_not_accepted_as_position_count():
@@ -294,13 +348,13 @@ def test_risk_fraction_at_or_above_one_denied():
 def test_stale_equity_snapshot_denied():
     p, e, r, a = fixtures()
     stale = replace(r, equity_captured_at_utc="2026-12-03T09:00:00Z")
-    assert evaluate_risk(p, e, stale, a).reason == "EQUITY_SNAPSHOT_STALE"
+    assert evaluate_risk(p, e, stale, a).reason == "ACCOUNT_SNAPSHOT_ACCOUNT_SNAPSHOT_STALE"
 
 
 def test_future_equity_snapshot_denied():
     p, e, r, a = fixtures()
     future = replace(r, equity_captured_at_utc="2026-12-03T10:02:00Z")
-    assert evaluate_risk(p, e, future, a).reason == "EQUITY_SNAPSHOT_TIME_INVALID"
+    assert evaluate_risk(p, e, future, a).reason == "ACCOUNT_SNAPSHOT_TIMESTAMP_SCOPE_INVALID"
 
 
 def test_unauthorized_equity_source_denied():
@@ -311,7 +365,9 @@ def test_unauthorized_equity_source_denied():
 
 def test_reserved_open_and_pending_risk_counts_toward_cumulative_ceiling():
     p, e, r, a = fixtures()
-    result = evaluate_risk(p, e, replace(r, aggregate_reserved_risk=D("198")), a)
+    result = evaluate_risk(
+        p, e, replace(r, aggregate_reserved_risk=D("198"), open_positions=1), a
+    )
     assert result.reason == "WINDOW_LOSS_CAP_EXCEEDED"
 
 
@@ -331,7 +387,7 @@ def test_daily_profit_does_not_increase_the_approved_daily_loss_limit():
 
 def test_pending_orders_count_toward_concurrency_limit():
     p, e, r, a = fixtures()
-    result = evaluate_risk(p, e, replace(r, pending_orders=1), a)
+    result = evaluate_risk(p, e, replace(r, pending_orders=2), a)
     assert result.reason == "CONCURRENCY_LIMIT_REACHED"
 
 
@@ -345,7 +401,11 @@ def test_equity_marker_alone_cannot_replace_a04_record():
     p, e, r, a = fixtures()
     orphan = dict(a, prev_sha256="GENESIS")
     orphan["record_sha256"] = phase12_records.record_digest(orphan)
-    result = _evaluate_risk(p, e, r, orphan, approval_chain=(orphan,))
+    result = _evaluate_risk(
+        p, e, r, orphan,
+        account_snapshot_result=_snapshot_result(p, r, _account_data_record()),
+        approval_chain=(orphan,),
+    )
     assert result.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
