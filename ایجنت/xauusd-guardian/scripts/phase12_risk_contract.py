@@ -223,6 +223,19 @@ def _account_data_authorization_problem(
         return "ACCOUNT_SNAPSHOT_AUTHORIZATION_MISMATCH"
     if account_snapshot_result.currency != policy.account_currency:
         return "ACCOUNT_SNAPSHOT_CURRENCY_MISMATCH"
+    account_scope = account_record.get("scope")
+    approved_history_start = _instant(
+        account_scope.get("history_window_start_utc") if isinstance(account_scope, Mapping) else None
+    )
+    approved_history_end = _instant(
+        account_scope.get("history_window_end_utc") if isinstance(account_scope, Mapping) else None
+    )
+    snapshot_history_start = _instant(account_snapshot_result.history_start_utc)
+    snapshot_history_end = _instant(account_snapshot_result.history_end_utc)
+    if None in (approved_history_start, approved_history_end, snapshot_history_start, snapshot_history_end):
+        return "ACCOUNT_DATA_HISTORY_WINDOW_INVALID"
+    if snapshot_history_start < approved_history_start or snapshot_history_end > approved_history_end:
+        return "ACCOUNT_DATA_HISTORY_WINDOW_MISMATCH"
     if (
         account_snapshot_result.equity != request.equity_snapshot
         or account_snapshot_result.captured_at_utc != request.equity_captured_at_utc
