@@ -91,3 +91,15 @@ The persistent kill switch and restricted worker/firewall are real safety founda
 8. **Expand backtesting, performance analytics and failure testing**, then require independent inspection of each frozen delivery.
 
 Phase 13 / Brain2 and ML operational integration remain gated on formal Phase 12 acceptance. This audit is a static engineering review, not an acceptance decision or permission to access an account.
+
+
+## A-04 scope-alignment defect found and corrected during this audit
+
+The first code review found that `Mt5ReadOnlyAdapter.account_identity()` returned the account's `leverage` field even though the A-04 proposal explicitly excludes leverage settings. The field was not needed by account identity validation.
+
+Correction on the current work branch:
+- Removed the leverage field from the account-identity output.
+- Added a regression test with guarded properties that raise if leverage, Balance, Equity, margin or profit are accessed.
+- The identity contract now returns only trade mode, server, company and currency.
+
+This is a source change, not merely a documentation finding. It still requires the fresh exact-head Guardian CI, Phase 11 Inspector, Phase 12 Inspector and readiness evidence runs to pass. It does not grant A-04 or enable account financial reads.
