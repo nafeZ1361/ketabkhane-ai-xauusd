@@ -427,7 +427,7 @@ def check_trusted_dependency_lock(harness_root: str | None, report: Report) -> N
         return
     lock_path = Path(harness_root) / ".github" / "guardian-inspector" / "requirements-hashed.lock"
     try:
-        raw = lock_path.read_bytes().replace(b"\\r\\n", b"\\n")
+        raw = lock_path.read_bytes().replace(b"\r\n", b"\n")
         content = raw.decode("utf-8")
     except (OSError, UnicodeError) as error:
         report.checks["trusted_dependency_lock"] = {"ok": False, "reason": str(error)}
