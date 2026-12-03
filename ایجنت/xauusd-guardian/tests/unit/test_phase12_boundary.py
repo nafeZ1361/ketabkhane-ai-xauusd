@@ -505,7 +505,7 @@ def test_real_a09_record_is_not_usable_as_execution_authorization() -> None:
     request = build_request(boundary, records=tuple(ordered), risk=None)
     decision = validate_execution_request(request)
     assert decision.allowed is False
-    assert decision.reason == "AUTHORIZATION_MISSING"
+    assert decision.reason == "ACCOUNT_DATA_AUTHORIZATION_MISSING"
 
 
 def test_real_a09_digest_still_verifies() -> None:
