@@ -60,6 +60,7 @@ class AccountSnapshot:
     balance: Decimal
     equity: Decimal
     day_start_equity: Decimal
+    day_peak_adjusted_equity: Decimal
     non_trading_equity_adjustment: Decimal
     day_start_non_trading_equity_adjustment: Decimal
     captured_at_utc: str
@@ -83,6 +84,7 @@ class AccountSnapshotResult:
     open_floating_pnl: Decimal | None = None
     realized_daily_pnl: Decimal | None = None
     net_daily_pnl_including_open: Decimal | None = None
+    intraday_peak_to_current_drawdown: Decimal | None = None
     open_position_risk: Decimal | None = None
     pending_order_risk: Decimal | None = None
     aggregate_reserved_risk: Decimal | None = None
@@ -177,6 +179,8 @@ def validate_account_snapshot(
             return AccountSnapshotResult(DENY, "EQUITY_INVALID")
         if not _decimal(snapshot.day_start_equity, nonnegative=True):
             return AccountSnapshotResult(DENY, "DAY_START_EQUITY_INVALID")
+        if not _decimal(snapshot.day_peak_adjusted_equity, nonnegative=True):
+            return AccountSnapshotResult(DENY, "DAY_PEAK_EQUITY_INVALID")
         if not _decimal(snapshot.non_trading_equity_adjustment):
             return AccountSnapshotResult(DENY, "EQUITY_ADJUSTMENT_INVALID")
         if not _decimal(snapshot.day_start_non_trading_equity_adjustment):
@@ -283,13 +287,16 @@ def validate_account_snapshot(
             snapshot.non_trading_equity_adjustment
             - snapshot.day_start_non_trading_equity_adjustment
         )
-        net_daily = (
-            snapshot.equity
-            - snapshot.day_start_equity
-            - deposits
-            + withdrawals
-            - daily_non_trading_adjustment
+        adjusted_current_equity = (
+            snapshot.equity - deposits + withdrawals - daily_non_trading_adjustment
         )
+        if (
+            snapshot.day_peak_adjusted_equity < adjusted_current_equity
+            or snapshot.day_peak_adjusted_equity < snapshot.day_start_equity
+        ):
+            return AccountSnapshotResult(DENY, "DAY_PEAK_EQUITY_INCONSISTENT")
+        net_daily = adjusted_current_equity - snapshot.day_start_equity
+        intraday_drawdown = snapshot.day_peak_adjusted_equity - adjusted_current_equity
         return AccountSnapshotResult(
             REVIEW_ONLY,
             "SYNTHETIC_SNAPSHOT_VALID_NO_ACCOUNT_ACCESS_OR_TRADE_AUTHORIZATION",
@@ -299,6 +306,7 @@ def validate_account_snapshot(
             open_floating_pnl=floating,
             realized_daily_pnl=realized_daily,
             net_daily_pnl_including_open=net_daily,
+            intraday_peak_to_current_drawdown=intraday_drawdown,
             open_position_risk=open_risk,
             pending_order_risk=pending_risk,
             aggregate_reserved_risk=open_risk + pending_risk,
