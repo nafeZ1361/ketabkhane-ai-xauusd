@@ -69,6 +69,7 @@ def test_repository_snapshot_is_blocked() -> None:
     assert result.exit_code == 2
     assert "EXECUTION_AUTHORIZATION_MISSING" in result.blockers
     assert "ACCOUNT_DATA_AUTHORIZATION_MISSING" in result.blockers
+    assert "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED" in result.blockers
     assert "APPROVAL_CHAIN_INVALID" not in result.blockers
     assert "EXECUTION_AUTHORIZATION_UNUSABLE" in result.blockers
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
@@ -91,6 +92,7 @@ def test_empty_project_is_blocked_with_every_reason() -> None:
     assert set(result.blockers) >= {
         "EXECUTION_AUTHORIZATION_MISSING",
         "ACCOUNT_DATA_AUTHORIZATION_MISSING",
+        "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED",
         "APPROVAL_CHAIN_INVALID",
         "EXECUTION_AUTHORIZATION_UNUSABLE",
         "RISK_DATA_CONTRACT_MISSING",
@@ -117,8 +119,10 @@ def test_inspector_verdict_must_match_trusted_candidate_sha(tmp_path: Path, monk
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
     monkeypatch.setenv("GUARDIAN_EXPECTED_TARGET_SHA", GOOD_VERDICT["target_commit"])
     result = gate.evaluate_phase12_gate(root)
+    assert gate.inspector_pass(root) is True
     assert "INSPECTOR_PASS_MISSING" not in result.blockers
-    assert result.status is gate.GateStatus.PASS, result.blockers
+    assert "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED" in result.blockers
+    assert result.status is gate.GateStatus.BLOCKED, result.blockers
 
 
 def test_stale_inspector_sha_is_rejected(tmp_path: Path, monkeypatch) -> None:
@@ -252,6 +256,7 @@ def test_inspector_verdict_is_never_authorization(tmp_path: Path) -> None:
     result = gate.evaluate_phase12_gate(root)
     assert "INSPECTOR_PASS_MISSING" in result.blockers
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
+    assert "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED" in result.blockers
     assert result.status is gate.GateStatus.BLOCKED
 
 
@@ -324,4 +329,5 @@ def test_missing_a04_blocks_even_when_risk_and_execution_records_exist(tmp_path:
     result = gate.evaluate_phase12_gate(root)
     assert "ACCOUNT_DATA_AUTHORIZATION_MISSING" in result.blockers
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
+    assert "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED" in result.blockers
     assert result.status is gate.GateStatus.BLOCKED
