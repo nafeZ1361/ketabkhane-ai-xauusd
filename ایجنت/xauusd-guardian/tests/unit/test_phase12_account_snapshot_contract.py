@@ -34,6 +34,7 @@ def fixtures():
         balance=D("3000"),
         equity=D("3012"),
         day_start_equity=D("2892"),
+        day_peak_adjusted_equity=D("2932"),
         non_trading_equity_adjustment=D("0"),
         day_start_non_trading_equity_adjustment=D("0"),
         captured_at_utc=NOW,
@@ -223,3 +224,21 @@ def test_daily_pnl_is_not_sum_of_closed_deal_and_current_floating_pnl():
     # would double-count P/L for positions carried across the day boundary.
     assert result.net_daily_pnl_including_open == D("30")
     assert result.realized_daily_pnl + result.open_floating_pnl == D("40")
+
+
+
+def test_intraday_drawdown_tracks_adjusted_peak_to_current_equity():
+    s = replace(fixtures(), day_peak_adjusted_equity=D("2952"))
+    result = validate(s)
+    assert result.net_daily_pnl_including_open == D("40")
+    assert result.intraday_peak_to_current_drawdown == D("20")
+
+
+def test_intraday_peak_must_not_be_below_current_or_day_start_equity():
+    s = replace(fixtures(), day_peak_adjusted_equity=D("2920"))
+    assert validate(s).reason == "DAY_PEAK_EQUITY_INCONSISTENT"
+
+
+def test_invalid_day_start_equity_denied():
+    s = replace(fixtures(), day_start_equity=D("-1"))
+    assert validate(s).reason == "DAY_START_EQUITY_INVALID"
