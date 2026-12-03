@@ -141,6 +141,8 @@ try {
         try { Stop-Process -Id $item.Id -Force -ErrorAction Stop } catch { }
     }
     Start-Sleep -Milliseconds 250
+    $remainingAfterKill = @(Get-Process -IncludeUserName | Where-Object { $_.UserName -eq $principal })
+    if ($remainingAfterKill.Count -gt 0) { throw "Inspector-identity processes remain after termination" }
     $aclResult = & icacls $EvidenceRoot /remove:g $principal /T /C 2>&1
     if ($LASTEXITCODE -ne 0) { throw "Could not revoke Inspector scratch access: $aclResult" }
 
