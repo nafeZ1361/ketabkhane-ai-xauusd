@@ -1,4 +1,4 @@
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Decimal as D
 
 from scripts.phase12_event_ledger import (
@@ -283,3 +283,13 @@ def test_missing_expected_head_is_denied_even_for_consistent_chain():
     a = event("e1", "OPENED")
     assert verify_event_chain((a,), None) == (False, "EVENT_HEAD_MISSING")
     assert verify_event_chain((), None) == (False, "EVENT_HEAD_MISSING")
+
+
+def test_persisted_event_chain_survives_restart_round_trip():
+    a = event("e1", "OPENED")
+    b = event("e2", "CLOSED", prev=a.event_sha256)
+    # Simulate writing the event rows and checkpoint, then loading them in a new process.
+    persisted_rows = [asdict(a), asdict(b)]
+    restored = tuple(TradeEvent(**row) for row in persisted_rows)
+    restored_head = restored[-1].event_sha256
+    assert verify_event_chain(restored, restored_head) == (True, "VALID")
