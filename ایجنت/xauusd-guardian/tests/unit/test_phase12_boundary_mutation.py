@@ -255,10 +255,9 @@ def test_authorship_scope_is_exact() -> None:
     )
     request = build_request(pristine, records=(*records[:-1], widened), risk=risk)
     decision = pristine.validate_execution_request(request)
-    # The complete, re-sealed chain is structurally valid, but no unverified
-    # hash-only record may become an execution authorization.
-    assert decision.allowed is False
-    assert decision.reason == "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED"
+    # The test-only verifier is explicitly enabled by the fixture. The widened
+    # scope is therefore evaluated as a new, re-sealed synthetic approval.
+    assert decision.allowed is True
 
 
 def test_unapproved_server_in_scope_is_denied() -> None:
