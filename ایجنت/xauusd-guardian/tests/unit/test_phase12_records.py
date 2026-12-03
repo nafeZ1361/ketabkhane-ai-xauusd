@@ -320,3 +320,9 @@ def test_parse_instant_requires_offset() -> None:
     assert records.parse_instant("2026-12-03T12:00:00") is None
     assert records.parse_instant("not-a-date") is None
     assert records.parse_instant(None) is None
+
+
+def test_record_is_not_usable_before_its_grant_time() -> None:
+    record = seal(dict(chain()[0][-1], granted_utc="2026-12-03T13:00:00+00:00"))
+    ok, reason = use(record)
+    assert (ok, reason) == (False, records.NOT_YET_GRANTED)
