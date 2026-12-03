@@ -82,7 +82,7 @@ class AccountSnapshotResult:
     balance: Decimal | None = None
     equity: Decimal | None = None
     open_floating_pnl: Decimal | None = None
-    realized_daily_pnl: Decimal | None = None
+    closed_deal_net_pnl_today: Decimal | None = None
     net_daily_pnl_including_open: Decimal | None = None
     intraday_peak_to_current_drawdown: Decimal | None = None
     open_position_risk: Decimal | None = None
@@ -239,7 +239,7 @@ def validate_account_snapshot(
         if expected_equity != snapshot.equity:
             return AccountSnapshotResult(DENY, "BALANCE_EQUITY_RECONCILIATION_FAILED")
 
-        realized_daily = Decimal("0")
+        closed_deal_net_today = Decimal("0")
         deal_ids: set[str] = set()
         for deal in deals:
             if not isinstance(deal, ClosedDeal) or not isinstance(deal.deal_id, str) or not deal.deal_id.strip():
@@ -253,7 +253,7 @@ def validate_account_snapshot(
             if closed_at is None or closed_at < history_start or closed_at > history_end:
                 return AccountSnapshotResult(DENY, "CLOSED_DEAL_TIMESTAMP_INVALID")
             if day_start <= closed_at <= now:
-                realized_daily += deal.gross_pnl + deal.commission + deal.swap + deal.fees
+                closed_deal_net_today += deal.gross_pnl + deal.commission + deal.swap + deal.fees
 
         deposits = Decimal("0")
         withdrawals = Decimal("0")
@@ -281,8 +281,8 @@ def validate_account_snapshot(
 
         # Daily P/L is measured from day-start equity and adjusted for external
         # cash flows and non-trading equity adjustments. Closed-deal P/L and
-        # current floating P/L remain separate diagnostic components; adding
-        # them would double-count positions that crossed the day boundary.
+        # current floating P/L remain separate diagnostic components. The
+        # closed-deal metric is a deal-close outcome, not daily attribution.
         daily_non_trading_adjustment = (
             snapshot.non_trading_equity_adjustment
             - snapshot.day_start_non_trading_equity_adjustment
@@ -304,7 +304,7 @@ def validate_account_snapshot(
             balance=snapshot.balance,
             equity=snapshot.equity,
             open_floating_pnl=floating,
-            realized_daily_pnl=realized_daily,
+            closed_deal_net_pnl_today=closed_deal_net_today,
             net_daily_pnl_including_open=net_daily,
             intraday_peak_to_current_drawdown=intraday_drawdown,
             open_position_risk=open_risk,
