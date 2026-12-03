@@ -13,7 +13,7 @@ import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 try:
     from scripts import phase12_records as records
@@ -163,22 +163,57 @@ def _acceptance_problem(policy: RiskPolicy, acceptance: object, now_utc: object)
 
 
 def _account_data_authorization_problem(
-    policy: RiskPolicy, request: TradeRiskInput, account_data_record: object
+    policy: RiskPolicy,
+    request: TradeRiskInput,
+    acceptance_record: object,
+    approval_chain: Iterable[object] | None,
 ) -> str | None:
+    if approval_chain is None:
+        return "APPROVAL_CHAIN_MISSING"
+    try:
+        ordered = tuple(records.sort_records(approval_chain))
+    except (TypeError, ValueError):
+        return "APPROVAL_CHAIN_INVALID"
+    chain_ok, _chain_reason = records.verify_chain(ordered)
+    if not chain_ok:
+        return "APPROVAL_CHAIN_INVALID"
+
+    account_records = [
+        item for item in ordered
+        if isinstance(item, Mapping)
+        and item.get("record_type") == "ACCOUNT_DATA_AUTHORIZATION"
+    ]
+    if len(account_records) != 1:
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+    account_record = account_records[0]
+    if account_record.get("approval_id") != "A-04":
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+
+    if not isinstance(acceptance_record, Mapping):
+        return "RISK_POLICY_NOT_ACCEPTED"
+    acceptance_id = acceptance_record.get("approval_id")
+    risk_records = [
+        item for item in ordered
+        if isinstance(item, Mapping) and item.get("approval_id") == acceptance_id
+    ]
+    if len(risk_records) != 1:
+        return "RISK_POLICY_NOT_ACCEPTED"
+    if records.canonical_body(risk_records[0]) != records.canonical_body(acceptance_record):
+        return "RISK_POLICY_NOT_ACCEPTED"
+
     problem = records.use_metadata_problem(
-        account_data_record, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+        account_record, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
     )
-    if problem is not None or not isinstance(account_data_record, Mapping):
+    if problem is not None:
         return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
-    if account_data_record.get("approval_id") != "A-04":
-        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
-    if request.account_data_authorization_sha256 != account_data_record.get("record_sha256"):
+    if request.account_data_authorization_sha256 != account_record.get("record_sha256"):
         return "ACCOUNT_DATA_PROVENANCE_MISMATCH"
+
     now = _instant(request.now_utc)
     if now is None:
         return "ACCOUNT_DATA_AUTHORIZATION_TIME_INVALID"
     ok, reason = records.authorize_for_use(
-        account_data_record,
+        account_record,
         record_type="ACCOUNT_DATA_AUTHORIZATION",
         phase=12,
         now_utc=now,
@@ -186,20 +221,19 @@ def _account_data_authorization_problem(
         window_end_utc=now,
         symbol=policy.symbol,
         server=policy.server,
-        chain_ids=("A-04",),
+        chain_ids=records.chain_ids(ordered),
         consumed_digests=frozenset(),
     )
     if not ok:
         return "ACCOUNT_DATA_" + reason
     return None
 
-
 def evaluate_risk(
     policy: RiskPolicy,
     evidence: SymbolEvidence,
     request: TradeRiskInput,
     acceptance_record: object,
-    account_data_record: object | None = None,
+    approval_chain: Iterable[object] | None = None,
 ) -> RiskDecision:
     """Return a fail-closed calculation result; never creates or submits an order."""
     try:
@@ -208,7 +242,7 @@ def evaluate_risk(
         if not isinstance(request, TradeRiskInput):
             return RiskDecision(DENY, "MALFORMED_REQUEST")
 
-        account_problem = _account_data_authorization_problem(policy, request, account_data_record)
+        account_problem = _account_data_authorization_problem(policy, request, acceptance_record, approval_chain)
         if account_problem:
             return RiskDecision(DENY, account_problem)
 
