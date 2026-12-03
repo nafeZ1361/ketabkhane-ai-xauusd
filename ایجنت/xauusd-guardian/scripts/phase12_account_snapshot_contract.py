@@ -95,6 +95,8 @@ class AccountSnapshotResult:
     open_position_count: int = 0
     pending_order_count: int = 0
     captured_at_utc: str | None = None
+    history_start_utc: str | None = None
+    history_end_utc: str | None = None
     authorization_record_sha256: str | None = None
 
 
@@ -328,6 +330,8 @@ def validate_account_snapshot(
             open_position_count=len(positions),
             pending_order_count=len(pending),
             captured_at_utc=snapshot.captured_at_utc,
+            history_start_utc=snapshot.history_start_utc,
+            history_end_utc=snapshot.history_end_utc,
             authorization_record_sha256=snapshot.authorization_record_sha256,
         )
     except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError, OverflowError):
