@@ -116,3 +116,16 @@ def test_print_mode_writes_nothing(tmp_path: Path, capsys) -> None:
     assert code == 0
     assert "artifact_manifest" in capsys.readouterr().out
     assert not manifest.manifest_path(tmp_path).is_file()
+
+
+def test_valid_a04_is_reported_as_owner_authenticity_unverified(tmp_path: Path) -> None:
+    from phase12_support import chain
+
+    approvals, _risk = chain()
+    for record in approvals:
+        path = tmp_path / "approvals" / f"{record['approval_id']}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(record), encoding="utf-8")
+    state = manifest.risk_path_state(tmp_path)
+    assert state["a04"] == "PRESENT"
+    assert state["status"] == "OWNER_AUTHENTICITY_UNVERIFIED"
