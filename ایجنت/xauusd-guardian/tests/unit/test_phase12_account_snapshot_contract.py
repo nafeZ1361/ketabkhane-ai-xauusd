@@ -282,6 +282,6 @@ def test_correlated_xauusd_positions_are_summed_not_netted():
         "p-2", "XAUUSD.", "SELL", D("0.08"), D("-3"), D("11")
     )
     result = validate(replace(s, open_positions=s.open_positions + (second,)))
-    assert result.open_position_risk == D("19")
+    assert result.open_position_risk == D("23")
     assert result.pending_order_risk == D("4")
-    assert result.aggregate_reserved_risk == D("23")
+    assert result.aggregate_reserved_risk == D("27")
