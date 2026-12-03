@@ -327,6 +327,7 @@ def validate_account_snapshot(
             equity=snapshot.equity,
             open_floating_pnl=floating,
             closed_deal_net_pnl_today=closed_deal_net_today,
+            realized_loss_in_window=realized_loss_in_window,
             net_daily_pnl_including_open=net_daily,
             intraday_peak_to_current_drawdown=intraday_drawdown,
             open_position_risk=open_risk,
