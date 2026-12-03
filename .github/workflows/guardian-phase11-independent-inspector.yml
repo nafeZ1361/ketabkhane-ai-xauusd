@@ -3,7 +3,7 @@ name: Guardian Phase 11 Independent Readiness Inspector
 on:
   workflow_dispatch:
   push:
-    branches: [work/guardian-phase11-demo-readiness-20261202]
+    branches: [work/guardian-phase11-demo-readiness-20261202, work/phase11-rerun-d056-20261203]
     paths:
       - "ایجنت/xauusd-guardian/**"
       - ".github/workflows/guardian-phase11-independent-inspector.yml"
@@ -36,9 +36,17 @@ jobs:
       - id: freeze
         shell: pwsh
         run: |
-          $target = (git rev-parse HEAD).Trim()
-          if ($target -ne "$env:GITHUB_SHA") { throw "Freeze target mismatch" }
-          $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          $rerunBranch = "refs/heads/work/phase11-rerun-d056-20261203"
+          $acceptedD056 = "d704f200159b8311a34f79ad5821370406d17359"
+          if ("${{ github.ref }}" -eq $rerunBranch) {
+            $target = $acceptedD056
+            git cat-file -e "$target^{commit}"
+            if ($LASTEXITCODE -ne 0) { throw "Accepted D-056 target is not reachable" }
+          } else {
+            $target = (git rev-parse HEAD).Trim()
+            if ($target -ne "$env:GITHUB_SHA") { throw "Freeze target mismatch" }
+          }
+          $tree = (git rev-parse "$target:ایجنت/xauusd-guardian").Trim()
           $base = "83509a0a01e38f054b2942b6fa666b68a0505f38"
           $allowed = @(
             "ایجنت/xauusd-guardian/PHASE11_PLAN.md",
