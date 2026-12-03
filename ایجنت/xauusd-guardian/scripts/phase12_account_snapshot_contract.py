@@ -151,9 +151,11 @@ def validate_account_snapshot(
 ) -> AccountSnapshotResult:
     """Validate a synthetic DEMO snapshot and calculate auditable offline totals.
 
-    Daily P/L = net closed-deal P/L since day_start + current open floating P/L.
-    Deposits/withdrawals are reported separately and never counted as trading P/L.
-    Open-position and pending-order risk are both included in reserved risk.
+    Daily P/L = equity change since day_start, less net external cash flows and
+    non-trading equity adjustments. Closed-deal net P/L and current floating
+    P/L are separate diagnostics, not additive daily-attribution components.
+    Deposits/withdrawals are reported separately. Open-position and pending-
+    order risk are both included in reserved risk.
     """
     try:
         if not isinstance(snapshot, AccountSnapshot):
