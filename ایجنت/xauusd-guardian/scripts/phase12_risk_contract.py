@@ -261,6 +261,8 @@ def _account_data_authorization_problem(
         or account_snapshot_result.pending_order_count != request.pending_orders
     ):
         return "ACCOUNT_SNAPSHOT_RISK_MISMATCH"
+    if account_snapshot_result.realized_loss_in_window != request.current_window_loss:
+        return "ACCOUNT_SNAPSHOT_WINDOW_LOSS_MISMATCH"
 
     now = _instant(request.now_utc)
     if now is None:
