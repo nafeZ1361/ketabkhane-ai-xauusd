@@ -170,3 +170,13 @@ def test_empty_outcomes_and_scenarios_denied():
         run_experiment([], RiskExperimentSpec(D("10000")))
     with pytest.raises(RiskExperimentError):
         compare_scenarios([TradeOutcome(D("1"))], {})
+
+
+def test_ruin_boundary_remains_true_after_later_recovery():
+    outcomes = [TradeOutcome(D("-1")) for _ in range(6)] + [TradeOutcome(D("2"))]
+    result = run_experiment(
+        outcomes,
+        RiskExperimentSpec(D("10000"), risk_fraction=None, fixed_trade_loss_cap=D("1000")),
+    )
+    assert result.final_equity == D("6000")
+    assert result.reached_50pct_ruin_boundary is True
