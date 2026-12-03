@@ -1,7 +1,7 @@
 # Guardian Intelligence Capability Gap Audit
 
 Status: **CODE-AND-DOCUMENT REVIEW — DESIGN FINDINGS ONLY**
-Reviewed revision: `8ba6a3a631003ec7e7bdba018f3a8f72dc36f117`
+Audit baseline: `8ba6a3a631003ec7e7bdba018f3a8f72dc36f117`; offline account-contract follow-up added through `441833fd53ae56d4c796cf2d4798d600c175ffeb`
 Branch: `work/guardian-phase12-prep-20261202`
 Scope: Guardian subtree plus the repository-level research/ML package. No broker connection, account financial read, order construction, order submission, or execution was performed.
 
@@ -10,7 +10,7 @@ Scope: Guardian subtree plus the repository-level research/ML package. No broker
 The repository already contains meaningful foundations: read-only market-data adapters, data-quality checks, broker-clock handling, a session calendar, risk sizing, a kill switch/firewall, backtesting, leakage tests, market-regime classification, indicator research, and a trade-feedback prototype.
 
 However, these capabilities are **not yet one integrated, production-governed decision system**. The largest gaps are:
-1. no authorized account snapshot/history pipeline for Balance, Equity, open positions, pending orders, closed deals, deposits, and withdrawals;
+1. no authorized broker account snapshot/history pipeline; an offline synthetic contract now validates Balance, Equity, positions, pending orders, closed deals, cash flows, daily P/L, and intraday drawdown, but it does not read broker data;
 2. no historical chart-similarity retrieval and outcome-analysis engine wired into Guardian;
 3. no broker-verified Asia/London/New York session model and session-conditioned outcome statistics;
 4. research ML and adaptive feedback are separate from Guardian and lack a complete model-promotion/rollback gate;
@@ -23,7 +23,7 @@ These gaps do not justify enabling trading. They justify a controlled, offline-f
 | Capability | Repository evidence | Audit status | Finding |
 |---|---|---|---|
 | Account identity and environment | `src/guardian/adapters/mt5_readonly.py` | Implemented, limited | Reads identity fields only; deliberately excludes Balance, Equity, margin, and profit. |
-| Balance / Equity / cash-flow history | Same adapter; `scripts/phase12_capital_management.py` | Not implemented for broker data; offline prototype only | Synthetic Balance fixture only. No account-field access until valid A-04. The offline calculator does not yet model Equity, deposits/withdrawals, or a full broker deal-history adapter. |
+| Balance / Equity / cash-flow history | `scripts/phase12_account_snapshot_contract.py`; `tests/unit/test_phase12_account_snapshot_contract.py`; `src/guardian/adapters/mt5_readonly.py` | Offline synthetic contract implemented; broker integration prohibited / missing | Synthetic-only contract validates account scope, Balance/Equity reconciliation, open and pending exposure, complete deal/cash-flow history, cash-flow-neutral daily P/L, and cash-flow-adjusted intraday drawdown. It returns REVIEW_ONLY or DENY. No broker account financial reads until valid A-04. |
 | Capital allocation | `CAPITAL_MANAGEMENT_ARCHITECTURE.md`; `scripts/phase12_capital_management.py` | Partial | Allocation/reservation concept and offline calculator exist. Full durable production ledger and owner-approved policy remain incomplete. |
 | Exposure and reconciliation | Phase 12 exposure reconciliation/event-ledger scripts and tests | Partial / offline | Engineering controls exist; live broker reconciliation remains unauthorized and unimplemented. Verify pending orders, partial fills, duplicates, restart recovery, and closed-deal reconciliation before any future adapter. |
 | Risk sizing | `src/guardian/domain/risk/sizing.py`; Phase 12 risk contract | Implemented foundation | Decimal sizing and round-down behavior exist. The current sizing function accepts Equity from its caller; it does not fetch or authorize the account value. Production numeric limits remain unapproved. |
@@ -40,6 +40,14 @@ These gaps do not justify enabling trading. They justify a controlled, offline-f
 | Correlation/concentration | Capital design mentions concentration; no complete live exposure implementation established | Partial / missing | Aggregate correlated XAUUSD exposures and shared USD/risk drivers; count open and pending exposure together. |
 | Independent safety | Firewall, kill switch, worker supervision, execution-disabled tests | Implemented foundation | Preserve independent fail-closed controls. The analysis/ML engine must never override authorization, risk, or kill-switch denials. |
 | Decision evidence and learning memory | Audit trail, feedback ledger, reporting foundations | Partial | Add one immutable decision record linking data snapshot hashes, timestamps, account scope, feature set, retrieved historical cases, model versions, costs, risk limits, final decision, and later outcome. |
+
+## Follow-up implementation completed after the audit baseline
+
+The new `scripts/phase12_account_snapshot_contract.py` and its unit tests implement a **synthetic-only** account snapshot contract. It validates account/server/DEMO scope, currency, freshness, history completeness, Balance-to-Equity reconciliation, duplicate IDs, open-position risk, pending-order risk, closed-deal costs, and separately identified deposits/withdrawals.
+
+Daily trading P/L is calculated from day-start Equity, adjusted for deposits, withdrawals, and non-trading equity adjustments. A separate cash-flow-adjusted peak-to-current intraday drawdown is reported. Closed-deal net outcome and current floating P/L remain separate diagnostic measures and are not incorrectly added to derive daily P/L.
+
+This is not an MT5 account reader. All valid results are `REVIEW_ONLY`; malformed, stale, incomplete, mismatched, or inconsistent inputs return `DENY`. A-04 remains NOT GRANTED, and account financial reads remain PROHIBITED.
 
 ## Critical design findings
 
