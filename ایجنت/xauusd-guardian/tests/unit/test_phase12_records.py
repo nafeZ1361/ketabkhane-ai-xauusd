@@ -361,3 +361,25 @@ def test_a04_requires_explicit_history_window():
     assert records.use_metadata_problem(
         altered, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
     ) == records.SCOPE_INVALID
+
+
+def test_a04_requires_explicit_positive_snapshot_freshness():
+    account_record = chain()[0][0]
+    altered = dict(account_record)
+    altered["scope"] = dict(account_record["scope"])
+    altered["scope"].pop("max_snapshot_age_seconds")
+    altered = seal(altered)
+    assert records.use_metadata_problem(
+        altered, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    ) == records.SCOPE_INVALID
+
+
+def test_a04_rejects_boolean_snapshot_freshness():
+    account_record = chain()[0][0]
+    altered = dict(account_record)
+    altered["scope"] = dict(account_record["scope"])
+    altered["scope"]["max_snapshot_age_seconds"] = True
+    altered = seal(altered)
+    assert records.use_metadata_problem(
+        altered, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    ) == records.SCOPE_INVALID
