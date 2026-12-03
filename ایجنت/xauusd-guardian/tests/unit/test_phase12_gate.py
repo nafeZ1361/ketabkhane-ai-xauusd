@@ -101,11 +101,28 @@ def test_empty_project_is_blocked_with_every_reason() -> None:
 # --- a fully consistent synthetic project ---------------------------------
 
 
-def test_complete_synthetic_project_passes(tmp_path: Path) -> None:
+def test_synthetic_verdict_without_trusted_candidate_sha_is_blocked(tmp_path: Path, monkeypatch) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
+    monkeypatch.delenv("GUARDIAN_EXPECTED_TARGET_SHA", raising=False)
+    monkeypatch.delenv("GITHUB_EVENT_PATH", raising=False)
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
     result = gate.evaluate_phase12_gate(root)
+    assert "INSPECTOR_PASS_MISSING" in result.blockers
+    assert result.status is gate.GateStatus.BLOCKED
+
+
+def test_inspector_verdict_must_match_trusted_candidate_sha(tmp_path: Path, monkeypatch) -> None:
+    root = make_root(tmp_path, verdict=GOOD_VERDICT)
+    monkeypatch.setenv("GUARDIAN_EXPECTED_TARGET_SHA", GOOD_VERDICT["target_commit"])
+    result = gate.evaluate_phase12_gate(root)
+    assert "INSPECTOR_PASS_MISSING" not in result.blockers
     assert result.status is gate.GateStatus.PASS, result.blockers
-    assert result.exit_code == 0
+
+
+def test_stale_inspector_sha_is_rejected(tmp_path: Path, monkeypatch) -> None:
+    root = make_root(tmp_path, verdict=GOOD_VERDICT)
+    monkeypatch.setenv("GUARDIAN_EXPECTED_TARGET_SHA", "0" * 40)
+    assert gate.inspector_pass(root) is False
 
 
 def test_missing_manifest_blocks(tmp_path: Path) -> None:
@@ -230,7 +247,7 @@ def test_inspector_verdict_is_never_authorization(tmp_path: Path) -> None:
     execution["prev_sha256"] = "GENESIS"
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
     result = gate.evaluate_phase12_gate(root)
-    assert "INSPECTOR_PASS_MISSING" not in result.blockers
+    assert "INSPECTOR_PASS_MISSING" in result.blockers
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
     assert result.status is gate.GateStatus.BLOCKED
 
