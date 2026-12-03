@@ -279,7 +279,7 @@ def test_partial_fill_counts_filled_position_and_unfilled_order_remainder():
 def test_correlated_xauusd_positions_are_summed_not_netted():
     s = fixtures()
     second = OpenPosition(
-        "p-2", "XAUUSD.", "SELL", D("0.08"), D("-3"), D("11")
+        "p-2", "XAUUSD.", "SELL", D("0.08"), D("0"), D("11")
     )
     result = validate(replace(s, open_positions=s.open_positions + (second,)))
     assert result.open_position_risk == D("19")
