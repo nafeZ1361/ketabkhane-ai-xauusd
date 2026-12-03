@@ -52,6 +52,35 @@ available_allocation = max(0, usable_capital - reserved_allocation)
 
 The exact account-value field, treatment of open P/L, cash flows, and reservations must be fixed in the approved policy. The calculation above does not authorize reading any account field.
 
+### Offline account snapshot and daily-performance contract
+
+The current implementation is `scripts/phase12_account_snapshot_contract.py`, with synthetic-only fixtures in `tests/unit/test_phase12_account_snapshot_contract.py`. It is deliberately disconnected from MT5 and broker account fields.
+
+The contract requires:
+- explicit account ID, server, DEMO environment, symbol, currency, capture time, and complete history window;
+- distinct Balance and Equity values, with Equity reconciled to Balance plus open floating P/L and an explicit non-trading adjustment;
+- open positions and pending orders with known nonnegative risk amounts; both are included in aggregate reserved risk;
+- closed-deal net outcomes with commission, swap, and fees retained;
+- deposits and withdrawals recorded separately from trading P/L;
+- day-start Equity and cash-flow-adjusted day peak to support daily P/L and intraday peak-to-current drawdown.
+
+Daily P/L is calculated on a cash-flow-neutral basis:
+
+```
+adjusted_current_equity =
+    current_equity
+    - deposits_since_day_start
+    + withdrawals_since_day_start
+    - change_in_non_trading_equity_adjustments
+
+net_daily_pnl = adjusted_current_equity - day_start_equity
+intraday_drawdown = day_peak_adjusted_equity - adjusted_current_equity
+```
+
+The net daily P/L is not calculated by simply adding closed-deal outcomes to current floating P/L; that can misattribute or double-count positions carried across the day boundary. Closed-deal outcomes and current floating P/L remain separate diagnostic values.
+
+Valid synthetic snapshots return only `REVIEW_ONLY`; any stale, incomplete, wrong-scope, malformed, or unreconciled snapshot returns `DENY`. This contract does not authorize or implement real account reads. A-04 remains NOT GRANTED.
+
 ## 4. Modular components
 
 ### CapitalProfile
