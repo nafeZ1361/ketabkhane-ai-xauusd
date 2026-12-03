@@ -201,18 +201,21 @@ def check_chain(root: Path, report: Report) -> None:
         report.fail("APPROVALS_MISSING", "approvals/ is absent")
         return
     records: list[dict[str, Any]] = []
+    problems: list[str] = []
     for path in sorted(directory.glob("A-*.json")):
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError:
+        except (OSError, UnicodeError, ValueError):
+            problem = f"unreadable:{path.name}"
+            problems.append(problem)
             report.fail("RECORD_UNREADABLE", path.name)
             continue
         if not isinstance(record, dict):
+            problem = f"malformed:{path.name}"
+            problems.append(problem)
             report.fail("RECORD_MALFORMED", path.name)
             continue
         records.append(record)
-
-    problems: list[str] = []
     previous = "GENESIS"
     last_number = 0
     for record in records:
