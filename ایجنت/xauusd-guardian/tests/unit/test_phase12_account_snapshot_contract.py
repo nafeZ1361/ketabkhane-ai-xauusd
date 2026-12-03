@@ -285,3 +285,21 @@ def test_correlated_xauusd_positions_are_summed_not_netted():
     assert result.open_position_risk == D("19")
     assert result.pending_order_risk == D("4")
     assert result.aggregate_reserved_risk == D("23")
+
+
+def test_carried_position_pnl_is_not_double_counted_in_daily_pnl():
+    s = fixtures()
+    carried = replace(s.open_positions[0], floating_pnl=D("-20"))
+    closed = ClosedDeal(
+        "d-today", "2026-12-03T09:30:00Z",
+        D("102"), D("-1"), D("-1"), D("0"),
+    )
+    s = replace(
+        s, balance=D("3025"), equity=D("3005"),
+        day_start_equity=D("3000"), day_peak_adjusted_equity=D("3020"),
+        open_positions=(carried,), closed_deals=(closed,), cash_flows=(),
+    )
+    result = validate(s)
+    assert result.closed_deal_net_pnl_today == D("100")
+    assert result.open_floating_pnl == D("-20")
+    assert result.net_daily_pnl_including_open == D("5")
