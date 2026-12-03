@@ -6,10 +6,10 @@ imports MT5, reads account financial fields, constructs orders or submits
 execution requests.
 
 Version 2 removes the boolean surface. The gate no longer accepts
-``approval_a09_present=True``-style arguments from a caller; it reads the
-append-only records, the artifact manifest and the Inspector verdict, and
-recomputes every prerequisite itself. A caller may still hand the gate a
-directory, but not a verdict.
+``approval_a09_present=True``-style arguments from a caller. Candidate-side
+Inspector reports are not trusted evidence: only a separately verified
+trusted-run attestation may satisfy that prerequisite. Until that verifier is
+implemented and configured, this repository-local gate fails closed.
 """
 
 from __future__ import annotations
@@ -216,29 +216,15 @@ def _expected_candidate_sha() -> str | None:
 
 
 def inspector_pass(root: Path) -> bool:
-    """Accept only a PASS bound to the exact candidate SHA from runner context."""
+    """Fail closed: a candidate-controlled report cannot prove trusted provenance.
 
-    expected_sha = _expected_candidate_sha()
-    if expected_sha is None:
-        return False
-    path = root / INSPECTOR_VERDICT
-    if not path.is_file():
-        return False
-    try:
-        verdict = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, ValueError):
-        return False
-    if not isinstance(verdict, dict):
-        return False
-    if verdict.get("verdict") != "PASS":
-        return False
-    if verdict.get("phase") != PHASE:
-        return False
-    if verdict.get("independence") != "ESTABLISHED":
-        return False
-    if verdict.get("target_commit") != expected_sha:
-        return False
-    return True
+    Binding a repository file to the candidate SHA proves only which candidate
+    it names, not which workflow identity produced it. Until a separately
+    verified GitHub artifact attestation is consumed by a trusted runner, no
+    repository-local verdict can satisfy this gate.
+    """
+
+    return False
 
 
 def evaluate_phase12_gate(root: Path) -> Phase12GateResult:
