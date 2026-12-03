@@ -199,10 +199,12 @@ def validate_account_snapshot(
             return AccountSnapshotResult(DENY, "TIMESTAMP_INVALID")
         assert now is not None and captured is not None and day_start is not None
         assert history_start is not None and history_end is not None
-        if captured > now or history_end > captured or history_start > day_start or history_end != captured:
+        if captured > now or history_start > day_start:
             return AccountSnapshotResult(DENY, "TIMESTAMP_SCOPE_INVALID")
         if (now - captured).total_seconds() > max_age_seconds:
             return AccountSnapshotResult(DENY, "ACCOUNT_SNAPSHOT_STALE")
+        if history_end > captured or history_end != captured:
+            return AccountSnapshotResult(DENY, "TIMESTAMP_SCOPE_INVALID")
 
         positions = snapshot.open_positions
         pending = snapshot.pending_orders
