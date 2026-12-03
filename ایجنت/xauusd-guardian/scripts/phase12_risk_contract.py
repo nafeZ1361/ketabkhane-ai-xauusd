@@ -265,6 +265,14 @@ def evaluate_risk(
             return RiskDecision(DENY, "MALFORMED_POLICY_OR_EVIDENCE")
         if not isinstance(request, TradeRiskInput):
             return RiskDecision(DENY, "MALFORMED_REQUEST")
+        if not _nonnegative_decimal(request.aggregate_reserved_risk):
+            return RiskDecision(DENY, "AGGREGATE_RESERVED_RISK_INVALID")
+        if (isinstance(request.open_positions, bool) or not isinstance(request.open_positions, int)
+                or request.open_positions < 0):
+            return RiskDecision(DENY, "OPEN_POSITION_COUNT_INVALID")
+        if (isinstance(request.pending_orders, bool) or not isinstance(request.pending_orders, int)
+                or request.pending_orders < 0):
+            return RiskDecision(DENY, "PENDING_ORDER_COUNT_INVALID")
 
         account_problem = _account_data_authorization_problem(
             policy, request, acceptance_record, approval_chain, account_snapshot_result
