@@ -42,7 +42,7 @@ def use(record, **overrides):
         window_end_utc=WINDOW_END,
         symbol=SYMBOL,
         server=SERVER,
-        chain_ids=("A-01", "A-02"),
+        chain_ids=("A-04", "A-06", "A-07"),
         consumed_digests=frozenset(),
     )
     kwargs.update(overrides)
@@ -271,7 +271,7 @@ def test_accepted_execution_record_is_rejected() -> None:
 
 def test_denied_risk_record_is_rejected() -> None:
     record = risk_record("A-01", decision="DENIED")
-    ok, reason = use(record, record_type="RISK_AUTHORIZATION")
+    ok, reason = use(record, record_type="RISK_AUTHORIZATION", chain_ids=("A-01",))
     assert (ok, reason) == (False, records.NOT_GRANTED)
 
 
@@ -326,3 +326,27 @@ def test_record_is_not_usable_before_its_grant_time() -> None:
     record = seal(dict(chain()[0][-1], granted_utc="2026-12-03T13:00:00+00:00"))
     ok, reason = use(record)
     assert (ok, reason) == (False, records.NOT_YET_GRANTED)
+
+
+def test_a04_record_requires_exact_read_only_field_set():
+    account_record = chain()[0][0]
+    assert records.use_metadata_problem(
+        account_record, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    ) is None
+    altered = dict(account_record)
+    altered["scope"] = dict(account_record["scope"])
+    altered["scope"]["fields"] = ["equity"]
+    altered = seal(altered)
+    assert records.use_metadata_problem(
+        altered, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    ) == records.SCOPE_INVALID
+
+
+def test_a04_record_is_not_an_execution_or_risk_authorization():
+    account_record = chain()[0][0]
+    assert records.use_metadata_problem(
+        account_record, record_type="EXECUTION_AUTHORIZATION", phase=12
+    ) == records.WRONG_TYPE
+    assert records.use_metadata_problem(
+        account_record, record_type="RISK_AUTHORIZATION", phase=12
+    ) == records.WRONG_TYPE
