@@ -69,7 +69,7 @@ def test_valid_snapshot_reports_distinct_account_and_daily_values():
     assert result.balance == D("3000")
     assert result.equity == D("3012")
     assert result.open_floating_pnl == D("12")
-    assert result.realized_daily_pnl == D("28")
+    assert result.closed_deal_net_pnl_today == D("28")
     assert result.net_daily_pnl_including_open == D("40")
 
 
@@ -165,7 +165,7 @@ def test_duplicate_closed_deal_denied():
 
 def test_closed_deal_costs_are_included_in_realized_pnl():
     result = validate()
-    assert result.realized_daily_pnl == D("28")
+    assert result.closed_deal_net_pnl_today == D("28")
 
 
 def test_invalid_cash_flow_type_denied():
@@ -218,12 +218,12 @@ def test_daily_pnl_excludes_change_in_non_trading_equity_adjustment():
 def test_daily_pnl_is_not_sum_of_closed_deal_and_current_floating_pnl():
     s = replace(fixtures(), day_start_equity=D("2902"))
     result = validate(s)
-    assert result.realized_daily_pnl == D("28")
+    assert result.closed_deal_net_pnl_today == D("28")
     assert result.open_floating_pnl == D("12")
     # Day-start equity attribution is authoritative; summing these components
     # would double-count P/L for positions carried across the day boundary.
     assert result.net_daily_pnl_including_open == D("30")
-    assert result.realized_daily_pnl + result.open_floating_pnl == D("40")
+    assert result.closed_deal_net_pnl_today + result.open_floating_pnl == D("40")
 
 
 
