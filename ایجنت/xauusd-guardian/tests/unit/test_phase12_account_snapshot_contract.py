@@ -92,6 +92,21 @@ def test_open_and_pending_order_risk_are_both_aggregated():
     assert result.aggregate_reserved_risk == D("12")
 
 
+def test_correlated_xauusd_positions_and_pending_orders_are_aggregated():
+    s = fixtures()
+    p2 = OpenPosition("p-2", "XAUUSD.", "SELL", D("0.03"), D("-2"), D("15"))
+    o2 = PendingOrder("o-2", "XAUUSD.", "BUY", D("0.02"), D("9"))
+    result = validate(replace(
+        s,
+        open_positions=s.open_positions + (p2,),
+        pending_orders=s.pending_orders + (o2,),
+    ))
+    assert result.status == REVIEW_ONLY
+    assert result.open_position_risk == D("23")
+    assert result.pending_order_risk == D("13")
+    assert result.aggregate_reserved_risk == D("36")
+
+
 def test_valid_result_never_authorizes_execution():
     assert validate().status == REVIEW_ONLY
     assert validate().status not in {"PASS", "ALLOW", "AUTHORIZED", "EXECUTE"}
