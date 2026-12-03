@@ -1,0 +1,159 @@
+name: Guardian Phase 12 Trusted Inspector Attestation
+
+# TRUSTED workflow: this file lives on the protected Phase 11 base branch,
+# not in the Phase 12 candidate PR. It inspects the candidate SHA using the
+# pinned Inspector harness, attests the resulting evidence, then verifies that
+# attestation with the exact signer workflow. It never grants trading access.
+
+on:
+  push:
+    branches:
+      - work/guardian-phase11-demo-readiness-20261202
+  workflow_dispatch:
+    inputs:
+      target_commit:
+        description: Exact Phase 12 candidate SHA to inspect
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardian-phase12-trusted-attestation
+  cancel-in-progress: true
+
+jobs:
+  trusted-inspection:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Resolve candidate SHA
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TARGET: ${{ inputs.target_commit }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TARGET:-}" ]; then
+            target="${INPUT_TARGET}"
+          else
+            target="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/26" --jq '.head.sha')"
+          fi
+          case "$target" in
+            [0-9a-f]{40}) ;;
+            *) echo "Invalid target SHA: $target" >&2; exit 1 ;;
+          esac
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout candidate source only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ steps.target.outputs.target }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout trusted Inspector harness from this base commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: trusted
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify candidate freeze
+        working-directory: candidate/ایجنت/xauusd-guardian
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "${{ steps.target.outputs.target }}"
+          test "$(git rev-parse HEAD:ایجنت/xauusd-guardian)" = "$(git rev-parse HEAD:ایجنت/xauusd-guardian)"
+          test -f PHASE12_EXECUTION_BOUNDARY_CONTRACT.md
+
+      - name: Run trusted Inspector against candidate
+        shell: bash
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/inspector-venv"
+          "$RUNNER_TEMP/inspector-venv/bin/python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r trusted/.github/guardian-inspector/requirements-hashed.lock
+          mkdir -p "$RUNNER_TEMP/inspector-evidence"
+          "$RUNNER_TEMP/inspector-venv/bin/python" trusted/.github/guardian-inspector/phase12_inspector.py \
+            --project-root "$GITHUB_WORKSPACE/candidate/ایجنت/xauusd-guardian" \
+            --evidence-root "$RUNNER_TEMP/inspector-evidence" \
+            --output-json "$RUNNER_TEMP/inspector-evidence/phase12-inspector.json" \
+            --output-md "$RUNNER_TEMP/inspector-evidence/phase12-inspector.md" \
+            --target-commit "$TARGET" \
+            --harness-commit "$(git -C trusted rev-parse HEAD)" \
+            --harness-root "$GITHUB_WORKSPACE/trusted" \
+            --python "$RUNNER_TEMP/inspector-venv/bin/python"
+          python3 - <<'PY'
+          import json, os, sys
+          p=os.path.join(os.environ["RUNNER_TEMP"],"inspector-evidence","phase12-inspector.json")
+          r=json.load(open(p,encoding="utf-8"))
+          required={
+            "target_commit": os.environ["TARGET"],
+            "verdict": "PASS",
+            "independence": "ESTABLISHED",
+            "acceptance_gate": "ELIGIBLE_FOR_OWNER_REVIEW",
+          }
+          for k,v in required.items():
+            if r.get(k) != v:
+              raise SystemExit(f"trusted inspector field {k}={r.get(k)!r}, expected {v!r}")
+          for k in ("approval_chain","manifest","boundary_surface","trusted_dependency_lock","runner_isolation","workflow_security","mutation_probes"):
+            if r.get("checks",{}).get(k,{}).get("ok") is not True:
+              raise SystemExit(f"trusted inspector check failed: {k}")
+          print("TRUSTED_INSPECTOR_PASS=1")
+          PY
+
+      - name: Build attested evidence subject
+        shell: bash
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/inspector-evidence"
+          sha256sum phase12-inspector.json phase12-inspector.md > phase12-inspector-evidence.sha256
+          printf '{"schema":"phase12.trusted-inspector-attestation.v1","target_commit":"%s","trusted_workflow":"%s","trusted_workflow_sha":"%s"}\n' \
+            "$TARGET" \
+            "$GITHUB_WORKFLOW" \
+            "$GITHUB_SHA" > phase12-trusted-attestation-subject.json
+          tar -czf phase12-trusted-inspector-evidence.tar.gz \
+            phase12-inspector.json phase12-inspector.md phase12-inspector-evidence.sha256 phase12-trusted-attestation-subject.json
+
+      - name: Generate signed artifact attestation
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ runner.temp }}/inspector-evidence/phase12-trusted-inspector-evidence.tar.gz
+
+      - name: Verify attestation provenance and candidate binding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ steps.target.outputs.target }}
+        run: |
+          set -euo pipefail
+          subject="$RUNNER_TEMP/inspector-evidence/phase12-trusted-inspector-evidence.tar.gz"
+          gh attestation verify "$subject" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/guardian-phase12-trusted-attestation.yml" \
+            --format json > "$RUNNER_TEMP/attestation.json"
+          python3 - <<'PY'
+          import json, os, sys
+          data=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"attestation.json"),encoding="utf-8"))
+          raw=json.dumps(data)
+          if os.environ["TARGET"] not in raw:
+              raise SystemExit("candidate SHA not present in verified attestation metadata")
+          print("TRUSTED_ATTESTATION_VERIFIED=1")
+          PY
+
+      - name: Publish trusted evidence artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase12-trusted-inspector-evidence
+          path: ${{ runner.temp }}/inspector-evidence/*
+          retention-days: 30
