@@ -71,3 +71,19 @@ The 8-hour window is reserved for low-load Shadow validation only after all requ
 - DEMO execution remains unauthorized; no orders may be submitted.
 - LIVE and CONTEST remain forbidden.
 - Phase 13 remains blocked until Phase 12 is independently accepted.
+
+
+## Experimental stop-defined backtest (added after the initial lab)
+
+A separate offline engine, `src/guardian/domain/backtest_stops.py`, now provides an experimental EMA-cross replay with an ATR-SMA stop. It emits each completed trade as gross R, cost R, and net R so the modular risk lab can consume the same outcomes. The reference `backtest.py` remains unchanged.
+
+The stop model is explicitly experimental:
+- ATR is a simple rolling mean of true range over closed bars (not Wilder smoothing).
+- The stop distance is ATR multiplied by a configurable test multiplier.
+- Long stops trigger on BID lows; short stops trigger on ASK highs reconstructed from BID OHLC plus the recorded bar spread.
+- Gap-through-stop exits use the worse bar open; intrabar stops use the stop level.
+- Spread, two-sided slippage and round-trip commission are accounted separately.
+- P/L is per one abstract price-unit position. It is not account-currency P/L, lot sizing, or evidence of expected profitability.
+- OHLC bars cannot reveal the true tick path when both stop and other events occur inside one bar. Results must therefore be treated as a conservative research approximation, not broker-fill truth.
+
+The repository currently contains synthetic test fixtures, not a validated historical XAUUSD dataset. Consequently, no candidate risk percentage can yet be ranked from market evidence. A validated, timestamped historical export with spread and cost provenance remains a hard prerequisite.
