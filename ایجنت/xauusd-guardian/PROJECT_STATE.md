@@ -23,6 +23,14 @@ Last updated: 2026-12-03 (Phase 1 accepted by owner under D-055 with W1-W3 retai
 | 11 DEMO readiness | **ACCEPTED — D-056 (2026-12-02)** | Phase 11 acceptance is recorded after D-055 owner acceptance plus fresh independent Inspector/CI verification on the post-D-055 candidate. Independent Inspector run 46922086061 passed; CI/readiness evidence passed. DEMO remains disabled; no order activity. |
 | 12 DEMO execution validation | **TECHNICAL PASS — OWNER AUTHORIZATION BLOCKED** | D-030 / A-09: one 4h30m autonomous DEMO test only after Phase 11 independent PASS. Boundary v2 + gate v2 hardened authorization evidence; 181 focused Phase 12 cases with 13 mutation probes; deterministic risk manifest `evidence/phase12/risk-manifest.json`; Phase 12 Independent Inspector run #127 passed on exact HEAD `f210bb9e...`. A-04 remains absent, the hybrid numeric policy remains unapproved, and the existing A-09 record is unusable as current execution authorization because it predates the required record schema. No execution performed. |
 
+## Phase 11 acceptance — explicit status, safety boundary, and evidence
+
+- **Status:** Phase 11 DEMO readiness is **ACCEPTED — D-056 (2026-12-02)**, following D-055 owner acceptance and the independent Inspector/CI evidence recorded above.
+- **Independent evidence:** Phase 11 Independent Inspector run `46922086061` passed on the accepted Phase 11 candidate; the associated CI and readiness evidence passed.
+- **Safety boundary:** DEMO remains **disabled**. Phase 11 acceptance does not authorize DEMO execution, LIVE execution, or order submission. No MT5 order was submitted or modified; no account balance/equity was read as part of this acceptance.
+- **Current Phase 12 boundary:** Phase 12 remains **TECHNICAL PASS — OWNER AUTHORIZATION BLOCKED**. A-04 is NOT GRANTED, the hybrid numeric risk policy is NOT APPROVED, and the historical A-09 record is unusable as current execution authorization. No account-equity read or DEMO execution is permitted.
+- **Interpretation:** This acceptance is a readiness/governance status only; it is not a trading permission, profitability claim, or authorization to access account financial data.
+
 ## Approvals held
 
 - A-01 workspace creation — APPROVED (2026-11-04)
