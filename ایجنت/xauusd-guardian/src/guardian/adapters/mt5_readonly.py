@@ -133,7 +133,7 @@ class Mt5ReadOnlyAdapter:
         return next((s for s in self.symbol_specs() if s.name == name), None)
 
     def account_identity(self) -> dict[str, str]:
-        """Minimum identity fields only. No balance, equity, margin or profit."""
+        """Minimum identity fields only. Never read leverage or financial fields."""
         mt5 = self._require()
         info = mt5.account_info()
         if info is None:
@@ -143,7 +143,6 @@ class Mt5ReadOnlyAdapter:
             "server": str(info.server),
             "company": str(info.company),
             "currency": str(info.currency),
-            "leverage": str(info.leverage),
         }
 
     def symbol_spread_points(self, name: str) -> int | None:
