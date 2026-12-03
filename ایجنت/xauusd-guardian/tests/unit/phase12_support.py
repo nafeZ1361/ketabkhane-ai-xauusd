@@ -55,6 +55,30 @@ def scope(
     }
 
 
+def account_data_scope(
+    *,
+    symbol: str = SYMBOL,
+    server: str = SERVER,
+    mode: str = "DEMO",
+    start: str = WINDOW_START.isoformat(),
+    end: str = WINDOW_END.isoformat(),
+) -> dict[str, Any]:
+    value: dict[str, Any] = scope(
+        symbol=symbol, server=server, mode=mode, start=start, end=end
+    )
+    value.update({
+        "fields": [
+            "balance", "equity", "open_positions", "pending_orders",
+            "closed_deal_history", "deposits", "withdrawals",
+        ],
+        "read_frequency": "ONE_FRESH_SNAPSHOT_PER_ANALYSIS_DECISION",
+        "retention": "EPHEMERAL_MEMORY_ONLY",
+        "background_polling": False,
+        "cross_decision_reuse": False,
+    })
+    return value
+
+
 def approval(
     approval_id: str,
     *,
@@ -103,25 +127,48 @@ def risk_record(
 
 def chain(
     *,
-    execution_id: str = "A-02",
+    execution_id: str = "A-07",
     with_risk: bool = True,
     single_use: bool = True,
     expires_utc: str = EXPIRES,
     record_scope: Mapping[str, Any] | None = None,
 ) -> tuple[tuple[dict[str, Any], ...], dict[str, Any] | None]:
-    """Return ``(chain, risk_contract)`` for an only-if-authorized request."""
+    """Return a synthetic A-04 -> risk -> execution chain."""
 
     items: list[dict[str, Any]] = []
+    account_scope = account_data_scope(
+        symbol=str((record_scope or {}).get("symbol", SYMBOL)),
+        server=str((record_scope or {}).get("server", SERVER)),
+        mode=str((record_scope or {}).get("mode", "DEMO")),
+        start=str((record_scope or {}).get("window_start_utc", WINDOW_START.isoformat())),
+        end=str((record_scope or {}).get("window_end_utc", WINDOW_END.isoformat())),
+    )
+    account_record = approval(
+        "A-04",
+        record_type="ACCOUNT_DATA_AUTHORIZATION",
+        decision="GRANTED",
+        prev_sha256="GENESIS",
+        prerequisites=(),
+        single_use=False,
+        record_scope=account_scope,
+    )
+    items.append(account_record)
+    previous = account_record["record_sha256"]
     risk: dict[str, Any] | None = None
-    previous = "GENESIS"
     if with_risk:
-        risk = risk_record("A-01", prev_sha256=previous, record_scope=record_scope)
+        risk = risk_record(
+            "A-06",
+            prev_sha256=previous,
+            prerequisites=("A-04",),
+            single_use=False,
+            record_scope=record_scope,
+        )
         items.append(risk)
         previous = risk["record_sha256"]
     execution = approval(
         execution_id,
         prev_sha256=previous,
-        prerequisites=("A-01",) if risk is not None else (),
+        prerequisites=("A-04", "A-06") if risk is not None else ("A-04",),
         single_use=single_use,
         expires_utc=expires_utc,
         record_scope=record_scope,
