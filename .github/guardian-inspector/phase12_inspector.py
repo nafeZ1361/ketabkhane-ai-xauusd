@@ -535,7 +535,7 @@ def check_workflow_security(
     for token in required:
         if token not in source:
             missing.append("missing:" + token)
-    permissions = re.search(r"(?ms)^permissions:\\s*\\n((?:[ \\t]+.*\\n)+)", source)
+    permissions = re.search(r"(?ms)^permissions:\s*\n((?:[ \t]+.*\n)+)", source)
     if not permissions or permissions.group(1).strip() != "contents: read":
         missing.append("permissions_not_read_only")
     if source.count("persist-credentials: false") < 2:
