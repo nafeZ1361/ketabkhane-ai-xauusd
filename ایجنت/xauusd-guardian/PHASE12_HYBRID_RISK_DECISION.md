@@ -52,16 +52,11 @@ No numeric value in synthetic tests, existing configuration, or historical propo
 
 ## 4. A-04 remains a separate prerequisite
 
-The selected calculation requires one explicitly authorized equity snapshot. A-04 is therefore still required for the future equity input, limited to:
+The selected calculation uses a reconciled account snapshot. The owner has confirmed the intended read-only A-04 scope in conversation: Balance, Equity, open positions, pending orders, closed-deal history, deposits and withdrawals. Each snapshot must be fresh, complete, tied to the exact A-04 record and used for one analysis/decision only. Raw financial values remain ephemeral and must never enter logs or artifacts. Guardian allocation is a separate owner-supplied policy value, not a broker field.
 
-- the single field `equity`, in the account currency;
-- one read per sizing decision;
-- in-memory use only; no raw equity persistence;
-- an exact authorized source marker `A04_AUTHORIZED_SINGLE_READ`;
-- a capture timestamp within the owner-approved freshness window;
-- DEMO scope only and the single authorized window.
+The risk validator must consume the snapshot's verified aggregate reserved risk (open-position risk plus pending-order risk), cash-flow-adjusted daily P/L, open-position count and pending-order count. The equity value used for the equity-relative leg must match the same verified snapshot and exact currency. A caller-supplied source label alone cannot establish A-04.
 
-This design decision does **not** grant A-04, create or alter an approval record, or authorize an account-financial read. The existing A-04 proposal must be reviewed against this selected hybrid design before any implementation of a read path. No agent may create or self-approve the record.
+The formal authenticated A-04 record is still absent. This design decision does **not** create, sign or grant it, does not authorize an account-financial read, and does not authorize any order action. No agent may create or self-approve the record.
 
 ## 5. Engineering boundary
 
@@ -73,7 +68,7 @@ The current implementation does not prove broker-ledger reconciliation or guaran
 
 Until all required owner decisions and independent gates are complete:
 
-- A-04 remains **ABSENT / NOT GRANTED**.
+- The owner's requested read-only A-04 scope is **CONFIRMED IN CONVERSATION**; the formal authenticated A-04 record remains **ABSENT / NOT ISSUED**.
 - The hybrid risk policy remains **NOT APPROVED**.
 - The fixed-volume contract remains **NOT ACCEPTED**.
 - The Phase 12 risk path remains **BLOCKED**.
