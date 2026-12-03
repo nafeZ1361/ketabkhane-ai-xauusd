@@ -14,6 +14,7 @@ from scripts.phase12_account_snapshot_contract import (
 )
 
 NOW = "2026-12-03T10:01:00Z"
+TEST_A04_SHA = "sha256:" + "a" * 64
 DAY_START = "2026-12-03T00:00:00Z"
 
 
@@ -42,6 +43,7 @@ def fixtures():
         history_end_utc=NOW,
         history_complete=True,
         source=SYNTHETIC_SOURCE,
+        authorization_record_sha256=TEST_A04_SHA,
         open_positions=(position,),
         pending_orders=(pending,),
         closed_deals=(deal,),
@@ -60,6 +62,9 @@ def validate(snapshot=None, **kwargs):
         expected_server=kwargs.get("expected_server", "AronMarkets-Demo"),
         expected_symbol=kwargs.get("expected_symbol", "XAUUSD."),
         expected_currency=kwargs.get("expected_currency", "USD"),
+        expected_authorization_record_sha256=kwargs.get(
+            "expected_authorization_record_sha256", TEST_A04_SHA
+        ),
     )
 
 
@@ -247,3 +252,9 @@ def test_invalid_day_start_equity_denied():
 def test_history_cannot_extend_beyond_snapshot_capture():
     s = replace(fixtures(), history_end_utc="2026-12-03T10:01:01Z")
     assert validate(s).reason == "TIMESTAMP_SCOPE_INVALID"
+
+
+def test_snapshot_must_bind_to_exact_a04_record_digest():
+    assert validate(expected_authorization_record_sha256="sha256:" + "b" * 64).reason == (
+        "ACCOUNT_DATA_AUTHORIZATION_PROVENANCE_MISMATCH"
+    )
