@@ -4,6 +4,7 @@ name: Guardian Phase 12 Trusted Inspector Attestation
 # not in the Phase 12 candidate PR. It inspects the candidate SHA using the
 # pinned Inspector harness, attests the resulting evidence, then verifies that
 # attestation with the exact signer workflow. It never grants trading access.
+# Trusted workflow syntax validated before execution.
 
 on:
   push:
