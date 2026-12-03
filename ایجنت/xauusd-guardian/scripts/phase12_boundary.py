@@ -384,6 +384,8 @@ def _decide(request: object) -> BoundaryDecision:
     if request.response is not ResponseClass.ACK_SUCCESS:
         return _deny("UNEXPECTED_RESPONSE")
 
+    if not records.OWNER_AUTHENTICITY_VERIFIER_CONFIGURED:
+        return _deny("OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED")
     return BoundaryDecision(True, "ADMISSIBLE")
 
 
