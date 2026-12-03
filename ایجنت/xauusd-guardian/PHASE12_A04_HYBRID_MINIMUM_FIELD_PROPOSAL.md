@@ -1,96 +1,84 @@
-# Phase 12 — A-04 Minimum-Field Proposal for the Hybrid Risk Model
+# Phase 12 — A-04 Read-Only Account Snapshot Authorization Proposal
 
-Status: **PROPOSED FOR OWNER REVIEW — NOT APPROVED — NOT GRANTED**
+Status: **OWNER SCOPE CONFIRMED IN CONVERSATION — FORMAL AUTHORIZATION RECORD NOT ISSUED**
 
-Decision dependency: `PHASE12_HYBRID_RISK_DECISION.md`  
-Selected calculation: `phase12.risk.hybrid_equity_fixed_cap.v1`  
-Scope: Phase 12 controlled DEMO preparation only.
+Scope: Phase 12 controlled DEMO preparation only. This proposal documents the owner's requested read-only account snapshot. It does not create, sign, or grant an authorization record.
 
-## 1. Exact authorization requested
+## 1. Owner-approved read-only data scope
 
-Authorize exactly one account financial field: **account equity**, in the account's own currency, as a single-use input to one risk calculation.
+For each new analysis/decision, the Guardian may request one fresh, complete snapshot containing only:
 
-No other financial field is requested.
+- Account Balance and Equity.
+- Current open positions, including symbol, side, volume, current floating P/L and known risk to protective stop.
+- Pending orders, including symbol, side, volume and risk if filled.
+- Closed-deal history for the explicitly approved history window, including gross outcome and commission, swap and fees.
+- Deposits and withdrawals, separately identified and never classified as trading P/L.
 
-| Attribute | Proposed constraint |
+The Guardian allocation is **not a broker account field**. It is a separate owner-supplied policy value with its own approval and currency. It must not be inferred from Balance, Equity, free margin, or account history.
+
+## 2. Read frequency and handling
+
+| Attribute | Required constraint |
 |---|---|
-| Field | `equity` only |
-| Type | finite positive Decimal |
-| Read count | one read per individual sizing decision; no polling or background sampling |
-| Source | a separately implemented, read-only and independently inspected A-04 adapter |
-| Provenance label | exact marker `A04_AUTHORIZED_SINGLE_READ` |
-| Freshness | capture timestamp required; age must not exceed the owner-approved policy value |
-| Currency | must exactly equal the approved account/policy currency; no FX conversion |
-| Retention | memory only; raw value must not enter logs, artifacts, manifests, telemetry or ledger |
+| Read frequency | Exactly one fresh snapshot for each analysis/decision |
+| Reuse | No reuse across decisions; no cached prior snapshot |
+| Background polling | Forbidden |
+| Retention | Raw financial values remain ephemeral in memory only |
+| Logs / telemetry / artifacts | No raw Balance, Equity, P/L, deposit, withdrawal, account number or position-level financial values |
+| Source | Dedicated read-only adapter; independently inspected before activation |
 | Environment | DEMO only |
-| Expiry | single use within the separately authorized Phase 12 window; immediately void on expiry, revocation, or safety-gate / sizing-path change |
+| Currency | Exact account currency; no implicit FX conversion |
+| History window | UNSET until explicitly approved; missing value means DENY |
+| Snapshot freshness | UNSET until explicitly approved; missing value means DENY |
+| Provenance | Every snapshot must bind to the exact verified A-04 record and its scope |
+| Failure behaviour | Missing, stale, partial, duplicated, mismatched, unauthenticated or unreconciled data means DENY new entries |
 
-This proposal grants no permission by itself. Only the owner may grant A-04 through the repository's append-only approval process.
+A snapshot is not a permission to trade. Its values are used only after the account-data authorization and all separate risk/execution gates have been independently verified.
 
-## 2. Why equity is the minimum field
+## 3. Explicit exclusions
 
-The selected hybrid formula requires an equity-relative budget:
+This scope does not authorize:
 
-```
-equity_budget = equity_snapshot * approved_risk_fraction
-effective_trade_loss_cap =
-    min(equity_budget, approved_fixed_max_trade_loss)
-```
+- Margin, free margin, margin level, credit, leverage settings or credentials.
+- Account passwords, tokens, or unnecessary account identifiers.
+- Repeated polling, background monitoring, cached values or cross-decision reuse.
+- Any write access to the account.
+- Order construction, submission, modification, cancellation or closure.
+- LIVE, CONTEST or any non-DEMO environment.
+- A risk percentage, fixed per-trade monetary ceiling, cumulative monetary ceiling, daily loss limit or Guardian capital allocation.
+- Execution without separate authenticated risk and execution approvals, verified broker/symbol economics, reconciled exposure, frozen boundary checks and independent Inspector PASS.
 
-Without the single equity input, the equity-relative component cannot be calculated. Balance, margin, free margin, margin level, profit, floating P&L and credit are not required by this calculation and are expressly excluded.
+## 4. Required accounting rules
 
-The fixed monetary ceiling does not replace A-04: both limits are required by the selected hybrid design.
+- Balance and Equity remain distinct.
+- Open-position risk and pending-order risk are both included in reserved exposure.
+- Closed-deal net outcome includes commission, swap and fees.
+- Deposits and withdrawals are separated from trading P/L.
+- Daily P/L is cash-flow-adjusted from the approved day-start reference; carried positions must not be double-counted.
+- Daily profits never enlarge the approved daily loss ceiling or cumulative exposure ceiling.
+- After profits, preserve gains and do not increase hard limits.
+- After losses, tighten entry and sizing criteria.
+- At the daily loss stop, deny new entries.
+- Unknown or incomplete reconciliation means DENY.
 
-## 3. Exact exclusions
+## 5. Formal authorization requirements
 
-This A-04 request does NOT authorize:
+The owner's explicit conversation instruction confirms the intended scope above. The repository must still receive a genuine, authenticated A-04 record through the approved owner-authorization workflow.
 
-- balance, margin, free margin, margin level, profit, floating P&L or credit reads;
-- account identifiers, credentials, passwords or history access;
-- repeated sampling, caching, persistence or reuse of an old equity value;
-- any MT5 read implementation before this grant and independent inspection;
-- order construction, submission, modification, cancellation or closure;
-- LIVE, CONTEST or any non-DEMO environment;
-- execution without separate risk-policy and execution authorization, boundary checks, reconciliation evidence and independent Inspector PASS.
+The record must declare the exact field set, DEMO account/server/symbol scope, approved history window, approved freshness limit, one-snapshot-per-decision rule, ephemeral handling, and expiry/revocation conditions. It must be cryptographically or otherwise verifiably bound to the actual owner approval source. A public SHA-256 hash chain alone is tamper evidence and is not proof of owner identity or consent.
 
-Existing read-only identity metadata is not expanded by this request.
+No agent may create, simulate, sign or self-approve A-04, RISK_AUTHORIZATION or EXECUTION_AUTHORIZATION.
 
-## 4. Fail-closed requirements
-
-Deny the calculation if the grant is absent, invalid, expired, revoked, out of scope, or not bound to the exact approved Phase 12 revision/window.
-
-Deny if equity is missing, non-Decimal, non-finite, zero/negative, stale, future-dated, from an unapproved source, or denominated in a currency other than the exact policy currency.
-
-Never substitute balance, cached equity, a previous snapshot, a guessed value, or a default.
-
-The raw equity value must be ephemeral. If a durable audit record is needed, retain only the decision outcome and approved non-reversible audit fields; do not retain raw equity or a reusable digest that could expose it through low-entropy guessing.
-
-## 5. Owner decision required
-
-The owner must explicitly grant, narrow or refuse this one-field request. The owner must also approve the numeric policy separately; A-04 alone does not approve any risk percentage or monetary ceiling.
-
-If granted, create the approval only through the repository's approved append-only process, using the actual owner identity and generated timestamps/digests. No agent may create, simulate, sign or self-approve it.
-
-Suggested action text for owner review:
-
-```
-read account equity once per sizing decision, in memory only, for Phase 12 DEMO hybrid risk calculation
-```
-
-Suggested scope text for owner review:
-
-```
-One account financial field only: account equity in the exact approved account currency. One fresh read per sizing decision from the separately inspected read-only A-04 source, ephemeral in memory only, no persistence, no cache, no polling, no balance/margin/profit/credit or other financial fields. DEMO only, Phase 12 only, bound to the approved revision and single authorized window. No order action and no LIVE/CONTEST authority. No execution without separately approved numeric risk policy, valid execution authorization, frozen boundary, reconciliation evidence and independent Inspector PASS.
-```
-
-The exact approval schema and current approval-chain state must be revalidated before any owner-granted record is written.
+A-04 does not approve the numeric hybrid risk policy and does not authorize order execution. The 0.25% equity-relative figure remains a candidate only; fixed per-trade and cumulative monetary ceilings remain unset.
 
 ## 6. Current gate state
 
-- A-04: **ABSENT / NOT GRANTED**.
-- Equity reads: **PROHIBITED**.
-- Hybrid risk policy: **NOT APPROVED**.
+- Owner read-only scope: **CONFIRMED IN CONVERSATION**.
+- Formal authenticated A-04 record: **ABSENT / NOT ISSUED**.
+- Live account reads: **NOT ENABLED**.
+- Numeric hybrid risk policy: **NOT APPROVED**.
 - Risk path: **BLOCKED**.
-- DEMO execution: **NOT AUTHORIZED**.
+- DEMO order execution: **NOT AUTHORIZED**.
+- LIVE / CONTEST: **FORBIDDEN**.
 
-This document is an owner-review proposal, not an approval record or execution permission.
+This proposal records the intended scope; it is not itself an authorization record or execution permission.
