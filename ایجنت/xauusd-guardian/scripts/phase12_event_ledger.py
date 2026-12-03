@@ -306,7 +306,15 @@ def reconcile_closed_history(
             return LedgerResult(DENY, "LEDGER_" + expected_problem)
         assert expected is not None and actual is not None
 
+        # A broker snapshot cannot contain a close that happened after the
+        # snapshot was captured, even if the close is still before now_utc.
+        # Apply the same bound to the ledger side so matching future-dated
+        # events cannot reconcile into a false success.
         for collection in (expected, actual):
+            for trade in collection.values():
+                closed_at = _instant(trade.occurred_at_utc)
+                if closed_at is None or closed_at > captured or closed_at > now:
+                    return LedgerResult(DENY, "CLOSED_TRADE_AFTER_SNAPSHOT")
             if any(trade.symbol != expected_symbol for trade in collection.values()):
                 return LedgerResult(DENY, "SYMBOL_MISMATCH")
 
