@@ -1,10 +1,8 @@
 name: Guardian Phase 12 Trusted Inspector Attestation
 
-# TRUSTED workflow: this file lives on the protected Phase 11 base branch,
-# not in the Phase 12 candidate PR. It inspects the candidate SHA using the
-# pinned Inspector harness, attests the resulting evidence, then verifies that
-# attestation with the exact signer workflow. It never grants trading access.
-# Trusted workflow syntax validated before execution.
+# Trusted workflow on the Phase 11 base branch. Candidate source is read-only;
+# the Inspector harness is pinned to a separate immutable commit. This workflow
+# produces evidence only and never grants account access or trading permission.
 
 on:
   push:
@@ -26,7 +24,8 @@ concurrency:
 
 jobs:
   trusted-inspection:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    timeout-minutes: 90
     permissions:
       contents: read
       id-token: write
@@ -34,21 +33,20 @@ jobs:
     steps:
       - name: Resolve candidate SHA
         id: target
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_TARGET: ${{ inputs.target_commit }}
         run: |
-          set -euo pipefail
-          if [ -n "${INPUT_TARGET:-}" ]; then
-            target="${INPUT_TARGET}"
-          else
-            target="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/26" --jq '.head.sha')"
-          fi
-          if ! printf '%s' "$target" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "Invalid target SHA: $target" >&2
-            exit 1
-          fi
-          echo "target=$target" >> "$GITHUB_OUTPUT"
+          $ErrorActionPreference = "Stop"
+          if (-not [string]::IsNullOrWhiteSpace($env:INPUT_TARGET)) {
+            $target = $env:INPUT_TARGET.Trim()
+          } else {
+            $target = (& gh api "repos/$env:GITHUB_REPOSITORY/pulls/26" --jq '.head.sha').Trim()
+            if ($LASTEXITCODE -ne 0) { throw "Could not resolve PR #26 head" }
+          }
+          if ($target -notmatch '^[0-9a-f]{40}$') { throw "Invalid candidate SHA: $target" }
+          "target=$target" >> $env:GITHUB_OUTPUT
 
       - name: Checkout candidate source only
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -67,96 +65,181 @@ jobs:
           persist-credentials: false
 
       - name: Verify candidate freeze
-        id: freeze
-        working-directory: candidate/ایجنت/xauusd-guardian
+        shell: pwsh
         run: |
-          set -euo pipefail
-          actual="$(git rev-parse HEAD)"
-          test "$actual" = "${{ steps.target.outputs.target }}"
-          tree="$(git rev-parse HEAD:ایجنت/xauusd-guardian)"
-          echo "guardian_tree=$tree" >> "$GITHUB_OUTPUT"
-          test -f PHASE12_EXECUTION_BOUNDARY_CONTRACT.md
+          $ErrorActionPreference = "Stop"
+          $actual = (git -C candidate rev-parse HEAD).Trim()
+          if ($actual -ne "${{ steps.target.outputs.target }}") { throw "Candidate SHA mismatch: $actual" }
+          $tree = (git -C candidate rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
+          if (-not (Test-Path "candidate/ایجنت/xauusd-guardian/PHASE12_EXECUTION_BOUNDARY_CONTRACT.md")) {
+            throw "Phase 12 execution boundary contract missing"
+          }
+          "guardian_tree=$tree" >> $env:GITHUB_OUTPUT
 
-      - name: Run trusted Inspector against candidate
-        shell: bash
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.8"
+          architecture: x64
+
+      - name: Install trusted hash-locked Inspector environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $venv = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+          $python = Join-Path $venv "Scripts\python.exe"
+          $trustedLock = Join-Path $env:GITHUB_WORKSPACE "trusted\.github\guardian-inspector\requirements-hashed.lock"
+          if (-not (Test-Path $trustedLock)) { throw "Pinned trusted Inspector lock missing" }
+          & $python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r $trustedLock
+          if ($LASTEXITCODE -ne 0) { throw "Hash-locked dependency install failed" }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check failed" }
+          $evidence = Join-Path $env:RUNNER_TEMP "guardian-p12-final-evidence"
+          $scratch = Join-Path $env:RUNNER_TEMP "guardian-p12-inspector-scratch"
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          New-Item -ItemType Directory -Force $scratch | Out-Null
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $finalAcl = & icacls $evidence /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" ("*" + $runnerSid + ":(OI)(CI)(F)") /T /C 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "Runner-owned final evidence ACL failed: $finalAcl" }
+          "GUARDIAN_P12_PYTHON=$python" >> $env:GITHUB_ENV
+          "INSPECTOR_EVIDENCE=$evidence" >> $env:GITHUB_ENV
+          "INSPECTOR_SCRATCH=$scratch" >> $env:GITHUB_ENV
+          "INSPECTOR_ACCOUNT=GuardianP12TrustedInspector" >> $env:GITHUB_ENV
+
+      - name: Create distinct non-admin Inspector and make candidate read-only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $account = "GuardianP12TrustedInspector"
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw "Inspector account already exists" }
+          $bytes = New-Object byte[] 32
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password = [Convert]::ToBase64String($bytes) + "aA1!"
+          $secure = ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid = (Get-LocalUser -Name $account).SID.Value
+          $runnerSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw "Inspector SID equals runner SID" }
+          if (@(Get-LocalGroupMember Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw "Inspector is an administrator" }
+          $principal = "$env:COMPUTERNAME\$account"
+          icacls $env:RUNNER_TEMP /grant ($principal + ":(X)")
+          if ($LASTEXITCODE -ne 0) { throw "Runner temp traversal ACL failed" }
+          icacls $env:INSPECTOR_SCRATCH /grant ($principal + ":(OI)(CI)(M)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Inspector scratch ACL failed" }
+          $venvRoot = Join-Path $env:RUNNER_TEMP "guardian-p12-venv"
+          icacls $venvRoot /grant ($principal + ":(OI)(CI)(RX)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Python environment ACL failed" }
+          icacls $env:GITHUB_WORKSPACE /grant ($principal + ":(OI)(CI)(RX)") /T /C
+          if ($LASTEXITCODE -ne 0) { throw "Workspace read-only ACL failed" }
+          $root = Join-Path $env:GITHUB_WORKSPACE "candidate\ایجنت\xauusd-guardian"
+          $admin = & icacls $root /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$admin) -notmatch "Failed processing 0 files")) { throw "Admin ACL preservation failed" }
+          $inh = & icacls $root /inheritance:r /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$inh) -notmatch "Failed processing 0 files")) { throw "Source inheritance removal failed" }
+          $ro = & icacls $root /grant:r "*S-1-5-18:(F)" "*S-1-5-32-544:(F)" ("*" + $sid + ":(RX)") /T 2>&1
+          if ($LASTEXITCODE -ne 0 -or ([string]::Join([Environment]::NewLine,$ro) -notmatch "Failed processing 0 files")) { throw "Read-only source ACL failed" }
+          "INSPECTOR_SID=$sid" >> $env:GITHUB_ENV
+          "INSPECTOR_RUNNER_SID=$runnerSid" >> $env:GITHUB_ENV
+          Write-Output "::add-mask::$password"
+          "INSPECTOR_PASSWORD=$password" >> $env:GITHUB_ENV
+          "INSPECTOR_TEMP=$env:INSPECTOR_SCRATCH" >> $env:GITHUB_ENV
+
+      - name: Run trusted Inspector under the separate identity
+        shell: pwsh
         env:
           TARGET: ${{ steps.target.outputs.target }}
         run: |
-          set -euo pipefail
-          python3 -m venv "$RUNNER_TEMP/inspector-venv"
-          "$RUNNER_TEMP/inspector-venv/bin/python" -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r trusted/.github/guardian-inspector/requirements-hashed.lock
-          mkdir -p "$RUNNER_TEMP/inspector-evidence"
-          "$RUNNER_TEMP/inspector-venv/bin/python" trusted/.github/guardian-inspector/phase12_inspector.py \
-            --project-root "$GITHUB_WORKSPACE/candidate/ایجنت/xauusd-guardian" \
-            --evidence-root "$RUNNER_TEMP/inspector-evidence" \
-            --output-json "$RUNNER_TEMP/inspector-evidence/phase12-inspector.json" \
-            --output-md "$RUNNER_TEMP/inspector-evidence/phase12-inspector.md" \
-            --target-commit "$TARGET" \
-            --harness-commit "$(git -C trusted rev-parse HEAD)" \
-            --harness-root "$GITHUB_WORKSPACE/trusted" \
-            --python "$RUNNER_TEMP/inspector-venv/bin/python"
-          python3 - <<'PY'
-          import json, os
-          p=os.path.join(os.environ["RUNNER_TEMP"],"inspector-evidence","phase12-inspector.json")
-          r=json.load(open(p,encoding="utf-8"))
-          required={
-            "target_commit": os.environ["TARGET"],
-            "verdict": "PASS",
-            "independence": "ESTABLISHED",
-            "acceptance_gate": "ELIGIBLE_FOR_OWNER_REVIEW",
+          $ErrorActionPreference = "Stop"
+          $helper = Join-Path $env:GITHUB_WORKSPACE "trusted\.github\guardian-inspector\run_as_inspector.ps1"
+          $script = Join-Path $env:GITHUB_WORKSPACE "trusted\.github\guardian-inspector\phase12_inspector.py"
+          $root = Join-Path $env:GITHUB_WORKSPACE "candidate\ایجنت\xauusd-guardian"
+          & $helper -Python $env:GUARDIAN_P12_PYTHON -WorkingDirectory $env:GITHUB_WORKSPACE -EvidenceRoot $env:INSPECTOR_SCRATCH -FinalEvidenceRoot $env:INSPECTOR_EVIDENCE -LogName "guardian-p12-trusted-inspector.log" -TargetCommit $env:TARGET -Arguments @($script,"--project-root",$root,"--evidence-root",$env:INSPECTOR_SCRATCH,"--output-json",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.json"),"--output-md",(Join-Path $env:INSPECTOR_SCRATCH "phase12-inspector.md"),"--target-commit",$env:TARGET,"--harness-commit","b74684e4f14173a40483616d6d5a590dedac3062","--harness-root",(Join-Path $env:GITHUB_WORKSPACE "trusted"),"--python",$env:GUARDIAN_P12_PYTHON)
+          if ($LASTEXITCODE -ne 0) { throw "Trusted Inspector helper failed: $LASTEXITCODE" }
+
+      - name: Enforce trusted Inspector report fields
+        shell: pwsh
+        env:
+          TARGET: ${{ steps.target.outputs.target }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $reportPath = Join-Path $env:INSPECTOR_EVIDENCE "phase12-inspector.json"
+          if (-not (Test-Path $reportPath)) { throw "Runner-owned Inspector report missing" }
+          $r = Get-Content $reportPath -Raw | ConvertFrom-Json
+          if ($r.target_commit -ne $env:TARGET) { throw "Target SHA mismatch in report" }
+          if ($r.verdict -ne "PASS") { throw "Trusted Inspector verdict is not PASS: $($r.verdict)" }
+          if ($r.independence -ne "ESTABLISHED") { throw "Inspector independence is not established" }
+          if ($r.acceptance_gate -ne "ELIGIBLE_FOR_OWNER_REVIEW") { throw "Inspector is not eligible for owner review" }
+          foreach ($name in @("approval_chain","manifest","boundary_surface","trusted_dependency_lock","runner_isolation","workflow_security","mutation_probes")) {
+            if ($r.checks.$name.ok -ne $true) { throw "Trusted Inspector check failed: $name" }
           }
-          for k,v in required.items():
-            if r.get(k) != v:
-              raise SystemExit(f"trusted inspector field {k}={r.get(k)!r}, expected {v!r}")
-          for k in ("approval_chain","manifest","boundary_surface","trusted_dependency_lock","runner_isolation","workflow_security","mutation_probes"):
-            if r.get("checks",{}).get(k,{}).get("ok") is not True:
-              raise SystemExit(f"trusted inspector check failed: {k}")
-          print("TRUSTED_INSPECTOR_PASS=1")
-          PY
+          Write-Host "Trusted Inspector PASS for $env:TARGET; this is evidence, not owner acceptance."
 
       - name: Build attested evidence subject
-        shell: bash
+        shell: pwsh
         env:
           TARGET: ${{ steps.target.outputs.target }}
         run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/inspector-evidence"
-          sha256sum phase12-inspector.json phase12-inspector.md > phase12-inspector-evidence.sha256
-          printf '{"schema":"phase12.trusted-inspector-attestation.v1","target_commit":"%s","trusted_workflow":"%s","trusted_workflow_sha":"%s"}\n' \
-            "$TARGET" \
-            "$GITHUB_WORKFLOW" \
-            "$GITHUB_SHA" > phase12-trusted-attestation-subject.json
-          tar -czf phase12-trusted-inspector-evidence.tar.gz \
-            phase12-inspector.json phase12-inspector.md phase12-inspector-evidence.sha256 phase12-trusted-attestation-subject.json
+          $ErrorActionPreference = "Stop"
+          $evidence = $env:INSPECTOR_EVIDENCE
+          $hashLines = foreach ($name in @("phase12-inspector.json","phase12-inspector.md")) {
+            $file = Join-Path $evidence $name
+            "$((Get-FileHash -Algorithm SHA256 $file).Hash.ToLowerInvariant())  $name"
+          }
+          $hashLines | Set-Content (Join-Path $evidence "phase12-inspector-evidence.sha256") -Encoding ascii
+          $subject = @{
+            schema = "phase12.trusted-inspector-attestation.v1"
+            target_commit = $env:TARGET
+            trusted_workflow = "$env:GITHUB_REPOSITORY/.github/workflows/guardian-phase12-trusted-attestation.yml"
+            trusted_workflow_sha = $env:GITHUB_SHA
+            inspector_harness_sha = "b74684e4f14173a40483616d6d5a590dedac3062"
+          } | ConvertTo-Json -Compress
+          $subject | Set-Content (Join-Path $evidence "phase12-trusted-attestation-subject.json") -Encoding utf8
+          $archive = Join-Path $env:RUNNER_TEMP "phase12-trusted-inspector-evidence.tar.gz"
+          tar.exe -czf $archive -C $evidence phase12-inspector.json phase12-inspector.md phase12-inspector-evidence.sha256 phase12-trusted-attestation-subject.json
+          if ($LASTEXITCODE -ne 0) { throw "Evidence archive creation failed" }
+          "ATTESTED_SUBJECT=$archive" >> $env:GITHUB_ENV
 
       - name: Generate signed artifact attestation
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
-          subject-path: ${{ runner.temp }}/inspector-evidence/phase12-trusted-inspector-evidence.tar.gz
+          subject-path: ${{ runner.temp }}/phase12-trusted-inspector-evidence.tar.gz
 
       - name: Verify attestation provenance and candidate binding
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ steps.target.outputs.target }}
         run: |
-          set -euo pipefail
-          subject="$RUNNER_TEMP/inspector-evidence/phase12-trusted-inspector-evidence.tar.gz"
-          gh attestation verify "$subject" \
-            --repo "$GITHUB_REPOSITORY" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/guardian-phase12-trusted-attestation.yml" \
-            --format json > "$RUNNER_TEMP/attestation.json"
-          python3 - <<'PY'
-          import json, os
-          data=json.load(open(os.path.join(os.environ["RUNNER_TEMP"],"attestation.json"),encoding="utf-8"))
-          raw=json.dumps(data)
-          if os.environ["TARGET"] not in raw:
-              raise SystemExit("candidate SHA not present in verified attestation metadata")
-          print("TRUSTED_ATTESTATION_VERIFIED=1")
-          PY
+          $ErrorActionPreference = "Stop"
+          $subject = $env:ATTESTED_SUBJECT
+          $attestationPath = Join-Path $env:RUNNER_TEMP "attestation-verification.json"
+          & gh attestation verify $subject --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/guardian-phase12-trusted-attestation.yml" --format json | Out-File -FilePath $attestationPath -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { throw "GitHub artifact attestation verification failed" }
+          $extract = Join-Path $env:RUNNER_TEMP "attestation-subject"
+          New-Item -ItemType Directory -Force $extract | Out-Null
+          tar.exe -xzf $subject -C $extract
+          if ($LASTEXITCODE -ne 0) { throw "Could not inspect attested evidence subject" }
+          $payload = Get-Content (Join-Path $extract "phase12-trusted-attestation-subject.json") -Raw | ConvertFrom-Json
+          if ($payload.target_commit -ne $env:TARGET) { throw "Attested payload target SHA mismatch" }
+          if ($payload.trusted_workflow_sha -ne $env:GITHUB_SHA) { throw "Trusted workflow SHA mismatch" }
+          if ($payload.inspector_harness_sha -ne "b74684e4f14173a40483616d6d5a590dedac3062") { throw "Inspector harness SHA mismatch" }
+          Write-Host "TRUSTED_ATTESTATION_VERIFIED=1"
 
       - name: Publish trusted evidence artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: guardian-phase12-trusted-inspector-evidence
-          path: ${{ runner.temp }}/inspector-evidence/*
+          path: |
+            ${{ runner.temp }}/phase12-trusted-inspector-evidence.tar.gz
+            ${{ runner.temp }}/guardian-p12-final-evidence/*
           retention-days: 30
+
+      - name: Remove temporary Inspector identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name "GuardianP12TrustedInspector" -ErrorAction SilentlyContinue) {
+            Remove-LocalUser -Name "GuardianP12TrustedInspector"
+          }
