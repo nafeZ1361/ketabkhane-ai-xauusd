@@ -68,6 +68,7 @@ def test_repository_snapshot_is_blocked() -> None:
     assert result.status is gate.GateStatus.BLOCKED
     assert result.exit_code == 2
     assert "EXECUTION_AUTHORIZATION_MISSING" in result.blockers
+    assert "ACCOUNT_DATA_AUTHORIZATION_MISSING" in result.blockers
     assert "APPROVAL_CHAIN_INVALID" not in result.blockers
     assert "EXECUTION_AUTHORIZATION_UNUSABLE" in result.blockers
     assert "RISK_DATA_CONTRACT_MISSING" in result.blockers
@@ -89,6 +90,7 @@ def test_empty_project_is_blocked_with_every_reason() -> None:
     assert result.status is gate.GateStatus.BLOCKED
     assert set(result.blockers) >= {
         "EXECUTION_AUTHORIZATION_MISSING",
+        "ACCOUNT_DATA_AUTHORIZATION_MISSING",
         "APPROVAL_CHAIN_INVALID",
         "EXECUTION_AUTHORIZATION_UNUSABLE",
         "RISK_DATA_CONTRACT_MISSING",
@@ -187,7 +189,7 @@ def test_absent_risk_record_blocks(tmp_path: Path) -> None:
 
 def test_risk_record_not_named_in_prerequisites_blocks(tmp_path: Path) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
+    execution = json.loads((root / "approvals" / "A-07.json").read_text(encoding="utf-8"))
     execution["prerequisites"] = ["A-04"]
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
     result = gate.evaluate_phase12_gate(root)
@@ -242,9 +244,9 @@ def test_inspector_verdict_is_never_authorization(tmp_path: Path) -> None:
     """A PASS verdict clears its blocker but cannot supply the risk approval."""
 
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
-    (root / "approvals" / "A-01.json").unlink()
+    (root / "approvals" / "A-06.json").unlink()
     execution = json.loads((root / "approvals" / "A-02.json").read_text(encoding="utf-8"))
-    execution["prev_sha256"] = "GENESIS"
+    execution["prev_sha256"] = json.loads((root / "approvals" / "A-04.json").read_text(encoding="utf-8"))["record_sha256"]
     write(root, "approvals/A-02.json", json.dumps(seal(execution), indent=2))
     result = gate.evaluate_phase12_gate(root)
     assert "INSPECTOR_PASS_MISSING" in result.blockers
