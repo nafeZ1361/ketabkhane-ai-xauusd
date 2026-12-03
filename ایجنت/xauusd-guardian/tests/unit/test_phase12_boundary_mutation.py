@@ -49,7 +49,9 @@ def broken_link():
             prev_sha256="sha256:" + "0" * 64,
         )
     )
-    return records[0], unlinked, risk
+    # Preserve the valid A-04 and risk records so only the broken execution
+    # chain link is the violated invariant in this mutation probe.
+    return (records[0], records[1], unlinked), risk
 
 
 def violation(module, reason: str):
