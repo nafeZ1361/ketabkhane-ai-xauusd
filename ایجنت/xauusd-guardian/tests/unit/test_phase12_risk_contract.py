@@ -461,3 +461,58 @@ def test_after_loss_rejects_trade_above_reduced_cap():
     result = evaluate_risk(tight, e, replace(r, current_daily_pnl=D("-1")), a)
     assert result.reason == "POST_LOSS_RISK_CAP_EXCEEDED"
     assert result.effective_trade_loss_cap == D("2")
+
+
+def test_cumulative_exposure_exactly_at_ceiling_is_allowed():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, current_window_loss=D("197.70")), a)
+    assert result.status == "REVIEW_ONLY"
+    assert result.remaining_window_loss == D("0.00")
+
+
+def test_cumulative_exposure_one_cent_over_ceiling_is_denied():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, current_window_loss=D("197.71")), a)
+    assert result.reason == "WINDOW_LOSS_CAP_EXCEEDED"
+
+
+def test_daily_loss_just_below_stop_remains_tightly_limited():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, current_daily_pnl=D("-49.99")), a)
+    assert result.status == "REVIEW_ONLY"
+    assert result.effective_trade_loss_cap == D("50")
+
+
+def test_daily_loss_just_beyond_stop_is_denied():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, current_daily_pnl=D("-50.01")), a)
+    assert result.reason == "DAILY_LOSS_STOP"
+
+
+def test_fixed_trade_ceiling_exact_boundary_is_allowed():
+    p, e, r, a = fixtures()
+    tight = replace(p, max_trade_loss=D("2.30"))
+    a["policy_sha256"] = tight.canonical_sha256()
+    a["record_sha256"] = phase12_records.record_digest(a)
+    result = evaluate_risk(tight, e, r, a)
+    assert result.status == "REVIEW_ONLY"
+    assert result.effective_trade_loss_cap == D("2.30")
+
+
+def test_equity_relative_ceiling_exact_boundary_is_allowed():
+    p, e, r, a = fixtures()
+    result = evaluate_risk(p, e, replace(r, equity_snapshot=D("230")), a)
+    assert result.status == "REVIEW_ONLY"
+    assert result.effective_trade_loss_cap == D("2.30")
+
+
+def test_snapshot_result_must_match_risk_request_exposure():
+    p, e, r, a = fixtures()
+    account = _account_data_record()
+    chain = (account, a)
+    snapshot_result = _snapshot_result(p, r, account)
+    altered = replace(snapshot_result, aggregate_reserved_risk=D("1"))
+    result = _evaluate_risk(
+        p, e, r, a, account_snapshot_result=altered, approval_chain=chain
+    )
+    assert result.reason == "ACCOUNT_SNAPSHOT_RISK_MISMATCH"
