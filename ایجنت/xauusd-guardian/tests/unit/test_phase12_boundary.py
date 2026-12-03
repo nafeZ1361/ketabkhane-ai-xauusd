@@ -215,7 +215,7 @@ def test_authorization_scope_live_mode_is_forbidden() -> None:
 
     records, risk = chain(record_scope=scope(mode="LIVE"))
     request = build_request(boundary, records=records, risk=risk)
-    assert deny_reason(request) == "AUTHORIZATION_SCOPE_MISMATCH"
+    assert deny_reason(request) == "ACCOUNT_DATA_AUTHORIZATION_SCOPE_MISMATCH"
 
 
 def test_authorization_window_mismatch_is_forbidden() -> None:
@@ -224,7 +224,7 @@ def test_authorization_window_mismatch_is_forbidden() -> None:
     narrow = scope(start=(NOW - timedelta(minutes=30)).isoformat(), end=(NOW + timedelta(minutes=30)).isoformat())
     records, risk = chain(record_scope=narrow)
     request = build_request(boundary, records=records, risk=risk)
-    assert deny_reason(request) == "AUTHORIZATION_WINDOW_MISMATCH"
+    assert deny_reason(request) == "ACCOUNT_DATA_AUTHORIZATION_WINDOW_MISMATCH"
 
 
 def test_expired_authorization_is_forbidden() -> None:
