@@ -60,7 +60,7 @@ jobs:
       - name: Checkout the separately pinned trusted Inspector harness
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: b74684e4f14173a40483616d6d5a590dedac3062
+          ref: e6256873c4f2aea5e7277dbfa7c21c0e836a9f7a
           path: trusted
           fetch-depth: 1
           persist-credentials: false
