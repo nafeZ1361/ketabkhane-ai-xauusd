@@ -3,6 +3,7 @@ name: Guardian Phase 12 Trusted Inspector Attestation
 # Trusted workflow on the Phase 11 base branch. Candidate source is read-only;
 # the Inspector harness is pinned to a separate immutable commit. This workflow
 # produces evidence only and never grants account access or trading permission.
+# Failure diagnostics are emitted from runner-owned logs before the job exits.
 
 on:
   push:
