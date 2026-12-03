@@ -115,13 +115,12 @@ def test_synthetic_verdict_without_trusted_candidate_sha_is_blocked(tmp_path: Pa
     assert result.status is gate.GateStatus.BLOCKED
 
 
-def test_inspector_verdict_must_match_trusted_candidate_sha(tmp_path: Path, monkeypatch) -> None:
+def test_candidate_authored_inspector_pass_cannot_clear_gate(tmp_path: Path, monkeypatch) -> None:
     root = make_root(tmp_path, verdict=GOOD_VERDICT)
     monkeypatch.setenv("GUARDIAN_EXPECTED_TARGET_SHA", GOOD_VERDICT["target_commit"])
     result = gate.evaluate_phase12_gate(root)
-    assert gate.inspector_pass(root) is True
-    assert "INSPECTOR_PASS_MISSING" not in result.blockers
-    assert "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED" in result.blockers
+    assert gate.inspector_pass(root) is False
+    assert "INSPECTOR_PASS_MISSING" in result.blockers
     assert result.status is gate.GateStatus.BLOCKED, result.blockers
 
 
