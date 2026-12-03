@@ -85,6 +85,7 @@ class TradeRiskInput:
     equity_currency: str
     equity_captured_at_utc: str
     equity_source: str
+    account_data_authorization_sha256: str
     current_window_loss: Decimal
     window_loss_currency: str
     aggregate_reserved_risk: Decimal
@@ -151,10 +152,45 @@ def _acceptance_problem(policy: RiskPolicy, acceptance: object, now_utc: object)
         return "RISK_POLICY_NOT_CURRENT"
     if acceptance.get("single_use") is not True:
         return "RISK_POLICY_NOT_SINGLE_USE"
+    prerequisites = acceptance.get("prerequisites")
+    if not isinstance(prerequisites, (list, tuple)) or "A-04" not in prerequisites:
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
     if acceptance.get("policy_id") != policy.policy_id:
         return "RISK_POLICY_ID_MISMATCH"
     if acceptance.get("policy_sha256") != policy.canonical_sha256():
         return "RISK_POLICY_DIGEST_MISMATCH"
+    return None
+
+
+def _account_data_authorization_problem(
+    policy: RiskPolicy, request: TradeRiskInput, account_data_record: object
+) -> str | None:
+    problem = records.use_metadata_problem(
+        account_data_record, record_type="ACCOUNT_DATA_AUTHORIZATION", phase=12
+    )
+    if problem is not None or not isinstance(account_data_record, Mapping):
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+    if account_data_record.get("approval_id") != "A-04":
+        return "ACCOUNT_DATA_AUTHORIZATION_MISSING"
+    if request.account_data_authorization_sha256 != account_data_record.get("record_sha256"):
+        return "ACCOUNT_DATA_PROVENANCE_MISMATCH"
+    now = _instant(request.now_utc)
+    if now is None:
+        return "ACCOUNT_DATA_AUTHORIZATION_TIME_INVALID"
+    ok, reason = records.authorize_for_use(
+        account_data_record,
+        record_type="ACCOUNT_DATA_AUTHORIZATION",
+        phase=12,
+        now_utc=now,
+        window_start_utc=now,
+        window_end_utc=now,
+        symbol=policy.symbol,
+        server=policy.server,
+        chain_ids=("A-04",),
+        consumed_digests=frozenset(),
+    )
+    if not ok:
+        return "ACCOUNT_DATA_" + reason
     return None
 
 
@@ -163,6 +199,7 @@ def evaluate_risk(
     evidence: SymbolEvidence,
     request: TradeRiskInput,
     acceptance_record: object,
+    account_data_record: object | None = None,
 ) -> RiskDecision:
     """Return a fail-closed calculation result; never creates or submits an order."""
     try:
@@ -170,6 +207,10 @@ def evaluate_risk(
             return RiskDecision(DENY, "MALFORMED_POLICY_OR_EVIDENCE")
         if not isinstance(request, TradeRiskInput):
             return RiskDecision(DENY, "MALFORMED_REQUEST")
+
+        account_problem = _account_data_authorization_problem(policy, request, account_data_record)
+        if account_problem:
+            return RiskDecision(DENY, account_problem)
 
         acceptance_problem = _acceptance_problem(policy, acceptance_record, request.now_utc)
         if acceptance_problem:
