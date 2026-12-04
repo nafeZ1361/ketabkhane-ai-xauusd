@@ -1,0 +1,98 @@
+{
+  "schema": "guardian.dataset_provenance.v1",
+  "dataset_id": "xauusd_m1_20161003_20261009",
+  "recorded_utc": "2026-12-03T22:00:00Z",
+  "recorded_by": "automation agent (AutoClaw), Phase 12 session, worktree C:/GuardianP12/wt",
+  "instrument": {
+    "symbol": "XAUUSD",
+    "note": "The file name carries no broker suffix; the exact traded symbol (XAUUSD. on the approved DEMO server) is not established by the file."
+  },
+  "file": {
+    "path": "data/raw/XAUUSD_M1_201610030100_202610092354.csv",
+    "bytes": 214692947,
+    "sha256": "e539f77788859c25f6d8b53606f89e7e3531af1c46ff53207d9f0831dc2acb9e",
+    "immutable": true,
+    "source": {
+      "origin_path": "C:\\Users\\icFixer.ir\\Downloads\\XAUUSD_M1_201610030100_202610092354.csv",
+      "origin_sha256": "e539f77788859c25f6d8b53606f89e7e3531af1c46ff53207d9f0831dc2acb9e",
+      "copy_verified_identical": true,
+      "copied_utc": "2026-12-03T21:40:00Z"
+    },
+    "other_copies_seen_on_disk": [
+      "C:\\Users\\icFixer.ir\\Desktop\\XAUUSD_M1_201610030100_202610092354.csv (214692947 bytes)",
+      "C:\\Users\\icFixer.ir\\Desktop\\ketabkhane-backup-clean-20261102-212041\\data\\XAUUSD_M1_201610030100_202610092354.csv"
+    ]
+  },
+  "format": {
+    "kind": "MT5 history export (Bars)",
+    "delimiter": "tab",
+    "header": "<DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD>",
+    "encoding": "utf-8 (ascii subset), no BOM",
+    "date_format": "YYYY.MM.DD",
+    "time_format": "HH:MM:SS",
+    "price_convention": "bid OHLC quoted per troy ounce, 2 decimals",
+    "spread_unit": "points (integer); 1 point = 0.01 price unit at 2 decimals",
+    "volume_columns": ["tickvol (tick count)", "vol (real volume, broker dependent)"]
+  },
+  "coverage": {
+    "first_bar_local": "2016-10-03 01:00:00",
+    "last_bar_local": "2026-10-09 23:54:00",
+    "span_days": 3658,
+    "rows": 3489359,
+    "weekday_rows": {"0": 695203, "1": 709368, "2": 706936, "3": 704299, "4": 673553},
+    "weekend_rows": 0,
+    "expected_m1_rows_full_calendar": 5263200,
+    "coverage_ratio_vs_full_calendar": 0.663,
+    "note": "Coverage below 1.0 is expected: the market is closed at weekends and on holidays, and MT5 omits minutes without ticks."
+  },
+  "timezone": {
+    "declared_in_file": null,
+    "status": "UNVERIFIED",
+    "evidence": [
+      "Modal first bar of the day is 01:00:00 (1435 days) or 01:01:00 (809 days); modal last bar is 23:58:00/23:54:00 - consistent with a fixed broker-server session that opens at 01:00 and closes at 23:59 local.",
+      "169 days open before 01:00 (00:00-00:05), clustered in DST transition weeks (e.g. 2016-10-31..11-04, 2017-03-13..15, 2026-03-25..27). This is the signature of a server-vs-export offset mismatch at the switch, not of a second session.",
+      "Modal daily close shifts between 23:54:00 (2016-10 to 2018-07) and 23:58:00/23:59:00 (2018-08 onwards), and the Friday close shifts between 22:54:00 and 22:58:00/22:59:00. A single continuous export with one session definition would not shift.",
+      "Conclusion: the file is at best two concatenated exports with different session/DST conventions, at worst one export cut across a provider change. The absolute UTC offset cannot be derived from the file alone."
+    ],
+    "required_before_use": "confirm the broker's server timezone and DST rule with the symbol specification, then convert with guardian.domain.market.broker_clock (EU DST, UTC+2/+3) - do not guess per row.",
+    "assumption_if_forced": "Europe/Kyiv (EET/EEST, UTC+2/+3) per the project's existing broker profile - ASSUMPTION, not verified for this file."
+  },
+  "broker_specification": {
+    "status": "MISSING",
+    "needed_fields": [
+      "tick_size and tick_value for XAUUSD. on the approved DEMO server",
+      "contract size (ounces per lot) - 100 is the market convention but is not confirmed by any repository artefact",
+      "minimum stop distance / stops level (points)",
+      "volume step and min/max lot",
+      "swap long / swap short, triple-swap weekday",
+      "commission model per lot per side (or none)",
+      "server timezone and DST rule"
+    ],
+    "consequence": "any USD figure produced from this file is PROVISIONAL until these are recorded"
+  },
+  "quality": {
+    "structural": "PASS - 0 parse failures, 0 duplicate timestamps, 0 out-of-order rows, 0 OHLC violations, 0 non-positive prices, 0 negative spreads",
+    "spread_points": {"min": 0, "p50": 30, "p95": 50, "p99": 60, "max": 2005, "mean": 32.87, "zero_spread_bars": 57},
+    "zero_range_bars": 8702,
+    "zero_tickvol_bars": 3,
+    "zero_real_volume_bars": 3251252,
+    "real_volume_usable": false,
+    "real_volume_note": "93.2% of bars report vol = 0, so the column cannot carry a volume-based feature; tickvol is the only usable activity proxy.",
+    "gaps": {
+      "buckets": {"1-4m": 3509, "5-59m": 389, "1-4h": 2027, "4-24h": 46, ">24h": 534},
+      "interpretation": ">24h gaps are weekends (534 ~ 522 weekends in 10 years); 1-4h gaps are the daily maintenance break and holidays.",
+      "anomalies": [
+        "2017-09-26 19:35 -> 2017-10-02 01:01 (7526 min, ~5.2 days)",
+        "2017-07-26 21:00 -> 2017-07-31 01:01 (6001 min, ~4.2 days)",
+        "2017-09-20 21:01 -> 2017-09-25 01:00 (5999 min, ~4.2 days)",
+        "2017-12-29 23:54 -> 2018-01-02 09:00 (4866 min)"
+      ]
+    }
+  },
+  "validation_artefact": {
+    "path": "evidence/data/xauusd_m1_validation.json",
+    "produced_by": "scripts/validate_m1.py --sha256",
+    "status": "PASS",
+    "note": "PASS means structurally clean; it does not mean the timezone or the broker spec is known."
+  }
+}
