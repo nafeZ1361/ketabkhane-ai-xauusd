@@ -63,7 +63,7 @@ A workstream is complete only when code, focused tests, full CI, reproducibility
 
 ## Implemented on the research branch — 2026-12-04
 
-The following dataset-independent components have been added. They remain subject to exact-head CI and independent review:
+The following dataset-independent components have been added. Exact-head Guardian CI passed on candidate `c6022080005777016c0d1ddffd0725be6e5e7c1f` (run `47399369697`, Tests and Compile PASS). Independent Inspector review of these research deltas remains pending:
 
 - `src/guardian/domain/research_splits.py`: UTC-aware chronological train/validation/test windows, half-open indices, optional embargo, strict monotonicity and configuration checks.
 - `src/guardian/domain/walk_forward.py`: deterministic expanding-window folds, fixed validation/test lengths, explicit embargo and fold cap.
