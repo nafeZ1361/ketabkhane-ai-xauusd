@@ -41,7 +41,7 @@ def _utc_stamp(epoch: int) -> str:
 
 
 def server_stamp(epoch: int) -> tuple[str, str]:
-    """Render a server-clock epoch as the terminal displays it (no conversion)."""
+    """Render an MT5 UTC epoch as UTC (no broker-offset conversion)."""
 
     moment = datetime.fromtimestamp(epoch, tz=timezone.utc)
     return moment.strftime("%Y.%m.%d"), moment.strftime("%H:%M:%S")
@@ -136,12 +136,12 @@ def summarise(bars: Sequence[dict[str, Any]], *, symbol: str, csv_sha256: str, e
         "schema": SCHEMA,
         "symbol": symbol,
         "rows": len(bars),
-        "first_server_stamp": server_stamp(first) if first else None,
-        "last_server_stamp": server_stamp(last) if last else None,
+        "first_utc_stamp": server_stamp(first) if first else None,
+        "last_utc_stamp": server_stamp(last) if last else None,
         "first_epoch": first,
         "last_epoch": last,
         "csv_sha256": csv_sha256,
-        "timebase": "broker server clock, rendered as-is; not UTC",
+        "timebase": "UTC Unix timestamps returned by MetaTrader5 Python API; no broker wall-clock conversion",
         "method": "read-only MetaTrader5 copy_rates_range, one calendar year per call, concatenated "
         "in order with no sorting, filling, interpolation or repair",
         **extra,
