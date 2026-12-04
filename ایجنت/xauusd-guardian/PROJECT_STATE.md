@@ -1,3 +1,15 @@
+
+
+
+## Parallel research infrastructure — 2026-12-04
+
+- Work branch: `work/guardian-dataset-aromarkets-20261204`; no merge or PR #26 changes.
+- Dataset-independent research infrastructure added: UTC chronological splits with embargo; expanding-window walk-forward fold planner; append-only SHA-256 hash-chained experiment ledger; closed-bar/no-look-ahead feature contracts; pre-registered ML evaluation protocol.
+- ATR-SMA stop engine received stricter index/period validation and synthetic edge tests for previous-close gaps, zero true range, invalid periods, out-of-range indices and invalid multipliers.
+- New code is research-only. No strategy, model, risk parameter, broker cost, or execution policy is approved by these additions.
+- CI status must be checked against the exact latest branch HEAD before declaring this work accepted. Local raw dataset and SQLite rebuild remain outside GitHub CI.
+- Historical broker server-time/DST and AronMarkets-Demo commission applicability remain UNVERIFIED. Earlier timezone-converted reference report is superseded pending corrected UTC rebuild.
+- No MT5 connection, account financial-field read, order check, order construction/submission, DEMO/LIVE/CONTEST activation, merge, or account change is authorized.
 # PROJECT_STATE
 
 Last updated: 2026-12-04 (Phase 1 accepted under D-055; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056**; Phase 12 technical gates and independent Inspector PASS on candidate 266e4e45; modular offline stop/R experiment added under D-058; current-head Trusted Attestation not rerun; A-04 and numeric risk policy remain blocked; DEMO remains disabled.)
