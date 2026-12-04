@@ -94,7 +94,7 @@ def test_ledger_rejects_non_string_test_status_with_contract_error(tmp_path, val
         append_experiment(tmp_path / "experiments.jsonl", record)
 
 
-@pytest.mark.parametrize("raw", ["[]\\n", '"text"\\n', "null\\n", "42\\n"])
+@pytest.mark.parametrize("raw", ["[]\n", '"text"\n', "null\n", "42\n"])
 def test_verify_ledger_rejects_non_object_json_records(tmp_path, raw):
     path = tmp_path / "experiments.jsonl"
     path.write_text(raw, encoding="utf-8")
