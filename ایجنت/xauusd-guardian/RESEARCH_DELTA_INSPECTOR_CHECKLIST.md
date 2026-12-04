@@ -65,7 +65,10 @@ If any source file changes after inspection, the previous verdict does not cover
 
 Additional purging checks:
 - Confirm every non-null label end is a valid future index within the dataset.
-- Confirm train label ends are strictly before the validation boundary and validation label ends strictly before the test boundary.
+- Confirm train label ends are strictly before Validation and Validation label ends strictly before Test.
+- Confirm the same checks are applied to every expanding walk-forward fold.
 - Confirm incomplete labels are excluded, explicit embargo remains independent, and empty post-purge partitions fail closed.
 - Confirm variable label horizons are supported without relying on a fixed row-count approximation.
 - Inspect the legacy `scripts/research_edge.py` separately: it must not be used for evidence-grade multi-model selection until it consumes the pre-registered protocol and avoids repeated final-OOS evaluation.
+
+Implementation candidate `d2ad313f3f5fbfd86adcc6b2bbefb957ef682a91` passed Guardian CI run `47409393352` (Tests + Compile). Re-freeze the exact current candidate before independent review; this CI result does not substitute for Inspector independence.
