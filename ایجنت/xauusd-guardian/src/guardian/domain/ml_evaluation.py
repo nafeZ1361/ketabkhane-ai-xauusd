@@ -26,10 +26,11 @@ class MLEvaluationProtocol:
 
     def __post_init__(self) -> None:
         for name in ("protocol_id", "baseline_id", "feature_version", "cost_provenance"):
-            if not getattr(self, name):
-                raise MLEvaluationContractError(f"{name} is required")
-        if len(self.dataset_sha256) != 64:
-            raise MLEvaluationContractError("dataset_sha256 must be SHA-256")
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise MLEvaluationContractError(f"{name} is required as a non-empty string")
+        if not isinstance(self.dataset_sha256, str) or len(self.dataset_sha256) != 64:
+            raise MLEvaluationContractError("dataset_sha256 must be a 64-character SHA-256 string")
         try:
             int(self.dataset_sha256, 16)
         except ValueError as exc:
@@ -38,6 +39,8 @@ class MLEvaluationProtocol:
                    self.oos_start, self.oos_stop, self.embargo_bars)
         if any(isinstance(v, bool) or not isinstance(v, int) or v < 0 for v in indices):
             raise MLEvaluationContractError("split indices and embargo must be non-negative integers")
+        if self.train_stop == 0:
+            raise MLEvaluationContractError("training window must be non-empty")
         if not (self.train_stop <= self.validation_start < self.validation_stop
                 <= self.oos_start < self.oos_stop):
             raise MLEvaluationContractError("train/validation/OOS windows must be ordered and non-empty")
@@ -45,7 +48,9 @@ class MLEvaluationProtocol:
             raise MLEvaluationContractError("train-validation embargo is too short")
         if self.oos_start - self.validation_stop < self.embargo_bars:
             raise MLEvaluationContractError("validation-OOS embargo is too short")
-        if self.final_oos_evaluations != 1:
+        if (isinstance(self.final_oos_evaluations, bool)
+                or not isinstance(self.final_oos_evaluations, int)
+                or self.final_oos_evaluations != 1):
             raise MLEvaluationContractError("final OOS evaluation must be pre-registered exactly once")
         if self.preprocessing_fit_scope != "TRAIN_ONLY":
             raise MLEvaluationContractError("preprocessing must be fitted on training data only")
