@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from guardian.domain.research_splits import TemporalSplit, TemporalSplitError, chronological_split
+from guardian.domain.walk_forward import WalkForwardFold, expanding_walk_forward
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +136,7 @@ def purged_chronological_split(
 class PurgedWalkForwardFold:
     """One expanding fold with label-horizon purging applied to every partition."""
 
-    boundaries: "WalkForwardFold"
+    boundaries: WalkForwardFold
     train_indices: tuple[int, ...]
     validation_indices: tuple[int, ...]
     test_indices: tuple[int, ...]
@@ -171,8 +172,6 @@ def purged_expanding_walk_forward(
     max_folds: int | None = None,
 ) -> tuple[PurgedWalkForwardFold, ...]:
     """Build expanding folds and purge label windows at both partition edges."""
-    from guardian.domain.walk_forward import expanding_walk_forward
-
     if isinstance(label_end_indices, (str, bytes)) or not isinstance(label_end_indices, Sequence):
         raise TemporalSplitError("label_end_indices must be an ordered sequence")
     if len(label_end_indices) != len(timestamps):
