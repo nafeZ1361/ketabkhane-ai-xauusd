@@ -63,7 +63,7 @@ A workstream is complete only when code, focused tests, full CI, reproducibility
 
 ## Implemented on the research branch — 2026-12-04
 
-The following dataset-independent components have been added. Exact-head Guardian CI passed on `3129c25cbd6d08796b97e3e891175102ee42607` (run `47401186131`, #1555; Tests and Compile PASS). Independent Inspector review of these research deltas remains pending:
+The following dataset-independent components have been added. Exact-head Guardian CI passed on code candidate `1c5fdcdfcd79d0358cb1f0192ae05adc31ef07f5` (run `47402029202`, #1563; Tests and Compile PASS). The independent review checklist is `RESEARCH_DELTA_INSPECTOR_CHECKLIST.md`; Inspector execution remains pending:
 
 - `src/guardian/domain/research_splits.py`: UTC-aware chronological train/validation/test windows, half-open indices, optional embargo, strict monotonicity and configuration checks.
 - `src/guardian/domain/walk_forward.py`: deterministic expanding-window folds, fixed validation/test lengths, explicit embargo and fold cap.
@@ -73,6 +73,8 @@ The following dataset-independent components have been added. Exact-head Guardia
 - `backtest_stops.py`: validates ATR period/index inputs; synthetic tests cover prior-close gaps, zero true range, invalid periods, out-of-range index and invalid ATR multipliers.
 - Walk-forward now rejects overlapping OOS test windows; a regression test proves adjacent OOS windows do not overlap.
 - Feature-row validation now rejects feature-version drift as well as schema drift.
+- Feature observations now identify the source timeframe and bar-opening timestamp; a source bar must have closed by the decision time. Unknown timeframes and empty/invalid feature rows fail closed.
+- Added `RESEARCH_DELTA_INSPECTOR_CHECKLIST.md` to freeze the exact review scope, independence conditions, technical checks, evidence fields, and verdict format.
 - Experiment records now require source row count/range, code revision, strategy version, canonical config hash, test status, and dataset hash; invalid or incomplete provenance is rejected.
 - Added dependency-free binary ML evaluation metrics: confusion matrix, precision/recall/F1, balanced accuracy, Brier score, log loss, and expected calibration error. Threshold is an explicit frozen input; this does not tune or train models.
 - Added a synthetic ATR long gap-through-stop regression test and refreshed the Phase 12 manifest and SHA-256 sidecar.
