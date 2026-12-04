@@ -49,3 +49,9 @@ def test_ledger_rejects_missing_or_invalid_provenance(tmp_path):
     bad["dataset_sha256"] = "not-a-hash"
     with pytest.raises(ExperimentLedgerError):
         append_experiment(path, bad)
+
+def test_ledger_rejects_duplicate_experiment_ids(tmp_path):
+    path = tmp_path / "experiments.jsonl"
+    append_experiment(path, sample_record())
+    with pytest.raises(ExperimentLedgerError, match="already exists"):
+        append_experiment(path, sample_record())
