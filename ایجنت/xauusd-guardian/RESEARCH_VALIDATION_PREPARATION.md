@@ -86,17 +86,16 @@ No real-data replay, final ML training, model selection, profitability conclusio
 
 ## Additional leakage guard — 2026-12-04
 
-A label-horizon-aware purged splitter is now added as
-`src/guardian/domain/purged_splits.py`.
+Implemented in `src/guardian/domain/purged_splits.py`:
 
-- Each sample supplies the positional index of the final bar consumed by its forward label; `None` denotes an incomplete label.
-- Training samples are retained only when their label end is strictly before the validation boundary.
-- Validation samples are retained only when their label end is strictly before the test boundary.
-- Explicit embargo gaps remain separate from label purging.
-- Incomplete labels are excluded from every partition; malformed/out-of-range label indices fail closed.
-- Synthetic tests cover variable horizons, boundary-crossing labels, incomplete tail labels, malformed indices, determinism and empty partitions.
-- The ATR-SMA engine now also has synthetic short-side ASK-stop tests: an ASK high crossing the stop must trigger even when BID high does not; a sub-stop ASK high must not trigger.
+- `purged_chronological_split` applies per-sample forward-label end indices to Train/Validation/Test partitions.
+- `purged_expanding_walk_forward` applies the same purge rule to every expanding fold.
+- Train labels must end strictly before Validation; Validation labels must end strictly before Test.
+- Explicit embargo gaps remain separate. Incomplete labels are excluded; malformed/out-of-range indices and empty post-purge partitions fail closed.
+- Synthetic tests cover variable horizons, boundary-crossing labels, incomplete labels, determinism, empty partitions and all fold boundaries.
+- ATR-SMA short-side regressions prove ASK-high stop triggering, non-triggering below the ASK stop, and expected spread/slippage accounting.
+- The Phase 12 manifest and sidecar were refreshed for the modified `test_backtest_stops.py`.
 
-Exact candidate: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`. Guardian CI is running; no PASS is claimed until this exact SHA completes successfully. The earlier test-only candidate failed because its synthetic boundary fixture did not actually cross the partition boundary; the fixture was corrected and the subsequent documentation/test candidate passed. The current short-stop regression candidate remains pending.
+**Exact candidate:** `d2ad313f3f5fbfd86adcc6b2bbefb957ef682a91`. **Guardian CI run 47409393352: SUCCESS**; Tests and Compile passed. This is CI evidence only; independent Inspector review remains pending.
 
-This does not replace the existing single-holdout `scripts/research_edge.py` workflow. That script is not approved for evidence-grade model comparison: it evaluates multiple models on one holdout and does not consume the pre-registered Guardian ML protocol. It must be refactored or explicitly quarantined before any real-data ML evaluation.
+The legacy `scripts/research_edge.py` remains exploratory only: it evaluates multiple models on one holdout and does not consume the pre-registered Guardian ML protocol. It must be refactored or explicitly quarantined before any evidence-grade real-data ML evaluation.
