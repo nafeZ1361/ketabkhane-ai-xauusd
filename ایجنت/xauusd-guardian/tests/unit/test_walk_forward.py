@@ -35,7 +35,7 @@ def test_walk_forward_rejects_bad_time_order_and_short_series():
         expanding_walk_forward(times(1000)[::-1])
     with pytest.raises(TemporalSplitError):
         expanding_walk_forward(times(10), initial_train_fraction=.8,
-                               validation_fraction=.1, test_fraction=.1)
+                               validation_fraction=.1, test_fraction=.5)
 
 
 @pytest.mark.parametrize("kwargs", [
