@@ -901,3 +901,15 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Evidence:** `reports/MT5_TIMESTAMP_SEMANTICS_CORRECTION_20261204.md`; `tools/mt5/GuardianServerClockProbe.mq5`; commission scenario unit tests.
 **Safety:** No account financial fields, positions/deals, order checks, or orders are accessed by these tools. Raw TSV remains immutable.
 **Rollback:** Revert the isolated branch commits; do not revert the immutable source TSV.
+
+
+## D-060 — Market adapter and collector use UTC end-to-end
+**Status:** IMPLEMENTED ON `fix/guardian-mt5-utc-clock-calibration-20261204`; latest CI run pending.
+**Decision:**
+1. `Mt5MarketAdapter.rates()` decodes MT5 bar epochs as UTC without applying `BrokerClock` offsets.
+2. `Mt5MarketAdapter.ticks()` passes UTC Unix epochs directly to the MT5 Python API; it does not add the broker offset.
+3. Tick freshness and `MarketDataService` time-sync records measure UTC tick timestamp versus host UTC (feed age/clock skew). They do not compare a tick timestamp to broker-local wall time.
+4. Broker UTC+2/UTC+3 mapping is retained only as a derived wall-clock view for session/day grouping, never as a transformation of the source epoch.
+**Reason:** CI exposed a core adapter test that still subtracted two hours from a UTC bar epoch. The same incorrect assumption also existed in tick freshness and tick request construction.
+**Evidence:** `src/guardian/adapters/mt5_market.py`, `src/guardian/application/market_data_service.py`, `tests/unit/test_market_adapter.py`, `tests/unit/test_market_service.py`.
+**Safety:** No trading operation or account financial field was added.
