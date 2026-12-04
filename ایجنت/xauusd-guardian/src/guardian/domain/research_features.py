@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from math import isfinite
-from typing import Mapping
 
 
 class FeatureContractError(ValueError):
@@ -16,6 +15,7 @@ _TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240}
 
 @dataclass(frozen=True, slots=True)
 class FeatureObservation:
+    """One feature; source_time_utc is the source bar's opening timestamp."""
     name: str
     value: float
     source_time_utc: datetime
@@ -37,6 +37,8 @@ class FeatureObservation:
 
 @dataclass(frozen=True, slots=True)
 class FeatureRow:
+    """Feature values available at one decision time, after source bars close."""
+
     decision_time_utc: datetime
     observations: tuple[FeatureObservation, ...]
     feature_version: str
@@ -44,8 +46,10 @@ class FeatureRow:
     def __post_init__(self) -> None:
         if not isinstance(self.decision_time_utc, datetime) or self.decision_time_utc.tzinfo is None or self.decision_time_utc.utcoffset() is None:
             raise FeatureContractError("decision_time_utc must be timezone-aware")
-        if not self.feature_version:
+        if not isinstance(self.feature_version, str) or not self.feature_version.strip():
             raise FeatureContractError("feature_version is required")
+        if not isinstance(self.observations, tuple) or not self.observations:
+            raise FeatureContractError("observations must be a non-empty tuple")
         names: set[str] = set()
         decision = self.decision_time_utc.astimezone(timezone.utc)
         for item in self.observations:
