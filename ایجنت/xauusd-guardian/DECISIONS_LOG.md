@@ -893,7 +893,7 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 
 **Status: IMPLEMENTED; exact-head Guardian CI PASS; independent review pending.**
 
-**Exact-head evidence:** candidate `3129c25cbd6d08796b97e3e891175102ee42607`; Guardian CI run `47401186131` (#1555) completed SUCCESS on 2026-12-04. The `Tests` and `Compile` steps both passed. This CI result verifies the repository workflow only; it does not validate the user's local raw TSV/database or replace independent Inspector review.
+**Exact code-candidate evidence:** `1c5fdcdfcd79d0358cb1f0192ae05adc31ef07f5`; Guardian CI run `47402029202` (#1563) completed SUCCESS on 2026-12-04. The `Tests` and `Compile` steps both passed. The independent review checklist is `RESEARCH_DELTA_INSPECTOR_CHECKLIST.md`; Inspector execution remains pending. CI does not validate the user's local raw TSV/database.
 
 - Added UTC chronological split primitives and expanding-window walk-forward folds with explicit embargo gaps.
 - Added a local append-only JSONL experiment ledger with canonical JSON, SHA-256 record hashes, previous-record chaining, and tamper verification. It is a single-writer research artifact, not a secure tamper-proof store against an actor able to rewrite the file and entire chain.
@@ -905,6 +905,8 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - Experiment ledger provenance now includes source row count/range, code revision, strategy version, canonical config hash, and test status.
 - Added dependency-free binary classification metrics including calibration measures; thresholds are supplied/frozen, never tuned on OOS.
 - Added an ATR long gap-through-stop regression and refreshed the Phase 12 manifest plus sidecar digest.
+- Feature contracts now validate that the source bar (timestamped by its opening time) has fully closed before the decision time; unknown timeframes and empty rows are rejected.
+- Added `RESEARCH_DELTA_INSPECTOR_CHECKLIST.md` for a read-only independent review of the exact research delta.
 - No local dataset result, model result, profitability claim, risk-policy approval, broker-cost confirmation, or trading authorization follows from these changes.
 - The previous timezone-converted reference report is marked superseded/invalid pending direct-UTC rebuild from the immutable TSV.
 - Exact-head CI and independent review are required before acceptance. User-local dataset rebuild is not covered by GitHub CI.
