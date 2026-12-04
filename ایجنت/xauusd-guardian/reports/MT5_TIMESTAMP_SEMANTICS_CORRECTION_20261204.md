@@ -54,9 +54,9 @@ For the published Standard scenario:
 - Example: 6.0 lots opened and 6.0 lots closed = 12.0 two-sided lots; provisional
   commission = 12 × $5 = $60 for that broker day.
 
-The scenario tool requires the caller to supply broker-day grouping and
-two-sided volume. It does not infer historical broker-day boundaries or invent
-commission records. No DEMO history/financial fields are queried.
+The scenario tool can aggregate individual opening/closing deal records into
+two-sided daily volume using the current EU-DST server-clock model. This grouping
+is provisional for historical DEMO days; the tool never invents deal records. No DEMO history/financial fields are queried.
 
 ## Current limitations / next verification
 
