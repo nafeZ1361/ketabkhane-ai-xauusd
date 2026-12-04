@@ -915,12 +915,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 
 ## D-060 — Label-horizon-aware purging for ML splits (2026-12-04)
 
-**Status: IMPLEMENTED; exact-head Guardian CI pending.** This is an offline research contract only.
+**Status: IMPLEMENTED; Guardian CI PASS; independent review pending.** Offline research only.
 
-- Added `src/guardian/domain/purged_splits.py` to combine chronological partitions and embargo with per-sample forward-label end indices.
-- Train samples are retained only when their label end is strictly before Validation; Validation samples only when their label end is strictly before Test. Incomplete labels are excluded; malformed label indices and empty post-purge partitions fail closed.
-- Added deterministic synthetic tests for variable horizons, boundary-crossing labels, incomplete tails, malformed indices and empty partitions.
-- Added short-side ATR-SMA regression tests proving ASK-high stop triggering and non-triggering around the stop boundary.
-- Exact candidate under CI: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`. CI result must be checked against this exact SHA before acceptance.
-- The legacy `scripts/research_edge.py` remains exploratory only: it evaluates multiple models on one holdout and bypasses the Guardian pre-registered ML protocol. No evidence-grade ML comparison is authorized until it is refactored or quarantined.
+- Added `src/guardian/domain/purged_splits.py` with `purged_chronological_split` and `purged_expanding_walk_forward`.
+- Train labels must end strictly before Validation; Validation labels must end strictly before Test in each split/fold. Explicit embargo remains separate. Incomplete labels are excluded; malformed indices and empty post-purge partitions fail closed.
+- Added deterministic synthetic coverage for variable horizons, boundary leakage, incomplete labels, malformed indices, empty partitions and expanding-fold purging.
+- Added short-side ATR-SMA ASK-stop regressions and refreshed the Phase 12 manifest plus SHA-256 sidecar for the modified ATR test file.
+- Exact candidate: `d2ad313f3f5fbfd86adcc6b2bbefb957ef682a91`; Guardian CI run `47409393352` SUCCESS (Tests and Compile).
+- Independent Inspector review is still pending. CI is not an independent verdict.
+- The legacy `scripts/research_edge.py` remains exploratory only because it evaluates multiple models on one holdout and bypasses the pre-registered Guardian ML protocol. No evidence-grade ML comparison is authorized until refactored or quarantined.
 - No local database, real dataset, model training, profitability claim, risk activation, MT5/account access, order activity, merge, or execution authorization is included.
