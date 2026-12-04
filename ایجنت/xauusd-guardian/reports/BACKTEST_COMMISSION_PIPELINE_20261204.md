@@ -52,6 +52,42 @@ python scripts/run_commission_scenarios.py --input reports/backtest_commission_d
 - Status: `NOT_RUN_MISSING_EXPLICIT_LOT_MAP`.
 - No fee-adjusted P/L, expectancy, profit factor, drawdown, or win rate is claimed.
 
+
+
+## 2026-12-04 broker-spec reconciliation and baseline research scenario
+
+The earlier statement that contract size and lot grid were wholly unverified is superseded by the read-only MT5 capture recorded in `reports/BROKER_SPECIFICATION_REPORT.md` and its raw evidence manifest. That capture identifies `AronMarkets-Demo`, USD account currency, and symbol `XAUUSD.` and records:
+
+| Input | Captured value | Evidence status |
+|---|---:|---|
+| Contract size | 100 troy ounces / lot | VERIFIED from this DEMO terminal's `symbol_info` |
+| Tick size | 0.01 USD/oz | VERIFIED |
+| Tick value | 1.00 USD / tick / lot | VERIFIED |
+| Volume minimum | 0.01 lot | VERIFIED |
+| Volume step | 0.01 lot | VERIFIED |
+| Volume maximum | 10.00 lots | VERIFIED |
+
+For this symbol, a price move of $1.00/oz corresponds to $100 gross P/L per 1.00 lot, before fees, swap, spread and slippage. This follows both the captured contract size and tick-value cross-check. Do not substitute generic XAUUSD assumptions for this server-specific capture.
+
+**Baseline research sizing is now fixed-volume 0.01 lot per trade.** This is the broker-captured minimum tradable volume and is selected only as a reproducible minimum-size research baseline. It is not a risk recommendation, not an approved live/DEMO policy, and does not claim that 0.01 is optimal. No capital amount or risk percentage is invented. Do not use risk mode until a separately approved research capital/risk scenario is supplied.
+
+Reproducible command after the offline backtest report exists:
+
+```powershell
+python scripts/generate_research_lot_map.py --backtest-report reports/backtest_no_commission/report.json --mode fixed --fixed-lots 0.01 --out reports/trade_lots_001.csv --metadata-out reports/trade_lots_001_metadata.json
+python scripts/export_backtest_commission_deals.py --backtest-report reports/backtest_no_commission/report.json --trade-lots reports/trade_lots_001.csv --out reports/backtest_commission_deals_001.csv
+python scripts/run_commission_scenarios.py --input reports/backtest_commission_deals_001.csv --input-kind deals --out reports/backtest_commission_scenarios_001.json
+```
+
+The backtest JSON is not committed in the repository (the processed data directory is empty and the raw M1 source is intentionally excluded from Git). Therefore the per-trade map and fee run cannot be materialized from this GitHub checkout alone. Run the above commands in the local Guardian workspace that has the validated dataset and generated backtest report; do not fabricate trade rows.
+
+The public Standard XAUUSD commission schedule remains a **provisional scenario** for the DEMO server: 0 USD/lot/side when daily two-sided volume is <=10 lots; if above 10, 5 USD/lot/side on the entire daily volume. The account tier is owner-confirmed Standard, but DEMO schedule applicability/effective dates still require broker confirmation. Keep gross P/L and fee sensitivities separate until that is resolved.
+
+Source/evidence pointers:
+- Server-specific capture and SHA manifest: `reports/BROKER_SPECIFICATION_REPORT.md`, `data/metadata/broker_spec_xauusd.json`, `data/metadata/broker_source_manifest.json`, `evidence/broker_spec_20261204T091833Z.json`.
+- Public Aron Standard conditions: https://arongroups.co/standard-account/ and https://arongroups.co/trading-accounts/.
+- Official Aron MT5 symbol-specification training material also lists XAUUSD contract size 100: https://dl.aron-groups.co/support/En/Training/How_to_Add_Symbols_in_MetaTrader_5_PC_version.pdf
+
 ## Important scope limits
 
 - The accepted reference backtest uses one abstract unit and does not infer a real lot size. The lot map is therefore mandatory and cannot be fabricated from OHLC data.
