@@ -69,7 +69,7 @@ def test_risk_mode_refuses_trade_without_stop(tmp_path):
         "min_lots": Decimal("0.01"),
         "max_lots": Decimal("1"),
     }
-    with pytest.raises(ValueError, match="lacks valid entry_price/stop_price"):
+    with pytest.raises(ValueError, match="missing stop_price"):
         generate_lot_map(report, tmp_path / "lots.csv", tmp_path / "metadata.json", "risk", parameters)
 
 
