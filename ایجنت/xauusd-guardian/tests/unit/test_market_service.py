@@ -53,19 +53,19 @@ def series(n=60, tf=Timeframe.M1, start=START):
 
 class FakeMarketAdapter:
     def __init__(self, *, bars=None, ticks=None, identity=None, specs=None, rates_none=False,
-                 offset=7200, mad_s=0):
+                 skew_ms=0, mad_ms=0):
         self._bars = bars or {}
         self._ticks = ticks
         self._identity = identity or dict(DEMO)
         self._specs = specs if specs is not None else [GOOD_SPEC]
         self._rates_none = rates_none
-        self._offset = offset
-        self._mad = mad_s
+        self._offset = skew_ms
+        self._mad = mad_ms
         self.broker_clock = BrokerClock()
         self.attach_calls = 0
         self.detached = False
 
-    def estimate_server_offset(self, symbol, samples=10, pause_s=0.0):
+    def estimate_tick_clock_skew(self, symbol, samples=10, pause_s=0.0):
         if self._offset is None:
             return None
         return (self._offset, self._mad, 10)
@@ -107,7 +107,7 @@ def service(adapter, store, **cfg):
 
 def test_measured_offset_is_recorded_as_evidence_not_as_a_conversion_input(store):
     """A6: the measurement reaches the time_sync table; conversion stays model-driven."""
-    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, offset=7200)
+    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, skew_ms=0)
     service(adapter, store).collect_bars([Timeframe.M1], 60)
     row = store._conn.execute("SELECT status, offset_ms, samples FROM time_sync").fetchone()
     assert row["status"] == "HIGH"
@@ -116,15 +116,15 @@ def test_measured_offset_is_recorded_as_evidence_not_as_a_conversion_input(store
 
 
 def test_unstable_clock_blocks(store):
-    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, mad_s=3000)
+    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, mad_ms=3000)
     outcome = service(adapter, store).collect_bars([Timeframe.M1], 60)
     assert outcome.status == "BLOCKED"
     assert "MAD" in outcome.reasons[0]
 
 
 def test_unknown_clock_degrades_but_does_not_lose_data(store):
-    """No fresh ticks (daily halt) → timestamps use the model, run is flagged."""
-    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, offset=None)
+    """No fresh UTC ticks (daily halt) → raw MT5 UTC timestamps remain intact; run is flagged."""
+    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, skew_ms=None)
     outcome = service(adapter, store).collect_bars([Timeframe.M1], 60)
 
     assert outcome.status == "DEGRADED"
