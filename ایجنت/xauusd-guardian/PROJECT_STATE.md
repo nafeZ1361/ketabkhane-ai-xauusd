@@ -433,3 +433,13 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - **Independent review of these research deltas is still pending.** GitHub CI is not an independent Inspector verdict.
 - Local corrected-dataset rebuild, real-data walk-forward, cost sensitivity and model evaluation remain pending the user's local TSV/SQLite execution. The old timezone-shifted results remain invalid.
 - No account reads, MT5 connection, order operations, risk activation, DEMO/LIVE/CONTEST authorization, or merge. PR #26 and `main` remain untouched.
+
+
+## Label-aware ML purging — 2026-12-04
+
+- Added `src/guardian/domain/purged_splits.py`: per-sample label-end purging on top of chronological Train/Validation/Test partitions and explicit embargo.
+- Added synthetic tests for boundary leakage, variable horizons, incomplete labels, invalid indices and empty partitions.
+- Added short-side ATR-SMA ASK-stop synthetic regressions.
+- Candidate SHA: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`; exact-head Guardian CI is pending. Do not mark accepted until it passes.
+- `scripts/research_edge.py` remains exploratory and is not an evidence-grade ML evaluation path because it compares multiple models on one holdout without enforcing the pre-registered protocol.
+- No local data replay, model training, strategy ranking, risk approval, account access, MT5, orders, DEMO/LIVE authorization, or merge.
