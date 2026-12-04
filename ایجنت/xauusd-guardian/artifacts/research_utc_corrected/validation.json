@@ -1,0 +1,74 @@
+{
+  "artifacts": {
+    "backtest_reference/report.json": "9e8d18a80c11783626e5721658665253d9d1a69a62848756196d15c216de6990",
+    "backtest_reference/report.md": "6b4299e84797ba9745088d5be56b0159a558c739082782b011d1669130b0232b",
+    "build_summary.json": "e709ee372329826add09ec98555d05f62877e2ac4d4134ac04e3c904f2b0579a",
+    "lot_commission/lot_commission.json": "e2e4542e71702f5bfaf80a1fb5281377938ce0a03c7b8a9ef2104b38843392bc",
+    "lot_commission/lot_commission.md": "81a784dd1f6f3a91f817c4ff641ddcc612a76e265e56dbba35a87bc8c74e653f",
+    "lot_commission/lot_map.json": "d830a025840bd47d64d3839207e28a4e40050bdff8c4928b9bb1bf193c877be8"
+  },
+  "checks": {
+    "counts": {
+      "counts": {
+        "M1": 3234040,
+        "M5": 647746
+      },
+      "first_utc": "2017-10-02T00:00:00+00:00",
+      "last_utc": "2026-12-04T12:38:00+00:00",
+      "ok": true
+    },
+    "cross_artifact": {
+      "bars": 647746,
+      "net_pnl_price_units": "1697.19",
+      "net_pnl_usd_at_0.01_lot": "1697.1900",
+      "ok": true,
+      "pnl_unit": "price units per one abstract unit; USD at a fixed 0.01 lot = price_units * 100 oz * 0.01",
+      "problems": [],
+      "trades": 12716
+    },
+    "m5_aggregation": {
+      "failure_count": 0,
+      "failures": [],
+      "ok": true,
+      "partial_buckets_in_sample": 1,
+      "sampled": 500
+    },
+    "monotonic": {
+      "M1": {
+        "distinct": 3234040,
+        "non_increasing": 0,
+        "rows": 3234040
+      },
+      "M5": {
+        "distinct": 647746,
+        "non_increasing": 0,
+        "rows": 647746
+      },
+      "ok": true
+    },
+    "source_sha256": {
+      "expected": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+      "observed": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+      "ok": true
+    },
+    "source_utc_timestamp_match": {
+      "expected_source_rows": 3234040,
+      "extra_database_rows": false,
+      "interpretation": "raw TSV DATE/TIME parsed directly as UTC; no broker offset applied",
+      "mismatch_count": 0,
+      "mismatches": [],
+      "ok": true,
+      "source_rows_compared": 3234040
+    }
+  },
+  "db": "data\\research\\xauusd_research_utc_corrected.sqlite3",
+  "db_bytes": 1252122624,
+  "db_sha256": "2cb882e6c264c8b41f80731bfb65224f25b499571368b72ba97ed923523f2f26",
+  "ok": true,
+  "provisional": [
+    "historical broker server wall-clock/DST rule is unverified; server-session and server-day conclusions remain blocked",
+    "commission schedule for the DEMO server is unverified"
+  ],
+  "schema": "guardian.research.validation.v1",
+  "validated_utc": "2026-12-04T16:55:12+00:00"
+}

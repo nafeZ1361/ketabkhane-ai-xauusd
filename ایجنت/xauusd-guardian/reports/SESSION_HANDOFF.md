@@ -172,3 +172,18 @@ If you want the shutdown, run it yourself after reading §9; nothing in the repo
 - Validation `artifacts/research/validation.json`: six checks, all true. Full suite 1150 passed.
 - CI #1492 could not be read (no GitHub authentication here); the local pipeline equivalent is green.
 - Next: broker confirmation of the Demo server's historical DST rule and commission schedule.
+
+## 13. Rebuild with source timestamps preserved as UTC (2026-12-04T17:10Z)
+
+- Fast-forwarded to `a2066b8` (upstream had fixed the builder to preserve source timestamps, added a
+  row-by-row UTC validator and database-overwrite protection); nothing upstream was duplicated.
+- New database `data/research/xauusd_research_utc_corrected.sqlite3` (DB SHA-256 `2cb882e6...f26`,
+  1.25 GB, local only). The previous database was not touched. M1 **3,234,040** = expected source rows,
+  M5 647,746, range 2017-10-02T00:00:00Z -> 2026-12-04T12:38:00Z with **no offset/DST conversion**.
+- Reference backtest: 12,716 trades, net 1,697.19 price units, expectancy 0.1335, profit factor 1.044,
+  max DD 2,318.23, report digest `fea9e558...01a1`. Lot/commission sweep: 1697.19 / 1633.61 / 1570.03 /
+  1442.87 / 1061.39 at 0 / 0.005 / 0.01 / 0.02 / 0.05, trade count constant.
+- Validation: all six checks true, including a row-by-row comparison of **3,234,040** source timestamps
+  (0 mismatches) and cross-artifact reconciliation. Full suite 1152 passed.
+- Still UNVERIFIED: broker historical server clock/DST and DEMO commission applicability, so day-boundary
+  and cost-attributed results stay provisional. Report: `reports/RESEARCH_UTC_CORRECTED.md`.

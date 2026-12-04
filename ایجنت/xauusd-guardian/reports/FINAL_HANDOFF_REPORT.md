@@ -151,3 +151,19 @@ the net by exactly commission x 12,716 across the swept levels.
 Status: **PASS** for the pipeline and artifacts, **BLOCKED for evidence-grade use** on the unverified
 historical server-time rule and the unverified DEMO commission schedule. Report:
 `reports/RESEARCH_REFERENCE_BACKTEST.md`.
+
+## 13. Update - UTC-preserved rebuild (2026-12-04T17:10Z)
+
+The research dataset has been rebuilt from the raw TSV with the source timestamps stored **exactly as
+exported** - no broker offset, no DST conversion - in a new database that leaves the previous one intact
+(`xauusd_research_utc_corrected.sqlite3`, 3,234,040 M1 rows, 647,746 M5 rows, DB SHA-256 `2cb882e6...`).
+
+Every acceptance check passes: the raw TSV SHA-256 matches before and after, all 3,234,040 source
+timestamps are compared one by one against the database (0 mismatches, 0 extras), both series are strictly
+monotonic with unique keys, 500 sampled M5 buckets re-aggregate exactly from their M1 rows, and the
+backtest and lot/commission artifacts reconcile (12,716 trades, net 1,697.19 price units, report digest
+`fea9e558...`).
+
+What has *not* changed: the broker's historical server clock remains UNVERIFIED, so anything keyed to the
+broker day is provisional, and the DEMO commission schedule remains unverified, so the commission sweep
+brackets rather than quotes. Phase 12 execution is untouched and still blocked.

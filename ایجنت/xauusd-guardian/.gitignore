@@ -22,3 +22,4 @@ data/research/*.sqlite3
 data/research/*.sqlite3-wal
 data/research/*.sqlite3-shm
 data/research/*.summary.json
+artifacts/research_utc_corrected/backtest_reference/report.json
