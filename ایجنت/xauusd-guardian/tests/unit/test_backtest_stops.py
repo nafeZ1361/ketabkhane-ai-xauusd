@@ -197,9 +197,14 @@ def test_short_atr_stop_triggers_on_ask_high_not_bid_high(monkeypatch):
         "guardian.domain.backtest_stops.evaluate_ema",
         lambda *_args, **_kwargs: [signal],
     )
+    market = BacktestSpec(
+        symbol="XAUUSD.", point_size=Decimal("0.01"),
+        slippage_points=Decimal("1"),
+        commission_per_round_trip=Decimal("0"),
+    )
     result = run_stop_backtest(
         bars,
-        spec(commission_per_round_trip=Decimal("0")),
+        StopBacktestSpec(market, atr_period=14, atr_multiple=Decimal("0.5")),
     )
     trade = result.trades[0]
     assert trade.exit_reason == "STOP_INTRABAR"
@@ -234,8 +239,13 @@ def test_short_atr_stop_does_not_trigger_when_ask_high_stays_below_stop(monkeypa
         "guardian.domain.backtest_stops.evaluate_ema",
         lambda *_args, **_kwargs: [signal],
     )
+    market = BacktestSpec(
+        symbol="XAUUSD.", point_size=Decimal("0.01"),
+        slippage_points=Decimal("1"),
+        commission_per_round_trip=Decimal("0"),
+    )
     result = run_stop_backtest(
         bars,
-        spec(commission_per_round_trip=Decimal("0")),
+        StopBacktestSpec(market, atr_period=14, atr_multiple=Decimal("0.5")),
     )
     assert result.trades[0].exit_reason == "END_OF_DATA"
