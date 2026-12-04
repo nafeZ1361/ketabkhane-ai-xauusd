@@ -230,7 +230,7 @@ def test_tick_capture_blocks_when_clock_is_unverified(store):
     """F-C: milliseconds evidence is never stored on an unverified clock."""
     ticks = [MarketTick(symbol="XAUUSD.", time_utc=START, time_msc=1_800_000_000_000,
                         bid=4000.0, ask=4000.2)]
-    adapter = FakeMarketAdapter(ticks=ticks, offset=None)
+    adapter = FakeMarketAdapter(ticks=ticks, skew_ms=None)
     outcome = service(adapter, store).collect_ticks(NOW - timedelta(minutes=10), NOW)
 
     assert outcome.status == "BLOCKED"
