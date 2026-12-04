@@ -154,3 +154,7 @@ Phase 1 is now **ACCEPTED** by explicit owner confirmation, based on `reports/AU
 The separate schema-version observation in the audit remains disclosed and unchanged. D-055 resolves the sole Phase 1 owner-signoff gate; it does not itself constitute Phase 11 acceptance. The Phase 11 technical evidence previously passed on its frozen candidate, but fresh CI and independent read-only Inspector verification must run against the exact post-D-055 PR snapshot before the Phase 11 acceptance verdict is updated.
 
 Safety boundary unchanged: DEMO remains disabled; no MT5/broker, account financial-field, order, position, or LIVE operation is authorized or performed by this decision.
+
+## Explicit technical status and evidence qualification
+
+The prior exact-snapshot **TECHNICAL READINESS PASS** and **independent read-only Inspector PASS** are historical evidence for the frozen Phase 11 candidate identified in the evidence section above. D-055 records the owner decision for Phase 1; D-056 records Phase 11 engineering acceptance. The later Phase 11 recheck against the Phase 12 PR merge candidate is separately reported as `READINESS_BLOCKED` because required document statements were absent at that snapshot. This clarification does not erase the historical PASS, does not claim the later recheck passed, and does not authorize DEMO execution.

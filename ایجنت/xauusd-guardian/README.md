@@ -6,9 +6,11 @@ DEMO-only, offline-first XAUUSD research and execution system. Python 3.11, stan
 
 ## Status
 
-As of 2026-11-21: Phase 3 ACCEPTED (D-022), Phase 4 Risk ACCEPTED (D-024), and Phase 4b Monte Carlo ACCEPTED (D-027). Phase 5 Firewall is PRE-REGISTERED under D-028 but BLOCKED on the D-008 hermetic-environment entry gate; no F1–F8 implementation gate has started. Phases 6–11 remain NOT STARTED and require their own approved plans. DEMO execution remains disabled; A-05 is absent. LIVE trading is unsupported and prohibited.
+As of 2026-12-03: Phases 0–11 are accepted/closed as recorded in `PROJECT_STATE.md`. Phase 12 technical CI and independent Inspector checks passed on candidate `a4ad1cd`; Trusted Inspector Attestation also passed (run `47185810544`). **Phase 12 owner authorization remains BLOCKED**: formal authenticated A-04 is absent and the hybrid numerical risk policy is not approved. No account financial read, DEMO order execution or trading action is authorized. LIVE and CONTEST remain forbidden.
 
-**Any AI agent starting work here: read `AGENTS.md`, `HANDOFF/00_READ_ME_FIRST.md`, `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and `PHASE5_PLAN.md`.** `PROJECT_STATE.md` and the append-only `DECISIONS_LOG.md` are the status authorities; older handoff snapshots are historical context only.
+The product goal and full capability target are recorded in `GUARDIAN_INTELLIGENCE_TARGET.md`. This includes strict DEMO/REAL account separation, dynamic account capital, capital and daily/cumulative risk controls, market/broker intelligence, historical similarity, governed ML, learning memory, independent safety, and measurable validation. These are target requirements, not claims that every capability is implemented.
+
+**Any AI agent starting work here: read `AGENTS.md`, `HANDOFF/00_READ_ME_FIRST.md`, `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and `GUARDIAN_INTELLIGENCE_TARGET.md`.** `PROJECT_STATE.md` and the append-only `DECISIONS_LOG.md` are the status authorities; older handoff snapshots are historical context only.
 
 ## Layout
 

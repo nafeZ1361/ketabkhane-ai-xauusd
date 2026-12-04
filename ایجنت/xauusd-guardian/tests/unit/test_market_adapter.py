@@ -296,3 +296,49 @@ def test_broker_clock_rejects_a_offset_the_model_does_not_explain():
     winter = datetime(2026, 11, 4, 12, 0, tzinfo=timezone.utc)
     assert clock.matches(7200, winter) is True
     assert clock.matches(10800, winter) is False
+
+
+def test_account_identity_does_not_read_leverage_or_financial_fields():
+    """Identity checks must not access fields explicitly excluded by A-04."""
+    from guardian.adapters.mt5_readonly import Mt5ReadOnlyAdapter
+
+    class AccountInfo:
+        trade_mode = 0
+        server = "AronMarkets-Demo"
+        company = "Aron Markets"
+        currency = "USD"
+
+        @property
+        def leverage(self):
+            raise AssertionError("leverage is outside the approved identity scope")
+
+        @property
+        def balance(self):
+            raise AssertionError("balance requires A-04")
+
+        @property
+        def equity(self):
+            raise AssertionError("equity requires A-04")
+
+        @property
+        def margin(self):
+            raise AssertionError("margin is excluded")
+
+        @property
+        def profit(self):
+            raise AssertionError("profit requires A-04")
+
+    class FakeMt5:
+        @staticmethod
+        def account_info():
+            return AccountInfo()
+
+    adapter = Mt5ReadOnlyAdapter()
+    adapter._mt5 = FakeMt5()
+
+    assert adapter.account_identity() == {
+        "trade_mode": "DEMO",
+        "server": "AronMarkets-Demo",
+        "company": "Aron Markets",
+        "currency": "USD",
+    }

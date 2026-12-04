@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Mapping, Sequence
@@ -21,6 +21,7 @@ from guardian.domain.strategy.ema_cross import SPEC as EMA_SPEC, evaluate as eva
 ZERO = Decimal("0")
 ONE = Decimal("1")
 M5 = Timeframe.M5
+M1 = Timeframe.M1
 
 
 class BacktestError(ValueError):
@@ -58,6 +59,15 @@ class BacktestSpec:
     strategy_id: str = EMA_SPEC.id
     strategy_version: str = EMA_SPEC.version
     timeframe: Timeframe = M5
+    # Optional risk layer. Left as None the engine reproduces the original
+    # signal-only behaviour exactly, so historical results stay reproducible.
+    stop_atr_period: int | None = None
+    stop_atr_multiple: Decimal | None = None
+    take_profit_atr_multiple: Decimal | None = None
+    # Optional currency layer: XAUUSD is quoted per troy ounce and one standard
+    # lot is 100 oz. Without contract_size every figure stays in price units.
+    contract_size: Decimal | None = None
+    lots: Decimal = ONE
 
     def __post_init__(self) -> None:
         if not isinstance(self.symbol, str) or not self.symbol.strip():
@@ -75,6 +85,33 @@ class BacktestSpec:
             raise BacktestError("slippage_points must be non-negative")
         if self.commission_per_round_trip < ZERO:
             raise BacktestError("commission_per_round_trip must be non-negative")
+        stop_given = self.stop_atr_period is not None or self.stop_atr_multiple is not None
+        if stop_given:
+            if (
+                self.stop_atr_period is None
+                or self.stop_atr_multiple is None
+                or self.take_profit_atr_multiple is None
+            ):
+                raise BacktestError(
+                    "stop_atr_period, stop_atr_multiple and take_profit_atr_multiple must be set together"
+                )
+            if isinstance(self.stop_atr_period, bool) or not isinstance(self.stop_atr_period, int):
+                raise BacktestError("stop_atr_period must be an integer")
+            if self.stop_atr_period < 2:
+                raise BacktestError("stop_atr_period must be >= 2")
+            _decimal("stop_atr_multiple", self.stop_atr_multiple)
+            _decimal("take_profit_atr_multiple", self.take_profit_atr_multiple)
+            if self.stop_atr_multiple <= ZERO:
+                raise BacktestError("stop_atr_multiple must be positive")
+            if self.take_profit_atr_multiple <= ZERO:
+                raise BacktestError("take_profit_atr_multiple must be positive")
+        if self.contract_size is not None:
+            _decimal("contract_size", self.contract_size)
+            if self.contract_size <= ZERO:
+                raise BacktestError("contract_size must be positive")
+        _decimal("lots", self.lots)
+        if self.lots <= ZERO:
+            raise BacktestError("lots must be positive")
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,9 +125,13 @@ class BacktestTrade:
     commission_price_units: Decimal
     net_pnl_price_units: Decimal
     exit_reason: str
+    stop_price: Decimal | None = None
+    take_profit_price: Decimal | None = None
+    bars_held: int = 0
+    net_pnl_usd: Decimal | None = None
 
     def as_dict(self) -> dict[str, str]:
-        return {
+        payload = {
             "side": self.side.value,
             "entry_time_utc": self.entry_time_utc.astimezone(timezone.utc).isoformat(),
             "exit_time_utc": self.exit_time_utc.astimezone(timezone.utc).isoformat(),
@@ -100,7 +141,15 @@ class BacktestTrade:
             "commission_price_units": format(self.commission_price_units, "f"),
             "net_pnl_price_units": format(self.net_pnl_price_units, "f"),
             "exit_reason": self.exit_reason,
+            "bars_held": str(self.bars_held),
         }
+        if self.stop_price is not None:
+            payload["stop_price"] = format(self.stop_price, "f")
+        if self.take_profit_price is not None:
+            payload["take_profit_price"] = format(self.take_profit_price, "f")
+        if self.net_pnl_usd is not None:
+            payload["net_pnl_usd"] = format(self.net_pnl_usd, "f")
+        return payload
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +172,7 @@ class BacktestResult:
     profit_factor: Decimal | None
     max_drawdown_price_units: Decimal
     content_sha256: str
+    net_pnl_usd: Decimal | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -143,6 +193,7 @@ class BacktestResult:
                 "expectancy_price_units": format(self.expectancy_price_units, "f"),
                 "profit_factor": None if self.profit_factor is None else format(self.profit_factor, "f"),
                 "max_drawdown_price_units": format(self.max_drawdown_price_units, "f"),
+                **({"net_pnl_usd": format(self.net_pnl_usd, "f")} if self.net_pnl_usd is not None else {}),
             },
             "input_sha256": self.input_sha256,
             "content_sha256": self.content_sha256,
@@ -216,6 +267,154 @@ def canonical_digest(payload: Mapping[str, object]) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def atr(bars: Sequence[MarketBar], period: int) -> list[Decimal | None]:
+    """Wilder's Average True Range over completed bars.
+
+    ``result[i]`` is the ATR known *at the close of bar i*, computed only from
+    bars 0..i. The first usable value appears at index ``period``; earlier
+    entries are ``None``. No look-ahead: a caller deciding on bar i may read
+    ``result[i]`` and nothing later.
+    """
+
+    if isinstance(period, bool) or not isinstance(period, int) or period < 2:
+        raise BacktestError("atr period must be an integer >= 2")
+    values: list[Decimal | None] = [None] * len(bars)
+    if len(bars) < period + 1:
+        return values
+    trs: list[Decimal] = []
+    for index in range(1, len(bars)):
+        high = _price(f"bars[{index}].high", bars[index].high)
+        low = _price(f"bars[{index}].low", bars[index].low)
+        previous_close = _price(f"bars[{index - 1}].close", bars[index - 1].close)
+        trs.append(max(high - low, abs(high - previous_close), abs(low - previous_close)))
+    average = sum(trs[:period], ZERO) / Decimal(period)
+    values[period] = average
+    for index in range(period + 1, len(bars)):
+        average = (average * Decimal(period - 1) + trs[index - 1]) / Decimal(period)
+        values[index] = average
+    return values
+
+
+@dataclass(frozen=True, slots=True)
+class ResampleReport:
+    source_bars: int
+    output_bars: int
+    partial_buckets: int
+    gap_buckets: int
+    first_bucket_utc: datetime | None
+    last_bucket_utc: datetime | None
+    dropped_bars: int
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "source_bars": self.source_bars,
+            "output_bars": self.output_bars,
+            "partial_buckets": self.partial_buckets,
+            "gap_buckets": self.gap_buckets,
+            "first_bucket_utc": self.first_bucket_utc.isoformat() if self.first_bucket_utc else None,
+            "last_bucket_utc": self.last_bucket_utc.isoformat() if self.last_bucket_utc else None,
+            "dropped_bars": self.dropped_bars,
+        }
+
+
+def resample_m1_to_m5(bars: Sequence[MarketBar]) -> tuple[tuple[MarketBar, ...], ResampleReport]:
+    """Aggregate strictly increasing M1 bars into 5-minute bars by clock floor.
+
+    Buckets are aligned to the wall clock (:00, :05, :10 ...), not to the first
+    bar of the series: an export starting at 00:02 still produces the correct
+    00:00 close at 00:04. OHLC takes first open, max high, min low, last close;
+    volumes are summed; the bucket spread is the *maximum* spread seen, which is
+    the conservative choice for cost modelling. A bucket with fewer than five
+    source bars is reported as partial and kept; a missing bucket is counted as
+    a gap and also kept absent — the engine must see the hole rather than a
+    silently stitched series.
+    """
+
+    if isinstance(bars, (str, bytes)) or not isinstance(bars, Sequence):
+        raise BacktestError("bars must be an ordered sequence")
+    if not bars:
+        raise BacktestError("no bars to resample")
+
+    buckets: dict[datetime, list[MarketBar]] = {}
+    previous: datetime | None = None
+    for index, bar in enumerate(bars):
+        if not isinstance(bar, MarketBar):
+            raise BacktestError(f"bars[{index}] must be MarketBar")
+        if bar.timeframe is not M1:
+            raise BacktestError(f"bars[{index}] timeframe must be M1")
+        moment = bar.time_utc
+        if not isinstance(moment, datetime) or moment.tzinfo is None:
+            raise BacktestError(f"bars[{index}] timestamp must be timezone-aware")
+        moment = moment.astimezone(timezone.utc)
+        if previous is not None and moment <= previous:
+            raise BacktestError("source bars must be strictly increasing; sorting is forbidden")
+        previous = moment
+        floor = moment.replace(minute=moment.minute - (moment.minute % 5), second=0, microsecond=0)
+        buckets.setdefault(floor, []).append(bar)
+
+    ordered = sorted(buckets)
+    output: list[MarketBar] = []
+    partial = 0
+    dropped = 0
+    for floor in ordered:
+        group = buckets[floor]
+        if len(group) < 5:
+            partial += 1
+        if len(group) > 5:
+            dropped += len(group) - 5
+        highs = [_price("high", bar.high) for bar in group]
+        lows = [_price("low", bar.low) for bar in group]
+        output.append(
+            MarketBar(
+                symbol=group[0].symbol,
+                timeframe=M5,
+                time_utc=floor,
+                open=_price("open", group[0].open),
+                high=max(highs),
+                low=min(lows),
+                close=_price("close", group[-1].close),
+                spread_points=max(bar.spread_points for bar in group),
+                tick_volume=sum(bar.tick_volume for bar in group),
+                real_volume=sum(Decimal(str(bar.real_volume)) for bar in group),
+            )
+        )
+
+    gap_buckets = 0
+    for earlier, later in zip(ordered, ordered[1:]):
+        expected = int((later - earlier).total_seconds() // 300)
+        if expected > 1:
+            gap_buckets += expected - 1
+
+    report = ResampleReport(
+        source_bars=len(bars),
+        output_bars=len(output),
+        partial_buckets=partial,
+        gap_buckets=gap_buckets,
+        first_bucket_utc=ordered[0] if ordered else None,
+        last_bucket_utc=ordered[-1] if ordered else None,
+        dropped_bars=dropped,
+    )
+    return tuple(output), report
+
+
+def validate_m5_alignment(bars: Sequence[MarketBar]) -> list[str]:
+    """Return the M5 bucket-alignment and spacing problems of a bar series."""
+
+    problems: list[str] = []
+    previous: datetime | None = None
+    for index, bar in enumerate(bars):
+        moment = bar.time_utc.astimezone(timezone.utc)
+        if moment.minute % 5 or moment.second or moment.microsecond:
+            problems.append(f"bars[{index}] is not aligned to a 5-minute boundary: {moment.isoformat()}")
+        if previous is not None:
+            minutes = int((moment - previous).total_seconds() // 60)
+            if minutes % 5:
+                problems.append(f"bars[{index}] spacing is {minutes} minutes, not a multiple of 5")
+        previous = moment
+    return problems
+
+
+
 def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResult:
     """Run one sequential, next-bar-fill simulation over closed historical M5 bars."""
     if not isinstance(spec, BacktestSpec):
@@ -231,6 +430,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
     trades: list[BacktestTrade] = []
     position: dict[str, object] | None = None
     slippage = spec.slippage_points * spec.point_size
+    atr_values = atr(bars, spec.stop_atr_period) if spec.stop_atr_period is not None else [None] * len(bars)
 
     def bid_price(bar: MarketBar, field: str) -> Decimal:
         return _price(f"{field}", getattr(bar, field))
@@ -247,29 +447,106 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
             raise BacktestError("slippage would produce a non-positive sell fill")
         return result
 
-    def close_position(bar: MarketBar, field: str, reason: str) -> None:
+    def record_exit(exit_price: Decimal, exit_time_utc: datetime, bar_index: int, reason: str) -> None:
+        """Book the open position at a costed exit price and close it."""
+
         nonlocal position
         if position is None:
             return
         side = position["side"]
-        exit_price = sell_fill(bar, field) if side is Direction.LONG else buy_fill(bar, field)
         entry_price = position["entry_price"]
         gross = exit_price - entry_price if side is Direction.LONG else entry_price - exit_price
         commission = spec.commission_per_round_trip
         trades.append(BacktestTrade(
             side=side,
             entry_time_utc=position["entry_time_utc"],
-            exit_time_utc=bar.time_utc.astimezone(timezone.utc) + (timedelta(minutes=M5.minutes) if field == "close" else timedelta(0)),
+            exit_time_utc=exit_time_utc,
             entry_price=entry_price,
             exit_price=exit_price,
             gross_pnl_price_units=gross,
             commission_price_units=commission,
             net_pnl_price_units=gross - commission,
             exit_reason=reason,
+            stop_price=position["stop_price"],
+            take_profit_price=position["take_profit_price"],
+            bars_held=max(0, bar_index - int(position["entry_index"])),
         ))
         position = None
 
+    def close_position(bar: MarketBar, field: str, reason: str) -> None:
+        if position is None:
+            return
+        side = position["side"]
+        exit_price = sell_fill(bar, field) if side is Direction.LONG else buy_fill(bar, field)
+        exit_time = bar.time_utc.astimezone(timezone.utc) + (
+            timedelta(minutes=M5.minutes) if field == "close" else timedelta(0)
+        )
+        index = int(position["entry_index"])
+        record_exit(exit_price, exit_time, index, reason)
+
+    def stop_or_target(bar: MarketBar) -> tuple[str, Decimal] | None:
+        """Intrabar stop/target resolution for the open position.
+
+        The bar's own range decides. A gap through the level fills at the bar's
+        open, not at the level, which is what a real stop order would receive.
+        When one bar contains both the stop and the target the stop wins: the
+        engine may not assume the favourable path.
+        """
+
+        if position is None:
+            return None
+        side = position["side"]
+        stop = position["stop_price"]
+        target = position["take_profit_price"]
+        if stop is None or target is None:
+            return None
+        high = _price("high", bar.high)
+        low = _price("low", bar.low)
+        opening = _price("open", bar.open)
+        if side is Direction.LONG:
+            if opening <= stop:
+                return "STOP_LOSS", sell_at(opening)
+            if low <= stop:
+                return "STOP_LOSS", sell_at(stop)
+            if opening >= target:
+                return "TAKE_PROFIT", sell_at(opening)
+            if high >= target:
+                return "TAKE_PROFIT", sell_at(target)
+            return None
+        if opening >= stop:
+            return "STOP_LOSS", buy_at(opening)
+        if high >= stop:
+            return "STOP_LOSS", buy_at(stop)
+        if opening <= target:
+            return "TAKE_PROFIT", buy_at(opening)
+        if low <= target:
+            return "TAKE_PROFIT", buy_at(target)
+        return None
+
+    def buy_at(price: Decimal) -> Decimal:
+        result = price + slippage
+        if result <= ZERO:
+            raise BacktestError("buy fill must be positive")
+        return result
+
+    def sell_at(price: Decimal) -> Decimal:
+        result = price - slippage
+        if result <= ZERO:
+            raise BacktestError("slippage would produce a non-positive sell fill")
+        return result
+
     for index, bar in enumerate(bars):
+        # 1. Manage the open position against this bar's range. The entry bar
+        #    itself is skipped: a position cannot be stopped out by the range
+        #    that created it, and pretending otherwise would require intrabar
+        #    tick ordering the data does not have.
+        if position is not None and index > int(position["entry_index"]):
+            hit = stop_or_target(bar)
+            if hit is not None:
+                reason, exit_price = hit
+                record_exit(exit_price, bar.time_utc.astimezone(timezone.utc), index, reason)
+
+        # 2. Act on a signal closed at this bar; fill at the next bar's open.
         direction = signal_by_time.get(bar.time_utc.astimezone(timezone.utc))
         if direction not in (Direction.LONG, Direction.SHORT) or index + 1 >= len(bars):
             continue
@@ -279,14 +556,44 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
                 continue
             close_position(next_bar, "open", "OPPOSITE_SIGNAL")
         entry_price = buy_fill(next_bar, "open") if direction is Direction.LONG else sell_fill(next_bar, "open")
+        stop_price: Decimal | None = None
+        target_price: Decimal | None = None
+        if spec.stop_atr_period is not None:
+            known = atr_values[index]
+            if known is not None and known > ZERO and spec.stop_atr_multiple is not None and spec.take_profit_atr_multiple is not None:
+                signal_close = _price(f"bars[{index}].close", bar.close)
+                distance = known * spec.stop_atr_multiple
+                target_distance = known * spec.take_profit_atr_multiple
+                if direction is Direction.LONG:
+                    stop_price = signal_close - distance
+                    target_price = signal_close + target_distance
+                else:
+                    stop_price = signal_close + distance
+                    target_price = signal_close - target_distance
+                if stop_price <= ZERO or target_price <= ZERO:
+                    raise BacktestError("ATR stop or target would be non-positive")
         position = {
             "side": direction,
             "entry_time_utc": next_bar.time_utc.astimezone(timezone.utc),
             "entry_price": entry_price,
+            "entry_index": index + 1,
+            "stop_price": stop_price,
+            "take_profit_price": target_price,
         }
 
     if position is not None:
         close_position(bars[-1], "close", "END_OF_DATA")
+
+    if spec.contract_size is not None:
+        multiplier = spec.contract_size * spec.lots
+        trades = [
+            replace(trade, net_pnl_usd=trade.net_pnl_price_units * multiplier) for trade in trades
+        ]
+    net_usd_total = (
+        sum((trade.net_pnl_usd for trade in trades if trade.net_pnl_usd is not None), ZERO)
+        if spec.contract_size is not None
+        else None
+    )
 
     gross_total = sum((trade.gross_pnl_price_units for trade in trades), ZERO)
     net_total = sum((trade.net_pnl_price_units for trade in trades), ZERO)
@@ -324,6 +631,18 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
             "expectancy_price_units": format(expectancy, "f"),
             "profit_factor": None if profit_factor is None else format(profit_factor, "f"),
             "max_drawdown_price_units": format(max_drawdown, "f"),
+            **({"net_pnl_usd": format(net_usd_total, "f")} if net_usd_total is not None else {}),
+        },
+        "risk_layer": {
+            "stop_atr_period": spec.stop_atr_period,
+            "stop_atr_multiple": None if spec.stop_atr_multiple is None else format(spec.stop_atr_multiple, "f"),
+            "take_profit_atr_multiple": None if spec.take_profit_atr_multiple is None else format(spec.take_profit_atr_multiple, "f"),
+            "intrabar_fills": "stop/target use the bar range; a gap fills at the bar open; stop wins ties",
+        },
+        "currency_layer": {
+            "contract_size": None if spec.contract_size is None else format(spec.contract_size, "f"),
+            "lots": format(spec.lots, "f"),
+            "note": "net_pnl_usd = net_pnl_price_units * contract_size * lots; still excludes swap",
         },
         "input_sha256": input_digest,
         "spec": {
@@ -353,4 +672,5 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         profit_factor=profit_factor,
         max_drawdown_price_units=max_drawdown,
         content_sha256=digest,
+        net_pnl_usd=net_usd_total,
     )
