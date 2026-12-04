@@ -29,7 +29,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
 
 from guardian.domain.market import server_time_rules as rules  # noqa: E402
 
-SCHEMA = "guardian.server_time_analysis.v1"
+SCHEMA = "guardian.server_time_analysis.v2"
 
 
 def first_hour_by_day(path: Path) -> dict[str, int]:
@@ -150,7 +150,7 @@ def _sha256(path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Server-time rule analysis for an M1 export")
+    parser = argparse.ArgumentParser(description="Verify UTC MT5 timestamps; broker wall-clock is calibrated separately")
     parser.add_argument("path")
     parser.add_argument("--out", default=str(PROJECT_ROOT / "evidence" / "data" / "server_time_analysis.json"))
     parser.add_argument("--probe-mt5", action="store_true")
@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8", newline="\n")
-    print(json.dumps({"verdict": report["seam_analysis"]["verdict"], "timezone": report["timezone"]["state"], "out": str(out)}))
+    print(json.dumps({"timestamp_state": report["timestamp_semantics"]["state"], "broker_wall_clock": report["broker_wall_clock"]["state"], "out": str(out)}))
     return 0
 
 
