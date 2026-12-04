@@ -39,6 +39,7 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
         return {"valid": True, "records": 0, "head_sha256": "0" * 64}
     previous = "0" * 64
     count = 0
+    seen_ids: set[str] = set()
     with ledger_path.open("r", encoding="utf-8") as stream:
         for line_no, line in enumerate(stream, 1):
             if not line.endswith("\n"):
@@ -48,6 +49,12 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
             except json.JSONDecodeError as exc:
                 raise ExperimentLedgerError(f"invalid JSON at line {line_no}") from exc
             claimed = record.pop("record_sha256", None)
+            experiment_id = record.get("experiment_id")
+            if not isinstance(experiment_id, str) or not experiment_id:
+                raise ExperimentLedgerError(f"missing experiment_id at line {line_no}")
+            if experiment_id in seen_ids:
+                raise ExperimentLedgerError(f"duplicate experiment_id at line {line_no}")
+            seen_ids.add(experiment_id)
             if record.get("previous_sha256") != previous:
                 raise ExperimentLedgerError(f"hash-chain mismatch at line {line_no}")
             actual = hashlib.sha256(_canonical(record)).hexdigest()
@@ -62,6 +69,8 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
     """Append one immutable record after verifying the existing hash chain."""
     if not isinstance(record, dict) or not record:
         raise ExperimentLedgerError("record must be a non-empty dictionary")
+    if not isinstance(record.get("experiment_id"), str) or not record["experiment_id"].strip():
+        raise ExperimentLedgerError("experiment_id must be a non-empty string")
     required = {
         "experiment_id", "dataset_sha256", "code_commit", "config",
         "split", "costs", "outputs", "metrics", "limitations",
@@ -83,6 +92,10 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
     ledger_path = Path(path)
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     state = verify_ledger(ledger_path)
+    with ledger_path.open("r", encoding="utf-8") if ledger_path.exists() else open(os.devnull, "r", encoding="utf-8") as existing:
+        for line in existing:
+            if json.loads(line).get("experiment_id") == record["experiment_id"]:
+                raise ExperimentLedgerError("experiment_id already exists; records are immutable")
     payload = dict(record)
     payload.setdefault("created_at_utc", datetime.now(timezone.utc).isoformat())
     payload["previous_sha256"] = state["head_sha256"]
