@@ -107,8 +107,8 @@ def test_bar_times_are_already_utc_and_are_not_shifted():
 def test_tick_window_is_requested_in_utc_and_filtered_to_utc():
     """MT5 Python API expects UTC epochs; no server offset is added."""
     window_start = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)  # winter: +2h server
-    inside = int(datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc).timestamp() * 1000)  # 10:00Z
-    before = int(datetime(2026, 12, 1, 11, 55, tzinfo=timezone.utc).timestamp() * 1000)  # 09:55Z
+    inside = int(datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc).timestamp() * 1000)  # 10:00Z
+    before = int(datetime(2026, 12, 1, 9, 55, tzinfo=timezone.utc).timestamp() * 1000)  # 09:55Z
     rows = [
         {"time_msc": inside, "bid": 4000.0, "ask": 4000.2, "last": 0.0, "volume": 1, "flags": 6},
         {"time_msc": before, "bid": 4000.0, "ask": 4000.2, "last": 0.0, "volume": 1, "flags": 6},
@@ -148,7 +148,7 @@ def test_tick_skew_estimator_uses_utc_tick_timestamps():
     fake = FakeMt5(live_tick_time=lambda: int(_time.time()))
     adapter._mt5 = fake
 
-    measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.4)
+    measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=1.1)
     assert measured is not None
     offset_ms, mad_ms, samples = measured
     assert abs(offset_ms) <= 1000
