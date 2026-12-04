@@ -63,7 +63,7 @@ A workstream is complete only when code, focused tests, full CI, reproducibility
 
 ## Implemented on the research branch — 2026-12-04
 
-The following dataset-independent components have been added. Exact-head Guardian CI passed on candidate `c6022080005777016c0d1ddffd0725be6e5e7c1f` (run `47399369697`, Tests and Compile PASS). Independent Inspector review of these research deltas remains pending:
+The following dataset-independent components have been added. Exact-head Guardian CI passed on `3129c25cbd6d08796b97e3e891175102ee42607` (run `47401186131`, #1555; Tests and Compile PASS). Independent Inspector review of these research deltas remains pending:
 
 - `src/guardian/domain/research_splits.py`: UTC-aware chronological train/validation/test windows, half-open indices, optional embargo, strict monotonicity and configuration checks.
 - `src/guardian/domain/walk_forward.py`: deterministic expanding-window folds, fixed validation/test lengths, explicit embargo and fold cap.
@@ -71,6 +71,11 @@ The following dataset-independent components have been added. Exact-head Guardia
 - `src/guardian/domain/research_features.py`: typed closed-bar feature observations; rejects forming/future bars, duplicate names, timestamp disorder and schema drift.
 - `src/guardian/domain/ml_evaluation.py`: pre-registered split/cost protocol; enforces train-only preprocessing and exactly one final OOS evaluation.
 - `backtest_stops.py`: validates ATR period/index inputs; synthetic tests cover prior-close gaps, zero true range, invalid periods, out-of-range index and invalid ATR multipliers.
+- Walk-forward now rejects overlapping OOS test windows; a regression test proves adjacent OOS windows do not overlap.
+- Feature-row validation now rejects feature-version drift as well as schema drift.
+- Experiment records now require source row count/range, code revision, strategy version, canonical config hash, test status, and dataset hash; invalid or incomplete provenance is rejected.
+- Added dependency-free binary ML evaluation metrics: confusion matrix, precision/recall/F1, balanced accuracy, Brier score, log loss, and expected calibration error. Threshold is an explicit frozen input; this does not tune or train models.
+- Added a synthetic ATR long gap-through-stop regression test and refreshed the Phase 12 manifest and SHA-256 sidecar.
 - `reports/RESEARCH_REFERENCE_BACKTEST.md`: historical UTC-shifted report explicitly marked superseded/invalid.
 - `PROJECT_STATE.md` and `DECISIONS_LOG.md`: D-059 implementation status and outstanding verification gates recorded.
 
