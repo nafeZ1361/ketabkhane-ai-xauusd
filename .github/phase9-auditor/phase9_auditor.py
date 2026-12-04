@@ -17,7 +17,7 @@ def run(cmd, root, timeout):
     except subprocess.TimeoutExpired:
         return {'exit_code':124,'stdout':'','stderr':'command_timeout'}
 def count_passed(x):
-    m=re.findall(r'(\\d+) passed',x)
+    m=re.findall(r'(\d+) passed',x)
     return int(m[-1]) if m else 0
 def scan(root):
     f=[]
