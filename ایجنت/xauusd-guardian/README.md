@@ -57,3 +57,24 @@ No global installs, no PATH changes. The AutoClaw bundled Python 3.13 is never u
 ## Known blocker
 
 On this broker the strict spec resolver (`xauusd_strict_v1`) returns `AMBIGUOUS` because four symbols tie at score 6. The evidence-based amendment `spot_metal_usd_v2` resolves `XAUUSD.` uniquely but is **PENDING_APPROVAL** (D-003) and is therefore not the default.
+
+
+## Broker clock and commission diagnostics (D-059/D-060)
+
+MT5 Python API bar/tick epochs are UTC. Never apply the broker's UTC+2/UTC+3
+display offset to stored timestamps. The offset is a separate wall-clock view
+for broker-session/day grouping.
+
+- MQL5 read-only clock probe: `tools/mt5/GuardianServerClockProbe.mq5`
+- Analyse the resulting Common Files CSV:
+  `python scripts/analyze_mql5_clock_probe.py GuardianClockProbe.csv --out evidence/clock_probe_analysis.json`
+- Recheck UTC timestamp semantics on an M1 export:
+  `python scripts/analyze_server_time.py data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv --out evidence/data/server_time_analysis.json`
+- Compare commission assumptions from a CSV containing
+  `broker_day,two_sided_volume_lots`:
+  `python scripts/run_commission_scenarios.py --input data/commission_daily_volume.csv --out reports/commission_scenarios.json`
+
+The published Standard commission schedule is a provisional scenario for DEMO
+applicability, not verified historical commission. The scenario input must
+already contain opening plus closing volume grouped by the broker's 23:59-to-
+23:59 day. The M1 price dataset alone cannot establish commissions.
