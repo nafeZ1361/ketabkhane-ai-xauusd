@@ -887,3 +887,17 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - A-04 remains absent; account financial reads remain prohibited. DEMO execution remains unauthorized. LIVE/CONTEST remain forbidden. No MT5/account access or trade execution occurred.
 - Phase 12 formal owner acceptance remains pending; Phase 13 remains gated. PR #26 remains Draft/open/unmerged.
 
+
+
+## D-059 — MT5 timestamps are UTC; broker wall-clock is a separate derived view
+**Status:** IMPLEMENTED ON `fix/guardian-mt5-utc-clock-calibration-20261204`; CI/runtime verification pending (2026-12-04).
+**Decision:**
+1. Treat MetaTrader5 Python bar/tick `time` values as UTC Unix epochs. Do not subtract or add broker UTC offsets to stored MT5 timestamps.
+2. `BrokerClock.to_utc` decodes the epoch unchanged; `BrokerClock.to_server` derives broker display time only for session/day grouping.
+3. Python `symbol_info_tick().time` compared with local UTC is quote age/clock skew, not server timezone. Use the read-only MQL5 clock probe to measure `TimeTradeServer()-TimeGMT()`, while recording `TimeLocal()-TimeGMT()` as a host-clock diagnostic.
+4. UTC bar-day seam analysis is not evidence of broker DST. Historical server wall-clock rules remain separately evidenced and may not be inferred from UTC epoch boundaries.
+5. The published Standard XAUUSD commission schedule is a provisional scenario only. Apply the 10-lot two-sided threshold and $5/lot/side to the entire daily volume only within that scenario; do not treat it as verified DEMO commission.
+**Reason:** The exporter rendered MT5 epochs with `timezone.utc`, while prior comments incorrectly labelled the resulting UTC strings as server wall time. The previous Python probe compared two UTC epochs and mislabeled their difference as broker offset.
+**Evidence:** `reports/MT5_TIMESTAMP_SEMANTICS_CORRECTION_20261204.md`; `tools/mt5/GuardianServerClockProbe.mq5`; commission scenario unit tests.
+**Safety:** No account financial fields, positions/deals, order checks, or orders are accessed by these tools. Raw TSV remains immutable.
+**Rollback:** Revert the isolated branch commits; do not revert the immutable source TSV.
