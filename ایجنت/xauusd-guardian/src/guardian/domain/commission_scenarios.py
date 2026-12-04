@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
+import math
 from typing import Iterable, Mapping
 
 from guardian.domain.market.broker_clock import BrokerClock
@@ -64,7 +65,10 @@ def broker_day_for_utc(time_utc_epoch: int | float, clock: BrokerClock | None = 
     Uses the configured EU-DST display-clock model only for grouping. Historical
     server DST applicability remains provisional and must be recorded as such.
     """
-    broker_time = (clock or BrokerClock()).to_server(float(time_utc_epoch))
+    epoch = float(time_utc_epoch)
+    if not math.isfinite(epoch) or epoch <= 0:
+        raise ValueError("deal UTC epoch must be finite and positive")
+    broker_time = (clock or BrokerClock()).to_server(epoch)
     cutoff = broker_time.replace(hour=23, minute=59, second=0, microsecond=0)
     day = broker_time.date() if broker_time >= cutoff else broker_time.date() - timedelta(days=1)
     return day.isoformat()
@@ -86,8 +90,6 @@ def aggregate_deal_volumes_by_broker_day(
             raise ValueError("invalid deal timestamp or volume") from exc
         if not volume.is_finite() or volume < 0:
             raise ValueError("deal volume must be finite and non-negative")
-        if not (epoch > 0):
-            raise ValueError("deal UTC epoch must be positive")
         day = broker_day_for_utc(epoch, clock)
         totals[day] = totals.get(day, Decimal("0")) + volume
     return dict(sorted(totals.items()))
