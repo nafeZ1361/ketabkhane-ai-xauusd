@@ -5,8 +5,8 @@
 #property strict
 #property script_show_inputs
 
-input int Samples = 12;
-input int IntervalSeconds = 5;
+input int Samples = 5;
+input int IntervalSeconds = 1;
 input string OutputFile = "GuardianClockProbe.csv";
 
 void OnStart()
@@ -58,5 +58,6 @@ void OnStart()
 
    FileClose(handle);
    PrintFormat("Guardian clock probe saved to Common Files: %s", OutputFile);
+   PrintFormat("Common data path: %s", TerminalInfoString(TERMINAL_COMMONDATA_PATH));
    Print("NOTE: TimeGMT depends on the computer's configured clock/timezone; verify Windows time sync.");
 }
