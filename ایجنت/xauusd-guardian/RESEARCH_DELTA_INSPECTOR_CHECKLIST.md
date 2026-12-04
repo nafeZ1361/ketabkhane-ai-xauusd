@@ -59,3 +59,13 @@ Return exactly one: `PASS`, `FAIL`, or `BLOCKED`.
 Include candidate SHA, Guardian tree hash, Inspector identity, pinned harness SHA, test counts, compile result, manifest result, findings with file/line/severity, limitations, and SHA-256 of the final report. A PASS is technical evidence only; it is not owner acceptance, data validation, profitability evidence, or trading authorization.
 
 If any source file changes after inspection, the previous verdict does not cover the new candidate. Re-freeze and inspect only the changed delta plus its affected contracts/tests.
+
+- `src/guardian/domain/purged_splits.py`
+- `tests/unit/test_purged_splits.py`
+
+Additional purging checks:
+- Confirm every non-null label end is a valid future index within the dataset.
+- Confirm train label ends are strictly before the validation boundary and validation label ends strictly before the test boundary.
+- Confirm incomplete labels are excluded, explicit embargo remains independent, and empty post-purge partitions fail closed.
+- Confirm variable label horizons are supported without relying on a fixed row-count approximation.
+- Inspect the legacy `scripts/research_edge.py` separately: it must not be used for evidence-grade multi-model selection until it consumes the pre-registered protocol and avoids repeated final-OOS evaluation.
