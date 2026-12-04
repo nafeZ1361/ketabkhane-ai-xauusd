@@ -119,3 +119,19 @@ Phase 12 execution remains BLOCKED, unchanged by this pass. Live gate output lis
 `ACCOUNT_DATA_AUTHORIZATION_MISSING`, `OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED`,
 `RISK_DATA_CONTRACT_MISSING`, `INSPECTOR_PASS_MISSING`.
 Report: `reports/BROKER_SPECIFICATION_REPORT.md`.
+
+## 11. Update - independent dataset (2026-12-04T12:40Z)
+
+A second, independently sourced XAUUSD M1 dataset now exists, taken directly from the running DEMO
+terminal rather than from any CSV: 3,234,040 bars, 2017-10-02 -> 2026-12-04 (server clock), SHA-256
+`7556a810...34af`, structurally and numerically clean (0 duplicates, 0 ordering faults, 0 OHLC faults,
+0 off-tick prices, 0 over-precision rows). Report: `reports/DATASET_ARONMARKETS_M1_REPORT.md`.
+
+Two facts dominate its usability. First, the terminal has no genuine M1 before October 2017 - earlier
+years return one daily aggregate per trading day - so the dataset cannot be merged with the older CSV
+without inventing twelve months of bars. Second, the spread regime differs sharply (median 9 points
+here vs 30 there), so a cost model built on one file cannot be transferred to the other.
+
+Status: collection, provenance and validation **PASS**; use as an evidence-grade backtest input
+**BLOCKED** on the unverified server-time rule and the still-unknown commission model. Phase 12
+execution is unchanged and remains blocked.

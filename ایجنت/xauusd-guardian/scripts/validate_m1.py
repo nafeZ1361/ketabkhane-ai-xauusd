@@ -148,7 +148,7 @@ def _quantiles(values: list[int]) -> dict[str, float]:
     }
 
 
-def validate(path: Path) -> dict[str, Any]:
+def validate(path: Path, *, tick_size: float | None = None, digits: int | None = None) -> dict[str, Any]:
     header, delimiter = _sniff(path)
     mapping, unknown = _map_columns(header, delimiter)
     findings = Findings()
@@ -186,6 +186,9 @@ def validate(path: Path) -> dict[str, Any]:
     first: datetime | None = None
     last: datetime | None = None
     gap_buckets: Counter[str] = Counter()
+    off_tick = 0
+    over_precision = 0
+    worst_off_tick: tuple[float, str] | None = None
 
     for line_number, row in iter_rows(path, delimiter, mapping):
         if len(row) < len(mapping):
@@ -238,6 +241,22 @@ def validate(path: Path) -> dict[str, Any]:
         if high == low:
             zero_range_bars += 1
 
+        if tick_size:
+            for price in (open_, high, low, close):
+                steps = price / tick_size
+                if abs(steps - round(steps)) > 1e-6:
+                    off_tick += 1
+                    if worst_off_tick is None:
+                        worst_off_tick = (price, stamp.isoformat(sep=" "))
+                    break
+        if digits is not None:
+            for price in (open_, high, low, close):
+                text_price = f"{price:.10f}".rstrip("0")
+                decimals = len(text_price.split(".")[1]) if "." in text_price else 0
+                if decimals > digits:
+                    over_precision += 1
+                    break
+
         spread_index = mapping.get("spread")
         if spread_index is not None and spread_index < len(row) and row[spread_index].strip():
             try:
@@ -289,6 +308,12 @@ def validate(path: Path) -> dict[str, Any]:
         findings.note("ZERO_VOLUME", f"{zero_volume} bars report real volume 0")
     if unknown:
         findings.note("UNKNOWN_COLUMNS", f"unmapped columns: {unknown}")
+    if tick_size and off_tick:
+        findings.fail("OFF_TICK_GRID", f"{off_tick} bars are not a multiple of tick size {tick_size}")
+    if digits is not None and over_precision:
+        findings.fail(
+            "OVER_PRECISION", f"{over_precision} bars carry more than {digits} decimal places"
+        )
 
     by_day = sorted(first_bar_of_day.items())
     open_clock = Counter(clock for _day, clock in by_day)
@@ -329,6 +354,11 @@ def validate(path: Path) -> dict[str, Any]:
             "zero_tickvol": zero_tickvol,
             "zero_volume": zero_volume,
             "weekend_bars": weekend_bars,
+            "off_tick_grid": off_tick,
+            "over_precision": over_precision,
+            "worst_off_tick": (
+                {"price": worst_off_tick[0], "stamp": worst_off_tick[1]} if worst_off_tick else None
+            ),
         },
         "findings": {"must_fix": findings.must_fix, "advisory": findings.advisory},
     }
@@ -359,6 +389,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("path")
     parser.add_argument("--out", default="")
     parser.add_argument("--sha256", action="store_true", help="also hash the file")
+    parser.add_argument("--tick-size", type=float, default=None, help="require every price on this grid")
+    parser.add_argument("--digits", type=int, default=None, help="reject prices with more decimals")
     args = parser.parse_args(argv)
 
     path = Path(args.path)
@@ -366,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"schema": SCHEMA, "status": "UNVALIDATABLE", "error": "missing file"}))
         return 3
 
-    report = validate(path)
+    report = validate(path, tick_size=args.tick_size, digits=args.digits)
     if args.sha256 and report.get("status") != "UNVALIDATABLE":
         report["sha256"] = file_sha256(path)
         report["bytes"] = path.stat().st_size

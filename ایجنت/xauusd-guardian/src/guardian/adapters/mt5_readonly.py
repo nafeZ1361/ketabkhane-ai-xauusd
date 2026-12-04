@@ -234,6 +234,48 @@ class Mt5ReadOnlyAdapter:
             "ping_last": int(getattr(info, "ping_last", 0)),
         }
 
+    # -- historical bars (read-only) -----------------------------------------
+    TIMEFRAME_M1 = 1  # MetaTrader5.TIMEFRAME_M1
+
+    def select_symbol(self, name: str) -> bool:
+        """Ensure the symbol is present in Market Watch so history can be read.
+
+        Selection only subscribes the terminal to the symbol's data feed; it
+        creates no order, no position and no account change.
+        """
+
+        return bool(self._require().symbol_select(name, True))
+
+    def copy_rates_range(
+        self, name: str, timeframe_code: int, start_epoch: int, end_epoch: int
+    ) -> list[dict[str, Any]]:
+        """Historical bars between two epoch seconds, in server time.
+
+        The returned ``time`` values are the broker's own clock expressed as an
+        epoch; they are *not* UTC. Nothing is resampled, filled or repaired here -
+        the caller receives exactly the bars the terminal holds.
+        """
+
+        mt5 = self._require()
+        rates = mt5.copy_rates_range(name, timeframe_code, int(start_epoch), int(end_epoch))
+        if rates is None:
+            return []
+        rows: list[dict[str, Any]] = []
+        for rate in rates:
+            rows.append(
+                {
+                    "time": int(rate["time"]),
+                    "open": float(rate["open"]),
+                    "high": float(rate["high"]),
+                    "low": float(rate["low"]),
+                    "close": float(rate["close"]),
+                    "tick_volume": int(rate["tick_volume"]),
+                    "spread": int(rate["spread"]),
+                    "real_volume": int(rate["real_volume"]),
+                }
+            )
+        return rows
+
     def server_time_probe(self, name: str) -> dict[str, Any] | None:
         """Compare the broker's own clock with UTC at one instant.
 

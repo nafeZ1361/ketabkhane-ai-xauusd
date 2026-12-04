@@ -139,3 +139,20 @@ If you want the shutdown, run it yourself after reading §9; nothing in the repo
 - Commission and trading sessions are **UNKNOWN** (not exposed by the Python API; no tiers supplied).
 - Tests: `tests/unit/test_broker_spec.py` (30) and `tests/unit/test_server_time_rules.py` (16).
 - Next: commission tiers, session table, and an authoritative server-time rule.
+
+## 11. Independent dataset collection (2026-12-04T12:40Z)
+
+- New dataset collected directly from `AronMarkets-Demo` (read-only `copy_rates_range`), never from an
+  existing CSV: `data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv`, 3,234,040 rows, server-clock
+  range 2017-10-02 00:00 -> 2026-12-04 12:38, SHA-256 `7556a810...34af`. Not committed (196 MB,
+  `data/raw/*.tsv` now ignored).
+- The terminal holds no genuine M1 before 2017-10: 2015-2016 return 259 daily aggregates per year and
+  2017-01..09 return a handful of bars per day. Those periods are excluded, with evidence, and the
+  exporter aborts (exit 4) if any exported month falls below 0.05 bars/minute.
+- Validation PASS: 0 duplicates, 0 out-of-order, 0 OHLC violations, 0 bars off the 0.01 tick grid, 0
+  over-precision rows. Spread p50 = 9 points (the older CSV is 30) - a different cost regime.
+  Real volume is 0 on every bar, so `tickvol` is the only activity proxy.
+- Timezone stays **UNVERIFIED**: 95 week-open days start at 00:00 outside any DST window and the
+  US-anchored model that explained the older CSV reaches only 79.5 % here (REJECTED). Live probe UTC+2.
+- Next: resolve the server-time rule, record commission tiers, then rebuild `data/processed/` through
+  `resample_m1_to_m5` only.

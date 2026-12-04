@@ -70,11 +70,41 @@ def probe_live(symbol: str) -> dict | None:
             pass
 
 
+def week_open_days(hours: dict[str, int], *, max_gap_days: int = 2) -> dict[str, int]:
+    """Only the days that start a trading stretch.
+
+    A calendar day that continues a session which ran past midnight begins with
+    a ``00:xx`` bar for reasons that have nothing to do with a DST seam. The
+    session open is only visible on days whose predecessors had no bars, so the
+    seam and model tests use this subset and the unfiltered histogram is kept
+    alongside for transparency.
+    """
+
+    ordered = sorted((_parse(text), text, hour) for text, hour in hours.items())
+    if not ordered:
+        return {}
+    openers: dict[str, int] = {}
+    previous: object | None = None
+    for day, text, hour in ordered:
+        if previous is None or (day - previous).days > max_gap_days:  # type: ignore[operator]
+            openers[text] = hour
+        previous = day
+    return openers
+
+
+def _parse(text: str):
+    from datetime import date
+
+    parts = text.replace("-", ".").split(".")
+    return date(int(parts[0]), int(parts[1]), int(parts[2]))
+
+
 def analyse(path: Path, live_probe: dict | None = None) -> dict:
     hours = first_hour_by_day(path)
-    seams = rules.detect_seams(hours)
+    openers = week_open_days(hours)
+    seams = rules.detect_seams(openers)
     classification = rules.classify_seams(seams)
-    anchor_model = rules.session_anchor_agreement(hours)
+    anchor_model = rules.session_anchor_agreement(openers)
 
     verdict = classification["verdict"]
     if verdict in ("EU_DST", "US_DST"):
@@ -114,7 +144,12 @@ def analyse(path: Path, live_probe: dict | None = None) -> dict:
             "sha256": _sha256(path),
             "days": len(hours),
         },
-        "modal_first_hour": _modal(hours),
+        "modal_first_hour": _modal(openers),
+        "day_universe": {
+            "calendar_days": len(hours),
+            "week_open_days": len(openers),
+            "all_days_first_hour": _histogram(hours),
+        },
         "seam_analysis": classification,
         "session_anchor_model": anchor_model,
         "timezone": {
@@ -133,6 +168,13 @@ def analyse(path: Path, live_probe: dict | None = None) -> dict:
             "broker documentation for the correct server would be the authoritative source",
         ],
     }
+
+
+def _histogram(hours: dict[str, int]) -> dict[str, int]:
+    counts: dict[int, int] = {}
+    for hour in hours.values():
+        counts[hour] = counts.get(hour, 0) + 1
+    return {str(hour): count for hour, count in sorted(counts.items())}
 
 
 def _modal(hours: dict[str, int]) -> int:

@@ -7,3 +7,9 @@ data/*.sqlite3-wal
 data/*.sqlite3-shm
 logs/*.log
 *.tmp
+
+# Market data is never committed (the repository root also excludes *.csv).
+data/raw/*.tsv
+data/raw/*.csv
+data/processed/*.tsv
+data/processed/*.csv

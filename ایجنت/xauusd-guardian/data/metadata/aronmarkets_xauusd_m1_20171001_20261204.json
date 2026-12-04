@@ -1,0 +1,100 @@
+{
+  "schema": "guardian.dataset_provenance.v1",
+  "dataset_id": "aronmarkets_xauusd_m1_20171002_20261204",
+  "recorded_utc": "2026-12-04T12:40:00Z",
+  "recorded_by": "automation agent (AutoClaw), worktree C:/GuardianP12/wt",
+  "independence": {
+    "statement": "Collected directly from the Aron Markets DEMO MT5 terminal through the read-only Python API. Neither existing CSV was used, read at collection time, merged, or consulted for any value in this file.",
+    "not_derived_from": [
+      "data/raw/XAUUSD_M1_201610030100_202610092354.csv",
+      "any dataset in the golden-librarytallaii repository"
+    ],
+    "proof": "the file is rendered solely from copy_rates_range() results returned by the terminal in this session; row count (3234040), start (2017-10-02 00:00) and spread distribution (p50 = 9 points) all differ from the existing CSV (3489359 rows, 2016-10-03, p50 = 30 points)"
+  },
+  "instrument": {
+    "symbol": "XAUUSD.",
+    "description": "Gold vs US Dollar / Spot",
+    "digits": 2,
+    "point": 0.01,
+    "tick_size": 0.01,
+    "contract_size": 100.0,
+    "note": "identity fields read from symbol_info() in the same session; full specification in data/metadata/broker_spec_xauusd.json"
+  },
+  "broker": {
+    "company": "Aron Markets Ltd",
+    "server": "AronMarkets-Demo",
+    "trade_mode": "DEMO",
+    "account_currency": "USD",
+    "terminal_path": "C:\\Program Files\\Aron Markets MT5",
+    "terminal_build": 6230
+  },
+  "file": {
+    "path": "data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv",
+    "bytes": 196632168,
+    "sha256": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+    "format": "TSV, MT5 bar-export header <DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD>",
+    "immutable": true,
+    "committed_to_git": false,
+    "committed_because": "196 MB exceeds the repository's 5 MB limit and market data must not be committed; guarded by data/raw/*.tsv in .gitignore",
+    "summary_sidecar": "data/raw/aronmarkets_xauusd_m1_20171001_20261204.summary.json"
+  },
+  "coverage": {
+    "rows": 3234040,
+    "first_server_stamp": "2017-10-02 00:00:00",
+    "last_server_stamp": "2026-12-04 12:38:00",
+    "span_days": 3350,
+    "exported_utc": "2026-12-04T12:38:00Z",
+    "excluded_earlier_period": {
+      "reason": "the terminal does not hold M1 before 2017-10; earlier ranges return one daily aggregate per trading day stamped 02:00, which is not M1 and must never be passed off as M1",
+      "evidence": {
+        "2015": "259 bars/year, all at 02:00:00",
+        "2016": "259 bars/year, all at 02:00:00",
+        "2017-01..2017-07": "19-26 bars/month, all at 02:00:00",
+        "2017-08": "391 bars (still placeholder)",
+        "2017-09": "480 bars (still placeholder)",
+        "2017-10": "23744 bars (~0.53 bars/minute)",
+        "2018+": "~27k-32k bars/month (~0.6-0.7 bars/minute)"
+      },
+      "guard": "scripts/export_m1_history.py aborts (exit 4) when any exported month falls below 0.05 bars/minute"
+    }
+  },
+  "quality": {
+    "structural": "PASS - 0 parse failures, 0 duplicate timestamps, 0 out-of-order rows, 0 OHLC violations, 0 non-positive prices, 0 negative spreads, 0 weekend bars",
+    "precision": "PASS - 0 bars off the 0.01 tick grid, 0 bars with more than 2 decimals",
+    "spread_points": {"min": 0, "p50": 9, "p95": 23, "p99": 54, "max": 1014, "mean": 10.07, "zero_spread_bars": 179150},
+    "zero_range_bars": 4234,
+    "zero_tick_volume_bars": 0,
+    "real_volume": {"zero_bars": 3234040, "usable": false, "note": "every bar reports vol = 0; only tickvol carries activity"},
+    "gaps": {"1-4m": 1216, "5-59m": 123, "1-4h": 1974, "4-24h": 26, ">24h": 486},
+    "gap_note": ">24h gaps are weekends; 1-4h gaps are the daily break and holidays; nothing was filled"
+  },
+  "timezone": {
+    "state": "UNVERIFIED",
+    "evidence": [
+      "the export carries no offset; only the shape of its clock is observable",
+      "modal first bar of a week is 01:00, but 95 week-open days start at 00:00 outside any DST disagreement window, so no single rule explains the file",
+      "the US-anchored-session / EU-server-clock model reaches only 79.5% agreement on this dataset and is REJECTED",
+      "a live probe at 2026-12-04T09:11Z measured the server at UTC+2"
+    ],
+    "analysis_artifact": "evidence/data/aronmarkets_server_time_analysis.json",
+    "consequence": "bar timestamps must not be converted to UTC on this evidence; timezone-dependent backtests stay prohibited"
+  },
+  "licence": {
+    "state": "NOT_ESTABLISHED",
+    "note": "broker-supplied historical data; redistribution terms are not documented in the repository. Treat as broker-proprietary, keep out of git, and do not republish."
+  },
+  "conflicts": [
+    {
+      "field": "spread regime",
+      "detail": "this feed's median spread is 9 points against 30 points in the previously supplied CSV",
+      "status": "OPEN",
+      "consequence": "cost models derived from one dataset cannot be transferred to the other"
+    },
+    {
+      "field": "start date",
+      "detail": "the previous CSV starts 2016-10-03; the terminal holds no genuine M1 before 2017-10-02",
+      "status": "EXPLAINED",
+      "consequence": "the two files cannot be merged into one continuous series without inventing the 2016-10..2017-09 stretch"
+    }
+  ]
+}

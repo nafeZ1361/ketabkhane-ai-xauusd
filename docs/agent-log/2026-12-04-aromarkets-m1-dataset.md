@@ -1,0 +1,33 @@
+# 2026-12-04 — Independent XAUUSD M1 dataset from the Aron Markets DEMO terminal
+
+- ROLE: Developer (automation agent, AutoClaw) · ACTOR: local automation, worktree `C:/GuardianP12/wt`, dedicated branch `work/guardian-dataset-aromarkets-20261204` (created from `56a9cb6`)
+- SCOPE: allowed — read the terminal's history read-only, export it unchanged, validate it, record provenance and hashes, investigate the timezone, add tests, report, commit and push the new branch. Out of scope — orders/order checks, account modification, balance/equity/margin/profit reads, credentials, MQL5 script execution, using or modifying either existing CSV or the `golden-librarytallaii` repository, merging, force-push, editing A-08/A-09.
+- BASE: HEAD `56a9cb6f8fd9e2b1e57da70e4b6adaf4578a6c25` (PR branch untouched; this work sits on its own branch)
+- CHANGED (SHA-256):
+  - `ایجنت/xauusd-guardian/.gitignore` — 10311b28843b318e3935f48490d685302768c681e680f74c76783c32f211b846
+  - `ایجنت/xauusd-guardian/src/guardian/adapters/mt5_readonly.py` — d9ee0bd799e6a2301f88105ca9e035a943ccf599290bf4cb0e233e9640d01579
+  - `ایجنت/xauusd-guardian/scripts/export_m1_history.py` — 33432c685c1170d83fffae7bee0e78b13749fbc889c822cbf450c01806b334b4
+  - `ایجنت/xauusd-guardian/scripts/validate_m1.py` — 8dd1eef3687bd3412647801a2223568780f84b59af8cf796b14b17a03f1ea79f
+  - `ایجنت/xauusd-guardian/scripts/analyze_server_time.py` — e95b7d9c4dbf1a160b0bf0174f9cbfd5e9b12a6aafaba67e580957db6c389b55
+  - `ایجنت/xauusd-guardian/tests/unit/test_export_m1_history.py` — c170beac34e800bd0aa30cc9be3991a07d22860fbb8fc2963f2258980d2c907e
+  - `ایجنت/xauusd-guardian/data/metadata/aronmarkets_xauusd_m1_20171001_20261204.json` — 2a486207a65c25a21e9dca47b8267d915520b536f3c4b01b4890f009dcf7346a
+  - `ایجنت/xauusd-guardian/data/raw/aronmarkets_xauusd_m1_20171001_20261204.summary.json` — 4d0d1f38f54a75211bf7c0775e45ddf0c748772abe5d8b195d4179ba56f3e5a4
+  - `ایجنت/xauusd-guardian/evidence/data/aronmarkets_m1_validation.json` — 10384733dc04d2b3ff06119cd02da0f7c10dfe1fb66988d4d0b0ef7de5afcdc1
+  - `ایجنت/xauusd-guardian/evidence/data/aronmarkets_server_time_analysis.json` — 93b990ef882d5031af27a7f14abc2c81c75a838d32272a46c307e01fdbf60d9a
+  - `ایجنت/xauusd-guardian/reports/DATASET_ARONMARKETS_M1_REPORT.md` — 70ba14352e1b02cfbb080fa5bf0fd209085cdba5c5415b8530c9f6394552fa10
+  - `ایجنت/xauusd-guardian/reports/SESSION_HANDOFF.md` — 515ec083f933c8bbe152e14e4d9de6781f0e7b6bb66f78b9f9d30a088b295fa9
+  - `ایجنت/xauusd-guardian/reports/FINAL_HANDOFF_REPORT.md` — 06e5049e3a94af1882dabb602900453da078904b42b17b2e79245f28fe238882
+- DATASET: `data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv`, 196,632,168 bytes, **SHA-256 7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af**, 3,234,040 rows, server clock 2017-10-02 00:00:00 → 2026-12-04 12:38:00. **Not committed**: 196 MB exceeds the 5 MB limit and market data must stay out of git; `.gitignore` now blocks `data/raw/*.tsv|*.csv` and `data/processed/*`.
+- COLLECTION: read-only `copy_rates_range(TIMEFRAME_M1)` through `guardian.adapters.mt5_readonly`, one calendar year per call, concatenated in the returned order with no sorting, filling, interpolation or repair. Symbol `XAUUSD.` on `AronMarkets-Demo`, Aron Markets Ltd, DEMO, USD, terminal build 6230.
+- EXCLUSION (evidence-backed, not silent): the terminal holds **no genuine M1 before 2017-10** — 2015 and 2016 each return 259 bars (one daily aggregate per trading day, all stamped 02:00:00), 2017-01..09 return 19–480 bars per month in the same shape, 2017-10 returns 23,744 genuine M1 bars (0.53 bars/minute) and 2018+ run at 0.6–0.7. The exporter aborts with exit 4 if any exported month falls below 0.05 bars/minute, so a placeholder period cannot enter a dataset later.
+- VALIDATION (`evidence/data/aronmarkets_m1_validation.json`): **PASS** — 0 parse failures, 0 duplicates, 0 out-of-order, 0 OHLC violations, 0 non-positive prices, 0 negative spreads, 0 weekend bars, **0 bars off the 0.01 tick grid**, **0 bars with more than 2 decimals**. Spread p50 9 / p95 23 / p99 54 / max 1,014 points, 179,150 zero-spread bars. Real volume is 0 on all 3,234,040 bars → unusable. Gaps: 1,216 (1–4m), 123 (5–59m), 1,974 (1–4h), 26 (4–24h), 486 (>24h, weekends); nothing filled.
+- INDEPENDENCE: rows 3,234,040 vs 3,489,359, start 2017-10-02 vs 2016-10-03, median spread 9 vs 30 points — a different regime that copying the older CSV cannot produce. Neither existing CSV nor the reference repository was read for any value.
+- TIMEZONE: **UNVERIFIED**. 95 week-open days start at 00:00 outside any US/EU DST disagreement window; the US-anchored-session / EU-server-clock model that reached 99.8 % on the older CSV reaches only 79.5 % here and is REJECTED. Live probe 2026-12-04T09:11Z = UTC+2. Consequence: no UTC conversion, no timezone-dependent backtest.
+- LICENCE: NOT_ESTABLISHED — broker data, redistribution not documented, so it stays out of git.
+- TESTS (`C:/Python311/python.exe` 3.11.8, pytest 9.2.0): `tests/unit/test_export_m1_history.py` 15 passed; `tests/unit/test_validate_m1.py` 8 passed (extended with tick-grid and precision cases); full Guardian suite **1123 passed / 0 failed**, exit 0 (baseline 1108); `compileall src scripts tests` exit 0.
+- ERRORS AND FIXES:
+  - The terminal's first probe returned 5 bars for 2016, which looked like real M1; per-year and per-month counting showed one bar per trading day at 02:00 — the placeholder pattern. That is why the density guard and the documented exclusion exist.
+  - `edit`/`apply_patch` again refused CRLF-hosted files; the affected files were normalised to LF (git stores LF) and re-edited.
+  - Two test expectations were wrong about my own helper's behaviour (`discover_first_year` probes both January and July before returning; a fake provider that answers for every later year short-circuits at the current year). Both fixed against observed behaviour, not by weakening the assertion.
+- VERDICT: **PASS** for collection, provenance, structural and precision validation. **BLOCKED** for evidence-grade use: timezone UNVERIFIED, commission model UNKNOWN. Independent Inspector and CI on this branch: **NOT_RUN** (no GitHub authentication in this environment).
+- REMAINING: resolve the server-time rule (broker documentation or a UTC-anchored event reproduced per DST regime); record commission tiers; then rebuild `data/processed/` through `resample_m1_to_m5` only; only then a reference backtest, labelled a scenario.

@@ -1,0 +1,685 @@
+{
+  "account_identity": {
+    "company": "Aron Markets Ltd",
+    "currency": "USD",
+    "server": "AronMarkets-Demo",
+    "trade_mode": "DEMO"
+  },
+  "bytes": 196632168,
+  "csv_sha256": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+  "digits": 2,
+  "exported_utc": "2026-12-04T10:37:37Z",
+  "first_epoch": 1506902400,
+  "first_server_stamp": [
+    "2017.10.02",
+    "00:00:00"
+  ],
+  "last_epoch": 1796387880,
+  "last_server_stamp": [
+    "2026.12.04",
+    "12:38:00"
+  ],
+  "method": "read-only MetaTrader5 copy_rates_range, one calendar year per call, concatenated in order with no sorting, filling, interpolation or repair",
+  "month_density": [
+    {
+      "bars": 23743,
+      "density": 0.531877,
+      "month": "2017.10"
+    },
+    {
+      "bars": 29693,
+      "density": 0.687338,
+      "month": "2017.11"
+    },
+    {
+      "bars": 27293,
+      "density": 0.611402,
+      "month": "2017.12"
+    },
+    {
+      "bars": 29788,
+      "density": 0.667294,
+      "month": "2018.01"
+    },
+    {
+      "bars": 27134,
+      "density": 0.672966,
+      "month": "2018.02"
+    },
+    {
+      "bars": 28233,
+      "density": 0.63246,
+      "month": "2018.03"
+    },
+    {
+      "bars": 28599,
+      "density": 0.662014,
+      "month": "2018.04"
+    },
+    {
+      "bars": 31159,
+      "density": 0.698006,
+      "month": "2018.05"
+    },
+    {
+      "bars": 28847,
+      "density": 0.667755,
+      "month": "2018.06"
+    },
+    {
+      "bars": 29922,
+      "density": 0.670296,
+      "month": "2018.07"
+    },
+    {
+      "bars": 31645,
+      "density": 0.708893,
+      "month": "2018.08"
+    },
+    {
+      "bars": 27294,
+      "density": 0.631806,
+      "month": "2018.09"
+    },
+    {
+      "bars": 31577,
+      "density": 0.70737,
+      "month": "2018.10"
+    },
+    {
+      "bars": 29641,
+      "density": 0.686134,
+      "month": "2018.11"
+    },
+    {
+      "bars": 27079,
+      "density": 0.606608,
+      "month": "2018.12"
+    },
+    {
+      "bars": 29990,
+      "density": 0.671819,
+      "month": "2019.01"
+    },
+    {
+      "bars": 27179,
+      "density": 0.674082,
+      "month": "2019.02"
+    },
+    {
+      "bars": 28856,
+      "density": 0.646416,
+      "month": "2019.03"
+    },
+    {
+      "bars": 28894,
+      "density": 0.668843,
+      "month": "2019.04"
+    },
+    {
+      "bars": 31465,
+      "density": 0.704861,
+      "month": "2019.05"
+    },
+    {
+      "bars": 27566,
+      "density": 0.638102,
+      "month": "2019.06"
+    },
+    {
+      "bars": 31505,
+      "density": 0.705757,
+      "month": "2019.07"
+    },
+    {
+      "bars": 30332,
+      "density": 0.67948,
+      "month": "2019.08"
+    },
+    {
+      "bars": 28702,
+      "density": 0.664398,
+      "month": "2019.09"
+    },
+    {
+      "bars": 31717,
+      "density": 0.710506,
+      "month": "2019.10"
+    },
+    {
+      "bars": 28535,
+      "density": 0.660532,
+      "month": "2019.11"
+    },
+    {
+      "bars": 28766,
+      "density": 0.6444,
+      "month": "2019.12"
+    },
+    {
+      "bars": 30108,
+      "density": 0.674462,
+      "month": "2020.01"
+    },
+    {
+      "bars": 27341,
+      "density": 0.654717,
+      "month": "2020.02"
+    },
+    {
+      "bars": 30201,
+      "density": 0.676546,
+      "month": "2020.03"
+    },
+    {
+      "bars": 28880,
+      "density": 0.668519,
+      "month": "2020.04"
+    },
+    {
+      "bars": 28645,
+      "density": 0.641689,
+      "month": "2020.05"
+    },
+    {
+      "bars": 30333,
+      "density": 0.702153,
+      "month": "2020.06"
+    },
+    {
+      "bars": 31477,
+      "density": 0.70513,
+      "month": "2020.07"
+    },
+    {
+      "bars": 28955,
+      "density": 0.648634,
+      "month": "2020.08"
+    },
+    {
+      "bars": 30097,
+      "density": 0.69669,
+      "month": "2020.09"
+    },
+    {
+      "bars": 30336,
+      "density": 0.67957,
+      "month": "2020.10"
+    },
+    {
+      "bars": 28515,
+      "density": 0.660069,
+      "month": "2020.11"
+    },
+    {
+      "bars": 29613,
+      "density": 0.663374,
+      "month": "2020.12"
+    },
+    {
+      "bars": 27342,
+      "density": 0.6125,
+      "month": "2021.01"
+    },
+    {
+      "bars": 27328,
+      "density": 0.677778,
+      "month": "2021.02"
+    },
+    {
+      "bars": 31675,
+      "density": 0.709565,
+      "month": "2021.03"
+    },
+    {
+      "bars": 28766,
+      "density": 0.66588,
+      "month": "2021.04"
+    },
+    {
+      "bars": 28531,
+      "density": 0.639135,
+      "month": "2021.05"
+    },
+    {
+      "bars": 30138,
+      "density": 0.697639,
+      "month": "2021.06"
+    },
+    {
+      "bars": 29896,
+      "density": 0.669713,
+      "month": "2021.07"
+    },
+    {
+      "bars": 30122,
+      "density": 0.674776,
+      "month": "2021.08"
+    },
+    {
+      "bars": 29857,
+      "density": 0.691134,
+      "month": "2021.09"
+    },
+    {
+      "bars": 28715,
+      "density": 0.643257,
+      "month": "2021.10"
+    },
+    {
+      "bars": 29714,
+      "density": 0.687824,
+      "month": "2021.11"
+    },
+    {
+      "bars": 29952,
+      "density": 0.670968,
+      "month": "2021.12"
+    },
+    {
+      "bars": 28610,
+      "density": 0.640905,
+      "month": "2022.01"
+    },
+    {
+      "bars": 27239,
+      "density": 0.67557,
+      "month": "2022.02"
+    },
+    {
+      "bars": 31503,
+      "density": 0.705712,
+      "month": "2022.03"
+    },
+    {
+      "bars": 27501,
+      "density": 0.636597,
+      "month": "2022.04"
+    },
+    {
+      "bars": 30122,
+      "density": 0.674776,
+      "month": "2022.05"
+    },
+    {
+      "bars": 29986,
+      "density": 0.69412,
+      "month": "2022.06"
+    },
+    {
+      "bars": 28608,
+      "density": 0.64086,
+      "month": "2022.07"
+    },
+    {
+      "bars": 31500,
+      "density": 0.705645,
+      "month": "2022.08"
+    },
+    {
+      "bars": 29951,
+      "density": 0.69331,
+      "month": "2022.09"
+    },
+    {
+      "bars": 28770,
+      "density": 0.644489,
+      "month": "2022.10"
+    },
+    {
+      "bars": 29811,
+      "density": 0.690069,
+      "month": "2022.11"
+    },
+    {
+      "bars": 28901,
+      "density": 0.647424,
+      "month": "2022.12"
+    },
+    {
+      "bars": 28770,
+      "density": 0.644489,
+      "month": "2023.01"
+    },
+    {
+      "bars": 27391,
+      "density": 0.67934,
+      "month": "2023.02"
+    },
+    {
+      "bars": 31694,
+      "density": 0.709991,
+      "month": "2023.03"
+    },
+    {
+      "bars": 26180,
+      "density": 0.606019,
+      "month": "2023.04"
+    },
+    {
+      "bars": 31542,
+      "density": 0.706586,
+      "month": "2023.05"
+    },
+    {
+      "bars": 30167,
+      "density": 0.69831,
+      "month": "2023.06"
+    },
+    {
+      "bars": 28772,
+      "density": 0.644534,
+      "month": "2023.07"
+    },
+    {
+      "bars": 31682,
+      "density": 0.709722,
+      "month": "2023.08"
+    },
+    {
+      "bars": 28770,
+      "density": 0.665972,
+      "month": "2023.09"
+    },
+    {
+      "bars": 29999,
+      "density": 0.672021,
+      "month": "2023.10"
+    },
+    {
+      "bars": 29951,
+      "density": 0.69331,
+      "month": "2023.11"
+    },
+    {
+      "bars": 27541,
+      "density": 0.616958,
+      "month": "2023.12"
+    },
+    {
+      "bars": 30150,
+      "density": 0.675403,
+      "month": "2024.01"
+    },
+    {
+      "bars": 28766,
+      "density": 0.688841,
+      "month": "2024.02"
+    },
+    {
+      "bars": 27509,
+      "density": 0.616241,
+      "month": "2024.03"
+    },
+    {
+      "bars": 30301,
+      "density": 0.701412,
+      "month": "2024.04"
+    },
+    {
+      "bars": 31506,
+      "density": 0.70578,
+      "month": "2024.05"
+    },
+    {
+      "bars": 27284,
+      "density": 0.631574,
+      "month": "2024.06"
+    },
+    {
+      "bars": 31528,
+      "density": 0.706272,
+      "month": "2024.07"
+    },
+    {
+      "bars": 30305,
+      "density": 0.678875,
+      "month": "2024.08"
+    },
+    {
+      "bars": 28782,
+      "density": 0.66625,
+      "month": "2024.09"
+    },
+    {
+      "bars": 31658,
+      "density": 0.709185,
+      "month": "2024.10"
+    },
+    {
+      "bars": 28645,
+      "density": 0.663079,
+      "month": "2024.11"
+    },
+    {
+      "bars": 28730,
+      "density": 0.643593,
+      "month": "2024.12"
+    },
+    {
+      "bars": 30139,
+      "density": 0.675157,
+      "month": "2025.01"
+    },
+    {
+      "bars": 27391,
+      "density": 0.67934,
+      "month": "2025.02"
+    },
+    {
+      "bars": 28903,
+      "density": 0.647469,
+      "month": "2025.03"
+    },
+    {
+      "bars": 28809,
+      "density": 0.666875,
+      "month": "2025.04"
+    },
+    {
+      "bars": 30154,
+      "density": 0.675493,
+      "month": "2025.05"
+    },
+    {
+      "bars": 28774,
+      "density": 0.666065,
+      "month": "2025.06"
+    },
+    {
+      "bars": 31455,
+      "density": 0.704637,
+      "month": "2025.07"
+    },
+    {
+      "bars": 28933,
+      "density": 0.648141,
+      "month": "2025.08"
+    },
+    {
+      "bars": 30156,
+      "density": 0.698056,
+      "month": "2025.09"
+    },
+    {
+      "bars": 31693,
+      "density": 0.709969,
+      "month": "2025.10"
+    },
+    {
+      "bars": 27259,
+      "density": 0.630995,
+      "month": "2025.11"
+    },
+    {
+      "bars": 30105,
+      "density": 0.674395,
+      "month": "2025.12"
+    },
+    {
+      "bars": 28773,
+      "density": 0.644556,
+      "month": "2026.01"
+    },
+    {
+      "bars": 27390,
+      "density": 0.679315,
+      "month": "2026.02"
+    },
+    {
+      "bars": 30283,
+      "density": 0.678383,
+      "month": "2026.03"
+    },
+    {
+      "bars": 28910,
+      "density": 0.669213,
+      "month": "2026.04"
+    },
+    {
+      "bars": 28762,
+      "density": 0.64431,
+      "month": "2026.05"
+    },
+    {
+      "bars": 30061,
+      "density": 0.695856,
+      "month": "2026.06"
+    },
+    {
+      "bars": 31442,
+      "density": 0.704346,
+      "month": "2026.07"
+    },
+    {
+      "bars": 28918,
+      "density": 0.647805,
+      "month": "2026.08"
+    },
+    {
+      "bars": 30153,
+      "density": 0.697986,
+      "month": "2026.09"
+    },
+    {
+      "bars": 30298,
+      "density": 0.678719,
+      "month": "2026.10"
+    },
+    {
+      "bars": 28631,
+      "density": 0.662755,
+      "month": "2026.11"
+    },
+    {
+      "bars": 4832,
+      "density": 0.108244,
+      "month": "2026.12"
+    }
+  ],
+  "non_increasing_indices": [],
+  "output_path": "data\\raw\\aronmarkets_xauusd_m1_20171001_20261204.tsv",
+  "per_year": [
+    {
+      "bars": 81757,
+      "year": 2017
+    },
+    {
+      "bars": 350918,
+      "year": 2018
+    },
+    {
+      "bars": 353507,
+      "year": 2019
+    },
+    {
+      "bars": 354501,
+      "year": 2020
+    },
+    {
+      "bars": 352036,
+      "year": 2021
+    },
+    {
+      "bars": 352502,
+      "year": 2022
+    },
+    {
+      "bars": 352459,
+      "year": 2023
+    },
+    {
+      "bars": 355164,
+      "year": 2024
+    },
+    {
+      "bars": 353771,
+      "year": 2025
+    },
+    {
+      "bars": 328453,
+      "year": 2026
+    }
+  ],
+  "probes": [
+    {
+      "manual_start": "2017-10-01"
+    }
+  ],
+  "rows": 3234040,
+  "schema": "guardian.m1_export.v1",
+  "symbol": "XAUUSD.",
+  "symbol_details": {
+    "ask": 3643.85,
+    "bid": 3643.68,
+    "currency_base": "USD",
+    "currency_margin": "USD",
+    "currency_profit": "USD",
+    "description": "Gold vs US Dollar / Spot",
+    "digits": 2,
+    "expiration_mode": 15,
+    "filling_mode": 1,
+    "margin_initial": 0.0,
+    "margin_maintenance": 0.0,
+    "name": "XAUUSD.",
+    "order_mode": 127,
+    "path": "Pure\\Spot Metals\\Gold\\XAUUSD.",
+    "point": 0.01,
+    "spread": 17,
+    "spread_float": true,
+    "swap_long": -72.523,
+    "swap_mode": 0,
+    "swap_rollover3days": 7,
+    "swap_short": 22.83,
+    "time": 1796387857,
+    "trade_calc_mode": 4,
+    "trade_contract_size": 100.0,
+    "trade_exemode": 2,
+    "trade_freeze_level": 0,
+    "trade_mode": 4,
+    "trade_stops_level": 10,
+    "trade_tick_size": 0.01,
+    "trade_tick_value": 1.0,
+    "trade_tick_value_loss": 1.0,
+    "trade_tick_value_profit": 1.0,
+    "volume_limit": 50.0,
+    "volume_max": 10.0,
+    "volume_min": 0.01,
+    "volume_step": 0.01
+  },
+  "terminal": {
+    "build": 6230,
+    "community_connection": true,
+    "company": "Aron Markets Ltd",
+    "connected": true,
+    "data_path": "C:\\Users\\icFixer.ir\\AppData\\Roaming\\MetaQuotes\\Terminal\\DF61353BF8A1A742719A92383DEF4BE0",
+    "dlls_allowed": false,
+    "language": "Persian",
+    "maxbars": 100000000,
+    "name": "Aron Markets MT5",
+    "path": "C:\\Program Files\\Aron Markets MT5",
+    "ping_last": 147901,
+    "trade_allowed": true
+  },
+  "timebase": "broker server clock, rendered as-is; not UTC"
+}
