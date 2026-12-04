@@ -124,3 +124,18 @@ If you want the shutdown, run it yourself after reading §9; nothing in the repo
    confirm the SHA-256 still matches `e539f777…2acb9e`.
 5. Continue with `reports/BACKTEST_ENGINE_AUDIT.md` §5: commission unit, swap, per-cost breakdown.
 6. Only after that, run the reference backtest on `data/processed/` and label it a scenario, not a result.
+
+## 10. Broker-specification pass (2026-12-04T09:18Z)
+
+- Collected the live DEMO specification for `XAUUSD.` read-only: `data/metadata/broker_spec_xauusd.json`,
+  raw evidence `evidence/broker_spec_20261204T091833Z.json`, manifest
+  `data/metadata/broker_source_manifest.json`. Contract size 100 oz, tick value 1.0 USD per 0.01 move
+  per lot, digits 2, point 0.01, volume 0.01/10.0/0.01, stops level 10, swap long -72.523 / short 22.83
+  (swap_mode 0), server `AronMarkets-Demo`, company Aron Markets Ltd, DEMO, USD.
+- Server-time investigation: 169 of 174 days inside the US/EU DST disagreement windows are one hour
+  early and 0 of 2,402 other days are, which a "US-anchored session + EU server clock" model explains
+  at 99.806 %. Live probe = UTC+2 in December. Verdict stays **PLAUSIBLE_UNVERIFIED**; timezone-dependent
+  reference backtests remain prohibited.
+- Commission and trading sessions are **UNKNOWN** (not exposed by the Python API; no tiers supplied).
+- Tests: `tests/unit/test_broker_spec.py` (30) and `tests/unit/test_server_time_rules.py` (16).
+- Next: commission tiers, session table, and an authoritative server-time rule.

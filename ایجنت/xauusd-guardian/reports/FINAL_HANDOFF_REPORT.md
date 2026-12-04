@@ -99,3 +99,23 @@ called evidence.
 - `reports/BACKTEST_ENGINE_AUDIT.md` — engine findings and repair status
 - `data/metadata/xauusd_m1_2016_2026.json` — provenance record
 - `evidence/phase12/risk-manifest.json`, `PHASE12_EXECUTION_BOUNDARY_CONTRACT.md`, `RISK_MANIFEST_PHASE12.md` — Phase 12 gates
+
+## 10. Update - broker specification (2026-12-04T09:18Z)
+
+Verified from the running DEMO terminal (read-only, `symbol_info` only): contract size 100 oz, tick
+value 1.0 USD per tick per lot, point/tick 0.01, digits 2, volume grid 0.01/10/0.01, stops level 10,
+swap long -72.523 / short 22.83 with swap_mode 0, server `AronMarkets-Demo`, company Aron Markets Ltd,
+account currency USD, terminal build 6230. Every value carries a source, a collection time and a state;
+the sampled spread is marked UNVERIFIED because it moved 16 -> 14 points between reads.
+
+Still UNKNOWN and blocking an evidence-grade USD backtest: commission tiers, trading sessions, and the
+historical server-time rule. The seam analysis supports an EU server clock (EET/EEST) with a US-anchored
+session at 99.806 % agreement over 2,576 trading days, and the live probe measures UTC+2 today, but no
+broker document confirms the historical rule, so the timezone stays `PLAUSIBLE_UNVERIFIED` and UTC
+conversion stays prohibited.
+
+Phase 12 execution remains BLOCKED, unchanged by this pass. Live gate output lists six blockers:
+`EXECUTION_AUTHORIZATION_MISSING`, `EXECUTION_AUTHORIZATION_UNUSABLE`,
+`ACCOUNT_DATA_AUTHORIZATION_MISSING`, `OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED`,
+`RISK_DATA_CONTRACT_MISSING`, `INSPECTOR_PASS_MISSING`.
+Report: `reports/BROKER_SPECIFICATION_REPORT.md`.
