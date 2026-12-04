@@ -103,42 +103,53 @@ def check_source_timestamps(conn: sqlite3.Connection, source_path: Path) -> dict
         "SELECT time_utc FROM bars WHERE timeframe='M1' ORDER BY time_utc"
     )
     compared = 0
+    mismatch_count = 0
     mismatches: list[str] = []
     with source_path.open("r", encoding="utf-8", newline="") as handle:
         for line_number, line in enumerate(handle, start=1):
-            line = line.rstrip("\\r\\n")
+            line = line.rstrip("\r\n")
             if not line or line.startswith("<"):
                 continue
-            parts = line.split("\\t")
+            parts = line.split("\t")
             if len(parts) < 2:
-                mismatches.append(f"line {line_number}: malformed timestamp row")
+                mismatch_count += 1
+                if len(mismatches) < 10:
+                    mismatches.append(f"line {line_number}: malformed timestamp row")
                 continue
             try:
                 expected = datetime.strptime(
                     f"{parts[0]} {parts[1]}", "%Y.%m.%d %H:%M:%S"
                 ).replace(tzinfo=timezone.utc).isoformat()
             except ValueError as exc:
-                mismatches.append(f"line {line_number}: invalid timestamp ({exc})")
+                mismatch_count += 1
+                if len(mismatches) < 10:
+                    mismatches.append(f"line {line_number}: invalid timestamp ({exc})")
                 continue
             actual = cursor.fetchone()
             if actual is None:
-                mismatches.append(f"line {line_number}: database ended before source")
+                mismatch_count += 1
+                if len(mismatches) < 10:
+                    mismatches.append(f"line {line_number}: database ended before source")
                 break
             compared += 1
-            if actual["time_utc"] != expected and len(mismatches) < 10:
-                mismatches.append(
-                    f"line {line_number}: source UTC {expected} != database {actual['time_utc']}"
-                )
+            if actual["time_utc"] != expected:
+                mismatch_count += 1
+                if len(mismatches) < 10:
+                    mismatches.append(
+                        f"line {line_number}: source UTC {expected} != database {actual['time_utc']}"
+                    )
     extra = cursor.fetchone() is not None
     if extra:
-        mismatches.append("database contains extra M1 timestamps after source EOF")
+        mismatch_count += 1
+        if len(mismatches) < 10:
+            mismatches.append("database contains extra M1 timestamps after source EOF")
     return {
-        "ok": not mismatches and compared == 3234040,
+        "ok": mismatch_count == 0 and compared == 3234040,
         "source_rows_compared": compared,
         "expected_source_rows": 3234040,
         "extra_database_rows": extra,
         "mismatches": mismatches,
-        "mismatch_count_reported": len(mismatches),
+        "mismatch_count": mismatch_count,
         "interpretation": "raw TSV DATE/TIME parsed directly as UTC; no broker offset applied",
     }
 
