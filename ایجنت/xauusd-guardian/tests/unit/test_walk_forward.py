@@ -21,6 +21,8 @@ def test_expanding_walk_forward_is_chronological_and_deterministic():
         assert fold.train_stop <= fold.validation_start
         assert fold.validation_stop <= fold.test_start
         assert fold.test_stop <= 1000
+    for previous, current in zip(result, result[1:]):
+        assert current.test_start >= previous.test_stop
 
 
 def test_walk_forward_embargo_is_applied_between_every_partition():
@@ -28,6 +30,15 @@ def test_walk_forward_embargo_is_applied_between_every_partition():
     fold = folds[0]
     assert fold.validation_start - fold.train_stop == 7
     assert fold.test_start - fold.validation_stop == 7
+
+
+def test_walk_forward_rejects_overlapping_out_of_sample_windows():
+    with pytest.raises(TemporalSplitError, match="overlapping out-of-sample"):
+        expanding_walk_forward(
+            times(1000),
+            test_fraction=0.20,
+            step_fraction=0.10,
+        )
 
 
 def test_walk_forward_rejects_bad_time_order_and_short_series():
@@ -45,6 +56,7 @@ def test_walk_forward_rejects_bad_time_order_and_short_series():
 def test_walk_forward_rejects_invalid_configuration(kwargs):
     with pytest.raises(TemporalSplitError):
         expanding_walk_forward(times(1000), **kwargs)
+
 
 def test_walk_forward_rejects_nonfinite_fractions():
     with pytest.raises(TemporalSplitError):
