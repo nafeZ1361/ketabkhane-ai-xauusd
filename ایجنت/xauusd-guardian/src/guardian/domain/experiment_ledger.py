@@ -92,10 +92,11 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
     ledger_path = Path(path)
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     state = verify_ledger(ledger_path)
-    with ledger_path.open("r", encoding="utf-8") if ledger_path.exists() else open(os.devnull, "r", encoding="utf-8") as existing:
-        for line in existing:
-            if json.loads(line).get("experiment_id") == record["experiment_id"]:
-                raise ExperimentLedgerError("experiment_id already exists; records are immutable")
+    if ledger_path.exists():
+        with ledger_path.open("r", encoding="utf-8") as existing:
+            for line in existing:
+                if json.loads(line).get("experiment_id") == record["experiment_id"]:
+                    raise ExperimentLedgerError("experiment_id already exists; records are immutable")
     payload = dict(record)
     payload.setdefault("created_at_utc", datetime.now(timezone.utc).isoformat())
     payload["previous_sha256"] = state["head_sha256"]
