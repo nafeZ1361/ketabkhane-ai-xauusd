@@ -43,7 +43,8 @@ def expanding_walk_forward(
 
     Each fold is strictly chronological. Training expands by step_fraction of
     the full series; validation and test windows retain fixed lengths. Embargo
-    rows are excluded between each adjacent partition.
+    rows are excluded between each adjacent partition. OOS test windows never
+    overlap: the configured step must be at least one test-window length.
     """
     n = len(timestamps)
     if n < 3:
@@ -75,6 +76,11 @@ def expanding_walk_forward(
     step_len = max(1, int(n * step_fraction))
     if min(train_len, validation_len, test_len) < 1:
         raise TemporalSplitError("walk-forward windows must each contain observations")
+    if step_len < test_len:
+        raise TemporalSplitError(
+            "step_fraction produces overlapping out-of-sample test windows; "
+            "step length must be at least the test-window length"
+        )
 
     folds: list[WalkForwardFold] = []
     train_stop = train_len
