@@ -249,10 +249,10 @@ class Mt5ReadOnlyAdapter:
     def copy_rates_range(
         self, name: str, timeframe_code: int, start_epoch: int, end_epoch: int
     ) -> list[dict[str, Any]]:
-        """Historical bars between two epoch seconds, in server time.
+        """Historical bars between two UTC epoch seconds.
 
-        The returned ``time`` values are the broker's own clock expressed as an
-        epoch; they are *not* UTC. Nothing is resampled, filled or repaired here -
+        MetaTrader 5 Python API bar timestamps are UTC. Nothing is resampled,
+        filled or repaired here -
         the caller receives exactly the bars the terminal holds.
         """
 
@@ -277,12 +277,12 @@ class Mt5ReadOnlyAdapter:
         return rows
 
     def server_time_probe(self, name: str) -> dict[str, Any] | None:
-        """Compare the broker's own clock with UTC at one instant.
+        """Return the tick's UTC timestamp and feed age, never a server offset.
 
-        ``symbol_info_tick().time`` is *server* time expressed as a Unix epoch,
-        so the difference against ``time.time()`` is the server's current offset
-        from UTC, rounded to the nearest quarter hour. This measures the offset
-        now; it says nothing by itself about the historical rule.
+        MT5 Python tick.time is a UTC Unix timestamp. Comparing it with the
+        computer's UTC clock measures quote age/clock skew, not broker timezone.
+        The broker's displayed wall-clock offset is collected by the read-only
+        MQL5 ServerClockProbe script under tools/mt5/.
         """
 
         import time as _time
@@ -291,18 +291,18 @@ class Mt5ReadOnlyAdapter:
         tick = mt5.symbol_info_tick(name)
         if tick is None:
             return None
-        server_epoch = int(tick.time)
-        utc_epoch = int(_time.time())
-        difference = server_epoch - utc_epoch
-        quarter = int(round(difference / 900.0) * 900)
+        observed_utc = int(_time.time())
+        tick_utc = int(tick.time)
+        age = observed_utc - tick_utc
         return {
             "symbol": name,
-            "server_epoch": server_epoch,
-            "utc_epoch": utc_epoch,
-            "raw_difference_seconds": difference,
-            "offset_seconds": quarter,
-            "offset_hours": quarter / 3600.0,
-            "probe_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime(utc_epoch)),
+            "tick_time_utc_epoch": tick_utc,
+            "observed_utc_epoch": observed_utc,
+            "tick_age_seconds": age,
+            "tick_time_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime(tick_utc)),
+            "observed_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime(observed_utc)),
+            "clock_skew_or_feed_age_seconds": age,
             "tick_bid": float(getattr(tick, "bid", 0.0)),
             "tick_ask": float(getattr(tick, "ask", 0.0)),
+            "timezone_offset_available": False,
         }
