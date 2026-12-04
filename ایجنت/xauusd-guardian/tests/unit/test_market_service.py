@@ -105,13 +105,13 @@ def service(adapter, store, **cfg):
     )
 
 
-def test_measured_offset_is_recorded_as_evidence_not_as_a_conversion_input(store):
-    """A6: the measurement reaches the time_sync table; conversion stays model-driven."""
-    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, skew_ms=0)
+def test_utc_tick_skew_is_recorded_as_evidence(store):
+    """UTC tick/host skew is recorded; it is not interpreted as broker timezone."""
+    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, skew_ms=-40)
     service(adapter, store).collect_bars([Timeframe.M1], 60)
     row = store._conn.execute("SELECT status, offset_ms, samples FROM time_sync").fetchone()
     assert row["status"] == "HIGH"
-    assert row["offset_ms"] == 7_200_000.0
+    assert row["offset_ms"] == -40.0
     assert row["samples"] == 10
 
 
