@@ -5,8 +5,8 @@ must yield the same JSON apart from the timestamp of the run.
 
 The checks answer four questions the research artifacts depend on:
 
-* **timestamp integrity** - is the UTC conversion reversible, and are the series
-  strictly increasing with no duplicate keys?
+* **timestamp integrity** - does every database M1 timestamp exactly match the
+  corresponding raw TSV DATE/TIME interpreted as UTC?
 * **aggregation integrity** - does a sampled M5 bar really equal the aggregation
   of its five M1 bars under the project's rule?
 * **trade-count and P/L consistency** - does the lot/commission output describe
@@ -27,13 +27,12 @@ import json
 import random
 import sqlite3
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from guardian.domain.market.broker_clock import BrokerClock  # noqa: E402
 
 SCHEMA = "guardian.research.validation.v1"
 EXPECTED_SOURCE_SHA = "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af"
@@ -97,38 +96,50 @@ def check_monotonic(conn: sqlite3.Connection) -> dict:
     return {"ok": ok, **results}
 
 
-def check_conversion(conn: sqlite3.Connection, sample: int = SAMPLE_SIZE) -> dict:
-    """UTC + the modelled offset must reproduce the original server stamp.
+def check_source_timestamps(conn: sqlite3.Connection, source_path: Path) -> dict:
+    """Compare every raw TSV timestamp, in file order, with the corresponding DB UTC value."""
 
-    The raw stamp is not stored per row, so the check proves the *rule* is applied
-    exactly once and reversibly: converting back and forward again must be stable
-    for every sampled row, and the offset must be one of the two modelled values.
-    """
-
-    clock = BrokerClock()
-    rows = conn.execute(
-        "SELECT time_utc FROM bars WHERE timeframe='M1' ORDER BY time_utc "
-        "LIMIT ? OFFSET (SELECT COUNT(*)/2 FROM bars WHERE timeframe='M1')",
-        (sample,),
-    ).fetchall()
-    failures = 0
-    offsets = set()
-    for row in rows:
-        utc = datetime.fromisoformat(row["time_utc"])
-        if utc.tzinfo is None:
-            failures += 1
-            continue
-        offset = clock.offset_for(utc)
-        offsets.add(offset)
-        server = utc + timedelta(seconds=offset)
-        back = clock.to_utc(int(server.timestamp()))
-        if back != utc:
-            failures += 1
+    cursor = conn.execute(
+        "SELECT time_utc FROM bars WHERE timeframe='M1' ORDER BY time_utc"
+    )
+    compared = 0
+    mismatches: list[str] = []
+    with source_path.open("r", encoding="utf-8", newline="") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            line = line.rstrip("\\r\\n")
+            if not line or line.startswith("<"):
+                continue
+            parts = line.split("\\t")
+            if len(parts) < 2:
+                mismatches.append(f"line {line_number}: malformed timestamp row")
+                continue
+            try:
+                expected = datetime.strptime(
+                    f"{parts[0]} {parts[1]}", "%Y.%m.%d %H:%M:%S"
+                ).replace(tzinfo=timezone.utc).isoformat()
+            except ValueError as exc:
+                mismatches.append(f"line {line_number}: invalid timestamp ({exc})")
+                continue
+            actual = cursor.fetchone()
+            if actual is None:
+                mismatches.append(f"line {line_number}: database ended before source")
+                break
+            compared += 1
+            if actual["time_utc"] != expected and len(mismatches) < 10:
+                mismatches.append(
+                    f"line {line_number}: source UTC {expected} != database {actual['time_utc']}"
+                )
+    extra = cursor.fetchone() is not None
+    if extra:
+        mismatches.append("database contains extra M1 timestamps after source EOF")
     return {
-        "ok": failures == 0 and not (offsets - {clock.winter_offset_s, clock.summer_offset_s}),
-        "sampled": len(rows),
-        "failures": failures,
-        "offsets_seen_seconds": sorted(offsets),
+        "ok": not mismatches and compared == 3234040,
+        "source_rows_compared": compared,
+        "expected_source_rows": 3234040,
+        "extra_database_rows": extra,
+        "mismatches": mismatches,
+        "mismatch_count_reported": len(mismatches),
+        "interpretation": "raw TSV DATE/TIME parsed directly as UTC; no broker offset applied",
     }
 
 
@@ -247,7 +258,7 @@ def main(argv: list[str] | None = None) -> int:
             },
             "counts": check_counts(conn),
             "monotonic": check_monotonic(conn),
-            "utc_conversion": check_conversion(conn),
+            "source_utc_timestamp_match": check_source_timestamps(conn, Path(args.source)),
             "m5_aggregation": check_aggregation(conn),
         }
     finally:
@@ -264,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
         "artifacts": hash_artifacts(artifacts),
         "ok": all(check.get("ok") for check in checks.values()),
         "provisional": [
-            "server-time rule is assumed (EU DST) and unverified for the broker's history",
+            "historical broker server wall-clock/DST rule is unverified; server-session and server-day conclusions remain blocked",
             "commission schedule for the DEMO server is unverified",
         ],
     }
