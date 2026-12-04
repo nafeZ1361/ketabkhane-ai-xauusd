@@ -920,3 +920,9 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Decision:** The commission scenario engine accepts individual opening/closing deals as UTC epoch + lots, derives broker wall time with `BrokerClock.to_server`, and groups the two-sided volume into 23:59→23:59 broker days. Pre-grouped daily volume remains supported.
 **Limitation:** The EU-DST grouping model is provisional for historical `AronMarkets-Demo` dates. The tool calculates sensitivity scenarios only; it does not obtain or invent deal history or establish DEMO commission terms.
 **Evidence:** `src/guardian/domain/commission_scenarios.py`, `scripts/run_commission_scenarios.py`, `tests/unit/test_commission_scenarios.py`.
+
+
+## D-062 — UTC clock correction and commission tooling CI verification
+**Status:** CI PASS (2026-12-04).
+**Evidence:** Guardian CI workflow `47342034132` on commit `7d24c9414df7ef781e84e60dd6c651ac3fa63cb0`: full test step SUCCESS; compile step SUCCESS.
+**Remaining runtime check:** compile and execute `tools/mt5/GuardianServerClockProbe.mq5` on the user's Windows MT5 terminal, then preserve/analyse its Common Files CSV. This is needed only for a live displayed-server offset observation; Python MT5 history timestamps remain UTC regardless.
