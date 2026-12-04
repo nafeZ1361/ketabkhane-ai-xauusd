@@ -97,6 +97,12 @@ class StopBacktestResult:
 
 def _atr_sma(bars: Sequence[MarketBar], index: int, period: int) -> Decimal:
     """ATR-SMA ending on the closed signal bar; never reads a future bar."""
+    if isinstance(period, bool) or not isinstance(period, int) or period < 2:
+        raise BacktestError("ATR period must be an integer >= 2")
+    if isinstance(index, bool) or not isinstance(index, int) or index < 0:
+        raise BacktestError("ATR index must be a non-negative integer")
+    if index >= len(bars):
+        raise BacktestError("ATR index is outside available bars")
     if index < period:
         raise BacktestError("insufficient closed bars for ATR")
     ranges: list[Decimal] = []
