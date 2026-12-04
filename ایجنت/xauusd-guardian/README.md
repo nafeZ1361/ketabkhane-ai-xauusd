@@ -70,9 +70,10 @@ for broker-session/day grouping.
   `python scripts/analyze_mql5_clock_probe.py GuardianClockProbe.csv --out evidence/clock_probe_analysis.json`
 - Recheck UTC timestamp semantics on an M1 export:
   `python scripts/analyze_server_time.py data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv --out evidence/data/server_time_analysis.json`
-- Compare commission assumptions from a CSV containing
-  `broker_day,two_sided_volume_lots`:
-  `python scripts/run_commission_scenarios.py --input data/commission_daily_volume.csv --out reports/commission_scenarios.json`
+- Compare commission assumptions from a CSV containing one row per opening/closing deal
+  (`time_utc_epoch,volume_lots`); broker-day grouping is derived automatically:
+  `python scripts/run_commission_scenarios.py --input data/demo_deals.csv --input-kind deals --out reports/commission_scenarios.json`
+  A pre-grouped daily CSV (`broker_day,two_sided_volume_lots`) is also supported with `--input-kind daily`.
 
 The published Standard commission schedule is a provisional scenario for DEMO
 applicability, not verified historical commission. The scenario input must
