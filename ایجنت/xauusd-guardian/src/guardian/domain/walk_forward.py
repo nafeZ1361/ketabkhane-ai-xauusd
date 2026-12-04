@@ -51,8 +51,10 @@ def expanding_walk_forward(
                         ("validation_fraction", validation_fraction),
                         ("test_fraction", test_fraction),
                         ("step_fraction", step_fraction)):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < 1:
-            raise TemporalSplitError(f"{name} must be in (0, 1)")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or not 0 < value < 1:
+            raise TemporalSplitError(f"{name} must be a finite number in (0, 1)")
+    if initial_train_fraction + validation_fraction >= 1:
+        raise TemporalSplitError("initial training and validation fractions must leave room for test windows")
     if isinstance(embargo_bars, bool) or not isinstance(embargo_bars, int) or embargo_bars < 0:
         raise TemporalSplitError("embargo_bars must be a non-negative integer")
     if max_folds is not None and (isinstance(max_folds, bool) or not isinstance(max_folds, int) or max_folds < 1):
