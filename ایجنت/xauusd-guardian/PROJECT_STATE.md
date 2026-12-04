@@ -1,12 +1,17 @@
 # PROJECT_STATE update — 2026-12-04
-A timestamp/clock correction is in progress on branch
+Clock correction and commission-scenario tooling are implemented on branch
 `fix/guardian-mt5-utc-clock-calibration-20261204`. MT5 Python API bar/tick
-epochs are UTC; prior labels treating them as broker-local time and prior DST
-inference from UTC bar-day seams are superseded by D-059. New MQL5 clock probe
-and provisional commission scenario calculator are added. Full tests, CI, and
-Windows/MT5 runtime probe have not yet been verified. This branch does not
-change PR #26, the raw TSV, Golden Library, account permissions, or trading
-capabilities.
+epochs are UTC; broker wall time is a separate derived view (D-059/D-060).
+Guardian CI passed on code commit
+`7d24c9414df7ef781e84e60dd6c651ac3fa63cb0` (workflow `47342034132`).
+Windows MetaEditor compiled the MQL5 probe with 0 errors/0 warnings. The
+post-resynchronization runtime probe observed current Aron server wall time at
+UTC+2 in five stable samples; evidence and CSV SHA-256 are recorded in
+`reports/MT5_CLOCK_PROBE_RUNTIME_20261204.md` and D-063. This does not prove
+historical DST policy. Commission scenarios remain provisional and need actual
+backtest deal volume before any numeric result can be produced. This branch
+does not change PR #26, the raw TSV, Golden Library, account permissions, or
+trading capabilities.
 
 ---
 
