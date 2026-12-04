@@ -1,3 +1,13 @@
+> **SUPERSEDED / INVALID — 2026-12-04 UTC audit**
+>
+> This report records a prior build that incorrectly treated MT5 Python UTC epoch timestamps as broker server wall-clock time and applied a second EU-DST conversion. Its database range, backtest metrics, commission derivatives, and conversion-reversibility checks are **not valid evidence** and must not be used as a baseline or profitability claim.
+>
+> Rebuild from the immutable raw TSV by parsing DATE/TIME directly as UTC, with no broker offset/DST conversion. Preserve this report as historical provenance only. Replace it with a new report only after the corrected database, exact source timestamp coverage, M1/M5 integrity, backtest reconciliation, and artifact hashes all pass. Historical broker server-time/DST and DEMO commission applicability remain UNVERIFIED.
+>
+> The report below is retained verbatim for audit history; every result it contains is superseded until revalidated.
+>
+> ---
+>
 # Reference EMA 20/50 M5 backtest — research run on the independent Aron dataset
 
 **Status: RESEARCH PASS — PROVISIONAL.** The pipeline is reproducible and every integrity check passes.
