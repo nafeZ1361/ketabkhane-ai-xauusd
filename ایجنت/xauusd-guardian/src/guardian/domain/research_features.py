@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from math import isfinite
 from typing import Mapping
 
@@ -59,7 +59,7 @@ class FeatureRow:
             source_time = item.source_time_utc.astimezone(timezone.utc)
             if source_time > decision:
                 raise FeatureContractError(f"feature {item.name} uses future data")
-            bar_close = source_time + __import__("datetime").timedelta(minutes=_TIMEFRAME_MINUTES[item.timeframe])
+            bar_close = source_time + timedelta(minutes=_TIMEFRAME_MINUTES[item.timeframe])
             if bar_close > decision:
                 raise FeatureContractError(f"feature {item.name} source bar was not closed at decision time")
 
