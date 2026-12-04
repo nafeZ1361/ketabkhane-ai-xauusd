@@ -102,6 +102,7 @@ def _timestamp_db(path: Path, timestamps: list[str]):
     import sqlite3
 
     conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
     conn.execute("CREATE TABLE bars (timeframe TEXT, time_utc TEXT)")
     conn.executemany(
         "INSERT INTO bars (timeframe, time_utc) VALUES ('M1', ?)",
