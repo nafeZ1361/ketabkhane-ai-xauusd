@@ -17,7 +17,7 @@
     "digits": 2,
     "point": 0.01,
     "tick_size": 0.01,
-    "contract_size": 100.0,
+    "contract_size": 100,
     "note": "identity fields read from symbol_info() in the same session; full specification in data/metadata/broker_spec_xauusd.json"
   },
   "broker": {
@@ -40,8 +40,6 @@
   },
   "coverage": {
     "rows": 3234040,
-    "first_server_stamp": "2017-10-02 00:00:00",
-    "last_server_stamp": "2026-12-04 12:38:00",
     "span_days": 3350,
     "exported_utc": "2026-12-04T12:38:00Z",
     "excluded_earlier_period": {
@@ -56,16 +54,36 @@
         "2018+": "~27k-32k bars/month (~0.6-0.7 bars/minute)"
       },
       "guard": "scripts/export_m1_history.py aborts (exit 4) when any exported month falls below 0.05 bars/minute"
-    }
+    },
+    "first_utc_stamp": "2017-10-02 00:00:00",
+    "last_utc_stamp": "2026-12-04 12:38:00"
   },
   "quality": {
     "structural": "PASS - 0 parse failures, 0 duplicate timestamps, 0 out-of-order rows, 0 OHLC violations, 0 non-positive prices, 0 negative spreads, 0 weekend bars",
     "precision": "PASS - 0 bars off the 0.01 tick grid, 0 bars with more than 2 decimals",
-    "spread_points": {"min": 0, "p50": 9, "p95": 23, "p99": 54, "max": 1014, "mean": 10.07, "zero_spread_bars": 179150},
+    "spread_points": {
+      "min": 0,
+      "p50": 9,
+      "p95": 23,
+      "p99": 54,
+      "max": 1014,
+      "mean": 10.07,
+      "zero_spread_bars": 179150
+    },
     "zero_range_bars": 4234,
     "zero_tick_volume_bars": 0,
-    "real_volume": {"zero_bars": 3234040, "usable": false, "note": "every bar reports vol = 0; only tickvol carries activity"},
-    "gaps": {"1-4m": 1216, "5-59m": 123, "1-4h": 1974, "4-24h": 26, ">24h": 486},
+    "real_volume": {
+      "zero_bars": 3234040,
+      "usable": false,
+      "note": "every bar reports vol = 0; only tickvol carries activity"
+    },
+    "gaps": {
+      "1-4m": 1216,
+      "5-59m": 123,
+      "1-4h": 1974,
+      "4-24h": 26,
+      ">24h": 486
+    },
     "gap_note": ">24h gaps are weekends; 1-4h gaps are the daily break and holidays; nothing was filled"
   },
   "timezone": {
@@ -96,5 +114,12 @@
       "status": "EXPLAINED",
       "consequence": "the two files cannot be merged into one continuous series without inventing the 2016-10..2017-09 stretch"
     }
-  ]
+  ],
+  "timestamp_semantics": {
+    "state": "UTC_CONFIRMED_BY_METAQUOTES_PYTHON_API_CONTRACT",
+    "source": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py",
+    "rendered_columns": "UTC",
+    "broker_wall_clock": "historical offset/DST remains UNVERIFIED; do not infer it from UTC bar timestamps",
+    "correction": "Supersedes earlier wording that described the exported timestamps as broker server time."
+  }
 }
