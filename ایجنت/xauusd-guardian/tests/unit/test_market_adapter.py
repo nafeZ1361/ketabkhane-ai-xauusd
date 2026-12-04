@@ -148,7 +148,7 @@ def test_tick_skew_estimator_uses_utc_tick_timestamps():
     fake = FakeMt5(live_tick_time=lambda: int(_time.time()))
     adapter._mt5 = fake
 
-    measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.0)
+    measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.4)
     assert measured is not None
     offset_ms, mad_ms, samples = measured
     assert abs(offset_ms) <= 1000
