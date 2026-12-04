@@ -1,6 +1,6 @@
 # Aron Groups official conditions research — 2026-12-04
 
-Status: documentary evidence found; dataset-level timezone and DEMO commission remain unverified.
+Status: owner confirms the DEMO account type is Standard. Public Standard XAUUSD terms are documented; whether those exact terms apply to this DEMO server and the full historical dataset remains unverified. Dataset-level timezone remains unverified.
 
 ## 1. Server clock / seasonal offset
 
@@ -37,21 +37,27 @@ The current public Standard-account conditions state for XAUUSD:
 - Daily calculation window: 23:59 to 23:59 the next day, broker server time.
 - The public page says this special-symbol condition applies to the Standard account. Other account types have different conditions.
 
-Limitations:
-- Repository metadata identifies the server as AronMarkets-Demo but does not identify the Demo account's underlying account tier/type.
-- Public Standard-account terms do not prove that the user's Demo account mirrors Standard terms, nor that the same rule applied throughout the dataset's 2017–2026 history.
+Owner confirmation (2026-12-04): the user's Aron DEMO account is **Standard**. This resolves the account-type identification for this project; it is recorded as owner-provided information, not as an independently queried account field.
+
+Additional broker documentation:
+- The broker FAQ says demo and prop accounts use “basic account mode”. This describes account mode and does not, by itself, negate the owner's identification of the account tier as Standard.
+- The published Standard XAUUSD special-symbol rule is stated to apply from 2025-08-17. It must not be back-projected to earlier years without dated evidence.
+
+Remaining limitations:
+- The public Standard terms make the Standard schedule directly relevant, but do not explicitly confirm that the `AronMarkets-Demo` server applies the same XAUUSD commission schedule as a Standard live account.
+- The current published threshold therefore may be used only as a clearly labelled **provisional scenario assumption**, not as verified historical/demo commission evidence.
 - The broker's agreement says symbol spreads/commissions may be changed and disclosed on request.
-- Thus commission remains UNKNOWN for this dataset until Aron confirms the exact Demo account type, XAUUSD commission schedule, effective dates, and whether the 10-lot daily waiver applies to the Demo server.
+- Commission remains BLOCKED for an evidence-grade reference backtest until Aron confirms the Demo server's applicable schedule and effective dates.
 
 ## 3. Required next evidence
 
 Request written confirmation from Aron support for:
 1. Historical server-time/DST rule for `AronMarkets-Demo` and whether it followed EU DST for the full exported period (2017-10-02 through 2026-12-04).
-2. The Demo account's account type/tier and XAUUSD commission in USD per lot per side, including any daily free-volume threshold, calculation window, and effective dates.
-3. Whether commission terms for the Demo account match the published Standard-account terms.
+2. Confirm that the user's Standard DEMO account on `AronMarkets-Demo` follows the published Standard XAUUSD commission rule: 0 USD per lot per side when total daily two-sided volume is ≤10 lots; if >10 lots, 5 USD per lot per side on the entire daily volume; daily window 23:59–23:59 server time.
+3. Confirm effective dates for the DEMO schedule and whether any historical commission tiers differed, especially before 2025-08-17.
 
 Until then:
 - Keep raw TSV and its SHA-256 immutable.
 - Keep timezone and commission gates BLOCKED.
-- Do not infer the Demo account type or apply the Standard commission schedule to it.
+- Account type is owner-confirmed as Standard; do not treat the published Standard commission schedule as verified for this DEMO server until the broker confirms the DEMO application and effective dates.
 - Do not build processed bars or run the reference backtest merely from these public terms.
