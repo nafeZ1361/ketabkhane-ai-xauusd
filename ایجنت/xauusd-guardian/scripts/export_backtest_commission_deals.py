@@ -18,9 +18,10 @@ from pathlib import Path
 
 def _load_trade_lots(path: Path) -> dict[int, Decimal]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    if not rows or not {"trade_index", "volume_lots"}.issubset(rows[0]):
-        raise ValueError("lot map requires trade_index,volume_lots columns")
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or not {"trade_index", "volume_lots"}.issubset(reader.fieldnames):
+            raise ValueError("lot map requires trade_index,volume_lots columns")
+        rows = list(reader)
     result: dict[int, Decimal] = {}
     for row in rows:
         raw_index = (row.get("trade_index") or "").strip()
