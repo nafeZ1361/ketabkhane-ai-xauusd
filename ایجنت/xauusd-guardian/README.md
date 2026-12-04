@@ -77,5 +77,13 @@ for broker-session/day grouping.
 
 The published Standard commission schedule is a provisional scenario for DEMO
 applicability, not verified historical commission. The scenario input must
-already contain opening plus closing volume grouped by the broker's 23:59-to-
-23:59 day. The M1 price dataset alone cannot establish commissions.
+contain opening plus closing volume grouped by the broker's 23:59-to-23:59 day.
+The M1 price dataset alone cannot establish commissions.
+
+To bridge an offline backtest report to the scenario calculator, first run the
+reference backtest with `--commission-per-round-trip 0`, then provide an
+explicit zero-based `trade_index,volume_lots` CSV and run
+`scripts/export_backtest_commission_deals.py`. Feed its output to
+`scripts/run_commission_scenarios.py --input-kind deals`. The bridge never
+infers lot size and does not modify backtest P/L; its limitations and exact
+commands are documented in `reports/BACKTEST_COMMISSION_PIPELINE_20261204.md`.
