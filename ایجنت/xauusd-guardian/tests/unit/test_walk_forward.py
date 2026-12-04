@@ -49,3 +49,16 @@ def test_walk_forward_rejects_invalid_configuration(kwargs):
 def test_walk_forward_rejects_nonfinite_fractions():
     with pytest.raises(TemporalSplitError):
         expanding_walk_forward(times(1000), step_fraction=float("nan"))
+
+
+def test_walk_forward_rejects_overlapping_oos_test_windows():
+    with pytest.raises(TemporalSplitError, match="overlapping OOS"):
+        expanding_walk_forward(
+            times(1000), test_fraction=0.20, step_fraction=0.10,
+        )
+
+
+def test_walk_forward_oos_windows_do_not_overlap():
+    folds = expanding_walk_forward(times(1000), test_fraction=0.10, step_fraction=0.10)
+    for previous, current in zip(folds, folds[1:]):
+        assert previous.test_stop <= current.test_start
