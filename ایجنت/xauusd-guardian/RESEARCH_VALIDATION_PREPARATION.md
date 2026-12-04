@@ -82,3 +82,21 @@ The following dataset-independent components have been added. Exact-head Guardia
 - `PROJECT_STATE.md` and `DECISIONS_LOG.md`: D-059 implementation status and outstanding verification gates recorded.
 
 No real-data replay, final ML training, model selection, profitability conclusion, risk approval or execution permission is implied.
+
+
+## Additional leakage guard — 2026-12-04
+
+A label-horizon-aware purged splitter is now added as
+`src/guardian/domain/purged_splits.py`.
+
+- Each sample supplies the positional index of the final bar consumed by its forward label; `None` denotes an incomplete label.
+- Training samples are retained only when their label end is strictly before the validation boundary.
+- Validation samples are retained only when their label end is strictly before the test boundary.
+- Explicit embargo gaps remain separate from label purging.
+- Incomplete labels are excluded from every partition; malformed/out-of-range label indices fail closed.
+- Synthetic tests cover variable horizons, boundary-crossing labels, incomplete tail labels, malformed indices, determinism and empty partitions.
+- The ATR-SMA engine now also has synthetic short-side ASK-stop tests: an ASK high crossing the stop must trigger even when BID high does not; a sub-stop ASK high must not trigger.
+
+Exact candidate: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`. Guardian CI is running; no PASS is claimed until this exact SHA completes successfully. The earlier test-only candidate failed because its synthetic boundary fixture did not actually cross the partition boundary; the fixture was corrected and the subsequent documentation/test candidate passed. The current short-stop regression candidate remains pending.
+
+This does not replace the existing single-holdout `scripts/research_edge.py` workflow. That script is not approved for evidence-grade model comparison: it evaluates multiple models on one holdout and does not consume the pre-registered Guardian ML protocol. It must be refactored or explicitly quarantined before any real-data ML evaluation.
