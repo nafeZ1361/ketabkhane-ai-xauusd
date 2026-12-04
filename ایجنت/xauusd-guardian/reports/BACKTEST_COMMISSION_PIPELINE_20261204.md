@@ -48,3 +48,8 @@ python scripts/run_commission_scenarios.py --input reports/backtest_commission_d
 ## Validation
 
 Unit tests cover explicit two-sided OPEN/CLOSE generation, deterministic UTC epoch conversion, complete index mapping, missing mapping refusal, naive timestamp refusal, and non-positive lot refusal. CI status is pending for the final branch head after this addition.
+
+
+## CI correction note
+
+An initial CI run exposed that an empty lot-map file was rejected as a missing-header error before the intended missing-index check. The loader was corrected to validate CSV headers independently from row count, so an empty but correctly headed map now fails with the explicit missing-trade-index diagnostic. The test regex was also changed to a raw string to avoid a Python invalid-escape warning. Final-head CI is pending; no PASS is claimed until it completes on the exact branch HEAD.
