@@ -20,8 +20,8 @@ Owner-provided corroborating observation (2026-12-04):
 
 Limitations:
 - This public page documents the broker's stated present/general seasonal offset relative to “the Country”; it does not explicitly identify the exact MT5 server `AronMarkets-Demo`, give a dated historical rule effective back to 2017, or prove that every historical bar in the exported TSV follows this rule.
-- The independent M1 dataset's week-open analysis contains 95 days at 00:00 outside the previously tested DST disagreement windows; the prior session-anchored model achieved only 79.5% and was rejected.
-- Therefore retain dataset timezone state as UNVERIFIED / CONFLICTED for historical conversion. Do not convert the raw timestamps to UTC or run session-dependent evidence-grade backtests until the discrepancy is explained against the actual bars and/or broker confirms the historical Demo-server policy in writing.
+- **Correction (D-059, 2026-12-04):** the raw M1 TSV was exported from MetaTrader5 Python API epochs using `datetime.fromtimestamp(..., timezone.utc)`. MT5 Python bar timestamps are UTC Unix epochs; therefore the TSV is already UTC. The earlier week-open/seam analysis treated UTC calendar boundaries as broker-local wall time and is not valid evidence of broker DST. Preserve the raw TSV unchanged and do not apply a broker offset to its timestamps.
+- The broker's displayed wall-clock offset is a separate concern used only to derive broker-local session/day boundaries. Measure the current offset with `tools/mt5/GuardianServerClockProbe.mq5`; historical DST effective dates remain unproven for the exact Demo server.
 
 ## 2. Commission
 
@@ -60,4 +60,5 @@ Until then:
 - Keep raw TSV and its SHA-256 immutable.
 - Keep timezone and commission gates BLOCKED.
 - Account type is owner-confirmed as Standard; do not treat the published Standard commission schedule as verified for this DEMO server until the broker confirms the DEMO application and effective dates.
-- Do not build processed bars or run the reference backtest merely from these public terms.
+- UTC-based processing of the raw MT5 timestamps is permitted; session-dependent backtests must use an explicitly labelled broker-clock rule and retain its historical uncertainty.
+- The published commission schedule may be used only in a clearly labelled provisional sensitivity scenario; it is not verified DEMO commission.
