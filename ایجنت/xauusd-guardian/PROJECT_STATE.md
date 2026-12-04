@@ -1,3 +1,15 @@
+# Current branch update — 2026-12-04 (research sizing inputs resolved)
+
+- Latest commission/lot-map implementation CI: workflow run 1486 SUCCESS on `b7d7c5f9aad689a2c45317dc847fd64934e19b63`.
+- Current server-specific XAUUSD contract and lot-grid inputs are VERIFIED by the read-only `AronMarkets-Demo` symbol capture: contract size 100 oz/lot; tick size 0.01; tick value USD 1.00/tick/lot; min/step 0.01 lot; max 10 lots. See `reports/BROKER_SPECIFICATION_REPORT.md` and raw evidence manifest.
+- A fixed-volume **0.01 lot research baseline** is selected because it is the captured broker minimum. It is not a risk policy or trading authorization. No capital/risk percentage is inferred.
+- Pipeline instructions and exact command sequence are recorded in `reports/BACKTEST_COMMISSION_PIPELINE_20261204.md`.
+- A backtest report and raw M1 dataset are not present in the GitHub checkout (processed directory is empty; raw dataset is intentionally excluded). Therefore the per-trade lot map and fee scenarios still need to be generated in the local workspace containing the validated dataset.
+- Public Standard XAUUSD commission schedule remains provisional for `AronMarkets-Demo`; obtain broker confirmation before calling net P/L broker-accurate.
+- No account financial fields, positions, deals, history, orders, or trading actions were accessed. PR #26, main, raw dataset, and Golden Library remain untouched.
+
+---
+
 # PROJECT_STATE update — 2026-12-04
 Clock correction and commission-scenario tooling are implemented on branch
 `fix/guardian-mt5-utc-clock-calibration-20261204`. MT5 Python API bar/tick
