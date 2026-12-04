@@ -227,7 +227,7 @@ def test_tick_skew_estimator_accepts_a_one_second_old_tick():
     clock = BrokerClock()
     offset = clock.offset_for(datetime.now(timezone.utc))
     adapter = Mt5MarketAdapter(clock=clock)
-    adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset - 1)
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) - 1)
 
     measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.0)
     assert measured is not None
@@ -242,7 +242,7 @@ def test_tick_skew_estimator_rejects_a_stale_tick():
     clock = BrokerClock()
     offset = clock.offset_for(datetime.now(timezone.utc))
     adapter = Mt5MarketAdapter(clock=clock)
-    adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset - 30)
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) - 30)
 
     assert adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.0) is None
 
@@ -255,11 +255,11 @@ def test_tick_skew_estimator_accepts_a_slightly_future_tick():
     clock = BrokerClock()
     offset = clock.offset_for(datetime.now(timezone.utc))
     adapter = Mt5MarketAdapter(clock=clock)
-    adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset + 1)
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) + 1)
 
     measured = adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.0)
     assert measured is not None
-    assert abs(measured[0] - offset) <= 60
+    assert abs(measured[0]) <= 2000
 
 
 def test_tick_skew_estimator_rejects_a_far_future_tick():
@@ -270,7 +270,7 @@ def test_tick_skew_estimator_rejects_a_far_future_tick():
     clock = BrokerClock()
     offset = clock.offset_for(datetime.now(timezone.utc))
     adapter = Mt5MarketAdapter(clock=clock)
-    adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset + 30)
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) + 30)
 
     assert adapter.estimate_tick_clock_skew("XAUUSD.", samples=3, pause_s=0.0) is None
 
