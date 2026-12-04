@@ -96,8 +96,14 @@ def check_monotonic(conn: sqlite3.Connection) -> dict:
     return {"ok": ok, **results}
 
 
-def check_source_timestamps(conn: sqlite3.Connection, source_path: Path) -> dict:
-    """Compare every raw TSV timestamp, in file order, with the corresponding DB UTC value."""
+def check_source_timestamps(
+    conn: sqlite3.Connection, source_path: Path, *, expected_rows: int = 3234040
+) -> dict:
+    """Compare every raw TSV timestamp, in file order, with the corresponding DB UTC value.
+
+    expected_rows is configurable for small synthetic regression fixtures;
+    production validation retains the fixed, source-manifest row count.
+    """
 
     cursor = conn.execute(
         "SELECT time_utc FROM bars WHERE timeframe='M1' ORDER BY time_utc"
@@ -144,9 +150,9 @@ def check_source_timestamps(conn: sqlite3.Connection, source_path: Path) -> dict
         if len(mismatches) < 10:
             mismatches.append("database contains extra M1 timestamps after source EOF")
     return {
-        "ok": mismatch_count == 0 and compared == 3234040,
+        "ok": mismatch_count == 0 and compared == expected_rows,
         "source_rows_compared": compared,
-        "expected_source_rows": 3234040,
+        "expected_source_rows": expected_rows,
         "extra_database_rows": extra,
         "mismatches": mismatches,
         "mismatch_count": mismatch_count,
