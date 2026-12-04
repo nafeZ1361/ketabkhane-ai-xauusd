@@ -72,8 +72,9 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
     if not isinstance(record.get("experiment_id"), str) or not record["experiment_id"].strip():
         raise ExperimentLedgerError("experiment_id must be a non-empty string")
     required = {
-        "experiment_id", "dataset_sha256", "code_commit", "config",
-        "split", "costs", "outputs", "metrics", "limitations",
+        "experiment_id", "dataset_sha256", "source_row_count", "source_time_range",
+        "code_commit", "strategy_version", "config", "config_sha256",
+        "split", "costs", "outputs", "metrics", "test_status", "limitations",
     }
     missing = sorted(required - record.keys())
     if missing:
@@ -84,6 +85,33 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
         int(record["dataset_sha256"], 16)
     except ValueError as exc:
         raise ExperimentLedgerError("dataset_sha256 must be hexadecimal") from exc
+    if isinstance(record["source_row_count"], bool) or not isinstance(record["source_row_count"], int) or record["source_row_count"] < 1:
+        raise ExperimentLedgerError("source_row_count must be a positive integer")
+    time_range = record["source_time_range"]
+    if not isinstance(time_range, dict) or set(time_range) != {"start_utc", "end_utc"}:
+        raise ExperimentLedgerError("source_time_range must contain start_utc and end_utc")
+    try:
+        start = datetime.fromisoformat(time_range["start_utc"])
+        end = datetime.fromisoformat(time_range["end_utc"])
+        if start.tzinfo is None or start.utcoffset() is None or end.tzinfo is None or end.utcoffset() is None or end < start:
+            raise ValueError("timestamps must be aware and ordered")
+    except (TypeError, ValueError) as exc:
+        raise ExperimentLedgerError("source_time_range must contain ordered timezone-aware ISO timestamps") from exc
+    code_commit = record["code_commit"]
+    if not isinstance(code_commit, str) or len(code_commit) not in (40, 64):
+        raise ExperimentLedgerError("code_commit must be a 40- or 64-character hexadecimal revision")
+    try:
+        int(code_commit, 16)
+    except ValueError as exc:
+        raise ExperimentLedgerError("code_commit must be hexadecimal") from exc
+    if not isinstance(record["strategy_version"], str) or not record["strategy_version"].strip():
+        raise ExperimentLedgerError("strategy_version must be a non-empty string")
+    if not isinstance(record["config"], dict):
+        raise ExperimentLedgerError("config must be a dictionary")
+    if record["config_sha256"] != hashlib.sha256(_canonical(record["config"])).hexdigest():
+        raise ExperimentLedgerError("config_sha256 does not match canonical config")
+    if record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
+        raise ExperimentLedgerError("test_status must be PASS, FAIL, BLOCKED, or NOT_RUN")
     if not isinstance(record["limitations"], list) or not record["limitations"]:
         raise ExperimentLedgerError("limitations must be a non-empty list")
     if not isinstance(record["outputs"], dict) or not isinstance(record["metrics"], dict):
