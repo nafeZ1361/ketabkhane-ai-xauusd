@@ -45,3 +45,7 @@ def test_walk_forward_rejects_bad_time_order_and_short_series():
 def test_walk_forward_rejects_invalid_configuration(kwargs):
     with pytest.raises(TemporalSplitError):
         expanding_walk_forward(times(1000), **kwargs)
+
+def test_walk_forward_rejects_nonfinite_fractions():
+    with pytest.raises(TemporalSplitError):
+        expanding_walk_forward(times(1000), step_fraction=float("nan"))
