@@ -7,8 +7,11 @@ only; callers must preserve its source and effective-date metadata.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 from typing import Iterable, Mapping
+
+from guardian.domain.market.broker_clock import BrokerClock
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +56,41 @@ def calculate_daily_commission(
     charged = volume > rule.threshold_two_sided_lots
     amount = volume * rule.rate_per_lot_per_side if charged else Decimal("0")
     return DailyCommission(broker_day, volume, charged, amount)
+
+
+def broker_day_for_utc(time_utc_epoch: int | float, clock: BrokerClock | None = None) -> str:
+    """Map a UTC deal timestamp to the broker's 23:59→23:59 accounting day.
+
+    Uses the configured EU-DST display-clock model only for grouping. Historical
+    server DST applicability remains provisional and must be recorded as such.
+    """
+    broker_time = (clock or BrokerClock()).to_server(float(time_utc_epoch))
+    cutoff = broker_time.replace(hour=23, minute=59, second=0, microsecond=0)
+    day = broker_time.date() if broker_time >= cutoff else broker_time.date() - timedelta(days=1)
+    return day.isoformat()
+
+
+def aggregate_deal_volumes_by_broker_day(
+    deals: Iterable[Mapping[str, object]],
+    clock: BrokerClock | None = None,
+) -> dict[str, Decimal]:
+    """Sum opening+closing deal lots into broker days from UTC deal timestamps."""
+    totals: dict[str, Decimal] = {}
+    for deal in deals:
+        if "time_utc_epoch" not in deal or "volume_lots" not in deal:
+            raise ValueError("each deal requires time_utc_epoch and volume_lots")
+        try:
+            epoch = float(deal["time_utc_epoch"])
+            volume = Decimal(str(deal["volume_lots"]))
+        except (TypeError, ValueError, ArithmeticError) as exc:
+            raise ValueError("invalid deal timestamp or volume") from exc
+        if not volume.is_finite() or volume < 0:
+            raise ValueError("deal volume must be finite and non-negative")
+        if not (epoch > 0):
+            raise ValueError("deal UTC epoch must be positive")
+        day = broker_day_for_utc(epoch, clock)
+        totals[day] = totals.get(day, Decimal("0")) + volume
+    return dict(sorted(totals.items()))
 
 
 def scenario_report(
