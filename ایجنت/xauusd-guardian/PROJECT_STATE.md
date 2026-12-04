@@ -437,9 +437,10 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 
 ## Label-aware ML purging — 2026-12-04
 
-- Added `src/guardian/domain/purged_splits.py`: per-sample label-end purging on top of chronological Train/Validation/Test partitions and explicit embargo.
-- Added synthetic tests for boundary leakage, variable horizons, incomplete labels, invalid indices and empty partitions.
-- Added short-side ATR-SMA ASK-stop synthetic regressions.
-- Candidate SHA: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`; exact-head Guardian CI is pending. Do not mark accepted until it passes.
-- `scripts/research_edge.py` remains exploratory and is not an evidence-grade ML evaluation path because it compares multiple models on one holdout without enforcing the pre-registered protocol.
+- Added `src/guardian/domain/purged_splits.py` for label-horizon-aware chronological splits and expanding walk-forward folds.
+- Added synthetic tests for boundary leakage, variable horizons, incomplete labels, invalid indices, empty partitions and fold-by-fold purging.
+- Added short-side ATR-SMA ASK-stop regressions; refreshed the Phase 12 manifest and sidecar.
+- Exact candidate `d2ad313f3f5fbfd86adcc6b2bbefb957ef682a91`: Guardian CI run `47409393352` **SUCCESS**; Tests and Compile passed.
+- Independent Inspector review remains pending.
+- `scripts/research_edge.py` remains exploratory, not an evidence-grade ML evaluation path, because it compares multiple models on one holdout without enforcing the pre-registered protocol.
 - No local data replay, model training, strategy ranking, risk approval, account access, MT5, orders, DEMO/LIVE authorization, or merge.
