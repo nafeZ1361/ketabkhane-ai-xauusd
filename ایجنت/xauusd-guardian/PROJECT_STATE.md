@@ -1,3 +1,13 @@
+## 2026-12-04 timestamp-semantics correction
+
+- CI #1487 and #1488 both completed SUCCESS; #1488 verified Tests and Compile on the preceding documentation SHA.
+- Critical correction: MetaQuotes documents `copy_rates_range` bar times as UTC; current `Mt5ReadOnlyAdapter.copy_rates_range` and `scripts/export_m1_history.py` agree. The Aron M1 TSV columns are UTC, not broker server wall time. Earlier report/metadata wording and DST inference from those labels were incorrect; report, summary sidecar and provenance metadata have now been corrected in commits `d4381d8`, `31a1f97`, `e29d223`.
+- Structural/precision validation remains valid for the raw bars; historical broker wall-clock/DST remains UNVERIFIED. Do not infer it from UTC bars.
+- The EMA 20/50 M5 reference backtest has no broker-session/time-of-day filter in its CLI/assumptions, so UTC bars can support a price/indicator-only research backtest once the local raw TSV is resampled into the read-only SQLite input. Session-dependent tests and broker-day commission allocation remain blocked pending historical server-clock evidence.
+- No raw dataset was committed; no account financial fields, positions, deals, orders or trading actions were accessed. PR #26, main, raw M1 source and Golden Library remain untouched.
+
+---
+
 # Current branch update — 2026-12-04 (research sizing inputs resolved)
 
 - Latest commission/lot-map implementation CI: workflow run 1486 SUCCESS on `b7d7c5f9aad689a2c45317dc847fd64934e19b63`.
