@@ -926,3 +926,16 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Status:** CI PASS (2026-12-04).
 **Evidence:** Guardian CI workflow `47342034132` on commit `7d24c9414df7ef781e84e60dd6c651ac3fa63cb0`: full test step SUCCESS; compile step SUCCESS.
 **Remaining runtime check:** compile and execute `tools/mt5/GuardianServerClockProbe.mq5` on the user's Windows MT5 terminal, then preserve/analyse its Common Files CSV. This is needed only for a live displayed-server offset observation; Python MT5 history timestamps remain UTC regardless.
+
+
+## D-063 — Current Aron server wall-clock offset measured on Windows MT5 (2026-12-04)
+
+**Decision:** Record the current observed Aron server display-clock offset as UTC+02:00 for the probe date only. Five consecutive MQL5 samples reported `TimeTradeServer()-TimeGMT() = 7200 seconds`, with no variation. The Windows host had successfully resynchronized through `time.windows.com` before the second probe (Stratum 5, Leap Indicator 0).
+
+**Evidence:** `reports/MT5_CLOCK_PROBE_RUNTIME_20261204.md`; CSV SHA-256 `6CDDB29B4A31D599B962E59815ED7CF105A5571EC36247055E5D5C3CAF2C364B`. The previous pre-resync CSV remains separately identified by SHA-256 `79F60E0575F886F04C550062A64E42D93E27881CC846C22FEDE60883AEB564F3`.
+
+**Interpretation:** Current server wall clock was UTC+2; Windows local clock was UTC+3:30; server was 90 minutes behind Windows local time. This does not establish historical DST transitions or broker historical policy. Windows W32Time reported root dispersion 7.8303197 seconds, so the result is a stable current observation, not a precision UTC attestation.
+
+**Safety:** No account financial fields, positions, deals, orders, or trading actions were accessed. Raw market data and Golden Library remain unchanged. PR #26 remains untouched.
+
+**Rollback:** Documentation-only; remove this entry and the linked runtime report if the evidence is invalidated.
