@@ -71,3 +71,45 @@ def test_purged_split_rejects_empty_partition_after_purging():
 def test_purged_split_rejects_non_sequence_label_indices():
     with pytest.raises(TemporalSplitError, match="ordered sequence"):
         purged_chronological_split(stamps(100), "not-an-index-sequence")
+
+
+def test_purged_expanding_walk_forward_purges_every_fold_boundary():
+    from guardian.domain.purged_splits import purged_expanding_walk_forward
+
+    times = stamps(200)
+    ends: list[int | None] = [i + 1 if i < 199 else None for i in range(200)]
+    folds = purged_expanding_walk_forward(
+        times,
+        ends,
+        initial_train_fraction=0.40,
+        validation_fraction=0.10,
+        test_fraction=0.10,
+        step_fraction=0.10,
+        embargo_bars=2,
+    )
+
+    assert len(folds) == 5
+    for fold in folds:
+        boundary = fold.boundaries
+        assert all(ends[i] < boundary.validation_start for i in fold.train_indices)
+        assert all(ends[i] < boundary.test_start for i in fold.validation_indices)
+        assert all(ends[i] is not None for i in fold.test_indices)
+        assert fold.train_indices and fold.validation_indices and fold.test_indices
+    assert folds[0].train_boundary_purged == 1
+    assert folds[0].validation_boundary_purged == 1
+    assert folds[-1].incomplete_test_dropped == 1
+
+
+def test_purged_walk_forward_rejects_empty_post_purge_partition():
+    from guardian.domain.purged_splits import purged_expanding_walk_forward
+
+    ends: list[int | None] = [199 if i < 80 else (i + 1 if i < 199 else None) for i in range(200)]
+    with pytest.raises(TemporalSplitError, match="empty partition"):
+        purged_expanding_walk_forward(
+            stamps(200),
+            ends,
+            initial_train_fraction=0.40,
+            validation_fraction=0.10,
+            test_fraction=0.10,
+            step_fraction=0.10,
+        )
