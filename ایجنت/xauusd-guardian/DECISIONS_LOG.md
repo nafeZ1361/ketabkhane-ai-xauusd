@@ -911,3 +911,16 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - The previous timezone-converted reference report is marked superseded/invalid pending direct-UTC rebuild from the immutable TSV.
 - Exact-head CI and independent review are required before acceptance. User-local dataset rebuild is not covered by GitHub CI.
 - Safety remains unchanged: no MT5, account financial reads, order checks or orders, account changes, DEMO/LIVE/CONTEST activation, or merge.
+
+
+## D-060 — Label-horizon-aware purging for ML splits (2026-12-04)
+
+**Status: IMPLEMENTED; exact-head Guardian CI pending.** This is an offline research contract only.
+
+- Added `src/guardian/domain/purged_splits.py` to combine chronological partitions and embargo with per-sample forward-label end indices.
+- Train samples are retained only when their label end is strictly before Validation; Validation samples only when their label end is strictly before Test. Incomplete labels are excluded; malformed label indices and empty post-purge partitions fail closed.
+- Added deterministic synthetic tests for variable horizons, boundary-crossing labels, incomplete tails, malformed indices and empty partitions.
+- Added short-side ATR-SMA regression tests proving ASK-high stop triggering and non-triggering around the stop boundary.
+- Exact candidate under CI: `6aca4bfcc0b391d6a44c1382f7ad78bb843e2382`. CI result must be checked against this exact SHA before acceptance.
+- The legacy `scripts/research_edge.py` remains exploratory only: it evaluates multiple models on one holdout and bypasses the Guardian pre-registered ML protocol. No evidence-grade ML comparison is authorized until it is refactored or quarantined.
+- No local database, real dataset, model training, profitability claim, risk activation, MT5/account access, order activity, merge, or execution authorization is included.
