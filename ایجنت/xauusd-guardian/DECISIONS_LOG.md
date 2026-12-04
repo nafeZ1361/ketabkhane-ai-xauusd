@@ -939,3 +939,17 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Safety:** No account financial fields, positions, deals, orders, or trading actions were accessed. Raw market data and Golden Library remain unchanged. PR #26 remains untouched.
 
 **Rollback:** Documentation-only; remove this entry and the linked runtime report if the evidence is invalidated.
+
+## D-064 — Explicit-lot bridge from backtest trades to commission scenarios (2026-12-04)
+
+**Decision:** Add an offline bridge that converts a reference backtest JSON report plus an explicit per-trade lot map into opening/closing deal records for the existing commission scenario engine.
+
+**Implementation:** `scripts/export_backtest_commission_deals.py` requires a complete zero-based `trade_index,volume_lots` map; validates positive finite volumes, timezone-aware UTC entry/exit timestamps, complete index coverage and exit ordering; emits one OPEN and one CLOSE row per trade. Tests cover conversion and fail-closed input cases.
+
+**Important boundary:** The reference backtest uses one abstract unit and does not infer actual lots. No lot sizes are assumed or generated. The generated fee scenarios are separate from the existing backtest P/L and do not yet automatically recompute fee-adjusted trade P/L. The documented workflow runs the reference backtest with zero flat commission to avoid double counting, then computes explicit daily fee sensitivities separately. Full accounting integration requires a validated lot-sizing/contract model and reconciliation of daily fee totals to trade-level P/L.
+
+**Evidence:** `reports/BACKTEST_COMMISSION_PIPELINE_20261204.md`; `scripts/export_backtest_commission_deals.py`; `tests/unit/test_backtest_commission_export.py`.
+
+**Limitations:** Published Standard terms remain provisional for AronMarkets-Demo; applicability before 2025-08-17 is unverified. Historical broker-day DST mapping remains provisional. CI for the final branch head is pending.
+
+**Safety:** No account history, positions, deals, financial fields, MT5 connection, order checks or orders are accessed. Raw market data, Golden Library, PR #26 and trading permissions remain unchanged.
