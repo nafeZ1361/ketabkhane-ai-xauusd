@@ -1,3 +1,6 @@
+
+> **Current-status notice — 2026-12-04:** This plan's dated status and sequence are historical snapshots, not the live source of truth. Use `PROJECT_STATE.md` and `DECISIONS_LOG.md` for current phase acceptance and authorization. The current research branch adds dataset-independent validation infrastructure but does not grant A-04, approve numerical risk policy, authorize DEMO, or permit LIVE/CONTEST activity. The corrected UTC dataset rebuild remains a separate local task; previous timezone-shifted backtest results are superseded/invalid.
+
 # PROJECT COMPLETION PLAN — XAUUSD GUARDIAN
 
 Status: OWNER-DIRECTED EXECUTION PLAN (updated 2026-12-03)
