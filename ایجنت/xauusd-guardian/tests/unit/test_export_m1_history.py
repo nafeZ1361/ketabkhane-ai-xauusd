@@ -45,7 +45,7 @@ def test_header_matches_the_mt5_export_shape() -> None:
     ]
 
 
-def test_row_renders_server_clock_without_conversion() -> None:
+def test_row_renders_mt5_utc_timestamp_without_broker_offset() -> None:
     row = exporter.render_row(bar(), 2)
     day, clock, open_, high, low, close, tickvol, vol, spread = row.split("\t")
     assert (day, clock) == ("2017.10.02", "01:00:00")
@@ -153,11 +153,11 @@ def test_summary_records_range_hash_and_timebase() -> None:
     summary = exporter.summarise([bar(0), bar(10)], symbol="XAUUSD.", csv_sha256=digest, extra={"digits": 2})
     assert summary["rows"] == 2
     assert summary["csv_sha256"] == digest
-    assert summary["first_server_stamp"] == ("2017.10.02", "01:00:00") or summary["first_server_stamp"][0].startswith("2017")
+    assert summary["first_utc_stamp"] == ("2017.10.02", "01:00:00")
     assert summary["symbol"] == "XAUUSD."
-    assert "not UTC" in summary["timebase"]
+    assert "UTC" in summary["timebase"]
 
 
-def test_server_stamp_does_not_shift_the_clock() -> None:
+def test_utc_stamp_does_not_apply_broker_server_offset() -> None:
     # the epoch is rendered as-is; a "+1h" would mean a silent timezone conversion
     assert exporter.server_stamp(EPOCH_2017_10_02) == ("2017.10.02", "01:00:00")
