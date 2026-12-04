@@ -16,6 +16,8 @@ def stamps(count: int) -> list[datetime]:
 def test_purged_split_removes_labels_crossing_validation_and_test_boundaries():
     times = stamps(100)
     ends: list[int | None] = [i + 1 if i < 99 else None for i in range(100)]
+    ends[56] = 59  # training label reaches the validation boundary
+    ends[77] = 80  # validation label reaches the test boundary
     result = purged_chronological_split(times, ends, embargo_bars=2)
     boundaries = result.boundaries
 
