@@ -47,7 +47,7 @@ def test_risk_mode_uses_explicit_stop_and_floors_to_lot_step(tmp_path):
     ])
     output, metadata = tmp_path / "lots.csv", tmp_path / "metadata.json"
     parameters = {
-        "capital_usd": Decimal("1000"),
+        "capital_usd": Decimal("2000"),
         "risk_percent": Decimal("1"),
         "contract_size": Decimal("100"),
         "lot_step": Decimal("0.01"),
@@ -56,7 +56,7 @@ def test_risk_mode_uses_explicit_stop_and_floors_to_lot_step(tmp_path):
     }
 
     assert generate_lot_map(report, output, metadata, "risk", parameters) == 2
-    assert [row["volume_lots"] for row in _read_map(output)] == ["0.01", "0.01"]
+    assert [row["volume_lots"] for row in _read_map(output)] == ["0.02", "0.01"]
 
 
 def test_risk_mode_refuses_trade_without_stop(tmp_path):
