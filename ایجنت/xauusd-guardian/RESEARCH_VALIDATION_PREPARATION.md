@@ -1,0 +1,61 @@
+# Research Validation Preparation — 2026-12-04
+
+## Purpose
+
+Prepare deterministic, dataset-independent validation infrastructure while the corrected local Aron M1 dataset is rebuilt. This document is a research engineering plan, not an approval of a strategy, model, cost assumption, risk setting, or trading action.
+
+## Immutable boundaries
+
+- Work only on `work/guardian-dataset-aromarkets-20261204`.
+- Do not modify `main`, PR #26, the raw TSV, or the user's local SQLite databases.
+- No MT5 connection, order/order-check call, account financial-field read, account change, or trading action.
+- Do not treat 0.01 lot, ATR 1.5, or any other experimental parameter as an approved policy.
+- Keep historical broker server-time/DST and DEMO commission applicability UNVERIFIED until evidenced.
+- The previous timezone-shifted backtest and its commission derivatives are superseded; never use them as a baseline.
+
+## Workstreams and acceptance gates
+
+### A. Temporal validation primitives (dataset-independent)
+- Split only chronologically; require timezone-aware, strictly increasing UTC timestamps.
+- Train, validation, and test/OOS partitions must be disjoint and ordered.
+- Support an explicit embargo between partitions; never shuffle time-series rows.
+- Reject invalid fractions, duplicate/out-of-order timestamps, naive datetimes, and partitions too small to be meaningful.
+- Unit tests must cover boundary indices, embargo, UTC offsets, invalid inputs, and deterministic output.
+
+### B. ATR stop replay (existing experimental engine)
+- Preserve separation from the accepted reference backtest.
+- Audit long/short quote conventions, spread and slippage accounting, gap-through-stop fills, opposite signals, final-bar handling, and cost allocation.
+- Add adversarial synthetic tests before any corrected-dataset replay.
+- Do not interpret abstract R or price units as USD/account P&L.
+
+### C. Experiment ledger and reproducibility
+Every experiment record must include: immutable experiment ID, UTC creation time, source dataset SHA-256, source row counts and time range, code commit, configuration hash, strategy/model version, split boundaries, costs and provenance labels, output hashes, metrics, test status, and limitations.
+Never overwrite an experiment result. Corrections create a new record linked to the superseded record.
+
+### D. Market feature contracts
+- Features must be derived only from bars available at the decision timestamp.
+- Multi-timeframe aggregation must use closed bars only and document alignment.
+- Regime labels and similarity features must be deterministic and versioned.
+- Missing, stale, malformed, or insufficient history must fail closed; no forward-fill across unknown gaps unless explicitly pre-registered.
+
+### E. ML evaluation contract
+- No final model training/selection until corrected dataset validation and a fixed non-ML baseline pass.
+- Fit preprocessing and feature selection on training data only.
+- Validation may select hyperparameters; final OOS is evaluated once per pre-registered experiment.
+- Compare all models against the same baseline, splits, labels, and cost assumptions.
+- Report calibration, class balance, stability, net-of-cost results, and uncertainty; accuracy alone is insufficient.
+
+## Execution order
+
+1. Finish UTC-corrected dataset rebuild and validate source hash, all source timestamps, M1/M5 integrity, and output hashes.
+2. Run the existing reference backtest on the corrected database and freeze its manifest.
+3. Complete the ATR engine audit and synthetic adversarial tests; only then replay corrected data.
+4. Lock chronological splits and experiment configurations before evaluating variants.
+5. Run walk-forward and cost/regime sensitivity.
+6. Build feature contracts and evaluate market-regime/similarity features.
+7. Evaluate ML models only after steps 1–6 pass.
+8. Update the authoritative project state and handoff with evidence, residual limitations, and explicit non-authorization boundaries.
+
+## Completion rule
+
+A workstream is complete only when code, focused tests, full CI, reproducibility evidence, and documentation agree. A green CI run does not validate local data that CI cannot access. No profitability claim or execution permission follows from research completion.
