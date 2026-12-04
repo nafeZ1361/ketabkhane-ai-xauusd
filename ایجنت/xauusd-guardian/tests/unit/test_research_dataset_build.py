@@ -143,3 +143,15 @@ def test_build_preserves_every_source_row(tmp_path: Path) -> None:
     assert summary["bars"]["m1_imported"] == 5
     assert summary["first_utc"] == "2020-01-15T00:00:00+00:00"
     assert summary["last_utc"] == "2020-01-15T00:04:00+00:00"
+
+def test_build_refuses_to_overwrite_existing_database(tmp_path: Path) -> None:
+    tsv = write_tsv(tmp_path / "tiny.tsv", [row("2020.01.15", "00:00:00")])
+    db_path = tmp_path / "existing.sqlite3"
+    original = b"preserve-this-existing-database"
+    db_path.write_bytes(original)
+
+    with pytest.raises(FileExistsError, match="refusing to overwrite existing research database"):
+        builder.build(tsv, db_path, symbol="XAUUSD.", expect_sha256="")
+
+    assert db_path.read_bytes() == original
+
