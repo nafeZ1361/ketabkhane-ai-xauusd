@@ -80,32 +80,19 @@ class MarketDataService:
 
     # -- shared guard ------------------------------------------------------
     def _apply_clock(self, symbol: str) -> str | None:
-        """Pin and cross-check the broker clock before any timestamp is trusted.
-
-        With no fresh ticks (quiet market or daily halt) the deterministic model
-        is still used — timestamps stay correct — but the run is marked
-        DEGRADED via ``self._clock_note``, never silently accepted.
-        """
+        """Check UTC tick freshness/host-clock skew; never infer broker timezone."""
         self._clock_note = None
-        measured = self._adapter.estimate_server_offset(symbol)
+        measured = self._adapter.estimate_tick_clock_skew(symbol)
         if measured is None:
-            self._clock_note = "clock_unverified:no_fresh_ticks"
+            self._clock_note = "clock_unverified:no_fresh_unique_utc_ticks"
             return None
-        offset, mad, samples = measured
-        clock = self._adapter.broker_clock
-        now = self._clock()
-        if not clock.matches(offset, now):
-            return (
-                f"server offset {offset}s does not match the modelled broker clock "
-                f"({clock.offset_for(now)}s); refusing to timestamp bars"
-            )
-        if mad > 2:
-            self._store.record_time_sync("LOW", float(offset) * 1000.0, float(mad) * 1000.0, samples)
-            return f"server clock unstable (MAD {mad}s > 2s); refusing to timestamp bars"
-        # The measured offset is evidence, never a conversion input: the DST
-        # model stays the single authoritative clock (A6).
-        self._store.record_time_sync("HIGH", float(offset) * 1000.0, float(mad) * 1000.0, samples)
+        offset_ms, mad_ms, samples = measured
+        if mad_ms > 2000:
+            self._store.record_time_sync("LOW", float(offset_ms), float(mad_ms), samples)
+            return f"UTC tick/host clock unstable (MAD {mad_ms}ms > 2000ms)"
+        self._store.record_time_sync("HIGH", float(offset_ms), float(mad_ms), samples)
         return None
+
 
     def _guard(self) -> tuple[str | None, str | None]:
         """Return ``(symbol, problem)`` — exactly one is non-None."""
