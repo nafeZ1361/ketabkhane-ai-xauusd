@@ -34,8 +34,9 @@ def test_embargo_excludes_observations_between_partitions() -> None:
 def test_timezone_offsets_are_normalized_for_order_validation() -> None:
     utc = datetime(2024, 1, 1, tzinfo=timezone.utc)
     plus_one = timezone(timedelta(hours=1))
-    values = [utc, utc.astimezone(plus_one) + timedelta(minutes=1)]
-    assert chronological_split(values).total_bars == 2
+    values = [utc + timedelta(minutes=i) for i in range(10)]
+    values[1] = utc.astimezone(plus_one) + timedelta(minutes=1)
+    assert chronological_split(values).total_bars == 10
 
 
 @pytest.mark.parametrize(
