@@ -22,7 +22,14 @@ Run the reference backtest with flat commission set to zero so its result is not
 python scripts/backtest.py --db data/guardian.sqlite3 --symbol XAUUSD. --point-size 0.01 --slippage-points 1 --commission-per-round-trip 0 --out reports/backtest_no_commission
 ```
 
-Prepare `reports/trade_lots.csv` using an explicitly declared research scenario or a separately approved sizing rule. No fixed lot, risk percentage, risk budget, or account-derived value is selected by this pipeline. Do not copy example values above as approved project values.
+Generate `reports/trade_lots.csv` with `scripts/generate_research_lot_map.py`. Choose exactly one explicit research mode; no parameters have defaults. Fixed mode requires `--fixed-lots <value>`. Risk mode requires `--capital-usd`, `--risk-percent`, `--contract-size`, `--lot-step`, `--min-lots`, and `--max-lots`. Both modes also require `--metadata-out`. Example command shapes (values intentionally omitted):
+
+```powershell
+python scripts/generate_research_lot_map.py --backtest-report reports/backtest_no_commission/report.json --mode fixed --fixed-lots <EXPLICIT_RESEARCH_LOTS> --out reports/trade_lots.csv --metadata-out reports/trade_lots_metadata.json
+python scripts/generate_research_lot_map.py --backtest-report reports/backtest_no_commission/report.json --mode risk --capital-usd <SYNTHETIC_RESEARCH_CAPITAL_USD> --risk-percent <RESEARCH_RISK_PERCENT> --contract-size <VERIFIED_OUNCES_PER_LOT> --lot-step <VERIFIED_LOT_STEP> --min-lots <VERIFIED_MIN_LOTS> --max-lots <VERIFIED_MAX_LOTS> --out reports/trade_lots.csv --metadata-out reports/trade_lots_metadata.json
+```
+
+Risk mode requires a stop on every trade. It floors to lot step and refuses to round up to minimum or clamp above maximum. The metadata sidecar labels the result research-only. No value is preselected or treated as an approved project policy.
 
 Export deal legs:
 
@@ -39,6 +46,7 @@ python scripts/run_commission_scenarios.py --input reports/backtest_commission_d
 ## Current execution status
 
 - Bridge implementation and its validation tests are present.
+- Research lot-map generator supports explicit fixed-lot and stop-distance risk-sensitivity modes; both write a research-only metadata sidecar. No parameters are preselected.
 - CI workflow run **1480: SUCCESS** on commit prefix `2237f1d` (reported exact branch-head result, 2026-12-04).
 - No lot map has been supplied or generated; commission scenarios have therefore **not been run against the backtest**.
 - Status: `NOT_RUN_MISSING_EXPLICIT_LOT_MAP`.
