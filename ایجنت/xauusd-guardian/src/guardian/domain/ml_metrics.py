@@ -69,7 +69,7 @@ def evaluate_binary_predictions(
         raise MLMetricsError("threshold must be a finite number in [0, 1]")
     if isinstance(calibration_bins, bool) or not isinstance(calibration_bins, int) or calibration_bins < 2:
         raise MLMetricsError("calibration_bins must be an integer >= 2")
-    if not y_true or len(y_true) != len(positive_probabilities):
+    if len(y_true) == 0 or len(y_true) != len(positive_probabilities):
         raise MLMetricsError("labels and probabilities must be non-empty and have equal length")
 
     labels: list[int] = []
