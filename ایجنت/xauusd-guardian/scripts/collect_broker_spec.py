@@ -186,13 +186,18 @@ def build_payload(
         collected_utc,
     )
     if probe:
-        fields["server_clock_offset_now"] = field_entry(
-            probe.get("offset_hours"),
-            "hours ahead of UTC, measured now",
+        fields["tick_time_utc"] = field_entry(
+            probe.get("tick_time_utc"),
+            "UTC timestamp",
             source_kind="mt5_api",
-            source_reference="symbol_info_tick().time compared with system UTC clock",
+            source_reference="symbol_info_tick().time (UTC Unix epoch)",
             collected_utc=collected_utc,
-            note="instantaneous measurement, not a historical DST rule",
+            note="UTC quote timestamp; tick age is not a broker timezone offset",
+        )
+        fields["server_clock_offset_now"] = unknown_entry(
+            "hours ahead of UTC",
+            "Python MetaTrader5 tick.time is UTC and cannot reveal the broker's displayed wall-clock offset; use tools/mt5/GuardianServerClockProbe.mq5",
+            collected_utc,
         )
 
     return {
@@ -223,7 +228,7 @@ def build_payload(
                 "server": account.get("server"),
                 "company": account.get("company"),
                 "method": "read-only Python MetaTrader5 API (terminal_info, account_info identity "
-                "fields only, symbol_info, symbol_info_tick)",
+                "fields only, symbol_info, symbol_info_tick; tick timestamps treated as UTC)",
                 "digest": symbol_info_digest,
             }
         ],
