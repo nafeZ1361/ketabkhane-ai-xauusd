@@ -11,6 +11,9 @@ class FeatureContractError(ValueError):
     pass
 
 
+_TIMEFRAME_MINUTES = {"M1": 1, "M5": 5, "M15": 15, "H1": 60, "H4": 240}
+
+
 @dataclass(frozen=True, slots=True)
 class FeatureObservation:
     name: str
@@ -20,8 +23,10 @@ class FeatureObservation:
     source_bar_closed: bool = True
 
     def __post_init__(self) -> None:
-        if not self.name or not self.timeframe:
-            raise FeatureContractError("feature name and timeframe are required")
+        if not isinstance(self.name, str) or not self.name.strip():
+            raise FeatureContractError("feature name is required")
+        if not isinstance(self.timeframe, str) or self.timeframe not in _TIMEFRAME_MINUTES:
+            raise FeatureContractError("timeframe must be one of M1, M5, M15, H1, or H4")
         if isinstance(self.value, bool) or not isinstance(self.value, (int, float)) or not isfinite(float(self.value)):
             raise FeatureContractError("feature value must be finite numeric")
         if not isinstance(self.source_time_utc, datetime) or self.source_time_utc.tzinfo is None or self.source_time_utc.utcoffset() is None:
@@ -51,8 +56,12 @@ class FeatureRow:
             names.add(item.name)
             if not item.source_bar_closed:
                 raise FeatureContractError(f"feature {item.name} uses a forming bar")
-            if item.source_time_utc.astimezone(timezone.utc) > decision:
+            source_time = item.source_time_utc.astimezone(timezone.utc)
+            if source_time > decision:
                 raise FeatureContractError(f"feature {item.name} uses future data")
+            bar_close = source_time + __import__("datetime").timedelta(minutes=_TIMEFRAME_MINUTES[item.timeframe])
+            if bar_close > decision:
+                raise FeatureContractError(f"feature {item.name} source bar was not closed at decision time")
 
     def as_dict(self) -> dict[str, object]:
         return {
