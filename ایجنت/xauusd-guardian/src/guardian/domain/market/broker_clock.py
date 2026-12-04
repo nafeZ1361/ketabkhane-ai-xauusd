@@ -1,12 +1,8 @@
-"""Broker server clock model.
+"""Broker display-clock mapping for UTC timestamps returned by MetaTrader5.
 
-MetaTrader stores bar and tick timestamps in **server** time, and the server
-follows European DST (UTC+2 winter, UTC+3 summer). A single measured offset is
-therefore wrong for half the year: history collected before the last switch
-would be shifted by one hour, which reads as a fake hourly gap every day.
-
-The rule is modelled rather than measured per timestamp, and the measured offset
-at attach time must agree with the model or the run is blocked.
+MT5 Python copy_rates_* and tick timestamps are UTC Unix epochs. Never subtract
+the broker offset from these epochs. The seasonal offset is used only to derive
+the broker's displayed wall-clock time for session/day grouping.
 """
 
 from __future__ import annotations
@@ -19,10 +15,7 @@ SUMMER_OFFSET_S = 3 * 3600
 
 
 def _last_weekday(year: int, month: int, weekday: int) -> date:
-    if month == 12:
-        nxt = date(year + 1, 1, 1)
-    else:
-        nxt = date(year, month + 1, 1)
+    nxt = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
     day = nxt - timedelta(days=1)
     while day.weekday() != weekday:
         day -= timedelta(days=1)
@@ -46,20 +39,19 @@ class BrokerClock:
     summer_offset_s: int = SUMMER_OFFSET_S
 
     def offset_for(self, dt_utc: datetime) -> int:
-        start, end = eu_dst_bounds(dt_utc.astimezone(timezone.utc).year)
         moment = dt_utc.astimezone(timezone.utc)
+        start, end = eu_dst_bounds(moment.year)
         return self.summer_offset_s if start <= moment < end else self.winter_offset_s
 
-    def to_utc(self, server_epoch_s: float) -> datetime:
-        """Convert a server-time epoch to UTC, resolving the offset it was stored with."""
-        naive = datetime.fromtimestamp(server_epoch_s, tz=timezone.utc)
-        first = naive - timedelta(seconds=self.offset_for(naive))
-        offset = self.offset_for(first)
-        result = datetime.fromtimestamp(server_epoch_s - offset, tz=timezone.utc)
-        refined = self.offset_for(result)
-        if refined != offset:
-            result = datetime.fromtimestamp(server_epoch_s - refined, tz=timezone.utc)
-        return result
+    def to_utc(self, mt5_epoch_s: float) -> datetime:
+        """Decode an MT5 Python timestamp as UTC; do not apply broker offset."""
+        return datetime.fromtimestamp(mt5_epoch_s, tz=timezone.utc)
+
+    def to_server(self, mt5_epoch_s: float) -> datetime:
+        """Derive broker wall time from an MT5 UTC epoch using the configured rule."""
+        utc_value = self.to_utc(mt5_epoch_s)
+        offset = self.offset_for(utc_value)
+        return utc_value.astimezone(timezone(timedelta(seconds=offset), name="BROKER"))
 
     def matches(self, measured_offset_s: int, now_utc: datetime, tolerance_s: int = 90) -> bool:
         return abs(self.offset_for(now_utc) - measured_offset_s) <= tolerance_s
