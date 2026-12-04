@@ -53,44 +53,24 @@ def test_short_row_raises() -> None:
         builder.parse_row("2020.01.15\t12:00:00\t1500.0")
 
 
-# --- clock conversion -----------------------------------------------------
+# --- UTC timestamp preservation ------------------------------------------
 
-
-def test_server_epoch_is_naive_by_design() -> None:
-    parsed = builder.parse_row(row("2020.01.15", "12:00:00"))
+@pytest.mark.parametrize(
+    ("day", "clock"),
+    [
+        ("2020.03.29", "01:30:00"),
+        ("2020.03.29", "04:00:00"),
+        ("2020.10.25", "01:30:00"),
+        ("2020.10.25", "04:00:00"),
+    ],
+)
+def test_source_timestamp_is_preserved_as_utc_across_dst_dates(day: str, clock: str) -> None:
+    parsed = builder.parse_row(row(day, clock))
     assert parsed is not None
-    expected = datetime(2020, 1, 15, 12, 0, tzinfo=timezone.utc).timestamp()
-    assert builder.server_epoch(parsed) == int(expected)
-
-
-def test_winter_conversion_uses_two_hours() -> None:
-    epoch = int(datetime(2020, 1, 15, 12, 0, tzinfo=timezone.utc).timestamp())
-    assert builder.to_utc(epoch).isoformat() == "2020-01-15T10:00:00+00:00"
-
-
-def test_summer_conversion_uses_three_hours() -> None:
-    epoch = int(datetime(2020, 7, 15, 12, 0, tzinfo=timezone.utc).timestamp())
-    assert builder.to_utc(epoch).isoformat() == "2020-07-15T09:00:00+00:00"
-
-
-def test_conversion_round_trips_to_the_raw_stamp_all_year() -> None:
-    clock = BrokerClock()
-    for month in range(1, 13):
-        for day in (1, 15, 28):
-            epoch = int(datetime(2020, month, day, 3, 7, 0, tzinfo=timezone.utc).timestamp())
-            utc = builder.to_utc(epoch, clock)
-            back = builder.back_to_server(utc, clock)
-            assert back.timestamp() == epoch, f"{month}: {back} != {epoch}"
-
-
-def test_dst_boundary_is_handled_at_the_switch_instant() -> None:
-    clock = BrokerClock()
-    # EU clocks jump 02:00 -> 03:00 on the last Sunday of March, so 01:30 server
-    # that day is still winter time and 04:00 is already summer time.
-    before = int(datetime(2020, 3, 29, 1, 30, tzinfo=timezone.utc).timestamp())
-    after = int(datetime(2020, 3, 29, 4, 0, tzinfo=timezone.utc).timestamp())
-    assert clock.offset_for(builder.to_utc(before, clock)) == clock.winter_offset_s
-    assert clock.offset_for(builder.to_utc(after, clock)) == clock.summer_offset_s
+    expected = datetime.strptime(
+        f"{day} {clock}", "%Y.%m.%d %H:%M:%S"
+    ).replace(tzinfo=timezone.utc)
+    assert builder.utc_datetime(parsed) == expected
 
 
 # --- digests and grouping -------------------------------------------------
@@ -134,7 +114,7 @@ def test_build_imports_both_timeframes_and_leaves_the_source_untouched(tmp_path:
     assert summary["source"]["sha256"] == digest_before
     assert summary["bars"]["m1_imported"] == 20
     assert summary["bars"]["m5_resampled"] == 4  # two 5-minute buckets per day
-    assert summary["timezone_rule"]["round_trip_failures"] == 0
+    assert summary["timestamp_basis"]["rows_imported_as_utc"] == 20
     assert summary["migrations_applied"] == [1, 2, 3]
 
     conn = sqlite3.connect(db_path)
@@ -142,8 +122,8 @@ def test_build_imports_both_timeframes_and_leaves_the_source_untouched(tmp_path:
         counts = dict(conn.execute("select timeframe, count(*) from bars group by timeframe").fetchall())
         assert counts == {"M1": 20, "M5": 4}
         first = conn.execute("select time_utc from bars where timeframe='M5' order by time_utc limit 1").fetchone()[0]
-        # 2020-01-15 00:00 server is winter time -> 22:00 UTC the previous day
-        assert first == "2020-01-14T22:00:00+00:00"
+        # Source DATE/TIME is already UTC; no broker offset is subtracted.
+        assert first == "2020-01-15T00:00:00+00:00"
         runs = conn.execute("select status, kind from feed_runs").fetchall()
         assert runs == [("OK", "offline_import")]
     finally:
@@ -162,5 +142,5 @@ def test_build_preserves_every_source_row(tmp_path: Path) -> None:
     tsv = write_tsv(tmp_path / "tiny.tsv", rows)
     summary = builder.build(tsv, tmp_path / "y.sqlite3", symbol="XAUUSD.", expect_sha256="")
     assert summary["bars"]["m1_imported"] == 5
-    assert summary["first_utc"] == "2020-01-14T22:00:00+00:00"
-    assert summary["last_utc"] == "2020-01-14T22:04:00+00:00"
+    assert summary["first_utc"] == "2020-01-15T00:00:00+00:00"
+    assert summary["last_utc"] == "2020-01-15T00:04:00+00:00"
