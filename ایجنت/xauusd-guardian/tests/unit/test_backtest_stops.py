@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from guardian.contracts.market import MarketBar, Timeframe
+from guardian.contracts.signals import Direction, Signal
 from guardian.domain.backtest import BacktestError, BacktestSpec
 from guardian.domain.backtest_stops import StopBacktestSpec, _atr_sma, run_stop_backtest
 
@@ -134,3 +135,36 @@ def test_stop_spec_rejects_non_decimal_and_nonpositive_atr_multiple() -> None:
 def test_atr_rejects_out_of_range_index() -> None:
     with pytest.raises(BacktestError, match="outside"):
         _atr_sma(bars_from([100.0] * 5), 5, 2)
+
+
+def test_long_stop_gap_uses_worse_next_open_fill(monkeypatch):
+    bars = bars_from([100.0] * 55)
+    bars[51] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[51].time_utc, open=100.0, high=101.0, low=99.5, close=100.5,
+        spread_points=2,
+    )
+    bars[52] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[52].time_utc, open=98.5, high=99.0, low=98.0, close=98.5,
+        spread_points=2,
+    )
+    signal = Signal(
+        symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
+        direction=Direction.LONG, strength=Decimal("1"),
+        strategy_id="ema_cross_v1", reason_code="TEST_LONG",
+    )
+    monkeypatch.setattr(
+        "guardian.domain.backtest_stops.evaluate_ema",
+        lambda *_args, **_kwargs: [signal],
+    )
+    market = BacktestSpec(
+        symbol="XAUUSD.", point_size=Decimal("0.01"),
+        slippage_points=Decimal("1"),
+        commission_per_round_trip=Decimal("0"),
+    )
+    result = run_stop_backtest(bars, StopBacktestSpec(market, atr_period=14, atr_multiple=Decimal("0.5")))
+    trade = result.trades[0]
+    assert trade.exit_reason == "STOP_GAP"
+    assert trade.exit_quote == Decimal("98.49")
+    assert trade.net_r_multiple < Decimal("-1")
