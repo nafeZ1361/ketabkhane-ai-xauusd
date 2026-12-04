@@ -1,15 +1,13 @@
-"""Establish, or refuse to establish, the server timezone of an M1 export.
+"""Verify MT5 UTC timestamp semantics and keep broker wall-clock calibration separate.
 
 The analysis has two independent halves:
 
-* **Historical** - read every day's first-bar hour from the export, group the days
-  whose hour breaks the series' own modal pattern, and test each such seam
-  against the EU and US daylight-saving calendars. If every seam matches one
-  calendar the export plausibly followed that rule; if seams match different
-  calendars in different years the export is a mixture and no single rule
-  applies.
-* **Present** - optionally probe the live terminal clock once and record the
-  offset observed now. That is an observation, not a historical rule.
+* **Historical bars** - MT5 Python API bar timestamps are UTC Unix epochs. The
+  exported date/time columns are therefore UTC, not the broker's displayed
+  wall clock. DST seam analysis on those UTC columns cannot identify broker DST.
+* **Present** - the optional Python probe reports tick UTC timestamp/feed age
+  only. The MQL5 script tools/mt5/GuardianServerClockProbe.mq5 measures
+  TimeTradeServer against TimeGMT and TimeLocal for broker wall-clock offset.
 
 The output is evidence, so the exit code reflects whether the analysis ran, not
 whether the answer was pleasing: a MIXED verdict exits 0 and records the
@@ -100,75 +98,34 @@ def _parse(text: str):
 
 
 def analyse(path: Path, live_probe: dict | None = None) -> dict:
-    hours = first_hour_by_day(path)
-    openers = week_open_days(hours)
-    seams = rules.detect_seams(openers)
-    classification = rules.classify_seams(seams)
-    anchor_model = rules.session_anchor_agreement(openers)
-
-    verdict = classification["verdict"]
-    if verdict in ("EU_DST", "US_DST"):
-        timezone_state = "PLAUSIBLE_UNVERIFIED"
-        reason = (
-            "every detected seam lands on the same daylight-saving calendar, which is consistent "
-            "with that server rule, but an export alone cannot prove it and no broker document was "
-            "available to confirm it"
-        )
-    elif verdict == "MIXED":
-        if anchor_model["verdict"] in ("SUPPORTED", "PARTIAL"):
-            timezone_state = "PLAUSIBLE_UNVERIFIED"
-            reason = (
-                "seams match different calendars, but they coincide exactly with the windows where "
-                "a US-anchored session and an EU server clock disagree; that model explains "
-                f"{anchor_model['agreement']:.3%} of observed days, which supports the EU server rule "
-                "without proving it - no broker document was available and the file carries no offset"
-            )
-        else:
-            timezone_state = "UNVERIFIED"
-            reason = (
-                "seams match different daylight-saving calendars in different periods, so no single "
-                "historical server rule explains the whole file"
-            )
-    elif verdict == "NO_SEAMS":
-        timezone_state = "UNVERIFIED"
-        reason = "no seam was detected, so the data contains no clock evidence to classify"
-    else:
-        timezone_state = "UNVERIFIED"
-        reason = "seams exist but do not match either modelled calendar"
-
+    """Report UTC input semantics; do not infer broker DST from UTC bar dates."""
+    rows = first_hour_by_day(path)
     return {
-        "schema": SCHEMA,
+        "schema": "guardian.server_time_analysis.v2",
         "analysed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "input": {
             "path": str(path),
             "sha256": _sha256(path),
-            "days": len(hours),
+            "days": len(rows),
         },
-        "modal_first_hour": _modal(openers),
-        "day_universe": {
-            "calendar_days": len(hours),
-            "week_open_days": len(openers),
-            "all_days_first_hour": _histogram(hours),
+        "timestamp_semantics": {
+            "state": "UTC_BY_MT5_PYTHON_API_CONTRACT",
+            "source": "MetaTrader5 Python copy_rates_* time field",
+            "meaning": "UTC Unix epoch; exporter renders it in UTC without broker offset",
         },
-        "seam_analysis": classification,
-        "session_anchor_model": anchor_model,
-        "timezone": {
-            "state": timezone_state,
-            "reason": reason,
-            "disallowed_until_resolved": [
-                "converting bar timestamps to UTC",
-                "evidence-grade reference backtests",
-                "any result whose validity depends on the session boundary",
-            ],
+        "broker_wall_clock": {
+            "state": "REQUIRES_MQL5_PROBE",
+            "probe": "tools/mt5/GuardianServerClockProbe.mq5",
+            "historical_dst": "NOT_INFERABLE_FROM_UTC_BAR_TIMESTAMPS_ALONE",
         },
-        "live_probe": live_probe,
+        "python_tick_probe": live_probe,
         "limits": [
-            "the export carries no offset, so only the shape of its clock is observable",
-            "a live probe measures the offset now, not the offset during 2016-2026",
-            "broker documentation for the correct server would be the authoritative source",
+            "tick.time is UTC; its difference from local time.time() is feed age or clock skew, not broker timezone",
+            "TimeGMT in MQL5 depends on the computer clock/timezone configuration; verify Windows time synchronization",
+            "a live wall-clock probe measures the current offset only; it does not prove historical effective dates",
+            "the broker's public seasonal-offset statement is contextual evidence, not proof for every historical server configuration",
         ],
     }
-
 
 def _histogram(hours: dict[str, int]) -> dict[str, int]:
     counts: dict[int, int] = {}
