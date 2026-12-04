@@ -48,6 +48,8 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
                 record = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ExperimentLedgerError(f"invalid JSON at line {line_no}") from exc
+            if not isinstance(record, dict):
+                raise ExperimentLedgerError(f"ledger record at line {line_no} must be a JSON object")
             claimed = record.pop("record_sha256", None)
             experiment_id = record.get("experiment_id")
             if not isinstance(experiment_id, str) or not experiment_id:
@@ -110,7 +112,7 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
         raise ExperimentLedgerError("config must be a dictionary")
     if record["config_sha256"] != hashlib.sha256(_canonical(record["config"])).hexdigest():
         raise ExperimentLedgerError("config_sha256 does not match canonical config")
-    if record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
+    if not isinstance(record["test_status"], str) or record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
         raise ExperimentLedgerError("test_status must be PASS, FAIL, BLOCKED, or NOT_RUN")
     if not isinstance(record["limitations"], list) or not record["limitations"]:
         raise ExperimentLedgerError("limitations must be a non-empty list")
