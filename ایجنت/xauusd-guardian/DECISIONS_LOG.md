@@ -887,3 +887,18 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - A-04 remains absent; account financial reads remain prohibited. DEMO execution remains unauthorized. LIVE/CONTEST remain forbidden. No MT5/account access or trade execution occurred.
 - Phase 12 formal owner acceptance remains pending; Phase 13 remains gated. PR #26 remains Draft/open/unmerged.
 
+
+
+## D-059 — Parallel research validation infrastructure (2026-12-04)
+
+**Status: IMPLEMENTED; exact-head CI and independent review pending.**
+
+- Added UTC chronological split primitives and expanding-window walk-forward folds with explicit embargo gaps.
+- Added a local append-only JSONL experiment ledger with canonical JSON, SHA-256 record hashes, previous-record chaining, and tamper verification. It is a single-writer research artifact, not a secure tamper-proof store against an actor able to rewrite the file and entire chain.
+- Added closed-bar feature observations and feature-row validation that rejects forming bars, future timestamps, duplicate names, non-monotonic decision times, and schema drift.
+- Added an ML evaluation protocol contract requiring chronological train/validation/OOS windows, explicit cost provenance, train-only preprocessing, and exactly one pre-registered final OOS evaluation.
+- Added synthetic ATR-SMA edge tests and explicit input validation. The stop engine remains experimental and separate from the reference engine.
+- No local dataset result, model result, profitability claim, risk-policy approval, broker-cost confirmation, or trading authorization follows from these changes.
+- The previous timezone-converted reference report is marked superseded/invalid pending direct-UTC rebuild from the immutable TSV.
+- Exact-head CI and independent review are required before acceptance. User-local dataset rebuild is not covered by GitHub CI.
+- Safety remains unchanged: no MT5, account financial reads, order checks or orders, account changes, DEMO/LIVE/CONTEST activation, or merge.
