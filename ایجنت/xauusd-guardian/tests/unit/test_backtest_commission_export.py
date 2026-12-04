@@ -45,9 +45,18 @@ def test_rejects_missing_lot_mapping(tmp_path):
         export_deals(report, lots, tmp_path / "deals.csv")
 
 
-def test_rejects_naive_timestamps_and_nonpositive_lots(tmp_path):
+def test_rejects_naive_timestamps(tmp_path):
     report, lots = _write_inputs(tmp_path, [{
         "entry_time_utc": "2026-12-01T10:00:00",
+        "exit_time_utc": "2026-12-01T10:15:00+00:00",
+    }], [(0, "0.01")])
+    with pytest.raises(ValueError, match="must include a UTC offset"):
+        export_deals(report, lots, tmp_path / "deals.csv")
+
+
+def test_rejects_nonpositive_lots(tmp_path):
+    report, lots = _write_inputs(tmp_path, [{
+        "entry_time_utc": "2026-12-01T10:00:00+00:00",
         "exit_time_utc": "2026-12-01T10:15:00+00:00",
     }], [(0, "0")])
     with pytest.raises(ValueError, match="positive and finite"):
