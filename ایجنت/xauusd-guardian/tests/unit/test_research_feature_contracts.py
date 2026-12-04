@@ -22,16 +22,16 @@ def test_rejects_future_forming_duplicate_and_nonfinite_features():
     with pytest.raises(FeatureContractError, match="forming"):
         FeatureRow(t, (FeatureObservation("forming", 1.0, t, "M5", False),), "v1")
     with pytest.raises(FeatureContractError, match="duplicate"):
-        FeatureRow(t, (FeatureObservation("x", 1, t, "M5"),
-                       FeatureObservation("x", 2, t, "M1")), "v1")
+        FeatureRow(t + timedelta(minutes=5), (FeatureObservation("x", 1, t, "M5"),
+                       FeatureObservation("x", 2, t + timedelta(minutes=4), "M1")), "v1")
     with pytest.raises(FeatureContractError):
         FeatureObservation("nan", float("nan"), t, "M1")
 
 
 def test_rows_require_strict_time_and_stable_feature_schema():
     t = datetime(2026, 1, 1, tzinfo=timezone.utc)
-    a = FeatureRow(t, (FeatureObservation("x", 1, t, "M1"),), "v1")
-    b = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("y", 1, t, "M1"),), "v1")
+    a = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("x", 1, t, "M1"),), "v1")
+    b = FeatureRow(t + timedelta(minutes=2), (FeatureObservation("y", 1, t, "M1"),), "v1")
     with pytest.raises(FeatureContractError, match="schema"):
         validate_feature_rows((a, b))
     with pytest.raises(FeatureContractError, match="increasing"):
@@ -40,8 +40,8 @@ def test_rows_require_strict_time_and_stable_feature_schema():
 
 def test_rows_require_stable_feature_version():
     t = datetime(2026, 1, 1, tzinfo=timezone.utc)
-    a = FeatureRow(t, (FeatureObservation("x", 1, t, "M1"),), "v1")
-    b = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("x", 2, t, "M1"),), "v2")
+    a = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("x", 1, t, "M1"),), "v1")
+    b = FeatureRow(t + timedelta(minutes=2), (FeatureObservation("x", 2, t, "M1"),), "v2")
     with pytest.raises(FeatureContractError, match="version"):
         validate_feature_rows((a, b))
 
