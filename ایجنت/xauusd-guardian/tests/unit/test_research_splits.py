@@ -35,7 +35,7 @@ def test_timezone_offsets_are_normalized_for_order_validation() -> None:
     utc = datetime(2024, 1, 1, tzinfo=timezone.utc)
     plus_one = timezone(timedelta(hours=1))
     values = [utc + timedelta(minutes=i) for i in range(10)]
-    values[1] = utc.astimezone(plus_one) + timedelta(minutes=1)
+    values[1] = (utc + timedelta(minutes=1)).astimezone(plus_one)
     assert chronological_split(values).total_bars == 10
 
 
