@@ -89,3 +89,44 @@ def test_stop_backtest_keeps_reference_backtest_separate() -> None:
     from guardian.domain import backtest
     assert hasattr(backtest, "run_backtest")
     assert not hasattr(backtest, "run_stop_backtest")
+
+
+def test_atr_true_range_includes_previous_close_gaps() -> None:
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    values = [
+        MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
+                  time_utc=start + timedelta(minutes=5 * i),
+                  open=o, high=h, low=l, close=c, spread_points=2)
+        for i, (o, h, l, c) in enumerate([
+            (100, 101, 99, 100),
+            (100, 102, 99, 101),
+            (110, 111, 109, 110),
+        ])
+    ]
+    # At index 2, the prior-close gap makes TR=10, not the candle range=2.
+    assert _atr_sma(values, 2, 2) == Decimal("5.5")
+
+
+def test_atr_rejects_invalid_period_and_zero_true_range() -> None:
+    bars = bars_from([100.0] * 5)
+    with pytest.raises(BacktestError):
+        _atr_sma(bars, 2, 0)
+    flat = [
+        MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
+                  time_utc=bars[i].time_utc, open=100, high=100, low=100, close=100)
+        for i in range(5)
+    ]
+    with pytest.raises(BacktestError, match="positive"):
+        _atr_sma(flat, 2, 2)
+
+
+def test_stop_spec_rejects_non_decimal_and_nonpositive_atr_multiple() -> None:
+    market = BacktestSpec(
+        symbol="XAUUSD.", point_size=Decimal("0.01"),
+        slippage_points=Decimal("1"),
+        commission_per_round_trip=Decimal("0"),
+    )
+    with pytest.raises(BacktestError):
+        StopBacktestSpec(market, atr_multiple=Decimal("0"))
+    with pytest.raises(BacktestError):
+        StopBacktestSpec(market, atr_multiple=1.5)  # type: ignore[arg-type]
