@@ -83,6 +83,9 @@ def validate_feature_rows(rows: tuple[FeatureRow, ...]) -> None:
         current_schema = frozenset(item.name for item in row.observations)
         if schema is None:
             schema = current_schema
+            feature_version = row.feature_version
         elif current_schema != schema:
             raise FeatureContractError("feature schema changed within dataset")
+        elif row.feature_version != feature_version:
+            raise FeatureContractError("feature version changed within dataset")
         previous = decision
