@@ -97,3 +97,57 @@ def test_artifact_hashing_covers_json_and_markdown(tmp_path: Path) -> None:
     assert "note.md" in hashes
     assert "skip.bin" not in hashes
     assert all(len(value) == 64 for value in hashes.values())
+
+def _timestamp_db(path: Path, timestamps: list[str]):
+    import sqlite3
+
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE bars (timeframe TEXT, time_utc TEXT)")
+    conn.executemany(
+        "INSERT INTO bars (timeframe, time_utc) VALUES ('M1', ?)",
+        [(stamp,) for stamp in timestamps],
+    )
+    conn.commit()
+    return conn
+
+
+def test_source_timestamp_validation_compares_each_row_as_utc(tmp_path: Path) -> None:
+    source = tmp_path / "source.tsv"
+    source.write_text(
+        "<DATE>\\t<TIME>\\t<OPEN>\\n"
+        "2020.03.29\\t01:30:00\\t1500\\n"
+        "2020.10.25\\t01:30:00\\t1501\\n",
+        encoding="utf-8",
+    )
+    conn = _timestamp_db(
+        tmp_path / "timestamps.sqlite3",
+        ["2020-03-29T01:30:00+00:00", "2020-10-25T01:30:00+00:00"],
+    )
+    try:
+        result = validator.check_source_timestamps(conn, source)
+        assert result["ok"] is True
+        assert result["source_rows_compared"] == 2
+        assert result["mismatch_count"] == 0
+    finally:
+        conn.close()
+
+
+def test_source_timestamp_validation_rejects_offset_or_extra_database_rows(tmp_path: Path) -> None:
+    source = tmp_path / "source.tsv"
+    source.write_text(
+        "<DATE>\\t<TIME>\\t<OPEN>\\n"
+        "2020.03.29\\t01:30:00\\t1500\\n",
+        encoding="utf-8",
+    )
+    conn = _timestamp_db(
+        tmp_path / "timestamps.sqlite3",
+        ["2020-03-29T03:30:00+00:00", "2020-03-29T03:31:00+00:00"],
+    )
+    try:
+        result = validator.check_source_timestamps(conn, source)
+        assert result["ok"] is False
+        assert result["mismatch_count"] >= 2
+        assert result["extra_database_rows"] is True
+    finally:
+        conn.close()
+
