@@ -1,3 +1,6 @@
+
+> **Current-status notice — 2026-12-04:** This roadmap contains historical phase sequencing and older status snapshots. For current acceptance state, use `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and the latest phase-specific plan. The parallel research work on `work/guardian-dataset-aromarkets-20261204` is a separate dataset-validation workstream; it does not change phase acceptance, owner authorization, or trading permissions. The old timezone-shifted reference backtest is superseded/invalid pending direct-UTC rebuild.
+
 # 02 — ROADMAP AND GATES
 
 Current authority: PROJECT_STATE.md, DECISIONS_LOG.md and the phase-specific approved plan. This file was reconciled on 2026-11-21; older S1–S7 notes below are retained only in Git history, not as current status.
