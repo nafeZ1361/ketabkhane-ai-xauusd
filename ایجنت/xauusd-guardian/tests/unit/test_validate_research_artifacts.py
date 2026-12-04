@@ -124,7 +124,7 @@ def test_source_timestamp_validation_compares_each_row_as_utc(tmp_path: Path) ->
         ["2020-03-29T01:30:00+00:00", "2020-10-25T01:30:00+00:00"],
     )
     try:
-        result = validator.check_source_timestamps(conn, source)
+        result = validator.check_source_timestamps(conn, source, expected_rows=2)
         assert result["ok"] is True
         assert result["source_rows_compared"] == 2
         assert result["mismatch_count"] == 0
@@ -144,7 +144,7 @@ def test_source_timestamp_validation_rejects_offset_or_extra_database_rows(tmp_p
         ["2020-03-29T03:30:00+00:00", "2020-03-29T03:31:00+00:00"],
     )
     try:
-        result = validator.check_source_timestamps(conn, source)
+        result = validator.check_source_timestamps(conn, source, expected_rows=1)
         assert result["ok"] is False
         assert result["mismatch_count"] >= 2
         assert result["extra_database_rows"] is True
