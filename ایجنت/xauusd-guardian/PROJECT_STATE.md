@@ -417,3 +417,17 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Removed leverage from the identity output; the identity contract now returns only trade mode, server, company and currency.
 - Added a regression test that fails if the adapter accesses leverage, Balance, Equity, margin or profit.
 - This is a source change and requires fresh exact-head CI and independent Inspector results. It does not grant A-04 or authorize any account financial read.
+
+
+## Offline research infrastructure update — 2026-12-04
+
+- Branch: `work/guardian-dataset-aromarkets-20261204`; exact candidate `3129c25cbd6d08796b97e3e891175102ee42607`.
+- Guardian CI run `47401186131` (#1555): **SUCCESS**; full Tests and Compile steps passed.
+- Added chronological splits and expanding walk-forward folds; overlapping OOS test windows are now rejected.
+- Added closed-bar feature contracts with stable schema and feature-version enforcement.
+- Added a hash-chained experiment ledger requiring dataset hash, source row count/time range, code revision, strategy version, canonical config hash, split/cost metadata, output hashes, metrics, test status and limitations.
+- Added dependency-free binary ML evaluation metrics (confusion matrix, precision/recall/F1, balanced accuracy, Brier score, log loss and calibration error). No model training or OOS tuning is performed by this module.
+- Added synthetic ATR gap-through-stop regression coverage; Phase 12 risk manifest and SHA-256 sidecar were refreshed and CI-verified.
+- **Independent review of these research deltas is still pending.** GitHub CI is not an independent Inspector verdict.
+- Local corrected-dataset rebuild, real-data walk-forward, cost sensitivity and model evaluation remain pending the user's local TSV/SQLite execution. The old timezone-shifted results remain invalid.
+- No account reads, MT5 connection, order operations, risk activation, DEMO/LIVE/CONTEST authorization, or merge. PR #26 and `main` remain untouched.
