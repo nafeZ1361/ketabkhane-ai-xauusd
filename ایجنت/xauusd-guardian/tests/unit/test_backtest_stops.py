@@ -168,3 +168,74 @@ def test_long_stop_gap_uses_worse_next_open_fill(monkeypatch):
     assert trade.exit_reason == "STOP_GAP"
     assert trade.exit_quote == Decimal("98.49")
     assert trade.net_r_multiple < Decimal("-1")
+
+
+def test_short_atr_stop_triggers_on_ask_high_not_bid_high(monkeypatch):
+    bars = bars_from([100.0] * 55)
+    bars[51] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[51].time_utc, open=100.0, high=100.5, low=99.5, close=100.0,
+        spread_points=2,
+    )
+    bars[52] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[52].time_utc, open=100.0, high=100.99, low=99.5, close=100.0,
+        spread_points=2,
+    )
+    for index in (53, 54):
+        bars[index] = MarketBar(
+            symbol="XAUUSD.", timeframe=Timeframe.M5,
+            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5, close=100.0,
+            spread_points=2,
+        )
+    signal = Signal(
+        symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
+        direction=Direction.SHORT, strength=Decimal("1"),
+        strategy_id="ema_cross_v1", reason_code="TEST_SHORT",
+    )
+    monkeypatch.setattr(
+        "guardian.domain.backtest_stops.evaluate_ema",
+        lambda *_args, **_kwargs: [signal],
+    )
+    result = run_stop_backtest(
+        bars,
+        spec(commission_per_round_trip=Decimal("0")),
+    )
+    trade = result.trades[0]
+    assert trade.exit_reason == "STOP_INTRABAR"
+    assert trade.exit_quote == Decimal("101.01")
+    assert trade.net_r_multiple == Decimal("-1.02")
+
+
+def test_short_atr_stop_does_not_trigger_when_ask_high_stays_below_stop(monkeypatch):
+    bars = bars_from([100.0] * 55)
+    bars[51] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[51].time_utc, open=100.0, high=100.5, low=99.5, close=100.0,
+        spread_points=2,
+    )
+    bars[52] = MarketBar(
+        symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[52].time_utc, open=100.0, high=100.97, low=99.5, close=100.0,
+        spread_points=2,
+    )
+    for index in (53, 54):
+        bars[index] = MarketBar(
+            symbol="XAUUSD.", timeframe=Timeframe.M5,
+            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5, close=100.0,
+            spread_points=2,
+        )
+    signal = Signal(
+        symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
+        direction=Direction.SHORT, strength=Decimal("1"),
+        strategy_id="ema_cross_v1", reason_code="TEST_SHORT",
+    )
+    monkeypatch.setattr(
+        "guardian.domain.backtest_stops.evaluate_ema",
+        lambda *_args, **_kwargs: [signal],
+    )
+    result = run_stop_backtest(
+        bars,
+        spec(commission_per_round_trip=Decimal("0")),
+    )
+    assert result.trades[0].exit_reason == "END_OF_DATA"
