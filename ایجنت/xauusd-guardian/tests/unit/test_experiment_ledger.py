@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import pytest
@@ -8,15 +9,27 @@ from guardian.domain.experiment_ledger import (
 
 
 def sample_record(experiment_id="exp-001"):
+    config = {"seed": 7}
+    config_sha256 = hashlib.sha256(
+        json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     return {
         "experiment_id": experiment_id,
         "dataset_sha256": "a" * 64,
+        "source_row_count": 100,
+        "source_time_range": {
+            "start_utc": "2020-01-01T00:00:00+00:00",
+            "end_utc": "2020-01-01T01:39:00+00:00",
+        },
         "code_commit": "b" * 40,
-        "config": {"seed": 7},
+        "strategy_version": "ema-v1",
+        "config": config,
+        "config_sha256": config_sha256,
         "split": {"train": [0, 60], "validation": [60, 80], "test": [80, 100]},
         "costs": {"status": "UNVERIFIED", "commission": None},
         "outputs": {"report.json": "c" * 64},
         "metrics": {"expectancy_r": "0.1"},
+        "test_status": "PASS",
         "limitations": ["synthetic fixture only"],
     }
 
@@ -55,3 +68,19 @@ def test_ledger_rejects_duplicate_experiment_ids(tmp_path):
     append_experiment(path, sample_record())
     with pytest.raises(ExperimentLedgerError, match="already exists"):
         append_experiment(path, sample_record())
+
+
+@pytest.mark.parametrize("changes", [
+    {"source_row_count": 0},
+    {"code_commit": "not-a-commit"},
+    {"strategy_version": ""},
+    {"config_sha256": "0" * 64},
+    {"test_status": "UNKNOWN"},
+    {"source_time_range": {"start_utc": "2020-01-01T00:00:00", "end_utc": "2020-01-01T01:00:00"}},
+])
+def test_ledger_requires_complete_provenance(tmp_path, changes):
+    path = tmp_path / "experiments.jsonl"
+    record = sample_record()
+    record.update(changes)
+    with pytest.raises(ExperimentLedgerError):
+        append_experiment(path, record)
