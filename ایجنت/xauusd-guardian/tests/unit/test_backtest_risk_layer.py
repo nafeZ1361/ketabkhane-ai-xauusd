@@ -214,10 +214,13 @@ def test_stop_and_target_levels_derive_from_the_signal_bar_only() -> None:
         )
         signal_index = entry_index - 1
         distance = values[signal_index] * Decimal("2")
+        signal_bid_close = Decimal(str(bars[signal_index].close))
         expected = (
-            Decimal(str(bars[signal_index].close)) - distance
+            signal_bid_close - distance
             if trade.side.value == "LONG"
-            else Decimal(str(bars[signal_index].close)) + distance
+            else signal_bid_close
+            + Decimal(bars[signal_index].spread_points) * Decimal("0.01")
+            + distance
         )
         assert trade.stop_price == expected
 
