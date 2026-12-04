@@ -135,3 +135,19 @@ here vs 30 there), so a cost model built on one file cannot be transferred to th
 Status: collection, provenance and validation **PASS**; use as an evidence-grade backtest input
 **BLOCKED** on the unverified server-time rule and the still-unknown commission model. Phase 12
 execution is unchanged and remains blocked.
+
+## 12. Update - research database and reference backtest (2026-12-04T15:30Z)
+
+A reproducible research pipeline now exists on top of the independent dataset: TSV -> SQLite (M1 3,234,040
++ M5 647,746) -> reference EMA 20/50 M5 backtest -> fixed 0.01-lot map -> commission sweep -> validation.
+Every step has a documented command, and the validation artifact re-checks the source hash, row counts,
+strict monotonicity, the reversibility of the UTC conversion, the M5 aggregation and cross-artifact
+consistency (all six `true`).
+
+Reference result: 12,716 trades, net 1,697.19 price units (profit factor 1.044, max drawdown 2,318.23);
+at the fixed 0.01 lot the price-unit figure converts to USD one-for-one by construction. Commission moves
+the net by exactly commission x 12,716 across the swept levels.
+
+Status: **PASS** for the pipeline and artifacts, **BLOCKED for evidence-grade use** on the unverified
+historical server-time rule and the unverified DEMO commission schedule. Report:
+`reports/RESEARCH_REFERENCE_BACKTEST.md`.

@@ -1,0 +1,51 @@
+{
+  "bars": {
+    "db_counts": {
+      "M1": 3234040,
+      "M5": 647746
+    },
+    "m1_imported": 3234040,
+    "m5_gap_buckets_within_day": 1865,
+    "m5_partial_buckets": 3322,
+    "m5_resampled": 647746
+  },
+  "built_utc": "2026-12-04T15:13:05+00:00",
+  "db_path": "data\\research\\xauusd_research.sqlite3",
+  "first_utc": "2017-10-01T21:00:00+00:00",
+  "last_utc": "2026-12-04T10:38:00+00:00",
+  "m1_per_year": {
+    "2017": 80729,
+    "2018": 350918,
+    "2019": 353507,
+    "2020": 354501,
+    "2021": 352036,
+    "2022": 352502,
+    "2023": 352459,
+    "2024": 355164,
+    "2025": 353771,
+    "2026": 328453
+  },
+  "migrations_applied": [
+    1,
+    2,
+    3
+  ],
+  "resample_rule": "guardian.domain.backtest.resample_m1_to_m5 (clock-aligned buckets; max spread; summed volume; no gap filling)",
+  "run_id": "research-7556a81043db",
+  "schema": "guardian.research_dataset.v1",
+  "source": {
+    "bytes": 196632168,
+    "path": "data\\raw\\aronmarkets_xauusd_m1_20171001_20261204.tsv",
+    "sha256": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af"
+  },
+  "symbol": "XAUUSD.",
+  "timezone_rule": {
+    "bars_summer_offset": 1887352,
+    "bars_winter_offset": 1346688,
+    "model": "EU DST (UTC+2 winter, UTC+3 summer) via guardian.domain.market.broker_clock",
+    "note": "the broker's historical rule is not verified; every artifact from this database is provisional",
+    "round_trip_checked": 3234040,
+    "round_trip_failures": 0,
+    "state": "ASSUMED_FOR_RESEARCH"
+  }
+}

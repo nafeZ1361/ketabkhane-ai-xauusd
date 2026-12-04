@@ -156,3 +156,19 @@ If you want the shutdown, run it yourself after reading §9; nothing in the repo
   US-anchored model that explained the older CSV reaches only 79.5 % here (REJECTED). Live probe UTC+2.
 - Next: resolve the server-time rule, record commission tiers, then rebuild `data/processed/` through
   `resample_m1_to_m5` only.
+
+## 12. Research database and reference backtest (2026-12-04T15:30Z)
+
+- Built `data/research/xauusd_research.sqlite3` from the validated Aron TSV (SHA-256 `7556a810...34af`,
+  re-verified before import). M1 3,234,040 rows imported = source rows exactly; M5 647,746 resampled by
+  `resample_m1_to_m5` per calendar day; UTC range 2017-10-01T21:00Z -> 2026-12-04T10:38Z; DB SHA-256
+  `6c4937d8...8651` (1.25 GB, gitignored).
+- Timestamp integrity: all 3,234,040 rows round-trip through the EU-DST `BrokerClock` back to their exact
+  raw server stamp, 0 failures. The rule is still an assumption, so day-boundary results stay provisional.
+- Reference EMA 20/50 M5 run (`--point-size 0.01 --slippage-points 1 --commission-per-round-trip 0`):
+  12,716 trades, net 1,697.19 price units, expectancy 0.1335, profit factor 1.044, max DD 2,318.23.
+- Fixed 0.01-lot map and commission sweep: net 1697.19 / 1633.61 / 1570.03 / 1442.87 / 1061.39 at
+  commission 0 / 0.005 / 0.01 / 0.02 / 0.05; trade count constant (asserted).
+- Validation `artifacts/research/validation.json`: six checks, all true. Full suite 1150 passed.
+- CI #1492 could not be read (no GitHub authentication here); the local pipeline equivalent is green.
+- Next: broker confirmation of the Demo server's historical DST rule and commission schedule.

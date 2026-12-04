@@ -1,0 +1,72 @@
+{
+  "artifacts": {
+    "backtest_reference/report.json": "16bf65b0a875d77e00d05c3497a473ae922fc107366c116071568b3ff59385a2",
+    "backtest_reference/report.md": "b75a3eded1d77dca9691af780b8dc2904350db148ee8576bc15ab971f81156fe",
+    "lot_commission/lot_commission.json": "ac26c551729c50114328b544be46bdc706a6bfbd2fc410b8cb361922a0261e2b",
+    "lot_commission/lot_commission.md": "11ae19387d922663259d2d88b3c95a5b6d445f6ef65caf781d32dcd363249e27",
+    "lot_commission/lot_map.json": "fd1b43d88858baaeda10a030ddf24fa15b337326664d7f51b09d22e3edcbdd0c"
+  },
+  "checks": {
+    "counts": {
+      "counts": {
+        "M1": 3234040,
+        "M5": 647746
+      },
+      "first_utc": "2017-10-01T21:00:00+00:00",
+      "last_utc": "2026-12-04T10:38:00+00:00",
+      "ok": true
+    },
+    "cross_artifact": {
+      "bars": 647746,
+      "net_pnl_price_units": "1697.19",
+      "net_pnl_usd_at_0.01_lot": "1697.1900",
+      "ok": true,
+      "pnl_unit": "price units per one abstract unit; USD at a fixed 0.01 lot = price_units * 100 oz * 0.01",
+      "problems": [],
+      "trades": 12716
+    },
+    "m5_aggregation": {
+      "failure_count": 0,
+      "failures": [],
+      "ok": true,
+      "partial_buckets_in_sample": 1,
+      "sampled": 500
+    },
+    "monotonic": {
+      "M1": {
+        "distinct": 3234040,
+        "non_increasing": 0,
+        "rows": 3234040
+      },
+      "M5": {
+        "distinct": 647746,
+        "non_increasing": 0,
+        "rows": 647746
+      },
+      "ok": true
+    },
+    "source_sha256": {
+      "expected": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+      "observed": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af",
+      "ok": true
+    },
+    "utc_conversion": {
+      "failures": 0,
+      "offsets_seen_seconds": [
+        10800
+      ],
+      "ok": true,
+      "sampled": 500
+    }
+  },
+  "db": "data\\research\\xauusd_research.sqlite3",
+  "db_bytes": 1252122624,
+  "db_sha256": "6c4937d855438f5c2471a67ad7d4339f5fcc2a43fb08d4bef7ea1f2b75f98651",
+  "ok": true,
+  "provisional": [
+    "server-time rule is assumed (EU DST) and unverified for the broker's history",
+    "commission schedule for the DEMO server is unverified"
+  ],
+  "schema": "guardian.research.validation.v1",
+  "validated_utc": "2026-12-04T15:35:36+00:00"
+}

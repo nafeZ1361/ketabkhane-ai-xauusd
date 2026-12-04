@@ -1,0 +1,35 @@
+# 2026-12-04 — Research SQLite dataset, reference M5 backtest, lot map and commission sweep
+
+- ROLE: Developer (automation agent, AutoClaw) · ACTOR: local automation, worktree `C:/GuardianP12/wt`, branch `work/guardian-dataset-aromarkets-20261204`
+- SCOPE: allowed — verify CI as far as the environment permits, build a research SQLite dataset from the validated Aron M1 TSV with an explicit one-rule UTC conversion, resample M1→M5 with the project rule, run the reference EMA 20/50 M5 backtest with the requested costs, produce a fixed 0.01-lot map and a commission sweep, validate timestamps/trade counts/P-L units/hashes, commit reproducible artifacts and documentation. Out of scope — MT5 connection, account-data access, orders, trading, risk-policy activation, main merge, PR #26 changes, altering the raw TSV.
+- BASE: HEAD `4c818b012e1d91dee8f895d26b981aed2769d00d` (fast-forwarded from `1603855` after the owner pushed two documentation commits; no conflict, no rewrite)
+- CHANGED (SHA-256):
+  - `ایجنت/xauusd-guardian/.gitignore` — 4f62e2e2e6c979576d776a9c67ec47c9831fe9007b1d67c083b196ff9f254945
+  - `ایجنت/xauusd-guardian/scripts/build_research_dataset.py` — 30872572b842d7df1a48e6721be7aea7cdd99a21ddb43eeda4fadeac516c7168
+  - `ایجنت/xauusd-guardian/scripts/research_lot_commission.py` — 7c2a23c9412c63c6d497e3aadcff6a05c318bda8db52c86782430c477728ba45
+  - `ایجنت/xauusd-guardian/scripts/validate_research_dataset.py` — 26507b9550c4aa1a281241a7b336e4e193d9f6d3036ede44f655d5c5b808a1a7
+  - `ایجنت/xauusd-guardian/tests/unit/test_research_dataset_build.py` — 76bc6eb7d091c08c9377365a680418eb3b42f753216b69ceecb25f1a5702de8d
+  - `ایجنت/xauusd-guardian/tests/unit/test_research_lot_commission.py` — 39f4737fe5b093865f55ea67ac7e07e807df6f7b8a99d1ba2f04e97ab3689470
+  - `ایجنت/xauusd-guardian/tests/unit/test_validate_research_artifacts.py` — 1672b370b16a68ce223570910ff78f9b06834c0d1a108723b685a47a6d7c42b8
+  - `ایجنت/xauusd-guardian/reports/RESEARCH_REFERENCE_BACKTEST.md` — cf4a39d820b353aa341405e62562b1c385a254e915152d07717a124e06100bf6
+  - `ایجنت/xauusd-guardian/artifacts/research/build_summary.json` — 8bd94f67fc80b42443ccb4cb98537529d76c62d9e4dea3f00dc686fe2feecb2d
+  - `ایجنت/xauusd-guardian/artifacts/research/validation.json` — 49668637a711100fd9b6130319ba55911d0d54e603e9bba6be7f16c78211a36f
+  - `ایجنت/xauusd-guardian/artifacts/research/backtest_reference/report.md` — b75a3eded1d77dca9691af780b8dc2904350db148ee8576bc15ab971f81156fe
+  - `ایجنت/xauusd-guardian/artifacts/research/lot_commission/lot_commission.md` — 11ae19387d922663259d2d88b3c95a5b6d445f6ef65caf781d32dcd363249e27
+  - `ایجنت/xauusd-guardian/artifacts/research/lot_commission/lot_commission.json` — ac26c551729c50114328b544be46bdc706a6bfbd2fc410b8cb361922a0261e2b
+  - `ایجنت/xauusd-guardian/artifacts/research/lot_commission/lot_map.json` — fd1b43d88858baaeda10a030ddf24fa15b337326664d7f51b09d22e3edcbdd0c
+  - NOT COMMITTED (gitignored): `data/research/xauusd_research.sqlite3` (1.25 GB) and `artifacts/research/backtest_reference/report.json` (5.06 MB, above the 5 MB limit). Both are reproducible with the documented commands; their hashes are recorded (`db_sha256` in `validation.json`, report hash in `validation.json.artifacts`).
+- DATABASE: M1 3,234,040 rows imported = source rows exactly; M5 647,746; UTC 2017-10-01T21:00Z → 2026-12-04T10:38Z; migrations 1,2,3 applied; DB SHA-256 `6c4937d855438f5c2471a67ad7d4339f5fcc2a43fb08d4bef7ea1f2b75f98651`.
+- TIMESTAMP INTEGRITY: every one of the 3,234,040 rows round-tripped through `BrokerClock` (EU DST) back to its exact raw server stamp — **0 failures**; 1,346,688 bars under the winter offset, 1,887,352 under summer. The validator additionally re-checks 500 sampled rows and both series' strict monotonicity and key uniqueness.
+- RESAMPLING: only `guardian.domain.backtest.resample_m1_to_m5`, applied per calendar day so no bucket is split; 3,322 partial buckets kept as-is, 1,865 in-day gap buckets left empty, no bar synthesised. 500 sampled M5 buckets re-aggregated from their own M1 rows: 0 mismatches.
+- REFERENCE BACKTEST (`--point-size 0.01 --slippage-points 1 --commission-per-round-trip 0`): 647,746 bars, 12,716 signals/trades, wins 3,380 / losses 9,324 / breakeven 12, win rate 26.58 %, net **1,697.19 price units**, expectancy 0.1335, profit factor 1.044, max drawdown 2,318.23 price units, `content_sha256` `e667da3c6d7abc5d621f788802b93c78e5e3c10f8ea9dc470044b76384b4ed2f`.
+- LOT MAP + COMMISSION SWEEP: fixed 0.01 lot, contract size 100 oz → multiplier 1, so price units and USD coincide by construction. Net at commission 0 / 0.005 / 0.01 / 0.02 / 0.05 = 1697.19 / 1633.61 / 1570.03 / 1442.87 / 1061.39 price units; trade count identical at every level (asserted) and each level moves the net by exactly `commission × 12,716`.
+- VALIDATION (`artifacts/research/validation.json`): source hash unchanged **true**, counts **true**, monotonic **true**, UTC conversion **true**, M5 aggregation **true**, cross-artifact consistency **true** — overall **true**.
+- TESTS (`C:/Python311/python.exe` 3.11.8, pytest 9.2.0): new suites 13 + 7 + 7 = 27 cases; full Guardian suite **1150 passed / 0 failed** (baseline 1123), exit 0; `compileall src scripts tests` exit 0.
+- CI: **NOT VERIFIED.** `gh` is unauthenticated in this environment and the Actions API/HTML is not reachable, so run #1492 could not be read; no run ID, conclusion or artifact list exists to report. The local equivalent of the pipeline CI runs (full pytest + compileall) is green on this commit. CI was not re-triggered by this session beyond the push itself.
+- ERRORS AND FIXES:
+  - The first `exec` of the dataset build was cut off by the tool ceiling while the child kept running; the database was left partially built. Rather than assume it had failed, the row counts were read from SQLite (1.05 M of 3.23 M) and the process was allowed to finish before any artifact was used.
+  - `research_lot_commission.py` first failed with `ModuleNotFoundError: scripts` because running a file inside `scripts/` puts that directory — not the project root — on `sys.path`; the root is now inserted explicitly.
+  - Two builder tests were wrong about my own helpers: a DST expectation that assumed the EU switch happens at 01:00 server time (clocks actually jump 02:00→03:00, so 01:30 is still winter), and synthetic rows interleaved across two days, which defeats a day-grouping resampler that expects sorted input. Both fixed in the test fixture, not by weakening the assertions.
+- VERDICT: **PASS** for the pipeline and artifacts (reproducible, hash-linked, integrity-checked). **BLOCKED for evidence-grade use** on two unverified inputs: the broker's historical server-time rule (EU DST is assumed for research) and the DEMO commission schedule. Every day-boundary, session-dependent or cost-attributed number is provisional.
+- REMAINING: broker confirmation of the Demo server's historical DST rule and commission schedule; only then may these results be cited as evidence-grade, and only then may a processed dataset be treated as authoritative.

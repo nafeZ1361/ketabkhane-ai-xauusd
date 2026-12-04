@@ -13,3 +13,12 @@ data/raw/*.tsv
 data/raw/*.csv
 data/processed/*.tsv
 data/processed/*.csv
+
+# Generated research output above the 5 MB commit limit stays local and is reproducible.
+artifacts/research/backtest_reference/report.json
+
+# Research database and its journal files are local only (1.25 GB, rebuildable).
+data/research/*.sqlite3
+data/research/*.sqlite3-wal
+data/research/*.sqlite3-shm
+data/research/*.summary.json
