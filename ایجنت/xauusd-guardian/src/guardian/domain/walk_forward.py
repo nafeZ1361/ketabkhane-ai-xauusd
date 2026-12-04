@@ -75,6 +75,10 @@ def expanding_walk_forward(
     step_len = max(1, int(n * step_fraction))
     if min(train_len, validation_len, test_len) < 1:
         raise TemporalSplitError("walk-forward windows must each contain observations")
+    if step_len < test_len:
+        raise TemporalSplitError(
+            "step_fraction must advance by at least one test-window length; overlapping OOS folds are forbidden"
+        )
 
     folds: list[WalkForwardFold] = []
     train_stop = train_len
