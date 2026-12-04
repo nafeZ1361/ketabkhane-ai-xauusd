@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from guardian.domain.backtest.commission_scenarios import (
+from guardian.domain.commission_scenarios import (
     CommissionRule,
     calculate_daily_commission,
     published_standard_provisional_rule,
