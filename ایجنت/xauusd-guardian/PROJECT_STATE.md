@@ -1,3 +1,15 @@
+# PROJECT_STATE update — 2026-12-04
+A timestamp/clock correction is in progress on branch
+`fix/guardian-mt5-utc-clock-calibration-20261204`. MT5 Python API bar/tick
+epochs are UTC; prior labels treating them as broker-local time and prior DST
+inference from UTC bar-day seams are superseded by D-059. New MQL5 clock probe
+and provisional commission scenario calculator are added. Full tests, CI, and
+Windows/MT5 runtime probe have not yet been verified. This branch does not
+change PR #26, the raw TSV, Golden Library, account permissions, or trading
+capabilities.
+
+---
+
 # PROJECT_STATE
 
 Last updated: 2026-12-04 (Phase 1 accepted under D-055; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056**; Phase 12 technical gates and independent Inspector PASS on candidate 266e4e45; modular offline stop/R experiment added under D-058; current-head Trusted Attestation not rerun; A-04 and numeric risk policy remain blocked; DEMO remains disabled.)
