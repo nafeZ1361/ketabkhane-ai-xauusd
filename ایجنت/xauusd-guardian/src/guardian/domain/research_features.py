@@ -75,6 +75,7 @@ def validate_feature_rows(rows: tuple[FeatureRow, ...]) -> None:
         raise FeatureContractError("feature rows must not be empty")
     previous: datetime | None = None
     schema: frozenset[str] | None = None
+    feature_version: str | None = None
     for row in rows:
         decision = row.decision_time_utc.astimezone(timezone.utc)
         if previous is not None and decision <= previous:
