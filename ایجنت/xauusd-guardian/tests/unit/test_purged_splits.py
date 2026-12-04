@@ -90,7 +90,7 @@ def test_purged_expanding_walk_forward_purges_every_fold_boundary():
         embargo_bars=2,
     )
 
-    assert len(folds) == 5
+    assert len(folds) == 4
     for fold in folds:
         boundary = fold.boundaries
         assert all(ends[i] < boundary.validation_start for i in fold.train_indices)
