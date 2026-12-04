@@ -186,7 +186,10 @@ def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str) -> dict:
     seen = datetime.now(timezone.utc).isoformat(timespec="seconds")
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
-        db_path.unlink()
+        raise FileExistsError(
+            f"refusing to overwrite existing research database: {db_path}; "
+            "choose a new --db path so the previous database remains available for comparison"
+        )
 
     conn = storage_db.connect(db_path)
     storage_db.apply_migrations(conn, ROOT / "migrations")
