@@ -59,3 +59,19 @@ Never overwrite an experiment result. Corrections create a new record linked to 
 ## Completion rule
 
 A workstream is complete only when code, focused tests, full CI, reproducibility evidence, and documentation agree. A green CI run does not validate local data that CI cannot access. No profitability claim or execution permission follows from research completion.
+
+
+## Implemented on the research branch — 2026-12-04
+
+The following dataset-independent components have been added. They remain subject to exact-head CI and independent review:
+
+- `src/guardian/domain/research_splits.py`: UTC-aware chronological train/validation/test windows, half-open indices, optional embargo, strict monotonicity and configuration checks.
+- `src/guardian/domain/walk_forward.py`: deterministic expanding-window folds, fixed validation/test lengths, explicit embargo and fold cap.
+- `src/guardian/domain/experiment_ledger.py`: append-only JSONL records with canonical serialization, SHA-256 chain and tamper detection. Single-writer only; a user able to rewrite the file and entire chain can rewrite history.
+- `src/guardian/domain/research_features.py`: typed closed-bar feature observations; rejects forming/future bars, duplicate names, timestamp disorder and schema drift.
+- `src/guardian/domain/ml_evaluation.py`: pre-registered split/cost protocol; enforces train-only preprocessing and exactly one final OOS evaluation.
+- `backtest_stops.py`: validates ATR period/index inputs; synthetic tests cover prior-close gaps, zero true range, invalid periods, out-of-range index and invalid ATR multipliers.
+- `reports/RESEARCH_REFERENCE_BACKTEST.md`: historical UTC-shifted report explicitly marked superseded/invalid.
+- `PROJECT_STATE.md` and `DECISIONS_LOG.md`: D-059 implementation status and outstanding verification gates recorded.
+
+No real-data replay, final ML training, model selection, profitability conclusion, risk approval or execution permission is implied.
