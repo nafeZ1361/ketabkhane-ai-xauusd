@@ -570,11 +570,16 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
                 distance = known * spec.stop_atr_multiple
                 target_distance = known * spec.take_profit_atr_multiple
                 if direction is Direction.LONG:
+                    # Long exits are executed at BID, so levels use signal BID.
                     stop_price = signal_close - distance
                     target_price = signal_close + target_distance
                 else:
-                    stop_price = signal_close + distance
-                    target_price = signal_close - target_distance
+                    # Short exits are executed at ASK. Anchor levels to the
+                    # signal bar's ASK close, not its BID close, so the ATR
+                    # distance is measured in the same quote space as triggers.
+                    signal_ask_close = signal_close + Decimal(bar.spread_points) * spec.point_size
+                    stop_price = signal_ask_close + distance
+                    target_price = signal_ask_close - target_distance
                 if stop_price <= ZERO or target_price <= ZERO:
                     raise BacktestError("ATR stop or target would be non-positive")
         position = {
