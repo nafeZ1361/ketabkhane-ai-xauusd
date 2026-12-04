@@ -114,9 +114,9 @@ def _timestamp_db(path: Path, timestamps: list[str]):
 def test_source_timestamp_validation_compares_each_row_as_utc(tmp_path: Path) -> None:
     source = tmp_path / "source.tsv"
     source.write_text(
-        "<DATE>\\t<TIME>\\t<OPEN>\\n"
-        "2020.03.29\\t01:30:00\\t1500\\n"
-        "2020.10.25\\t01:30:00\\t1501\\n",
+        "<DATE>\t<TIME>\t<OPEN>\n"
+        "2020.03.29\t01:30:00\t1500\n"
+        "2020.10.25\t01:30:00\t1501\n",
         encoding="utf-8",
     )
     conn = _timestamp_db(
@@ -135,8 +135,8 @@ def test_source_timestamp_validation_compares_each_row_as_utc(tmp_path: Path) ->
 def test_source_timestamp_validation_rejects_offset_or_extra_database_rows(tmp_path: Path) -> None:
     source = tmp_path / "source.tsv"
     source.write_text(
-        "<DATE>\\t<TIME>\\t<OPEN>\\n"
-        "2020.03.29\\t01:30:00\\t1500\\n",
+        "<DATE>\t<TIME>\t<OPEN>\n"
+        "2020.03.29\t01:30:00\t1500\n",
         encoding="utf-8",
     )
     conn = _timestamp_db(
