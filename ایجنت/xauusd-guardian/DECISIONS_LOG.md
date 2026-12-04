@@ -891,7 +891,9 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 
 ## D-059 — Parallel research validation infrastructure (2026-12-04)
 
-**Status: IMPLEMENTED; exact-head CI and independent review pending.**
+**Status: IMPLEMENTED; exact-head Guardian CI PASS; independent review pending.**
+
+**Exact-head evidence:** candidate `c6022080005777016c0d1ddffd0725be6e5e7c1f`; Guardian CI run `47399369697` completed SUCCESS on 2026-12-04. The `Tests` and `Compile` steps both passed. This CI result verifies the repository workflow only; it does not validate the user's local raw TSV/database or replace independent Inspector review.
 
 - Added UTC chronological split primitives and expanding-window walk-forward folds with explicit embargo gaps.
 - Added a local append-only JSONL experiment ledger with canonical JSON, SHA-256 record hashes, previous-record chaining, and tamper verification. It is a single-writer research artifact, not a secure tamper-proof store against an actor able to rewrite the file and entire chain.
