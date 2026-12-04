@@ -6,13 +6,11 @@ Two properties matter more than speed here:
 against an expected value before the first row is read, and no row is skipped,
 sorted, filled or repaired.
 
-**Timestamps are converted once, by a documented rule, and the conversion is
-provable.** MetaTrader wrote the bars in *server* time. ``guardian.domain.market
-.broker_clock.BrokerClock`` models that clock as EU DST (UTC+2 winter, UTC+3
-summer) and ``to_utc`` resolves the offset per instant. The raw server stamp is
-re-derived from every stored UTC value and compared, so the conversion cannot
-drift silently. The broker's historical rule is still unverified, which is why
-every artifact produced from this database is labelled provisional.
+**Source timestamps are already UTC and must remain unchanged.** The TSV was
+exported from MetaTrader5 Python API bar timestamps (UTC Unix epochs) and
+rendered with ``timezone.utc``. Parse each DATE/TIME pair as UTC directly;
+never apply a broker offset or DST conversion. Historical broker wall-clock
+rules remain unverified and matter only for server-session/day analyses.
 
 M5 is produced only through ``guardian.domain.backtest.resample_m1_to_m5`` - the
 project's own aggregation rule (clock-aligned buckets, first open, max high, min
@@ -42,7 +40,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from guardian.contracts.market import MarketBar, Timeframe  # noqa: E402
 from guardian.domain.backtest import resample_m1_to_m5  # noqa: E402
-from guardian.domain.market.broker_clock import BrokerClock  # noqa: E402
 from guardian.storage import db as storage_db  # noqa: E402
 
 SCHEMA = "guardian.research_dataset.v1"
@@ -84,26 +81,12 @@ def parse_row(line: str) -> RawRow | None:
     )
 
 
-def server_epoch(row: RawRow) -> int:
-    """The raw server stamp as an epoch, *without* any timezone interpretation."""
+def utc_datetime(row: RawRow) -> datetime:
+    """Interpret the exported MetaTrader DATE/TIME fields as UTC, without offsets."""
 
     year, month, day = (int(part) for part in row.day.split("."))
     hour, minute, second = (int(part) for part in row.clock.split(":"))
-    return int(
-        datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc).timestamp()
-    )
-
-
-def to_utc(epoch: int, clock: BrokerClock | None = None) -> datetime:
-    return (clock or BrokerClock()).to_utc(epoch)
-
-
-def back_to_server(utc: datetime, clock: BrokerClock | None = None) -> datetime:
-    """Inverse of :func:`to_utc`, used to prove the conversion round-trips."""
-
-    clock = clock or BrokerClock()
-    offset = clock.offset_for(utc)
-    return datetime.fromtimestamp(utc.timestamp() + offset, tz=timezone.utc)
+    return datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
 
 
 def bar_digest(symbol: str, timeframe: str, time_utc: str, ohlc: tuple[float, float, float, float], tick_volume: int, spread: int, real_volume: float) -> str:
@@ -194,8 +177,7 @@ INSERT = (
 )
 
 
-def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str, clock: BrokerClock | None = None) -> dict:
-    clock = clock or BrokerClock()
+def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str) -> dict:
     actual = file_sha256(tsv)
     if expect_sha256 and actual != expect_sha256:
         raise SystemExit(f"source SHA-256 mismatch: expected {expect_sha256}, got {actual}")
@@ -221,7 +203,7 @@ def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str, clock: B
             0,
             0,
             0,
-            f"imported from {tsv.name} sha256={actual}; server clock converted with BrokerClock (EU DST)",
+            f"imported from {tsv.name} sha256={actual}; source DATE/TIME preserved as UTC without broker offset",
         ),
     )
     conn.commit()
@@ -230,20 +212,15 @@ def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str, clock: B
     m5_rows = 0
     m5_partial = 0
     m5_gaps = 0
-    round_trip_checked = 0
-    round_trip_failures = 0
     first_utc: str | None = None
     last_utc: str | None = None
     per_year: dict[str, int] = {}
-    dst_summer = 0
-    dst_winter = 0
 
     for group in day_groups(iter_rows(tsv)):
         m1_batch: list[tuple] = []
         bars: list[MarketBar] = []
         for row in group:
-            epoch = server_epoch(row)
-            utc = to_utc(epoch, clock)
+            utc = utc_datetime(row)
             stamp = utc.isoformat()
             bar = MarketBar(
                 symbol=symbol,
@@ -259,19 +236,6 @@ def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str, clock: B
             )
             bars.append(bar)
             m1_batch.append(_bar_row(symbol, Timeframe.M1.value, stamp, bar, run_id, seen))
-
-            # prove the conversion once per row: UTC -> server must reproduce the raw stamp
-            back = back_to_server(utc, clock)
-            round_trip_checked += 1
-            if (back.year, back.month, back.day, back.hour, back.minute, back.second) != (
-                int(row.day[0:4]), int(row.day[5:7]), int(row.day[8:10]),
-                int(row.clock[0:2]), int(row.clock[3:5]), int(row.clock[6:8]),
-            ):
-                round_trip_failures += 1
-            if clock.offset_for(utc) == clock.summer_offset_s:
-                dst_summer += 1
-            else:
-                dst_winter += 1
 
             if first_utc is None:
                 first_utc = stamp
@@ -309,14 +273,12 @@ def build(tsv: Path, db_path: Path, *, symbol: str, expect_sha256: str, clock: B
         "source": {"path": str(tsv), "sha256": actual, "bytes": tsv.stat().st_size},
         "run_id": run_id,
         "symbol": symbol,
-        "timezone_rule": {
-            "model": "EU DST (UTC+2 winter, UTC+3 summer) via guardian.domain.market.broker_clock",
-            "state": "ASSUMED_FOR_RESEARCH",
-            "note": "the broker's historical rule is not verified; every artifact from this database is provisional",
-            "bars_winter_offset": dst_winter,
-            "bars_summer_offset": dst_summer,
-            "round_trip_checked": round_trip_checked,
-            "round_trip_failures": round_trip_failures,
+        "timestamp_basis": {
+            "source": "MetaTrader5 Python API UTC Unix timestamps rendered as UTC DATE/TIME",
+            "handling": "parsed directly as UTC; no broker offset or DST conversion applied",
+            "state": "SOURCE_UTC_PRESERVED",
+            "rows_imported_as_utc": m1_rows,
+            "historical_server_wall_clock": "UNVERIFIED; required only for server-session/day-boundary analyses",
         },
         "bars": {
             "m1_imported": m1_rows,
