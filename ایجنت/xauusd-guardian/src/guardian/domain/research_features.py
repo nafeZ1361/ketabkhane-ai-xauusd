@@ -1,0 +1,87 @@
+"""Typed, no-look-ahead market feature contracts for research pipelines."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from math import isfinite
+from typing import Mapping
+
+
+class FeatureContractError(ValueError):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class FeatureObservation:
+    name: str
+    value: float
+    source_time_utc: datetime
+    timeframe: str
+    source_bar_closed: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.name or not self.timeframe:
+            raise FeatureContractError("feature name and timeframe are required")
+        if isinstance(self.value, bool) or not isinstance(self.value, (int, float)) or not isfinite(float(self.value)):
+            raise FeatureContractError("feature value must be finite numeric")
+        if self.source_time_utc.tzinfo is None or self.source_time_utc.utcoffset() is None:
+            raise FeatureContractError("source_time_utc must be timezone-aware")
+        if not isinstance(self.source_bar_closed, bool):
+            raise FeatureContractError("source_bar_closed must be bool")
+
+
+@dataclass(frozen=True, slots=True)
+class FeatureRow:
+    decision_time_utc: datetime
+    observations: tuple[FeatureObservation, ...]
+    feature_version: str
+
+    def __post_init__(self) -> None:
+        if self.decision_time_utc.tzinfo is None or self.decision_time_utc.utcoffset() is None:
+            raise FeatureContractError("decision_time_utc must be timezone-aware")
+        if not self.feature_version:
+            raise FeatureContractError("feature_version is required")
+        names: set[str] = set()
+        decision = self.decision_time_utc.astimezone(timezone.utc)
+        for item in self.observations:
+            if not isinstance(item, FeatureObservation):
+                raise FeatureContractError("observations must contain FeatureObservation values")
+            if item.name in names:
+                raise FeatureContractError(f"duplicate feature name: {item.name}")
+            names.add(item.name)
+            if not item.source_bar_closed:
+                raise FeatureContractError(f"feature {item.name} uses a forming bar")
+            if item.source_time_utc.astimezone(timezone.utc) > decision:
+                raise FeatureContractError(f"feature {item.name} uses future data")
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "decision_time_utc": self.decision_time_utc.astimezone(timezone.utc).isoformat(),
+            "feature_version": self.feature_version,
+            "features": {
+                item.name: {
+                    "value": float(item.value),
+                    "source_time_utc": item.source_time_utc.astimezone(timezone.utc).isoformat(),
+                    "timeframe": item.timeframe,
+                }
+                for item in self.observations
+            },
+        }
+
+
+def validate_feature_rows(rows: tuple[FeatureRow, ...]) -> None:
+    """Validate strict chronological decision times and stable feature schema."""
+    if not rows:
+        raise FeatureContractError("feature rows must not be empty")
+    previous: datetime | None = None
+    schema: frozenset[str] | None = None
+    for row in rows:
+        decision = row.decision_time_utc.astimezone(timezone.utc)
+        if previous is not None and decision <= previous:
+            raise FeatureContractError("decision times must be strictly increasing")
+        current_schema = frozenset(item.name for item in row.observations)
+        if schema is None:
+            schema = current_schema
+        elif current_schema != schema:
+            raise FeatureContractError("feature schema changed within dataset")
+        previous = decision
