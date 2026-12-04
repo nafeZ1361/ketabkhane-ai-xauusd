@@ -24,7 +24,7 @@ class FeatureObservation:
             raise FeatureContractError("feature name and timeframe are required")
         if isinstance(self.value, bool) or not isinstance(self.value, (int, float)) or not isfinite(float(self.value)):
             raise FeatureContractError("feature value must be finite numeric")
-        if self.source_time_utc.tzinfo is None or self.source_time_utc.utcoffset() is None:
+        if not isinstance(self.source_time_utc, datetime) or self.source_time_utc.tzinfo is None or self.source_time_utc.utcoffset() is None:
             raise FeatureContractError("source_time_utc must be timezone-aware")
         if not isinstance(self.source_bar_closed, bool):
             raise FeatureContractError("source_bar_closed must be bool")
@@ -37,7 +37,7 @@ class FeatureRow:
     feature_version: str
 
     def __post_init__(self) -> None:
-        if self.decision_time_utc.tzinfo is None or self.decision_time_utc.utcoffset() is None:
+        if not isinstance(self.decision_time_utc, datetime) or self.decision_time_utc.tzinfo is None or self.decision_time_utc.utcoffset() is None:
             raise FeatureContractError("decision_time_utc must be timezone-aware")
         if not self.feature_version:
             raise FeatureContractError("feature_version is required")
