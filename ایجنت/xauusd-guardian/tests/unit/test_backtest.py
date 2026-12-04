@@ -230,7 +230,7 @@ def test_short_stop_trigger_uses_ask_high_including_spread(monkeypatch) -> None:
 
     bars = make_bars([100.0] * 55)
     bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
-        time_utc=bars[52].time_utc, open=100.0, high=100.99, low=99.5,
+        time_utc=bars[52].time_utc, open=100.0, high=101.0, low=99.5,
         close=100.0, spread_points=2)
     signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
         direction=Direction.SHORT, strength=Decimal("1"),
@@ -240,13 +240,17 @@ def test_short_stop_trigger_uses_ask_high_including_spread(monkeypatch) -> None:
         stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
         commission_per_round_trip=Decimal("0")))
     assert result.trades[0].exit_reason == "STOP_LOSS"
-    assert result.trades[0].exit_price == Decimal("101.01")
+    assert result.trades[0].stop_price == Decimal("101.02")
+    assert result.trades[0].exit_price == Decimal("101.03")
 
 
 def test_short_target_does_not_trigger_on_bid_low_alone(monkeypatch) -> None:
     from guardian.contracts.signals import Signal
 
     bars = make_bars([100.0] * 55)
+    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
+        close=100.0, spread_points=0)
     bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
         time_utc=bars[52].time_utc, open=100.0, high=100.5, low=98.99,
         close=100.0, spread_points=2)
