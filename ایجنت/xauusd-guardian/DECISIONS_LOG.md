@@ -913,3 +913,10 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Reason:** CI exposed a core adapter test that still subtracted two hours from a UTC bar epoch. The same incorrect assumption also existed in tick freshness and tick request construction.
 **Evidence:** `src/guardian/adapters/mt5_market.py`, `src/guardian/application/market_data_service.py`, `tests/unit/test_market_adapter.py`, `tests/unit/test_market_service.py`.
 **Safety:** No trading operation or account financial field was added.
+
+
+## D-061 — Commission scenarios aggregate UTC deal records into broker days
+**Status:** IMPLEMENTED ON `fix/guardian-mt5-utc-clock-calibration-20261204`; CI pending.
+**Decision:** The commission scenario engine accepts individual opening/closing deals as UTC epoch + lots, derives broker wall time with `BrokerClock.to_server`, and groups the two-sided volume into 23:59→23:59 broker days. Pre-grouped daily volume remains supported.
+**Limitation:** The EU-DST grouping model is provisional for historical `AronMarkets-Demo` dates. The tool calculates sensitivity scenarios only; it does not obtain or invent deal history or establish DEMO commission terms.
+**Evidence:** `src/guardian/domain/commission_scenarios.py`, `scripts/run_commission_scenarios.py`, `tests/unit/test_commission_scenarios.py`.
