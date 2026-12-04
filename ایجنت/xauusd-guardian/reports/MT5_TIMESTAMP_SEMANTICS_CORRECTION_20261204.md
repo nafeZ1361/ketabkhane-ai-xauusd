@@ -1,8 +1,8 @@
 # MT5 timestamp and broker-clock correction — 2026-12-04
 
-Status: implementation correction in progress; new code is committed on
-`fix/guardian-mt5-utc-clock-calibration-20261204`. Full CI and Windows/MT5
-runtime verification are still pending.
+Status: Python tests and compile PASS on commit
+`7d24c9414df7ef781e84e60dd6c651ac3fa63cb0` (Guardian CI workflow
+`47342034132`). The Windows/MT5 MQL5 compile and live clock probe remain pending.
 
 ## Critical finding
 
@@ -60,7 +60,7 @@ is provisional for historical DEMO days; the tool never invents deal records. No
 
 ## Current limitations / next verification
 
-- Run the full Python suite and static/security gates on this branch.
+- Full Python test suite and compile step passed in Guardian CI workflow `47342034132` on commit `7d24c9414df7ef781e84e60dd6c651ac3fa63cb0`.
 - Compile and run the MQL5 probe on the user's Windows MT5 terminal; verify
   Windows time synchronization before trusting `TimeGMT`.
 - Preserve the resulting CSV and JSON as append-only evidence.
