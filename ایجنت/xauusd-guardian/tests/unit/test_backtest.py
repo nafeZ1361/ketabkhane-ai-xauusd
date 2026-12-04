@@ -250,6 +250,10 @@ def test_short_target_does_not_trigger_on_bid_low_alone(monkeypatch) -> None:
     bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
         time_utc=bars[52].time_utc, open=100.0, high=100.5, low=98.99,
         close=100.0, spread_points=2)
+    for index in (53, 54):
+        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
+            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5,
+            close=100.0, spread_points=2)
     signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
         direction=Direction.SHORT, strength=Decimal("1"),
         strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
