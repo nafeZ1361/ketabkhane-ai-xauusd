@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from math import isfinite
 from typing import Sequence
 
 from guardian.domain.research_splits import TemporalSplitError, chronological_split
