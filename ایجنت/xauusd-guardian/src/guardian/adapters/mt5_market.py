@@ -27,37 +27,25 @@ _TF_ATTR = {
 }
 
 
-def tick_age_seconds(tick_time_s: int, now_s: int, model_offset_s: int) -> int:
-    """Signed age of a **server-time** tick relative to modelled server-now.
+def tick_age_seconds(tick_time_s: int, now_s: int, model_offset_s: int = 0) -> int:
+    """Signed age of an MT5 UTC tick relative to the local UTC clock.
 
-    ``tick.time`` runs ahead of UTC by the model offset, so raw UTC ``now``
-    cannot be used directly. The sign carries the direction:
-
-    * ``age > 0`` — the tick is **older** than server-now by that many seconds
-      (ordinary transport latency, or a quiet symbol);
-    * ``age == 0`` — the tick is stamped exactly at modelled server-now;
-    * ``age < 0`` — the tick is stamped **ahead** of modelled server-now, i.e.
-      the broker clock leads the model (live probes measured ~1.5 s).
-
-    A lead is not an error: both directions are normal inside a few seconds,
-    so freshness is a two-sided tolerance (see :func:`is_fresh_tick`).
+    The legacy model_offset_s parameter is accepted for call compatibility but
+    deliberately ignored: MT5 tick.time is UTC, not broker wall time.
     """
-    return (int(now_s) + int(model_offset_s)) - int(tick_time_s)
+    del model_offset_s
+    return int(now_s) - int(tick_time_s)
 
 
 MAX_TICK_AGE_S = 5
 
 
-def is_fresh_tick(tick_time_s: int, now_s: int, model_offset_s: int, max_age_s: int = MAX_TICK_AGE_S) -> bool:
-    """True when the tick is within ``max_age_s`` of server-now, either side.
-
-    A non-positive broker timestamp is invalid and never fresh. The bound is
-    symmetric: a tick 1 s old and a tick 1 s ahead are both usable, while a
-    stale or far-future tick is refused.
-    """
+def is_fresh_tick(tick_time_s: int, now_s: int, model_offset_s: int = 0, max_age_s: int = MAX_TICK_AGE_S) -> bool:
+    """True when an MT5 UTC tick is within max_age_s of local UTC time."""
     if int(tick_time_s) <= 0:
         return False
     return abs(tick_age_seconds(tick_time_s, now_s, model_offset_s)) <= max_age_s
+
 
 
 class Mt5MarketAdapter:
@@ -104,12 +92,7 @@ class Mt5MarketAdapter:
     # -- data --------------------------------------------------------------
     # -- single shared clock conversion -----------------------------------
     def to_utc(self, server_epoch_s: float) -> datetime:
-        """Server wall-clock epoch → UTC through the one authoritative clock.
-
-        ``BrokerClock`` resolves the DST offset per timestamp, so history that
-        straddles a switch is not shifted by a constant. A measured offset is
-        evidence only and must never drive conversion.
-        """
+        """Decode an MT5 UTC Unix epoch unchanged; broker offset is not applied."""
         return self._clock.to_utc(server_epoch_s)
 
     def _require(self) -> Any:
@@ -136,36 +119,35 @@ class Mt5MarketAdapter:
     def set_broker_clock(self, clock: BrokerClock) -> None:
         self._clock = clock
 
-    def estimate_server_offset(
-        self, symbol: str, samples: int = 10, pause_s: float = 0.05
+    def estimate_tick_clock_skew(
+        self, symbol: str, samples: int = 10, pause_s: float = 0.2
     ) -> tuple[int, int, int] | None:
-        """Measure the broker clock offset from live tick timestamps.
+        """Measure UTC tick timestamp skew against the computer's UTC clock.
 
-        Returns ``(offset_seconds, mad_seconds, sample_count)``. MT5 reports bar
-        and tick times in **server** time, not UTC; the median is rounded to whole
-        minutes so bar boundaries stay aligned.
+        Returns (median_tick_minus_utc_ms, MAD_ms, unique_sample_count).
+        This is a feed/host-clock diagnostic, never a broker timezone offset.
         """
         import statistics
         import time as _time
 
         mt5 = self._require()
-        from datetime import datetime as _dt
-
-        model = self._clock.offset_for(_dt.now(timezone.utc))
         deltas: list[int] = []
+        seen: set[int] = set()
         for _ in range(max(3, samples)):
             tick = mt5.symbol_info_tick(symbol)
-            now = int(_time.time())
-            if tick is not None and is_fresh_tick(int(tick.time), now, model):
-                # tick.time is server time; compare it with server-local now
-                deltas.append(int(tick.time) - now)
+            now_ms = int(_time.time() * 1000)
+            if tick is not None:
+                tick_ms = int(getattr(tick, "time_msc", int(tick.time) * 1000))
+                delta = tick_ms - now_ms
+                if tick_ms > 0 and tick_ms not in seen and abs(delta) <= MAX_TICK_AGE_S * 1000:
+                    seen.add(tick_ms)
+                    deltas.append(delta)
             _time.sleep(pause_s)
         if len(deltas) < 3:
             return None
         median = statistics.median(deltas)
         mad = statistics.median([abs(value - median) for value in deltas])
-        rounded = int(round(median / 60.0) * 60)
-        return rounded, int(mad), len(deltas)
+        return int(round(median)), int(round(mad)), len(deltas)
 
     def rates(self, symbol: str, timeframe: Timeframe, count: int) -> list[MarketBar] | None:
         """Return the most recent ``count`` bars, or ``None`` on API failure."""
@@ -198,17 +180,13 @@ class Mt5MarketAdapter:
     ) -> list[MarketTick] | None:
         """Ticks in ``[start_utc, end_utc]``.
 
-        The terminal reads the request as a **server wall-clock** instant and
-        applies its own offset to reach UTC, so the integer passed here is
-        ``utc_epoch + model_offset``. A naive datetime is resolved through the
-        host timezone first and the terminal then subtracts its own offset, so
-        the previous form requested the window **4 h early** on this host
-        (measured 2026-11-05: 2 h host zone + 2 h server offset). Returned ticks
-        are still filtered against ``start_utc`` in UTC.
+        The MT5 Python API expects UTC datetimes/epochs and returns UTC tick
+        timestamps. Pass the UTC epoch directly; never add the broker wall-clock
+        offset. Returned ticks are filtered against ``start_utc`` in UTC.
         """
         mt5 = self._require()
         start_utc = start_utc.astimezone(timezone.utc)
-        request_s = int(start_utc.timestamp()) + self._clock.offset_for(start_utc)
+        request_s = int(start_utc.timestamp())
         raw = mt5.copy_ticks_from(symbol, request_s, int(limit), mt5.COPY_TICKS_ALL)
         if raw is None:
             return None
