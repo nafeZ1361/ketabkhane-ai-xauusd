@@ -50,3 +50,15 @@ def test_rejects_non_datetime_timestamp_inputs():
         FeatureObservation("bad-time", 1.0, "2026-01-01", "M1")  # type: ignore[arg-type]
     with pytest.raises(FeatureContractError):
         FeatureRow("2026-01-01", (), "v1")  # type: ignore[arg-type]
+
+
+def test_source_timeframe_must_be_closed_by_decision_time():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    with pytest.raises(FeatureContractError, match="not closed"):
+        FeatureRow(
+            t + timedelta(minutes=5),
+            (FeatureObservation("m5", 1.0, t + timedelta(minutes=1), "M5"),),
+            "v1",
+        )
+    with pytest.raises(FeatureContractError, match="timeframe"):
+        FeatureObservation("unknown", 1.0, t, "M2")
