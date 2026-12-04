@@ -37,6 +37,14 @@ def test_rows_require_strict_time_and_stable_feature_schema():
     with pytest.raises(FeatureContractError, match="increasing"):
         validate_feature_rows((a, a))
 
+
+def test_rows_require_stable_feature_version():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    a = FeatureRow(t, (FeatureObservation("x", 1, t, "M1"),), "v1")
+    b = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("x", 2, t, "M1"),), "v2")
+    with pytest.raises(FeatureContractError, match="version"):
+        validate_feature_rows((a, b))
+
 def test_rejects_non_datetime_timestamp_inputs():
     with pytest.raises(FeatureContractError):
         FeatureObservation("bad-time", 1.0, "2026-01-01", "M1")  # type: ignore[arg-type]
