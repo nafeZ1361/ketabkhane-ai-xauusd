@@ -17,7 +17,6 @@ from pathlib import Path
 import pytest
 
 from scripts import build_research_dataset as builder
-from guardian.domain.market.broker_clock import BrokerClock
 
 HEADER = "<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>"
 
