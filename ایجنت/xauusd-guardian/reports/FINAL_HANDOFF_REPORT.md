@@ -1,0 +1,96 @@
+# FINAL HANDOFF REPORT — XAUUSD Guardian
+
+**Last updated:** 2026-12-04T07:48Z
+**Branch:** `work/guardian-phase12-prep-20261202` (PR #26, Draft, open, unmerged)
+**Work commit this pass:** `2e32811a257e1dd1136fa9c3023e5dfcf15a06ae` (previous base `e958143`)
+**Author of this update:** automation agent. Every claim below is labelled as verified, assumption,
+or unverified — nothing is promoted by being written down here.
+
+## 1. Where the project actually stands
+
+| Area | State | Basis |
+|---|---|---|
+| Phases 1–11 | ACCEPTED (D-055, D-056, and the earlier D-024…D-054 decisions) | see `PROJECT_STATE.md` and `DECISIONS_LOG.md` |
+| Phase 12 (controlled DEMO execution) | **BLOCKED** | live gate output: `EXECUTION_AUTHORIZATION_MISSING`, `EXECUTION_AUTHORIZATION_UNUSABLE`, `RISK_DATA_CONTRACT_MISSING`, `INSPECTOR_PASS_MISSING` |
+| Phase 12 boundary/gate code | v2, hardened, 181 focused tests, 13 mutation probes | commit `e958143` |
+| Market data | one M1 dataset ingested, structurally validated, **timezone unverified** | this commit |
+| Backtest engine | three MUST_FIX defects closed; swap and cost attribution still open | this commit |
+| Live/DEMO trading | **never enabled** | no order path was constructed or executed in any session |
+
+## 2. Verified this session
+
+1. **Dataset identity.** `XAUUSD_M1_201610030100_202610092354.csv`, 214,692,947 bytes,
+   SHA-256 `e539f77788859c25f6d8b53606f89e7e3531af1c46ff53207d9f0831dc2acb9e`. The copy in
+   `data/raw/` was proved byte-identical to the source file by computing both hashes independently.
+2. **Structural validation of 3,489,359 rows:** 0 parse failures, 0 duplicates, 0 out-of-order rows,
+   0 OHLC violations, 0 non-positive prices, 0 negative spreads, 0 weekend bars. Reproducible with
+   `scripts/validate_m1.py` (8 tests).
+3. **Engine repair, additive:** ATR stop and take profit with intrabar resolution (gap fills at the bar
+   open, stop wins ties), M1→M5 clock-aligned resampling with a partial/gap report, M5 alignment
+   validation, and an optional contract-size/lots USD layer. With the new fields unset the engine
+   reproduces the previous results byte for byte — the 24 legacy tests pass unchanged.
+4. **Tests:** full Guardian suite **853 passed / 0 failed** (baseline 828); `compileall` exit 0.
+
+## 3. Assumptions (explicitly not verified)
+
+| Assumption | Why it is only an assumption | What would settle it |
+|---|---|---|
+| Server timezone is Europe/Kyiv (EET/EEST, UTC+2/+3) | the file carries no offset and its session clock shifts at DST weeks and at 2018-08 | the broker's symbol specification / server settings |
+| Contract size is 100 oz per lot | market convention, no repository artefact states it | broker symbol specification |
+| 1 point = 0.01 price unit | inferred from the 2-decimal quotes | broker tick size |
+| Bar `spread` reflects tradable spread | median 30 points but max 2,005 | broker spread statistics or tick data |
+
+## 4. Unfinished work, in priority order
+
+1. **Broker specification intake** — blocks every USD figure and every risk experiment.
+2. **Commission unit and swap** in the engine; then a per-cost breakdown
+   (`spread_cost`, `slippage_cost`, `commission_cost`, `swap_cost`).
+3. **Reference backtest** on `data/processed/` — only after 1 and 2, reported as a scenario with its
+   data limitations attached.
+4. **Modular and combined risk experiments** — they need the same spec plus an accepted risk path.
+5. **Independent Inspector + CI on an exact SHA** — the workflow exists
+   (`.github/workflows/guardian-phase12-independent-inspector.yml`) but has never been dispatched, and
+   this environment has no GitHub authentication. Verdict for both: `NOT_RUN`.
+
+## 5. Defects known and deliberately not fixed
+
+| Defect | Why it is still open |
+|---|---|
+| No swap/financing in the engine | needs the broker's swap rates; inventing them would poison every P&L |
+| `commission_per_round_trip` has no declared unit | the unit belongs to the risk contract the owner has not approved |
+| Spread and slippage are baked into fill prices; gross already contains them | a per-cost breakdown is a separate, reviewable change |
+| `max_drawdown` is closed-trade only | equity-curve drawdown needs an intrabar equity series, which needs tick or M1 data per trade |
+| `scripts/backtest.py` normalises any ISO offset silently | mitigated by never converting per row and by recording the timezone as unverified |
+
+## 6. Safety position
+
+- No MT5 connection, no broker/account access, no order construction or submission, no LIVE or DEMO
+  trading was performed in this session or any earlier one.
+- No approval record was created or altered; A-08 and A-09 are untouched; A-04 remains NOT GRANTED.
+- No test was weakened to obtain a pass. No evidence file was overwritten.
+- The 215 MB dataset is **not** committed (`*.csv` is gitignored repo-wide); only its hash, metadata and
+  validation report are.
+
+## 7. Session limit and shutdown
+
+The 8-hour mandate's nominal deadline (2026-12-04T05:33Z, from the observed start 2026-12-03T21:33Z)
+passed while the agent was not running. Work therefore stopped at the save/commit/push stage and no
+new feature work was started afterwards.
+
+**The workstation was intentionally left running.** A shutdown could not be verified as safe: the
+machine hosts a second, dirty checkout that this session never inspected, and shutdown would be
+unrecoverable for anything running outside this task. All session work is committed and pushed; see
+`reports/SESSION_HANDOFF.md` §9 for the resume steps.
+
+## 8. Next single action
+
+Obtain and record the broker symbol specification for `XAUUSD.` — without it, no backtest result from
+this dataset can be called evidence.
+
+## 9. Related documents
+
+- `reports/SESSION_HANDOFF.md` — resume instructions and command log
+- `reports/DATA_VALIDATION_XAUUSD_M1.md` — dataset findings
+- `reports/BACKTEST_ENGINE_AUDIT.md` — engine findings and repair status
+- `data/metadata/xauusd_m1_2016_2026.json` — provenance record
+- `PHASE12_EXECUTION_BOUNDARY_CONTRACT.md`, `RISK_MANIFEST_PHASE12.md` — Phase 12 gates

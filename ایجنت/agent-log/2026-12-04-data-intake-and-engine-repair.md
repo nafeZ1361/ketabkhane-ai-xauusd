@@ -1,0 +1,36 @@
+# 2026-12-04 — XAUUSD M1 intake, validation and backtest-engine repair
+
+- ROLE: Developer (automation agent, AutoClaw) · ACTOR: local automation, worktree `C:/GuardianP12/wt` (branch `work/phase12-local`)
+- SCOPE: allowed — locate and ingest the supplied M1 dataset unchanged, record provenance and hashes, validate it, audit and repair the backtest engine, add regression tests, update the handoff reports, commit and push to `work/guardian-phase12-prep-20261202` (PR #26, Draft). Out of scope — merging, force-push, history rewrite, editing A-08/A-09, granting A-04 or approving a risk contract, MT5/broker/account/order access, live or DEMO execution, Phase 13, machine shutdown.
+- BASE: HEAD `e958143a30897b90d11aea78914581797d41a149` · worktree clean before the first edit
+- WORK COMMIT: `2e32811a257e1dd1136fa9c3023e5dfcf15a06ae` (10 files, +1559/−5)
+- SESSION CLOCK: start 2026-12-03T21:33:04Z · nominal deadline 2026-12-04T05:33:04Z · last update 2026-12-04T07:48Z (the deadline passed while the clock advanced between working turns; no new feature work was started afterwards)
+- CHANGED (SHA-256):
+  - `ایجنت/xauusd-guardian/src/guardian/domain/backtest.py` — d839726e895afe6a52a5b83c89004c07a93068a51847c42640b11c19e03473b6
+  - `ایجنت/xauusd-guardian/scripts/validate_m1.py` — bb210dfefe8ab8d95a703aa45c1f6bb0abd9ae820a6d573dac19631e32b26f42
+  - `ایجنت/xauusd-guardian/tests/unit/test_backtest_risk_layer.py` — efd7df124eda03fc91831d4a77c688eb0e1a33cd2c3d558afae43b88d9ff8213
+  - `ایجنت/xauusd-guardian/tests/unit/test_validate_m1.py` — f27fd4449efddadd5912968090d127b4d824f1714ffba9f06f811db7fb8d9f21
+  - `ایجنت/xauusd-guardian/data/metadata/xauusd_m1_2016_2026.json` — e402faf295588554b03fbc73b923281e5fd24de081c1ce1207b3d5d866e973c1
+  - `ایجنت/xauusd-guardian/evidence/data/xauusd_m1_validation.json` — 00b8386775e58b4566d3e6c5ed3654082bc203f49da79ff6d06034c49d67b565
+  - `ایجنت/xauusd-guardian/reports/DATA_VALIDATION_XAUUSD_M1.md` — fbd5efc4c54cdac99e0831831f6fe96af8061bd61e537647308e845745f8033e
+  - `ایجنت/xauusd-guardian/reports/BACKTEST_ENGINE_AUDIT.md` — f99876ac47fc2da1f6acab6bf4d3fcd8ee976d818b5351807f133596ea6fb828
+  - `ایجنت/xauusd-guardian/reports/SESSION_HANDOFF.md` — b64e9a108c5bdd445cd15835f4a9f74678bec7eeb78d8887ad62882df22389ce
+  - `ایجنت/xauusd-guardian/reports/FINAL_HANDOFF_REPORT.md` — 66eefc4663004ba1883e85911425af95079ea049857da07c0571443933a3b41e
+- DATASET: `data/raw/XAUUSD_M1_201610030100_202610092354.csv`, 214,692,947 bytes, SHA-256 `e539f77788859c25f6d8b53606f89e7e3531af1c46ff53207d9f0831dc2acb9e`, copy proved identical to `C:\Users\icFixer.ir\Downloads\...`. Not committed (`*.csv` is gitignored).
+- TESTS (`C:/Python311/python.exe` 3.11.8, pytest 9.2.0, `PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`):
+  - baseline before this session: full suite 828 passed, exit 0
+  - `python -m pytest tests/unit/test_backtest.py` → 24 passed, exit 0 (legacy behaviour unchanged)
+  - `python -m pytest tests/unit/test_backtest_risk_layer.py` → 17 passed, exit 0
+  - `python -m pytest tests/unit/test_validate_m1.py` → 8 passed, exit 0
+  - `python -m pytest` (full Guardian suite) → **853 passed / 0 failed**, exit 0
+  - `python -m compileall -q src scripts tests` → exit 0
+  - `python scripts/validate_m1.py data/raw/...csv --sha256` → exit 0, `status: PASS`, 3,489,359 rows
+- VERDICT: **PASS** for the engineering scope above (data intake, validation, engine repair, tests — all locally executed and recorded).
+  - PHASE 12 GATE: **BLOCKED** (exit 2; `EXECUTION_AUTHORIZATION_MISSING`, `EXECUTION_AUTHORIZATION_UNUSABLE`, `RISK_DATA_CONTRACT_MISSING`, `INSPECTOR_PASS_MISSING`).
+  - DATA TIMEZONE: **UNVERIFIED** (mixed session clocks; DST seam artifact; requires the broker spec).
+  - INDEPENDENT INSPECTION: **NOT_RUN** (no GitHub authentication; the Phase 12 Inspector workflow has never been dispatched).
+  - CI: **NOT_VERIFIED** (`gh` unauthenticated, `api.github.com` unreachable).
+  - MACHINE SHUTDOWN: **NOT PERFORMED** (cannot be verified safe; see `reports/SESSION_HANDOFF.md` §8).
+- EVIDENCE: `ایجنت/xauusd-guardian/evidence/data/xauusd_m1_validation.json` — 00b8386775e58b4566d3e6c5ed3654082bc203f49da79ff6d06034c49d67b565 (regenerate with the same command; deterministic).
+- DEFECTS FIXED: no stop-loss/take-profit path; no intrabar fill or gap model; no M5 bucket-alignment or spacing validation; no M1 ingestion; no USD conversion. DEFECTS DISCLOSED BUT OPEN: swap, commission unit, per-cost breakdown, tick-value-per-point, closed-trade-only drawdown, silent ISO offset normalisation in `scripts/backtest.py`.
+- REMAINING: broker symbol specification (server timezone/DST, contract size, tick value, stops level, volume step, swap, commission) → record in `data/metadata/`; then commission/swap/per-cost work; then the reference backtest as a scenario; then risk experiments; then independent Inspector + CI on an exact SHA.
