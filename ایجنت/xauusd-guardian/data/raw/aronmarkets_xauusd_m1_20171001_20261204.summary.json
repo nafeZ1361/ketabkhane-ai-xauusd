@@ -639,8 +639,8 @@
     "digits": 2,
     "expiration_mode": 15,
     "filling_mode": 1,
-    "margin_initial": 0.0,
-    "margin_maintenance": 0.0,
+    "margin_initial": 0,
+    "margin_maintenance": 0,
     "name": "XAUUSD.",
     "order_mode": 127,
     "path": "Pure\\Spot Metals\\Gold\\XAUUSD.",
@@ -653,17 +653,17 @@
     "swap_short": 22.83,
     "time": 1796387857,
     "trade_calc_mode": 4,
-    "trade_contract_size": 100.0,
+    "trade_contract_size": 100,
     "trade_exemode": 2,
     "trade_freeze_level": 0,
     "trade_mode": 4,
     "trade_stops_level": 10,
     "trade_tick_size": 0.01,
-    "trade_tick_value": 1.0,
-    "trade_tick_value_loss": 1.0,
-    "trade_tick_value_profit": 1.0,
-    "volume_limit": 50.0,
-    "volume_max": 10.0,
+    "trade_tick_value": 1,
+    "trade_tick_value_loss": 1,
+    "trade_tick_value_profit": 1,
+    "volume_limit": 50,
+    "volume_max": 10,
     "volume_min": 0.01,
     "volume_step": 0.01
   },
@@ -681,5 +681,10 @@
     "ping_last": 147901,
     "trade_allowed": true
   },
-  "timebase": "broker server clock, rendered as-is; not UTC"
+  "timebase": "UTC Unix timestamps returned by MetaTrader5 Python API; rendered as UTC; no broker wall-clock conversion",
+  "timestamp_semantics_correction": {
+    "state": "UTC_CONFIRMED_BY_METAQUOTES_PYTHON_API_CONTRACT",
+    "source": "https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py",
+    "note": "The earlier broker-server-clock label was incorrect. Bar timestamps are UTC; historical broker wall-clock/DST cannot be inferred from these UTC labels."
+  }
 }
