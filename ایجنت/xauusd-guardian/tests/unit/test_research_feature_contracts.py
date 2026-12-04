@@ -1,0 +1,38 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from guardian.domain.research_features import (
+    FeatureContractError, FeatureObservation, FeatureRow, validate_feature_rows,
+)
+
+
+def test_feature_row_accepts_closed_past_data_and_normalizes_output():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    row = FeatureRow(t + timedelta(minutes=5), (
+        FeatureObservation("ema_gap", 1.25, t, "M5"),
+    ), "features-v1")
+    assert row.as_dict()["features"]["ema_gap"]["value"] == 1.25
+
+
+def test_rejects_future_forming_duplicate_and_nonfinite_features():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    with pytest.raises(FeatureContractError, match="future"):
+        FeatureRow(t, (FeatureObservation("future", 1.0, t + timedelta(seconds=1), "M5"),), "v1")
+    with pytest.raises(FeatureContractError, match="forming"):
+        FeatureRow(t, (FeatureObservation("forming", 1.0, t, "M5", False),), "v1")
+    with pytest.raises(FeatureContractError, match="duplicate"):
+        FeatureRow(t, (FeatureObservation("x", 1, t, "M5"),
+                       FeatureObservation("x", 2, t, "M1")), "v1")
+    with pytest.raises(FeatureContractError):
+        FeatureObservation("nan", float("nan"), t, "M1")
+
+
+def test_rows_require_strict_time_and_stable_feature_schema():
+    t = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    a = FeatureRow(t, (FeatureObservation("x", 1, t, "M1"),), "v1")
+    b = FeatureRow(t + timedelta(minutes=1), (FeatureObservation("y", 1, t, "M1"),), "v1")
+    with pytest.raises(FeatureContractError, match="schema"):
+        validate_feature_rows((a, b))
+    with pytest.raises(FeatureContractError, match="increasing"):
+        validate_feature_rows((a, a))
