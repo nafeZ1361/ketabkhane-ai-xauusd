@@ -84,3 +84,19 @@ def test_ledger_requires_complete_provenance(tmp_path, changes):
     record.update(changes)
     with pytest.raises(ExperimentLedgerError):
         append_experiment(path, record)
+
+
+@pytest.mark.parametrize("value", [[], {}, None, 1])
+def test_ledger_rejects_non_string_test_status_with_contract_error(tmp_path, value):
+    record = sample_record()
+    record["test_status"] = value
+    with pytest.raises(ExperimentLedgerError, match="test_status"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("raw", ["[]\\n", '"text"\\n', "null\\n", "42\\n"])
+def test_verify_ledger_rejects_non_object_json_records(tmp_path, raw):
+    path = tmp_path / "experiments.jsonl"
+    path.write_text(raw, encoding="utf-8")
+    with pytest.raises(ExperimentLedgerError, match="JSON object"):
+        verify_ledger(path)
