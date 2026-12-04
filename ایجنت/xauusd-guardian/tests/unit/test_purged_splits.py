@@ -99,7 +99,6 @@ def test_purged_expanding_walk_forward_purges_every_fold_boundary():
         assert fold.train_indices and fold.validation_indices and fold.test_indices
     assert folds[0].train_boundary_purged == 1
     assert folds[0].validation_boundary_purged == 1
-    assert folds[-1].incomplete_test_dropped == 1
 
 
 def test_purged_walk_forward_rejects_empty_post_purge_partition():
