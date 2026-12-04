@@ -78,6 +78,8 @@ def test_purged_expanding_walk_forward_purges_every_fold_boundary():
 
     times = stamps(200)
     ends: list[int | None] = [i + 1 if i < 199 else None for i in range(200)]
+    ends[79] = 82  # first-fold training label reaches validation boundary
+    ends[101] = 104  # first-fold validation label reaches test boundary
     folds = purged_expanding_walk_forward(
         times,
         ends,
