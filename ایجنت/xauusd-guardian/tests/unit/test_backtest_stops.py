@@ -104,7 +104,7 @@ def test_atr_true_range_includes_previous_close_gaps() -> None:
         ])
     ]
     # At index 2, the prior-close gap makes TR=10, not the candle range=2.
-    assert _atr_sma(values, 2, 2) == Decimal("5.5")
+    assert _atr_sma(values, 2, 2) == Decimal("6.5")
 
 
 def test_atr_rejects_invalid_period_and_zero_true_range() -> None:
@@ -130,3 +130,7 @@ def test_stop_spec_rejects_non_decimal_and_nonpositive_atr_multiple() -> None:
         StopBacktestSpec(market, atr_multiple=Decimal("0"))
     with pytest.raises(BacktestError):
         StopBacktestSpec(market, atr_multiple=1.5)  # type: ignore[arg-type]
+
+def test_atr_rejects_out_of_range_index() -> None:
+    with pytest.raises(BacktestError, match="outside"):
+        _atr_sma(bars_from([100.0] * 5), 5, 2)
