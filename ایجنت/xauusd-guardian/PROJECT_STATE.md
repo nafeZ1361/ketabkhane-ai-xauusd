@@ -8,10 +8,12 @@ Windows MetaEditor compiled the MQL5 probe with 0 errors/0 warnings. The
 post-resynchronization runtime probe observed current Aron server wall time at
 UTC+2 in five stable samples; evidence and CSV SHA-256 are recorded in
 `reports/MT5_CLOCK_PROBE_RUNTIME_20261204.md` and D-063. This does not prove
-historical DST policy. Commission scenarios remain provisional and need actual
-backtest deal volume before any numeric result can be produced. This branch
-does not change PR #26, the raw TSV, Golden Library, account permissions, or
-trading capabilities.
+historical DST policy. D-064 adds a backtest-to-commission deal exporter that
+requires an explicit per-trade lot map; the reference backtest still uses one
+abstract unit and the fee scenario is reported separately, not silently folded
+into P/L. Actual lot sizing and trade-level fee reconciliation remain open.
+Final-head CI is pending. This branch does not change PR #26, the raw TSV,
+Golden Library, account permissions, or trading capabilities.
 
 ---
 
