@@ -36,3 +36,9 @@ def test_rows_require_strict_time_and_stable_feature_schema():
         validate_feature_rows((a, b))
     with pytest.raises(FeatureContractError, match="increasing"):
         validate_feature_rows((a, a))
+
+def test_rejects_non_datetime_timestamp_inputs():
+    with pytest.raises(FeatureContractError):
+        FeatureObservation("bad-time", 1.0, "2026-01-01", "M1")  # type: ignore[arg-type]
+    with pytest.raises(FeatureContractError):
+        FeatureRow("2026-01-01", (), "v1")  # type: ignore[arg-type]
