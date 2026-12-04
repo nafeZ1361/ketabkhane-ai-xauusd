@@ -473,7 +473,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         ))
         position = None
 
-    def close_position(bar: MarketBar, field: str, reason: str) -> None:
+    def close_position(bar: MarketBar, field: str, reason: str, bar_index: int) -> None:
         if position is None:
             return
         side = position["side"]
@@ -481,8 +481,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         exit_time = bar.time_utc.astimezone(timezone.utc) + (
             timedelta(minutes=M5.minutes) if field == "close" else timedelta(0)
         )
-        index = int(position["entry_index"])
-        record_exit(exit_price, exit_time, index, reason)
+        record_exit(exit_price, exit_time, bar_index, reason)
 
     def stop_or_target(bar: MarketBar) -> tuple[str, Decimal] | None:
         """Intrabar stop/target resolution for the open position.
@@ -504,6 +503,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         low = _price("low", bar.low)
         opening = _price("open", bar.open)
         if side is Direction.LONG:
+            # Long exits sell at BID; stop/target levels are BID levels.
             if opening <= stop:
                 return "STOP_LOSS", sell_at(opening)
             if low <= stop:
@@ -513,13 +513,18 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
             if high >= target:
                 return "TAKE_PROFIT", sell_at(target)
             return None
-        if opening >= stop:
-            return "STOP_LOSS", buy_at(opening)
-        if high >= stop:
+
+        # Short exits buy at ASK. Convert this bar's BID OHLC using its recorded
+        # spread before checking triggers; fill at the ASK level plus slippage.
+        spread = Decimal(bar.spread_points) * spec.point_size
+        ask_open, ask_high, ask_low = opening + spread, high + spread, low + spread
+        if ask_open >= stop:
+            return "STOP_LOSS", buy_at(ask_open)
+        if ask_high >= stop:
             return "STOP_LOSS", buy_at(stop)
-        if opening <= target:
-            return "TAKE_PROFIT", buy_at(opening)
-        if low <= target:
+        if ask_open <= target:
+            return "TAKE_PROFIT", buy_at(ask_open)
+        if ask_low <= target:
             return "TAKE_PROFIT", buy_at(target)
         return None
 
@@ -554,7 +559,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         if position is not None:
             if position["side"] is direction:
                 continue
-            close_position(next_bar, "open", "OPPOSITE_SIGNAL")
+            close_position(next_bar, "open", "OPPOSITE_SIGNAL", index + 1)
         entry_price = buy_fill(next_bar, "open") if direction is Direction.LONG else sell_fill(next_bar, "open")
         stop_price: Decimal | None = None
         target_price: Decimal | None = None
@@ -582,7 +587,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         }
 
     if position is not None:
-        close_position(bars[-1], "close", "END_OF_DATA")
+        close_position(bars[-1], "close", "END_OF_DATA", len(bars) - 1)
 
     if spec.contract_size is not None:
         multiplier = spec.contract_size * spec.lots
