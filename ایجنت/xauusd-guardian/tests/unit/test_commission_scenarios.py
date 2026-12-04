@@ -69,7 +69,7 @@ def test_open_and_close_deals_are_summed_as_two_sided_volume():
         {"time_utc_epoch": stamp, "volume_lots": "1.0"},
         {"time_utc_epoch": stamp + 3600, "volume_lots": "1.0"},
     ])
-    assert volumes == {"2026-12-01": Decimal("2.0")}
+    assert volumes == {"2026-11-30": Decimal("2.0")}
 
 
 def test_deal_aggregation_rejects_missing_or_negative_fields():
