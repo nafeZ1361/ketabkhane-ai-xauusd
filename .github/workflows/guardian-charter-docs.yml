@@ -1,0 +1,31 @@
+name: Guardian Charter Documentation Gate
+
+on:
+  pull_request:
+    paths:
+      - "ایجنت/xauusd-guardian/هدف پروزه/**"
+      - "scripts/validate_guardian_charter_docs.py"
+      - ".github/workflows/guardian-charter-docs.yml"
+  push:
+    branches:
+      - "docs/guardian-master-charter-20261205"
+    paths:
+      - "ایجنت/xauusd-guardian/هدف پروزه/**"
+      - "scripts/validate_guardian_charter_docs.py"
+      - ".github/workflows/guardian-charter-docs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-charter-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate charter, prompt, and internal links
+        run: python scripts/validate_guardian_charter_docs.py
