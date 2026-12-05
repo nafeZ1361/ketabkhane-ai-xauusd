@@ -1,3 +1,5 @@
+> **DEPRECATED DUPLICATE — DO NOT USE AS CURRENT STATUS.** This file is retained to preserve history at the misspelled `ایجانت/` path. The canonical F5 plan is `ایجنت/xauusd-guardian/PHASE5_F5_KILL_SWITCH_PLAN.md`, which records D-042 acceptance at 15/15 with independent Inspector evidence. The `0/15` status below is historical and superseded; it is not the current F5 verdict. No implementation or acceptance evidence is changed by this notice.
+
 # Phase 5 F5 — Persistent Fail-Safe Kill Switch and Recovery Semantics
 
 Status: IMPLEMENTATION IN PROGRESS — 0/15
