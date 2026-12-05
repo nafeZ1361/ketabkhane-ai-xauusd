@@ -17,16 +17,34 @@ def valid_protocol(**overrides: object) -> MLEvaluationProtocol:
         "oos_start": 85,
         "oos_stop": 100,
         "embargo_bars": 5,
-        "cost_provenance": "documented-standard-schedule",
+        "cost_provenance": {"status": "UNVERIFIED", "reason": "Broker schedule not independently documented"},
     }
     values.update(overrides)
     return MLEvaluationProtocol(**values)  # type: ignore[arg-type]
 
 
+def verified_cost_provenance() -> dict[str, str]:
+    return {
+        "status": "VERIFIED",
+        "source_id": "broker-document-001",
+        "document_sha256": "b" * 64,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "instrument": "XAUUSD.",
+        "account_type": "DEMO-Standard",
+        "currency": "USD",
+        "spread_basis": "documented floating-spread method",
+        "commission_basis": "documented per-lot round-turn schedule",
+        "slippage_basis": "explicitly modelled from measured execution data",
+    }
+
+
 def test_valid_protocol_is_accepted_and_serializable() -> None:
     protocol = valid_protocol()
-    assert protocol.as_dict()["final_oos_evaluations"] == 1
-    assert protocol.as_dict()["preprocessing_fit_scope"] == "TRAIN_ONLY"
+    result = protocol.as_dict()
+    assert result["final_oos_evaluations"] == 1
+    assert result["preprocessing_fit_scope"] == "TRAIN_ONLY"
+    assert result["cost_provenance"]["status"] == "UNVERIFIED"  # type: ignore[index]
 
 
 @pytest.mark.parametrize("value", [123, None, ""])
@@ -47,7 +65,41 @@ def test_training_window_must_be_nonempty() -> None:
                        oos_start=25, oos_stop=40, embargo_bars=5)
 
 
-@pytest.mark.parametrize("field", ["protocol_id", "baseline_id", "feature_version", "cost_provenance"])
-def test_required_identity_and_provenance_fields_must_be_nonblank_strings(field: str) -> None:
+@pytest.mark.parametrize("field", ["protocol_id", "baseline_id", "feature_version"])
+def test_required_identity_fields_must_be_nonblank_strings(field: str) -> None:
     with pytest.raises(MLEvaluationContractError, match=field):
         valid_protocol(**{field: "   "})
+
+
+@pytest.mark.parametrize("value", [
+    "documented-standard-schedule",
+    None,
+    [],
+    {"status": "UNKNOWN", "reason": "not classified"},
+    {"status": "UNVERIFIED"},
+    {"status": "VERIFIED", "source_id": "source-only"},
+    {"status": "VERIFIED", **{**verified_cost_provenance(), "document_sha256": "z" * 64}},
+    {"status": "VERIFIED", **{**verified_cost_provenance(), "unexpected": "field"}},
+])
+def test_cost_provenance_rejects_unverifiable_or_malformed_values(value: object) -> None:
+    with pytest.raises(MLEvaluationContractError, match="cost_provenance|cost provenance|UNVERIFIED|VERIFIED"):
+        valid_protocol(cost_provenance=value)
+
+
+def test_verified_cost_provenance_requires_document_identity_and_scope() -> None:
+    protocol = valid_protocol(cost_provenance=verified_cost_provenance())
+    assert protocol.as_dict()["cost_provenance"]["status"] == "VERIFIED"  # type: ignore[index]
+
+
+def test_verified_cost_provenance_rejects_reversed_effective_dates() -> None:
+    evidence = verified_cost_provenance()
+    evidence["effective_from"] = "2027-01-01"
+    with pytest.raises(MLEvaluationContractError, match="date range"):
+        valid_protocol(cost_provenance=evidence)
+
+
+def test_cost_provenance_rejects_non_string_and_blank_fields() -> None:
+    with pytest.raises(MLEvaluationContractError, match="non-empty string"):
+        valid_protocol(cost_provenance={"status": "UNVERIFIED", "reason": "ok", "source_id": 7})
+    with pytest.raises(MLEvaluationContractError, match="non-empty string"):
+        valid_protocol(cost_provenance={"status": "UNVERIFIED", "reason": "  "})
