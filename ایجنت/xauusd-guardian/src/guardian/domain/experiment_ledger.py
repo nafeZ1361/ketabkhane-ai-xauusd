@@ -8,13 +8,55 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import re
 from pathlib import Path
 from typing import Any
 
 
 class ExperimentLedgerError(ValueError):
     pass
+
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_COST_PROVENANCE_KEYS = {
+    "status", "reason", "source_id", "document_sha256", "effective_from",
+    "effective_to", "instrument", "account_type", "currency",
+    "spread_basis", "spread_unit", "commission_basis", "commission_unit",
+    "slippage_basis", "slippage_unit",
+}
+
+
+def _validate_cost_provenance(evidence: Any) -> None:
+    if not isinstance(evidence, dict) or any(
+        not isinstance(key, str) or not isinstance(value, str) or not value.strip()
+        for key, value in evidence.items()
+    ):
+        raise ExperimentLedgerError("costs must be an object of non-empty string fields")
+    if set(evidence) - _COST_PROVENANCE_KEYS:
+        raise ExperimentLedgerError("costs contains unsupported provenance fields")
+    status = evidence.get("status")
+    if status == "UNVERIFIED":
+        if not evidence.get("reason"):
+            raise ExperimentLedgerError("UNVERIFIED costs require a reason")
+        return
+    if status != "VERIFIED":
+        raise ExperimentLedgerError("costs.status must be VERIFIED or UNVERIFIED")
+    required = _COST_PROVENANCE_KEYS - {"status", "reason"}
+    missing = required - set(evidence)
+    if missing:
+        raise ExperimentLedgerError("VERIFIED costs are missing: " + ", ".join(sorted(missing)))
+    if not _SHA256_RE.fullmatch(evidence["document_sha256"]):
+        raise ExperimentLedgerError("costs.document_sha256 must be lowercase SHA-256")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", evidence["effective_from"]) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", evidence["effective_to"]):
+        raise ExperimentLedgerError("costs effective dates must use YYYY-MM-DD")
+    try:
+        effective_from = date.fromisoformat(evidence["effective_from"])
+        effective_to = date.fromisoformat(evidence["effective_to"])
+    except ValueError as exc:
+        raise ExperimentLedgerError("costs effective dates must use YYYY-MM-DD") from exc
+    if effective_from > effective_to:
+        raise ExperimentLedgerError("costs effective date range is reversed")
 
 
 def _canonical(value: Any) -> bytes:
@@ -48,6 +90,8 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
                 record = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ExperimentLedgerError(f"invalid JSON at line {line_no}") from exc
+            if not isinstance(record, dict):
+                raise ExperimentLedgerError(f"ledger record at line {line_no} must be a JSON object")
             claimed = record.pop("record_sha256", None)
             experiment_id = record.get("experiment_id")
             if not isinstance(experiment_id, str) or not experiment_id:
@@ -57,6 +101,8 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
             seen_ids.add(experiment_id)
             if record.get("previous_sha256") != previous:
                 raise ExperimentLedgerError(f"hash-chain mismatch at line {line_no}")
+            # A valid hash chain alone does not establish semantic schema compliance.
+            _validate_cost_provenance(record.get("costs"))
             actual = hashlib.sha256(_canonical(record)).hexdigest()
             if claimed != actual:
                 raise ExperimentLedgerError(f"record hash mismatch at line {line_no}")
@@ -108,9 +154,28 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
         raise ExperimentLedgerError("strategy_version must be a non-empty string")
     if not isinstance(record["config"], dict):
         raise ExperimentLedgerError("config must be a dictionary")
+    split = record["split"]
+    if not isinstance(split, dict) or set(split) != {"train", "validation", "test"}:
+        raise ExperimentLedgerError("split must contain exactly train, validation, and test ranges")
+    normalized_ranges: dict[str, tuple[int, int]] = {}
+    for name in ("train", "validation", "test"):
+        bounds = split[name]
+        if (not isinstance(bounds, (list, tuple)) or len(bounds) != 2
+                or any(isinstance(value, bool) or not isinstance(value, int) for value in bounds)):
+            raise ExperimentLedgerError(f"split {name} must be a two-integer half-open range")
+        start_index, stop_index = bounds
+        if start_index < 0 or start_index >= stop_index or stop_index > record["source_row_count"]:
+            raise ExperimentLedgerError(f"split {name} range is outside source rows or empty")
+        normalized_ranges[name] = (start_index, stop_index)
+    if not (normalized_ranges["train"][1] <= normalized_ranges["validation"][0]
+            and normalized_ranges["validation"][1] <= normalized_ranges["test"][0]):
+        raise ExperimentLedgerError("split ranges must be chronological and non-overlapping")
+    costs = record["costs"]
+    _validate_cost_provenance(costs)
+    _canonical(costs)
     if record["config_sha256"] != hashlib.sha256(_canonical(record["config"])).hexdigest():
         raise ExperimentLedgerError("config_sha256 does not match canonical config")
-    if record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
+    if not isinstance(record["test_status"], str) or record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
         raise ExperimentLedgerError("test_status must be PASS, FAIL, BLOCKED, or NOT_RUN")
     if not isinstance(record["limitations"], list) or not record["limitations"]:
         raise ExperimentLedgerError("limitations must be a non-empty list")
