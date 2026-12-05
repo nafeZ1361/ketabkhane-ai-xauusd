@@ -110,6 +110,28 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
         raise ExperimentLedgerError("strategy_version must be a non-empty string")
     if not isinstance(record["config"], dict):
         raise ExperimentLedgerError("config must be a dictionary")
+    split = record["split"]
+    if not isinstance(split, dict) or set(split) != {"train", "validation", "test"}:
+        raise ExperimentLedgerError("split must contain exactly train, validation, and test ranges")
+    normalized_ranges: dict[str, tuple[int, int]] = {}
+    for name in ("train", "validation", "test"):
+        bounds = split[name]
+        if (not isinstance(bounds, (list, tuple)) or len(bounds) != 2
+                or any(isinstance(value, bool) or not isinstance(value, int) for value in bounds)):
+            raise ExperimentLedgerError(f"split {name} must be a two-integer half-open range")
+        start_index, stop_index = bounds
+        if start_index < 0 or start_index >= stop_index or stop_index > record["source_row_count"]:
+            raise ExperimentLedgerError(f"split {name} range is outside source rows or empty")
+        normalized_ranges[name] = (start_index, stop_index)
+    if not (normalized_ranges["train"][1] <= normalized_ranges["validation"][0]
+            and normalized_ranges["validation"][1] <= normalized_ranges["test"][0]):
+        raise ExperimentLedgerError("split ranges must be chronological and non-overlapping")
+    costs = record["costs"]
+    if not isinstance(costs, dict):
+        raise ExperimentLedgerError("costs must be a dictionary")
+    if not isinstance(costs.get("status"), str) or not costs["status"].strip():
+        raise ExperimentLedgerError("costs.status must be a non-empty provenance status string")
+    _canonical(costs)
     if record["config_sha256"] != hashlib.sha256(_canonical(record["config"])).hexdigest():
         raise ExperimentLedgerError("config_sha256 does not match canonical config")
     if not isinstance(record["test_status"], str) or record["test_status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}:
