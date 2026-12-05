@@ -100,3 +100,33 @@ def test_verify_ledger_rejects_non_object_json_records(tmp_path, raw):
     path.write_text(raw, encoding="utf-8")
     with pytest.raises(ExperimentLedgerError, match="JSON object"):
         verify_ledger(path)
+
+
+
+@pytest.mark.parametrize("value", [None, [], "split", {"train": [0, 60]}])
+def test_ledger_requires_complete_split_mapping(tmp_path, value):
+    record = sample_record()
+    record["split"] = value
+    with pytest.raises(ExperimentLedgerError, match="split"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("value", [
+    {"train": [0, 60], "validation": [60, 80], "test": [80, True]},
+    {"train": [0, 60], "validation": [60, 80], "test": [80, 101]},
+    {"train": [0, 60], "validation": [55, 80], "test": [80, 100]},
+    {"train": [0, 60], "validation": [60, 80], "test": [80, 80]},
+])
+def test_ledger_rejects_invalid_or_overlapping_split_ranges(tmp_path, value):
+    record = sample_record()
+    record["split"] = value
+    with pytest.raises(ExperimentLedgerError, match="split"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("value", [None, [], "unknown", {"status": "  "}, {"commission": None}])
+def test_ledger_requires_costs_mapping_and_explicit_status(tmp_path, value):
+    record = sample_record()
+    record["costs"] = value
+    with pytest.raises(ExperimentLedgerError, match="costs"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
