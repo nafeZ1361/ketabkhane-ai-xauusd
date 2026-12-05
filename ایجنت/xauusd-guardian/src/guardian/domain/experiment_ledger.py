@@ -8,13 +8,53 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import re
 from pathlib import Path
 from typing import Any
 
 
 class ExperimentLedgerError(ValueError):
     pass
+
+
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_COST_PROVENANCE_KEYS = {
+    "status", "reason", "source_id", "document_sha256", "effective_from",
+    "effective_to", "instrument", "account_type", "currency",
+    "spread_basis", "spread_unit", "commission_basis", "commission_unit",
+    "slippage_basis", "slippage_unit",
+}
+
+
+def _validate_cost_provenance(evidence: Any) -> None:
+    if not isinstance(evidence, dict) or any(
+        not isinstance(key, str) or not isinstance(value, str) or not value.strip()
+        for key, value in evidence.items()
+    ):
+        raise ExperimentLedgerError("costs must be an object of non-empty string fields")
+    if set(evidence) - _COST_PROVENANCE_KEYS:
+        raise ExperimentLedgerError("costs contains unsupported provenance fields")
+    status = evidence.get("status")
+    if status == "UNVERIFIED":
+        if not evidence.get("reason"):
+            raise ExperimentLedgerError("UNVERIFIED costs require a reason")
+        return
+    if status != "VERIFIED":
+        raise ExperimentLedgerError("costs.status must be VERIFIED or UNVERIFIED")
+    required = _COST_PROVENANCE_KEYS - {"status", "reason"}
+    missing = required - set(evidence)
+    if missing:
+        raise ExperimentLedgerError("VERIFIED costs are missing: " + ", ".join(sorted(missing)))
+    if not _SHA256_RE.fullmatch(evidence["document_sha256"]):
+        raise ExperimentLedgerError("costs.document_sha256 must be lowercase SHA-256")
+    try:
+        effective_from = date.fromisoformat(evidence["effective_from"])
+        effective_to = date.fromisoformat(evidence["effective_to"])
+    except ValueError as exc:
+        raise ExperimentLedgerError("costs effective dates must use YYYY-MM-DD") from exc
+    if effective_from > effective_to:
+        raise ExperimentLedgerError("costs effective date range is reversed")
 
 
 def _canonical(value: Any) -> bytes:
@@ -127,10 +167,7 @@ def append_experiment(path: str | Path, record: dict[str, Any]) -> dict[str, Any
             and normalized_ranges["validation"][1] <= normalized_ranges["test"][0]):
         raise ExperimentLedgerError("split ranges must be chronological and non-overlapping")
     costs = record["costs"]
-    if not isinstance(costs, dict):
-        raise ExperimentLedgerError("costs must be a dictionary")
-    if not isinstance(costs.get("status"), str) or not costs["status"].strip():
-        raise ExperimentLedgerError("costs.status must be a non-empty provenance status string")
+    _validate_cost_provenance(costs)
     _canonical(costs)
     if record["config_sha256"] != hashlib.sha256(_canonical(record["config"])).hexdigest():
         raise ExperimentLedgerError("config_sha256 does not match canonical config")
