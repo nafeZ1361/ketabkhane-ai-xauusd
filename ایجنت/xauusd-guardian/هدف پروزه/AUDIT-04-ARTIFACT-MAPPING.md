@@ -1,7 +1,7 @@
 # AUDIT-04 — تطبیق محتوایی منابع و شواهد فازها
 
 تاریخ بررسی: 2026-12-05  
-مبنای درخت: PR #34، شاخه `docs/guardian-master-charter-20261205`، HEAD بررسی‌شده برای تطبیق محتوایی: `4e53471c4f50c628954108d9cb445e8e82050c45`.
+مبنای درخت: PR #34، شاخه `docs/guardian-master-charter-20261205`، HEAD بررسی‌شده برای تطبیق محتوایی پیش از این به‌روزرسانی: `a8294e8832d1111ed047b0b2c12908d5f694bdae`. تغییرات مستنداتی این دور در commitهای بعدی PR #34 ثبت شده‌اند؛ هر نتیجه CI باید روی HEAD نهایی همان commit بررسی شود.
 
 ## دامنه و روش
 
@@ -68,3 +68,43 @@
 ## مرز ایمنی
 
 این گزارش هیچ A-04/A-05، Trusted Attestation، سیاست عددی ریسک، اجازه خواندن account fields، اتصال MT5، اجرای DEMO، ساخت/ارسال سفارش، LIVE/CONTEST، merge یا تغییر تنظیمات معاملاتی صادر نمی‌کند. PR #34 باید Draft/open/unmerged بماند تا تصمیم مالک و بررسی مستقل جداگانه انجام شوند.
+
+
+## Phase 2، 3 و 6 تا 12 — تکمیل نگاشت شواهد
+
+مبنای خواندن اسناد این بخش: درخت PR #34 و base آن `d80e2a2c50bc4ef3dda98d870e69acda29a1a230`. Blob SHAها شناسه محتوای فایل در همین snapshot هستند، نه commit یا hash آرتیفکت.
+
+| فاز | سند canonical — Git blob SHA | تصمیم و exact evidence target | وضعیت و محدودیت |
+|---|---|---|---|
+| 2 | `PHASE2_PLAN.md` — `3ca97ef8c3bbcaff317dcf9ae9bc19f24ccbacd1` | A-08، 2026-11-05؛ گزارش `PHASE2-REMEDIATION-REPORT.md` | ACCEPTED تاریخی. دامنهٔ Phase 2 را با دیتاست جدید Aron/UTC دسامبر یکی نکن؛ اعتبار دادهٔ جدید و timezone/DST باید جداگانه اثبات شود. |
+| 3 | `PHASE3_PLAN.md` — `a03d522ea47352b87ad68f2aca16dfb9f255dacd` | D-022؛ inspected revision `1d489dde + c4bb33565fbec4af549f8d7788c7bdf080f34f1ece5f6c39198075ade823ac83`؛ گزارش closure `artifacts/phase3-closure-20261120T1255Z.md` | S1–S7 ACCEPTED؛ F2/F3 advisory residual و D-019 deferred. ماژول `research_edge.py` جزو پذیرش Phase 3 نیست و ارزیابی ML معتبر محسوب نمی‌شود. |
+| 6 | `PHASE6_PLAN.md` — `de7ac9aa68ecb9526352f89ddfbac9d393f45365` | D-047؛ target `1f9db03cb157445d4567ed6fbd1ca2a40985bda0`؛ Inspector workflow `46286994967` | B1–B11 PASS؛ 24 focused / 573 full؛ compileall 0. این پذیرش به reference backtest تاریخی و قرارداد همان snapshot محدود است؛ تغییرات جدید ATR/ASK/OOS پذیرش جدا می‌خواهند. |
+| 7 | `PHASE7_PLAN.md` — `af36a1d804867bf53953a9306fe7b9e7016121fb`; `PHASE7_ACCEPTANCE_REPORT.md` — `7887e90270bd8a5968e655f519b2f0457091fe5d` | D-049؛ target `66509a1861744230e8b3034c3fcafea6119d8fc7`؛ Inspector `46291735254` | 9/9 PASS؛ 57 focused / 625 full؛ manifest 271 فایل پایدار. فقط پایش read-only. |
+| 8 | `PHASE8_PLAN.md` — `696857248322e3f0f43c038bf93492f909700d0a` | D-052؛ target `517e644e431da4e8489a437665f3393576285465`؛ push Inspector #86 `46891426762`؛ PR Inspector #87 `46891431849` | 10 معیار ACCEPTED؛ 22 focused / 647 full. `RESEARCH_READY` فقط وضعیت orchestration پژوهشی است، نه مجوز معامله. |
+| 9 | `PHASE9_PLAN.md` — `449f7032692ab34806031ca8aba4274281e40bb5` | D-053؛ audit target همان Phase 8 snapshot؛ Inspector `46899217027` | `AUDIT_COMPLETE_WITH_FINDINGS`: 9 MUST-FIX و 1 ADVISORY؛ auditor snapshot را تغییر نداده است. |
+| 10 | `PHASE10_PLAN.md` — `306d2128de27a4114aa55a49e7264e42ea4d3c94` | D-054؛ branch target `4cbaf6fc62be0ec24ea6137a72b8824d7b61e5de` / Inspector `46907632034`; PR candidate `ac9c16f498b84bd4305479859fc135c31547b38f` / Inspector `46907645115` | 9 MUST-FIX بسته شدند؛ 286 focused / 647 full. Phase 1 advisory همچنان باز است. |
+| 11 | `PHASE11_PLAN.md` — `7a5a8ebc62f09f953101232b31f2afca4349053b` | D-056؛ Inspector `46922086061`; Guardian CI `46922085986`; readiness `46922085981` | ACCEPTED فقط برای engineering/readiness. DEMO disabled و هیچ سفارش/خواندن حساب مجاز نشده است. |
+| 12 | `PHASE12_DEMO_EXECUTION_PLAN.md` — original blob `c15156ed57286492b690a3b574c3a6465c3bfbb6`; boundary `02e71f4844af684581506b349d43a73844180ebd`; risk decision `6771b71ffb42817ffadda05452a8742927c80222`; validator `6272f466953dd935402f7eb12c7c1e00b5331b5e`; event ledger `b66e1c4ca9f413c254e5761856f491ac55c4006c`; exposure reconciliation `cdb8b0af380c016a98ba0ba40abe1c0384c1270f` | Candidate `266e4e45e4ac95c622249085346e10b84822edcc`; CI `47200848349` / `47200848341`; Phase 11 Inspector `47200848348`; Phase 12 Inspector `47200848344` | Technical candidate PASS؛ operational gate BLOCKED: A-04 absent، hybrid numeric policy unapproved، A-09 unusable under current record schema، current-head Trusted Attestation not rerun. DEMO remains disabled. |
+
+### Phase 12 status reconciliation
+
+در snapshot قبلی، سربرگ `PHASE12_DEMO_EXECUTION_PLAN.md` مستقل‌سازی/Inspector را همچنان pending نشان می‌داد؛ اما `PROJECT_STATE.md` و D-058 برای candidate `266e4e45...`، Phase 12 Inspector run `47200848344` را PASS ثبت می‌کنند (364/0/0/0). این ناسازگاری در PR #34 با یادداشت «technical candidate PASS / operational execution BLOCKED» اصلاح شد. blob SHA جدید plan پس از اصلاح باید از درخت HEAD نهایی دوباره ثبت شود؛ این تغییر سندی، شواهد Inspector جدید تولید نمی‌کند.
+
+### تفکیک زیرساخت تحقیقاتی D-059 از پذیرش فازها
+
+D-059 candidate `1c5fdcdfcd79d0358cb1f0192ae05adc31ef07f5` را با Guardian CI run `47402029202` SUCCESS ثبت می‌کند؛ Inspector مستقل آن زمان pending بود. PRهای #29–#33 همگی در زمان بررسی OPEN و UNMERGED و فاقد review رسمی بودند:
+
+- PR #29، HEAD `1fc50b0b6ab076b7baf03a134a8f6efdaa481540`: Push CI `47403659793` SUCCESS؛ PR-event CI برای همان SHA پیدا نشد.
+- PR #30، HEAD `d8cda47d4e6fd2077328c8613ba7b53a5c08693c`: Push `47411848377` و PR CI `47411857273`, `47411857363`, `47411857434` SUCCESS.
+- PR #31، HEAD `46e6ab241323994e66f3b24aca56801ab9af645b`: Push `47406900623` و PR CI `47406929780`, `47406922577`, `47406922491` SUCCESS.
+- PR #32، HEAD `5f958613c52dd35476092c9b81dc58002e512321`: Push `47408182039` و PR CI `47408191303`, `47408191306`, `47408191353` SUCCESS.
+- PR #33، HEAD `29629ee8a07587ef594ab7b3f47accc4add2ccb8`: Push `47413856765` و PR CI `47413886494`, `47413886387`, `47413886392` SUCCESS.
+
+PR #30 و #33 هر دو در خانوادهٔ اصلاح short-side ASK هستند و قبل از انتخاب مسیر نهایی باید diff/base آن‌ها مقایسه شود. PR #29 نیازمند تعیین تکلیف PR-event CI است. CI PASS هیچ‌یک به معنی Inspector PASS یا پذیرش مالک نیست.
+
+## وضعیت ممیزی پس از تکمیل این دور
+
+- AUDIT-04: Phase 2، 3 و 6–12 اکنون در سطح تصمیم، target و محدودیت‌ها نگاشت شده‌اند؛ برای بستن کامل، باید تمام زیرمرحله‌ها و hash آرتیفکت‌های اصلی در snapshotهای frozen با bytes واقعی دوباره verify شوند.
+- Phase 12: اختلاف سربرگ technical inspection اصلاح شده؛ gate عملیاتی همچنان BLOCKED.
+- Research deltas: نیازمند Inspector مستقل exact-head و تعیین تکلیف PR #29 و هم‌پوشانی #30/#33 هستند.
+- AUDIT-01: OPEN؛ بازبین مستقل منشور/پرامپت هنوز ثبت نشده.
