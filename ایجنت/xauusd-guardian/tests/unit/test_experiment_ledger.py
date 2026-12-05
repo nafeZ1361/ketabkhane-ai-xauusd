@@ -102,6 +102,17 @@ def test_verify_ledger_rejects_non_object_json_records(tmp_path, raw):
         verify_ledger(path)
 
 
+def test_verify_ledger_rejects_schema_invalid_costs_even_with_valid_hash(tmp_path):
+    record = sample_record()
+    record["costs"] = {"status": "UNVERIFIED"}
+    record["previous_sha256"] = "0" * 64
+    digest = hashlib.sha256(json.dumps(record, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    record["record_sha256"] = digest
+    path = tmp_path / "experiments.jsonl"
+    path.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    with pytest.raises(ExperimentLedgerError, match="UNVERIFIED costs require a reason"):
+        verify_ledger(path)
+
 
 @pytest.mark.parametrize("value", [None, [], "split", {"train": [0, 60]}])
 def test_ledger_requires_complete_split_mapping(tmp_path, value):
