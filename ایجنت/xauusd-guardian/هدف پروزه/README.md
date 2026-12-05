@@ -458,19 +458,22 @@ Second Brain یک پروژه جدا برای حافظه معنایی/رویه‌
 | Phase 10 | PR #24 گزارش رفع 9 MUST-FIX و PASS دارد؛ D-054 ثبت شده | Draft/unmerged؛ Phase 1 advisory باقی مانده |
 | Phase 11 | وضعیت جاری در PROJECT_STATE: **ACCEPTED — D-056** پس از D-055 owner acceptance و Inspector run 46922086061 | متن اصلی PR #25 و یکی از کامنت‌های قدیمی‌تر، وضعیت قبلی BLOCKED را بازتاب می‌دهند؛ D-056 و PROJECT_STATE جدیدترند و مبنای فعلی‌اند |
 | Phase 12 | PR #26 Draft/open؛ Inspector روی PR head `56a9cb6...` با verdict PASS و `ELIGIBLE_FOR_OWNER_REVIEW`؛ CIهای Python و Guardian روی merge-preview بوده‌اند | در PROJECT_STATE پژوهشی، candidate جدیدتر `266e4e45...` با CI/Inspector فنی PASS گزارش شده؛ A-04، سیاست عددی ریسک، Trusted Attestation جاری و مجوز اجرا همچنان مسدودند |
-| PR #29 | جلوگیری از overlap در walk-forward | CI exact-head را دوباره بررسی کنید |
-| PR #30 | اصلاح ASK برای short و bars_held | Draft؛ تست/CI را مستقل بررسی کنید |
-| PR #31 | اعتبارسنجی ML protocol | Draft؛ بدون PASS فرض شود |
-| PR #32 | اعتبارسنجی experiment ledger | Draft؛ بدون PASS فرض شود |
-| PR #33 | انتقال اصلاح short ASK به شاخه پژوهش فعلی | Draft؛ در زمان آخرین شرح PR، exact-head CI در انتظار بود |
+| PR #29 | جلوگیری از overlap در walk-forward | PR باز و غیر Draft؛ برای SHA فعلی `1fc50b0b6ab076b7baf03a134a8f6efdaa481540` در فهرست runهای بازیابی‌شده CI ثبت نشد؛ NOT VERIFIED |
+| PR #30 | اصلاح ASK برای short و bars_held | Draft/open؛ Guardian CI، Test & Evidence Gate و Phase 11 fixtures روی exact head `d8cda47d4e6fd2077328c8613ba7b53a5c08693c` موفق؛ Inspector مستقل باید جدا بررسی شود |
+| PR #31 | اعتبارسنجی ML protocol | Draft/open؛ Guardian CI، Test & Evidence Gate و Phase 11 fixtures روی exact head `46e6ab241323994e66f3b24aca56801ab9af645b` موفق؛ Inspector مستقل باید جدا بررسی شود |
+| PR #32 | اعتبارسنجی experiment ledger | Draft/open؛ Guardian CI، Test & Evidence Gate و Phase 11 fixtures روی exact head `5f958613c52dd35476092c9b81dc58002e512321` موفق؛ Inspector مستقل باید جدا بررسی شود |
+| PR #33 | انتقال اصلاح short ASK به شاخه پژوهش فعلی | Draft/open؛ Guardian CI، Test & Evidence Gate و Phase 11 fixtures روی exact head `29629ee8a07587ef594ab7b3f47accc4add2ccb8` موفق؛ Inspector مستقل باید جدا بررسی شود |
 | PR #23 | گزارش ممیزی Phase 9 و ثبت D-053 | Draft/unmerged؛ 9 MUST-FIX به Phase 10 منتقل شدند |
-| PR #34 | منشور مادر فارسی و گزارش بازبینی محتوایی | Draft؛ CI runهای قبلی فقط SHAهای قبلی را پوشش می‌دهند؛ پس از آخرین commit باید exact-head CI تأیید شود؛ Inspector مستقل مستندات هنوز اجرا/اثبات نشده |
+| PR #34 | منشور مادر فارسی، پرامپت اجرایی و گزارش بازرسی | Draft/open/unmerged؛ Guardian CI روی آخرین head `49abb6cc8ffafa44566b30bfa6eb32b31a5cc77b` SUCCESS؛ CIهای قبلی روی README head `4d69bd3...` نیز موفق؛ بازرسی مستقل سند هنوز اثبات نشده |
 
 ### 14.1 شاخه مبنای این سند
 این سند روی شاخه مستندات مستقل `docs/guardian-master-charter-20261205` از commit مبنای `d80e2a2c50bc4ef3dda98d870e69acda29a1a230` ایجاد می‌شود؛ این SHA در PR #33 به‌عنوان base SHA شاخه پژوهشی گزارش شده است. این کار PR #26، دیتابیس محلی، TSV خام یا شاخه قدیمی Phase 5 را تغییر نمی‌دهد.
 
-### 14.2 گزارش بازبینی همین منشور
-گزارش کنترل محتوایی و فهرست موارد باز در فایل [بازرسی-مستند.md](./بازرسی-مستند.md) ثبت شده است. وضعیت آن **CONTENT REVIEW COMPLETE — INDEPENDENT INSPECTOR NOT ESTABLISHED** است؛ بنابراین این منشور هنوز Independent Inspector PASS ندارد. گزارش بازبینی نیز باید همواره با SHA دقیق نسخه منشور خوانده شود.
+### 14.2 اسناد راهبری و پرامپت اجرایی
+- [پرامپت مادر اجرایی ایجنت](./پرامت-اجرای-ایجنت.md): دستورالعمل قابل کپی برای شروع هر نشست، بررسی مخزن، اجرای تغییر، تست، بازرسی و گزارش‌دهی.
+- [گزارش بازرسی مستندات](./بازرسی-مستند.md): کنترل محتوایی، شواهد CI و یافته‌های باز.
+
+وضعیت گزارش بازرسی **CONTENT REVIEW COMPLETE — INDEPENDENT INSPECTOR NOT ESTABLISHED** است؛ بنابراین منشور و پرامپت هنوز Independent Inspector PASS ندارند. گزارش بازبینی نیز باید همواره با SHA دقیق نسخه منشور خوانده شود.
 
 ## 15. گام‌های اجرایی بعدی به ترتیب اولویت
 
@@ -478,9 +481,9 @@ Second Brain یک پروژه جدا برای حافظه معنایی/رویه‌
 1. این منشور را با PROJECT_STATE، PHASE5_PLAN، DECISIONS_LOG و PRهای باز تطبیق دهید.
 2. وضعیت Phase 11 را بر مبنای D-055، D-056 و PROJECT_STATE جاری ثبت کنید؛ متن قدیمی PR #25 را به‌عنوان وضعیت تاریخی نگه دارید.
 3. D-053 و verdict اصلی Phase 9 را در PR #23 ثبت کنید؛ PR #27 را کار پیگیری مستقل/ابزاری با verdict جداگانه و هنوز نامشخص نگه دارید.
-4. exact-head CI برای PRهای #29–#33 را مجدداً بررسی کنید؛ merge-preview را جدا نگه دارید.
+4. CIهای exact-head برای PRهای #30–#33 در بررسی 2026-12-05 موفق بودند؛ PR #29 در runهای بازیابی‌شده CI نداشت و باید علت آن مشخص شود. برای همه این PRها Inspector مستقل و تصمیم پذیرش/ادغام جداگانه بررسی شود؛ merge-preview را با head اشتباه نگیرید.
 5. یک جدول واحد «branch → PR → base/head SHA → CI → Inspector → owner approval → merge status» بسازید.
-6. بازرسی مستقل مخصوص سند را اجرا کنید؛ اگر workflow یا هویت مستقل موجود نیست، صریحاً BLOCKED بماند.
+6. بازرسی مستقل مخصوص سند و پرامپت را روی SHA منجمد اجرا کنید؛ اگر workflow یا هویت مستقل موجود نیست، صریحاً BLOCKED بماند.
 7. سند را در PR مستندات Draft نگه دارید و بازبینی مالک بخواهید؛ ادغام خودکار نکنید.
 
 ### پژوهش فنی مستقل
@@ -576,3 +579,8 @@ Next permitted step:
 - از ابزار هوش مصنوعی یا ML برای دور زدن گیت‌های ایمنی استفاده کند.
 
 **قاعده تصمیم:** اگر شک وجود دارد، وضعیت را UNKNOWN/BLOCKED ثبت کن، شاهد لازم را مشخص کن و فقط کارهای مستقل و بی‌خطر را ادامه بده.
+
+
+## 19. پرامپت اجرایی و الزام شروع کار
+
+فایل [پرامپت مادر اجرایی ایجنت](./پرامت-اجرای-ایجنت.md) نسخه عملیاتی و قابل کپی این منشور است. ایجنت باید پیش از هر کار، آن را همراه با این سند، وضعیت جاری، تصمیم‌ها و شواهد همان SHA بخواند. اگر بین پرامپت و تصمیم/سند معتبر مخزن تعارض وجود داشت، تعارض را ثبت و تا تعیین تکلیف از اجرای مورد متعارض خودداری کند. پرامپت هیچ مجوز مالکانه یا معاملاتی صادر نمی‌کند.
