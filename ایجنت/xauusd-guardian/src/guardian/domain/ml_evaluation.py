@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 import re
 
 
@@ -13,7 +14,8 @@ _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _COST_PROVENANCE_KEYS = {
     "status", "reason", "source_id", "document_sha256", "effective_from",
     "effective_to", "instrument", "account_type", "currency",
-    "spread_basis", "commission_basis", "slippage_basis",
+    "spread_basis", "spread_unit", "commission_basis", "commission_unit",
+    "slippage_basis", "slippage_unit",
 }
 
 
@@ -85,7 +87,12 @@ class MLEvaluationProtocol:
             )
         if not _SHA256_RE.fullmatch(evidence["document_sha256"]):
             raise MLEvaluationContractError("cost provenance document_sha256 must be lowercase SHA-256")
-        if evidence["effective_from"] > evidence["effective_to"]:
+        try:
+            effective_from = date.fromisoformat(evidence["effective_from"])
+            effective_to = date.fromisoformat(evidence["effective_to"])
+        except ValueError as exc:
+            raise MLEvaluationContractError("cost provenance effective dates must use YYYY-MM-DD") from exc
+        if effective_from > effective_to:
             raise MLEvaluationContractError("cost provenance effective date range is reversed")
 
     def as_dict(self) -> dict[str, object]:
