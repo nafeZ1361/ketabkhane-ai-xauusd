@@ -34,14 +34,16 @@ def verified_cost_provenance() -> dict[str, str]:
         "account_type": "DEMO-Standard",
         "currency": "USD",
         "spread_basis": "documented floating-spread method",
+        "spread_unit": "price units",
         "commission_basis": "documented per-lot round-turn schedule",
+        "commission_unit": "USD per lot per round turn",
         "slippage_basis": "explicitly modelled from measured execution data",
+        "slippage_unit": "price units",
     }
 
 
 def test_valid_protocol_is_accepted_and_serializable() -> None:
-    protocol = valid_protocol()
-    result = protocol.as_dict()
+    result = valid_protocol().as_dict()
     assert result["final_oos_evaluations"] == 1
     assert result["preprocessing_fit_scope"] == "TRAIN_ONLY"
     assert result["cost_provenance"]["status"] == "UNVERIFIED"  # type: ignore[index]
@@ -80,15 +82,27 @@ def test_required_identity_fields_must_be_nonblank_strings(field: str) -> None:
     {"status": "VERIFIED", "source_id": "source-only"},
     {"status": "VERIFIED", **{**verified_cost_provenance(), "document_sha256": "z" * 64}},
     {"status": "VERIFIED", **{**verified_cost_provenance(), "unexpected": "field"}},
+    {"status": "VERIFIED", **{**verified_cost_provenance(), "commission_unit": "  "}},
 ])
 def test_cost_provenance_rejects_unverifiable_or_malformed_values(value: object) -> None:
     with pytest.raises(MLEvaluationContractError, match="cost_provenance|cost provenance|UNVERIFIED|VERIFIED"):
         valid_protocol(cost_provenance=value)
 
 
-def test_verified_cost_provenance_requires_document_identity_and_scope() -> None:
+def test_verified_cost_provenance_requires_document_identity_scope_and_units() -> None:
     protocol = valid_protocol(cost_provenance=verified_cost_provenance())
     assert protocol.as_dict()["cost_provenance"]["status"] == "VERIFIED"  # type: ignore[index]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("effective_from", "2026-1-1"),
+    ("effective_to", "not-a-date"),
+])
+def test_verified_cost_provenance_requires_iso_dates(field: str, value: str) -> None:
+    evidence = verified_cost_provenance()
+    evidence[field] = value
+    with pytest.raises(MLEvaluationContractError, match="effective dates"):
+        valid_protocol(cost_provenance=evidence)
 
 
 def test_verified_cost_provenance_rejects_reversed_effective_dates() -> None:
