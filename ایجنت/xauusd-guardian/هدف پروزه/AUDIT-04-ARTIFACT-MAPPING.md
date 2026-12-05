@@ -1,7 +1,7 @@
 # AUDIT-04 — تطبیق محتوایی منابع و شواهد فازها
 
 تاریخ بررسی: 2026-12-05  
-مبنای درخت: PR #34، شاخه `docs/guardian-master-charter-20261205`، HEAD بررسی‌شده پیش از این گزارش: `b486ca5c8c3120785069076d946a67b3b92abdb0`.
+مبنای درخت: PR #34، شاخه `docs/guardian-master-charter-20261205`، HEAD بررسی‌شده برای تطبیق محتوایی: `4e53471c4f50c628954108d9cb445e8e82050c45`.
 
 ## دامنه و روش
 
@@ -43,12 +43,18 @@
 
 ## وضعیت CI و PR #34
 
-برای HEAD اولیه `b486ca5c8c3120785069076d946a67b3b92abdb0`، شش اجرا موفق بودند (جزئیات در سوابق قبلی). این HEAD پس از اصلاحات مستنداتی superseded شد؛ CI نهایی باید روی HEAD نهایی PR دوباره بررسی شود.
+برای snapshot دقیق `4e53471c4f50c628954108d9cb445e8e82050c45` (آخرین HEAD بررسی‌شده در این دور)، شش workflow اجرا شده و همگی `completed / success` گزارش شده‌اند:
 
-- Push: Documentation Gate `47560329321`؛ Guardian CI `47560328085`.
-- Pull request: Documentation Gate `47560332276`؛ CI Test & Evidence Gate `47560332332`؛ Guardian CI `47560332657`؛ Phase 11 Readiness Evidence `47560332349`.
+- Documentation Gate push: run `47561261900`.
+- Documentation Gate pull_request: run `47561266703`.
+- Guardian CI push: run `47561261904`.
+- Guardian CI pull_request: run `47561266752`.
+- CI Test & Evidence Gate: run `47561266738`.
+- Phase 11 Readiness Evidence: run `47561266681`؛ این workflow fixture آمادگی Phase 11 است، نه Inspector مستقل منشور.
 
-در زمان آخرین بررسی، Reviews و review comments رسمی PR #34 خالی بودند. فایل تکراری F5 در مسیر غلط‌املای `ایجانت/` فقط یک snapshot تاریخی 0/15 است؛ فایل canonical در مسیر `ایجنت/` D-042 و پذیرش 15/15 را ثبت می‌کند. فایل غلط‌املایی حذف نشده تا تاریخچه بدون مجوز تخریبی دست‌کاری نشود. بنابراین AUDIT-01 همچنان OPEN است: این mapping نویسنده‌محور است و Independent Inspector PASS برای منشور/پرامپت ایجاد نمی‌کند.
+در زمان بررسی، Reviews رسمی PR #34 خالی بود. فایل تکراری F5 در مسیر غلط‌املای `ایجانت/` فقط یک snapshot تاریخی 0/15 است؛ فایل canonical در مسیر `ایجنت/` D-042 و پذیرش 15/15 را ثبت می‌کند. فایل غلط‌املایی حذف نشده تا تاریخچه بدون مجوز تخریبی دست‌کاری نشود. بنابراین AUDIT-01 همچنان OPEN است: این mapping نویسنده‌محور است و Independent Inspector PASS برای منشور/پرامپت ایجاد نمی‌کند.
+
+این گزارش اکنون snapshot `4e53471...` را توصیف می‌کند؛ هر commit مستنداتی بعدی HEAD جدیدی می‌سازد و باید CI آن commit جداگانه بررسی شود.
 
 ## یافته‌ها و اقدامات لازم
 
