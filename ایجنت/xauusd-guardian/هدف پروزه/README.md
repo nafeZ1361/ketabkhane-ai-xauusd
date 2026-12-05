@@ -97,6 +97,71 @@ Guardian یک سامانه کنترل‌پذیر، ممیزی‌پذیر و fail
 | 13 | فقط پس از مجوز صریح | طراحی/ارزیابی کنترل‌شده بعدی؛ شروع آن خودکار نیست |
 | بعدی | بهبودهای پژوهشی و Second Brain | فقط پس از تثبیت مبنا و بدون تغییر اختیار Guardian |
 
+### 4.3 جزئیات اجرایی فازهای 0 تا 4b
+
+#### Phase 0 — Reconnaissance
+1. فهرست کامل شاخه‌ها، PRها، workflowها، فایل‌های راهنما، قراردادها، تست‌ها و تصمیم‌ها را با SHA برداشت کنید.
+2. تمام entry pointها، dependencyها، adapterها و سطوح دسترسی را شناسایی کنید.
+3. نقشه data-flow و trust-boundary بسازید؛ محل احتمالی MT5، account read، order API و secretها را مشخص کنید.
+4. وضعیت هر قابلیت را DONE/INCOMPLETE/UNKNOWN و هر مانع را با شاهد ثبت کنید.
+5. خروجی: inventory، architecture map، risk register، decision register و فهرست سؤال‌های مالک.
+6. تست/بازرسی: بازبینی کامل فهرست فایل‌ها، جست‌وجوی APIهای حساس، تست‌های مرزی پایه و تأیید مستقل صحت inventory.
+
+#### Phase 0.5 — Reconciliation
+1. تناقض میان اسناد، تصمیم‌ها، PRها و واقعیت کد را شناسایی کنید.
+2. برای هر تناقض، دو منبع متعارض، SHA، تاریخ، مالک تصمیم و اثر آن را ثبت کنید.
+3. شواهد جدیدتر را صرفاً به‌خاطر تاریخ جدیدتر قبول نکنید؛ زنجیره تأیید و scope باید معتبر باشد.
+4. هر مورد را RESOLVED/ACCEPTED RISK/OPEN/BLOCKED/SUPERSEDED طبقه‌بندی کنید.
+5. خروجی: resolution register و تصمیم‌های اصلاحی؛ هیچ تصمیم مالکانه را عامل فنی جعل نکند.
+6. تست/بازرسی: یک بازبین مستقل باید هر مورد بسته‌شده را به سند/کد/هش اصلی برگرداند.
+
+#### Phase 1 — Foundation
+1. محیط Python hermetic و نسخه دقیق Python/OS را تعیین کنید.
+2. dependencyها را pin و hash کنید؛ offline install و عدم استفاده از system-site-packages را اثبات کنید.
+3. schemaها، typed contracts، خطاهای استاندارد، logging و redaction را تعریف کنید.
+4. symbol identity، account/company gate و fail-closed defaults را تثبیت کنید.
+5. مرز MT5 را به adapter محدود کنید؛ تست AST/import boundary مانع نشت آن به domain شود.
+6. storage/migration باید transaction-safe، reversible فقط در شرایط مجاز و دارای integrity checks باشد.
+7. خروجی: foundation package، preflight، قراردادها، test suite، manifest و تصمیم پذیرش.
+8. تست: unit/contract، positive/negative، import boundary، storage migration/reversal، redaction، mutation، full suite و Inspector با هویت جدا.
+
+#### Phase 2 — Market Data
+1. symbol دقیق، contract size، digits، tick size/value، volume min/max/step، execution mode و currency را از منبع معتبر ثبت کنید.
+2. provenance، مجوز، سرور، حساب/محیط، روش استخراج، بازه و SHA فایل خام را ثبت کنید.
+3. ساعت سرور، UTC، local و DST را با probeهای چندزمانی و اسناد رسمی cross-check کنید؛ یک offset لحظه‌ای قانون تاریخی نیست.
+4. timestamp خام را حفظ و UTC را در ستون مستقل بسازید؛ هیچ تبدیل دوباره یا sort/fill/repair پنهانی انجام ندهید.
+5. gaps، duplicates، ordering، OHLC invariants، spread، session و حجم را گزارش کنید.
+6. M5/H1 را با aggregation deterministic از M1 بسازید و مرز کندل‌ها را تست کنید.
+7. هزینه‌ها (commission/spread/slippage/swap) را برای همان حساب/نوع حساب/نماد/دوره مستند کنید؛ UNKNOWN را UNKNOWN نگه دارید.
+8. خروجی: immutable raw manifest، normalized database، data-quality report و broker-spec report.
+9. تست/بازرسی: timestamp boundaries، DST، market closures، malformed rows، hash verification، aggregation، source-license review و مستقل‌سازی جمع‌آوری‌کننده از بازبین.
+
+#### Phase 3 — Analysis / Strategy
+1. هدف، فرضیه و دامنه استراتژی را قبل از مشاهده نتایج ثبت کنید.
+2. تمام indicatorها و featureها را تعریف کنید؛ زمان قابل دسترس بودن هر داده مشخص باشد.
+3. تصمیم فقط با کندل بسته‌شده؛ اجرای فرضی زودتر از next eligible event ممنوع.
+4. signal schema شامل direction، timestamp، reason codes، invalidation و expiry باشد.
+5. Strategy به حساب، MT5، Risk Engine state یا order API دسترسی مستقیم نداشته باشد.
+6. baseline ساده و deterministic بسازید؛ پیچیدگی و پارامترها را مرحله‌ای اضافه کنید.
+7. خروجی: strategy specification، feature contract، reference fixtures و گزارش فرضیه.
+8. تست: known-answer، no-look-ahead، closed-bar, regime/boundary، invalid inputs، repeatability، ablation و مستقل‌سازی ارزیابی.
+
+#### Phase 4 — Risk
+1. واحدها و فرمول‌های sizing را تعریف کنید؛ Decimal و broker contract specification معتبر لازم است.
+2. فاصله stop، tick value، currency conversion، lot step و rounding را جداگانه اعتبارسنجی کنید.
+3. سرمایه تخصیص‌یافته، Balance/Equity، open risk و P/L را از هم تفکیک کنید؛ هیچ account read بدون A-04.
+4. سیاست عددی فقط با تصمیم مالک؛ پیشنهاد یا fixture نباید به limit فعال تبدیل شود.
+5. خروجی: pure Risk Engine، typed risk contract، reject reasons و risk test matrix.
+6. تست: min/max/step، rounding، stop distance، gaps، هزینه‌ها، aggregate exposure، stale/missing/inconsistent inputs، daily/weekly limits، mutation و independent boundary revalidation.
+
+#### Phase 4b — Monte Carlo
+1. فرضیات توزیع بازده، ترتیب معاملات، هزینه‌ها، وابستگی‌ها و sample size را ثبت کنید.
+2. ورودی‌ها باید از مجموعه معاملات معتبر و بدون OOS leakage باشند؛ synthetic data فقط برای آزمون روش است.
+3. سناریوهای bootstrap/sequence، loss streak، drawdown، tail risk و uncertainty را جدا کنید.
+4. seed، نسخه کد، dataset/trade-list hash و config ثبت شود.
+5. خروجی: deterministic simulation report و sensitivity/uncertainty summary؛ نه مجوز یا اثبات سودآوری.
+6. تست: seed reproducibility، edge distributions، empty/degenerate samples، bounds، numerical stability، mutation و Inspector مستقل.
+
 ### 4.1 فاز 5: چک‌لیست F1 تا F8
 - **F1 — قرارداد Firewall:** schema، version، نوع‌ها، timestamp، payload و رد ورودی نامعتبر.
 - **F2 — Policy و Authorization:** مجوز معتبر، scope، انقضا، replay protection و رد پیش‌فرض.
@@ -389,15 +454,17 @@ Second Brain یک پروژه جدا برای حافظه معنایی/رویه‌
 | Phase 6 | PR #19 گزارش Inspector PASS و تست‌های ثبت‌شده دارد | Draft/unmerged؛ محدوده offline |
 | Phase 7 | PR #17 گزارش Inspector PASS دارد | Draft/unmerged و read-only |
 | Phase 8 | PR #18 گزارش پذیرش snapshot دارد | Draft/unmerged |
-| Phase 9 | PR #27 ممیزی مستقل را آغاز کرده | verdict نهایی در اطلاعات موجود قطعی نیست |
-| Phase 10 | PR #24 گزارش رفع 9 MUST-FIX و PASS دارد | Draft/unmerged |
-| Phase 11 | PR #25 TECHNICAL READINESS PASS ولی ACCEPTANCE BLOCKED گزارش می‌کند؛ PROJECT_STATE در شاخه پژوهشی عبارت ACCEPTED/D-056 دارد | تعارض بین snapshotها؛ تا تطبیق Decision/evidence، وضعیت سراسری را قطعی اعلام نکنید |
-| Phase 12 | PR #26 Draft/open؛ Inspector روی head با verdict PASS و ELIGIBLE_FOR_OWNER_REVIEW؛ CIهای دیگر روی merge-preview بوده‌اند | Trusted Attestation محلی/هویت مالک و مجوزهای A-04، ریسک و اجرا همچنان جداگانه مسدود |
+| Phase 9 | ممیزی مستقل Phase 8 با D-053 در PR #23 تکمیل شده: AUDIT_COMPLETE_WITH_FINDINGS؛ 9 MUST-FIX و 1 ADVISORY | PR #23 باز و Draft؛ PR #27 یک کار پیگیری/ابزار ممیزی تازه است و نباید با verdict اصلی D-053 اشتباه شود |
+| Phase 10 | PR #24 گزارش رفع 9 MUST-FIX و PASS دارد؛ D-054 ثبت شده | Draft/unmerged؛ Phase 1 advisory باقی مانده |
+| Phase 11 | وضعیت جاری در PROJECT_STATE: **ACCEPTED — D-056** پس از D-055 owner acceptance و Inspector run 46922086061 | متن اصلی PR #25 و یکی از کامنت‌های قدیمی‌تر، وضعیت قبلی BLOCKED را بازتاب می‌دهند؛ D-056 و PROJECT_STATE جدیدترند و مبنای فعلی‌اند |
+| Phase 12 | PR #26 Draft/open؛ Inspector روی PR head `56a9cb6...` با verdict PASS و `ELIGIBLE_FOR_OWNER_REVIEW`؛ CIهای Python و Guardian روی merge-preview بوده‌اند | در PROJECT_STATE پژوهشی، candidate جدیدتر `266e4e45...` با CI/Inspector فنی PASS گزارش شده؛ A-04، سیاست عددی ریسک، Trusted Attestation جاری و مجوز اجرا همچنان مسدودند |
 | PR #29 | جلوگیری از overlap در walk-forward | CI exact-head را دوباره بررسی کنید |
 | PR #30 | اصلاح ASK برای short و bars_held | Draft؛ تست/CI را مستقل بررسی کنید |
 | PR #31 | اعتبارسنجی ML protocol | Draft؛ بدون PASS فرض شود |
 | PR #32 | اعتبارسنجی experiment ledger | Draft؛ بدون PASS فرض شود |
-| PR #33 | انتقال اصلاح short ASK به شاخه پژوهش فعلی | Draft؛ exact-head CI در آخرین شرح PR در انتظار بود |
+| PR #33 | انتقال اصلاح short ASK به شاخه پژوهش فعلی | Draft؛ در زمان آخرین شرح PR، exact-head CI در انتظار بود |
+| PR #23 | گزارش ممیزی Phase 9 و ثبت D-053 | Draft/unmerged؛ 9 MUST-FIX به Phase 10 منتقل شدند |
+| PR #34 | منشور مادر فارسی و نقشه اجرایی | Draft؛ CI run 47557415947 روی commit سند موفق؛ Inspector مستقل مستندات هنوز اجرا/اثبات نشده |
 
 ### 14.1 شاخه مبنای این سند
 این سند روی شاخه مستندات مستقل `docs/guardian-master-charter-20261205` از commit مبنای `d80e2a2c50bc4ef3dda98d870e69acda29a1a230` ایجاد می‌شود؛ این SHA در PR #33 به‌عنوان base SHA شاخه پژوهشی گزارش شده است. این کار PR #26، دیتابیس محلی، TSV خام یا شاخه قدیمی Phase 5 را تغییر نمی‌دهد.
@@ -405,12 +472,13 @@ Second Brain یک پروژه جدا برای حافظه معنایی/رویه‌
 ## 15. گام‌های اجرایی بعدی به ترتیب اولویت
 
 ### فوری — تکمیل کنترل مستندات
-1. این منشور را با PROJECT_STATE، PHASE5_PLAN، decision log و PRهای باز تطبیق دهید.
-2. تعارض Phase 11 و هرگونه تفاوت وضعیت Phase 12 را با SHA و Decision ID حل کنید.
-3. وضعیت نهایی PR #27/Phase 9 را از workflow و گزارش Inspector استخراج کنید.
+1. این منشور را با PROJECT_STATE، PHASE5_PLAN، DECISIONS_LOG و PRهای باز تطبیق دهید.
+2. وضعیت Phase 11 را بر مبنای D-055، D-056 و PROJECT_STATE جاری ثبت کنید؛ متن قدیمی PR #25 را به‌عنوان وضعیت تاریخی نگه دارید.
+3. D-053 و verdict اصلی Phase 9 را در PR #23 ثبت کنید؛ PR #27 را کار پیگیری مستقل/ابزاری با verdict جداگانه و هنوز نامشخص نگه دارید.
 4. exact-head CI برای PRهای #29–#33 را مجدداً بررسی کنید؛ merge-preview را جدا نگه دارید.
 5. یک جدول واحد «branch → PR → base/head SHA → CI → Inspector → owner approval → merge status» بسازید.
-6. سند را در PR مستندات Draft بگذارید و بازبینی مالک بخواهید؛ ادغام خودکار نکنید.
+6. بازرسی مستقل مخصوص سند را اجرا کنید؛ اگر workflow یا هویت مستقل موجود نیست، صریحاً BLOCKED بماند.
+7. سند را در PR مستندات Draft نگه دارید و بازبینی مالک بخواهید؛ ادغام خودکار نکنید.
 
 ### پژوهش فنی مستقل
 7. اصلاح short ASK در PR #33 را پس از exact-head CI و regression review تعیین تکلیف کنید.
