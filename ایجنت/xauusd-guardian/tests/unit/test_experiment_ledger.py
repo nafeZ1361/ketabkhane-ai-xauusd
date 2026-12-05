@@ -168,6 +168,7 @@ def test_ledger_accepts_complete_structured_cost_provenance(tmp_path):
 @pytest.mark.parametrize("changes", [
     {"document_sha256": "not-a-hash"},
     {"effective_from": "2027-01-01", "effective_to": "2026-01-01"},
+    {"effective_from": "20260101"},
     {"source_id": ""},
     {"commission_unit": ""},
     {"unsupported": "field"},
