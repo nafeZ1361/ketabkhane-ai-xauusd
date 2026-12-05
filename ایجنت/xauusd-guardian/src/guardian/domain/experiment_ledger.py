@@ -101,6 +101,8 @@ def verify_ledger(path: str | Path) -> dict[str, Any]:
             seen_ids.add(experiment_id)
             if record.get("previous_sha256") != previous:
                 raise ExperimentLedgerError(f"hash-chain mismatch at line {line_no}")
+            # A valid hash chain alone does not establish semantic schema compliance.
+            _validate_cost_provenance(record.get("costs"))
             actual = hashlib.sha256(_canonical(record)).hexdigest()
             if claimed != actual:
                 raise ExperimentLedgerError(f"record hash mismatch at line {line_no}")
