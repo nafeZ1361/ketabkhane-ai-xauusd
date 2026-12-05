@@ -17,7 +17,7 @@
 | 0 — Reconnaissance | `PROJECT_STATE.md`: DONE، تاریخ 2026-11-03، `READY_WITH_BLOCKERS` | runbook در منشور PR #34؛ گزارش `reports/AUDIT-PHASE1-FINAL.md`، blob `81f192f0579d6a49dae6e60f89675aaec1421e39`؛ `GUARDIAN_TARGET_GAP_AUDIT_20261203.md` در inventory | فایل مستقل Phase 0 plan یا acceptance در tree پیدا نشد. گزارش Phase 1 به‌تنهایی پذیرش Phase 0 را اثبات نمی‌کند. `READY_WITH_BLOCKERS` را نباید به PASS کامل تبدیل کرد. |
 | 0.5 — Reconciliation | `PROJECT_STATE.md`: DONE؛ چهار blocker نقشه‌برداری شده‌اند | inventory به `PHASE_0_5_RESOLUTION.md` در workspace root ارجاع می‌دهد | فایل با این مسیر در tree بررسی‌شده PR #34 پیدا نشد؛ هیچ جایگزین هم‌نامی در tree شناسایی نشد. چهار blocker و نحوه بسته‌شدن آن‌ها باید از منبع اصلی بازیابی شود. فعلاً ادعای DONE صرفاً از state نقل شده، نه از artifact مستقل قابل بازبینی. |
 | 1 — Foundation | `D-055`: ACCEPTED با تأیید صریح مالک در 2026-12-02 | `reports/AUDIT-PHASE1-FINAL.md`, blob `81f192f0579d6a49dae6e60f89675aaec1421e39`; `reports/AUDIT-PHASE1-F7F8.md`, blob `70fc5b17f924381f7b10b6f850c234d80346f772`; `reports/AUDIT-PHASE1-REMEDIATION.md`, blob `8483d9cab8782f06bb2b37c82d145f77917fb152`; `reports/AUDIT-PHASE1-D003.md`, blob `7b716099909d2e6ec08090650953d4e27919ec5d` | گزارش F7/F8 هفت کنترل PASS، 93 تست و بدون MUST-FIX را ثبت می‌کند؛ D-055 پذیرش مالک را ثبت می‌کند. فایل مستقل Phase 1 plan پیدا نشد. گزارش قدیمی FINAL هدفی با `master @ 82ab8b5 + working tree` دارد، نه یک snapshot کامل و immutable؛ بنابراین نباید آن را به‌عنوان exact frozen commit مستقل معرفی کرد. |
-| 4b — Monte Carlo | `D-027`: ACCEPTED پس از S11 مستقل PASS در 2026-11-21 | `MONTE_CARLO.md`, blob `6b8ef73b8cdefcbedd3193ffccd78cee2f0974aa`; D-027 در `DECISIONS_LOG.md`; گزارش S11 در `docs/agent-log/2026-11-21-s11-inspection.md` و mirror فارسی؛ publication commit `8a33cdd867d4073a9ee1b280759fc1153abdaa0b` | D-027 هدف بازرسی `701a4ddbee1d410d6accbec483e0096670c1f443`، snapshot SHA-256 `0eadf45eb82b0b27a62657a03836da5344ccdd6d33561b981d00eeff67e12192`، verdict PASS، evidence SHA-256 `7735b6a565f50cf7284b229f6a7075348754906e58c99098417112244c5d8c28` و JUnit SHA-256 `91bb5ab6d256ea786f56c1c45e303a09823a0baa0118543c50110fdf8617986a` را ثبت می‌کند. در این دور، سربرگ `MONTE_CARLO.md` با ارجاع به D-027 و هش‌های شواهد اصلاح شد؛ متن قدیمی دیگر وضعیت جاری را نشان نمی‌دهد. |
+| 4b — Monte Carlo | `D-027`: ACCEPTED پس از S11 مستقل PASS در 2026-11-21 | `MONTE_CARLO.md`, current blob `54d1e15b1739ba4ccd2a6bf647cc2f7eba8e825e` (status header reconciled); prior blob `6b8ef73b8cdefcbedd3193ffccd78cee2f0974aa`; D-027 در `DECISIONS_LOG.md`; گزارش S11 در `docs/agent-log/2026-11-21-s11-inspection.md` و mirror فارسی؛ publication commit `8a33cdd867d4073a9ee1b280759fc1153abdaa0b` | D-027 هدف بازرسی `701a4ddbee1d410d6accbec483e0096670c1f443`، snapshot SHA-256 `0eadf45eb82b0b27a62657a03836da5344ccdd6d33561b981d00eeff67e12192`، verdict PASS، evidence SHA-256 `7735b6a565f50cf7284b229f6a7075348754906e58c99098417112244c5d8c28` و JUnit SHA-256 `91bb5ab6d256ea786f56c1c45e303a09823a0baa0118543c50110fdf8617986a` را ثبت می‌کند. در این دور، سربرگ `MONTE_CARLO.md` با ارجاع به D-027 و هش‌های شواهد اصلاح شد؛ متن قدیمی دیگر وضعیت جاری را نشان نمی‌دهد. |
 
 ## Phase 5 — نگاشت F1 تا F8
 
@@ -43,12 +43,12 @@
 
 ## وضعیت CI و PR #34
 
-برای HEAD بررسی‌شده `b486ca5c8c3120785069076d946a67b3b92abdb0`، اجراهای زیر پس از پایان بررسی وضعیت `completed/success` داشتند:
+برای HEAD اولیه `b486ca5c8c3120785069076d946a67b3b92abdb0`، شش اجرا موفق بودند (جزئیات در سوابق قبلی). این HEAD پس از اصلاحات مستنداتی superseded شد؛ CI نهایی باید روی HEAD نهایی PR دوباره بررسی شود.
 
 - Push: Documentation Gate `47560329321`؛ Guardian CI `47560328085`.
 - Pull request: Documentation Gate `47560332276`؛ CI Test & Evidence Gate `47560332332`؛ Guardian CI `47560332657`؛ Phase 11 Readiness Evidence `47560332349`.
 
-Reviews و review comments رسمی PR #34 در زمان بررسی خالی بودند. بنابراین AUDIT-01 همچنان OPEN است: این mapping نویسنده‌محور است و Independent Inspector PASS برای منشور/پرامپت ایجاد نمی‌کند.
+در زمان آخرین بررسی، Reviews و review comments رسمی PR #34 خالی بودند. فایل تکراری F5 در مسیر غلط‌املای `ایجانت/` فقط یک snapshot تاریخی 0/15 است؛ فایل canonical در مسیر `ایجنت/` D-042 و پذیرش 15/15 را ثبت می‌کند. فایل غلط‌املایی حذف نشده تا تاریخچه بدون مجوز تخریبی دست‌کاری نشود. بنابراین AUDIT-01 همچنان OPEN است: این mapping نویسنده‌محور است و Independent Inspector PASS برای منشور/پرامپت ایجاد نمی‌کند.
 
 ## یافته‌ها و اقدامات لازم
 
