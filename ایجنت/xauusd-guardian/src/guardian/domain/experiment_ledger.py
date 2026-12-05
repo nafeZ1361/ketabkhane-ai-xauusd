@@ -48,6 +48,8 @@ def _validate_cost_provenance(evidence: Any) -> None:
         raise ExperimentLedgerError("VERIFIED costs are missing: " + ", ".join(sorted(missing)))
     if not _SHA256_RE.fullmatch(evidence["document_sha256"]):
         raise ExperimentLedgerError("costs.document_sha256 must be lowercase SHA-256")
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", evidence["effective_from"]) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", evidence["effective_to"]):
+        raise ExperimentLedgerError("costs effective dates must use YYYY-MM-DD")
     try:
         effective_from = date.fromisoformat(evidence["effective_from"])
         effective_to = date.fromisoformat(evidence["effective_to"])
