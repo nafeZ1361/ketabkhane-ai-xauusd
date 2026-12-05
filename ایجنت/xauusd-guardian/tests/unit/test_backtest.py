@@ -268,6 +268,32 @@ def test_short_target_does_not_trigger_on_bid_low_alone(monkeypatch) -> None:
     assert result.trades[0].exit_reason == "END_OF_DATA"
 
 
+
+def test_short_stop_gap_uses_ask_open_and_adverse_slippage(monkeypatch) -> None:
+    from guardian.contracts.signals import Signal
+
+    bars = make_bars([100.0] * 55)
+    # Signal bar 50 anchors the short stop at its ASK close + 0.5 * ATR.
+    # Bar 52 opens above that stop even before adding its current spread.
+    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
+        time_utc=bars[52].time_utc, open=101.10, high=101.50, low=100.80,
+        close=101.20, spread_points=2)
+    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
+        direction=Direction.SHORT, strength=Decimal("1"),
+        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
+    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
+    result = run_backtest(bars, make_spec(stop_atr_period=14,
+        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
+        commission_per_round_trip=Decimal("0")))
+
+    trade = result.trades[0]
+    assert trade.exit_reason == "STOP_LOSS"
+    assert trade.stop_price == Decimal("101.02")
+    # Gap fill is the current bar ASK open (101.12) plus one point slippage.
+    assert trade.exit_price == Decimal("101.13")
+
+
+
 def test_opposite_signal_bars_held_uses_actual_exit_bar(monkeypatch) -> None:
     from guardian.contracts.signals import Signal
 
