@@ -43,18 +43,18 @@
 
 ## وضعیت CI و PR #34
 
-برای snapshot دقیق `4e53471c4f50c628954108d9cb445e8e82050c45` (آخرین HEAD بررسی‌شده در این دور)، شش workflow اجرا شده و همگی `completed / success` گزارش شده‌اند:
+برای snapshot دقیق `a8294e8832d1111ed047b0b2c12908d5f694bdae`، شش workflow اجرا شده و همگی `completed / success` گزارش شده‌اند:
 
-- Documentation Gate push: run `47561261900`.
-- Documentation Gate pull_request: run `47561266703`.
-- Guardian CI push: run `47561261904`.
-- Guardian CI pull_request: run `47561266752`.
-- CI Test & Evidence Gate: run `47561266738`.
-- Phase 11 Readiness Evidence: run `47561266681`؛ این workflow fixture آمادگی Phase 11 است، نه Inspector مستقل منشور.
+- Documentation Gate push: run `47561592235`.
+- Documentation Gate pull_request: run `47561596653`.
+- Guardian CI push: run `47561592164`.
+- Guardian CI pull_request: run `47561596494`.
+- CI Test & Evidence Gate: run `47561596567`.
+- Phase 11 Readiness Evidence: run `47561596602`؛ این workflow fixture آمادگی Phase 11 است، نه Inspector مستقل منشور.
 
 در زمان بررسی، Reviews رسمی PR #34 خالی بود. فایل تکراری F5 در مسیر غلط‌املای `ایجانت/` فقط یک snapshot تاریخی 0/15 است؛ فایل canonical در مسیر `ایجنت/` D-042 و پذیرش 15/15 را ثبت می‌کند. فایل غلط‌املایی حذف نشده تا تاریخچه بدون مجوز تخریبی دست‌کاری نشود. بنابراین AUDIT-01 همچنان OPEN است: این mapping نویسنده‌محور است و Independent Inspector PASS برای منشور/پرامپت ایجاد نمی‌کند.
 
-این گزارش اکنون snapshot `4e53471...` را توصیف می‌کند؛ هر commit مستنداتی بعدی HEAD جدیدی می‌سازد و باید CI آن commit جداگانه بررسی شود.
+این CI به snapshot `a8294e8...` تعلق دارد، نه commitهای مستنداتی بعدی `7501fbf`، `38c2998` یا `d2a84af` و `ddc5ad6`. هر commit جدید باید روی exact HEAD خودش CI شود؛ نتایج قبلی منتقل نمی‌شوند.
 
 ## یافته‌ها و اقدامات لازم
 
