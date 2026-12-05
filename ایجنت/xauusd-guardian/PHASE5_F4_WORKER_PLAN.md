@@ -1,6 +1,8 @@
 # Phase 5 F4 — Restricted Worker and Authenticated Replay-Resistant IPC
 
-Status: **IMPLEMENTED / INDEPENDENT INSPECTION PENDING — 0/15**
+Status: **ACCEPTED — D-041 (2026-11-27); 15/15**.
+
+Independent evidence: exact inspected target `4e43e360351b5886720825234941cb454d6374ff`; workflow `46058148029` SUCCESS; Inspector job `140705685452`; pinned harness `ce48e5994970d133f38633b171ce1b2037445a57`; focused tests 12/12; full suite 518/518; black-box 6/6; mutation detected; static findings 0; source archive SHA-256 `a165d43985712b360f9a975434d6c492f65a6814fdcd70511545ec74b2aa180c`. See `DECISIONS_LOG.md` D-041. Historical implementation and pre-inspection status are retained in `PROJECT_STATE.md`; they are not the current gate status. Acceptance grants no execution authority.
 Base: accepted F3 snapshot `9a4113be8a5b16ebd141c2b429f40f6946c0688f`.
 Branch: `work/guardian-phase5-f4-worker-20261127`.
 

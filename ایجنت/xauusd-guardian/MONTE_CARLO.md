@@ -1,6 +1,8 @@
 # Monte Carlo risk engine (D-026)
 
-Status: **implemented and tested; acceptance pending independent inspection (S11)**.
+Status: **ACCEPTED — D-027 (2026-11-21); independent S11 inspection PASS**.
+
+Acceptance evidence: inspected commit `701a4ddbee1d410d6accbec483e0096670c1f443`; frozen snapshot SHA-256 `0eadf45eb82b0b27a62657a03836da5344ccdd6d33561b981d00eeff67e12192`; Inspector verdict PASS; evidence SHA-256 `7735b6a565f50cf7284b229f6a7075348754906e58c99098417112244c5d8c28`; JUnit SHA-256 `91bb5ab6d256ea786f56c1c45e303a09823a0baa0118543c50110fdf8617986a`. See `DECISIONS_LOG.md` D-027 and the mirrored S11 inspection record. This acceptance does not authorize trading, order execution, account reads, or PR merge.
 Scope fixed in `DECISIONS_LOG.md` D-026 **before** the code was written.
 
 ## 1. What it is
