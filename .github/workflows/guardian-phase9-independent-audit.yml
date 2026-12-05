@@ -103,6 +103,10 @@ jobs:
           'AUDITOR_SID='+$sid | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           'AUDITOR_RUNNER_SID='+$runnerSid | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           'AUDIT_EVIDENCE='+$evidence | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # The shared read-only runner helper consumes the INSPECTOR_* contract.
+          'INSPECTOR_ACCOUNT='+$account | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'INSPECTOR_PASSWORD='+$password | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'INSPECTOR_TEMP='+$evidence | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Output ('::add-mask::'+$password)
 
       - name: Run independent audit
