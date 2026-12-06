@@ -450,7 +450,8 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - PR #36 (Draft) opened from `work/P0-5-agents-skill-20261206`; base `docs/guardian-master-charter-20261205`.
 - P0-5: `AGENTS.md` (104 lines) + `skills/guardian-auditor/SKILL.md` (99 lines); owner verdict PASS on `be27d74` (A6); independent inspection not established.
 - P0-2: C1–C10 closed — C1/C9 body edits applied; C2–C4 closed by owner A4 (`cf3119a`, `f098952`, `1f9db03` authoritative).
-- P0-1: merge train BLOCKED — no Inspector verdict on the current heads; PR bases are stacked feature branches.
+- P0-1: merge train READY_FOR_MERGE — 9 PRs green, mergeable, no conflicts; merge deferred to Final Audit. PR bases remain stacked feature branches.
 - P0-4: evidence gate implemented with `configs/evidence-baseline.json` (19 baselined records, including 1 `KNOWN_UNRESOLVED` mismatch); CI step added; local tests 20/20; GitHub run pending.
 - P0-3: owner-as-inspector PASS for P0-5 docs only; `INDEPENDENCE_NOT_ESTABLISHED`.
+- P1-1: BLOCKED — the 3.2M-row Aron dataset and UTC-corrected DB are not present on this machine; no backtest run.
 - No merge, order, MT5, account or goal-file action.
