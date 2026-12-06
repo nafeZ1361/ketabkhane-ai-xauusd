@@ -10,7 +10,8 @@ P0-5، P0-2، P0-4 و P0-3 بسته شدند؛ قطار ادغام P0-1 به‌�
 - PR: https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/36 (Draft)
 - Branch: `work/P0-5-agents-skill-20261206`
 - gh: `2.106.1`، حساب `nafeZ1361`، scopeهای `repo`, `workflow`, `read:org`
-- CI محلی: ۲۰/۲۰ تست ابزار شواهد؛ `verify_evidence --baseline --fail-on-legacy` → exit 0
+- اجرای محلی: ۲۰/۲۰ تست ابزار شواهد؛ `verify_evidence --baseline --fail-on-legacy` → exit 0
+- CI: همهٔ ۶ check روی `f62d87d` سبز — `test` (×۲)، `test (3.10)`، `test (3.12)`، `readiness-fixtures`، `validate-charter-docs`.
 
 ## جدول P0
 
@@ -19,7 +20,7 @@ P0-5، P0-2، P0-4 و P0-3 بسته شدند؛ قطار ادغام P0-1 به‌�
 | P0-5 | AGENTS + SKILL | **PASS** | ۱۰۴/۹۹ خط؛ حکم مالک روی `be27d74` (A6) |
 | P0-2 | بستن C1–C10 | **PASS** | C1/C9 در body؛ C2–C4 با A4 |
 | P0-1 | قطار ادغام | **BLOCKED** | هیچ headای Inspector PASS ندارد؛ baseها زنجیره‌ای‌اند |
-| P0-4 | گیت شواهد CI | **PASS (محلی)** | baseline ۱۹ رکورد؛ step اضافه شد؛ CI گیت‌هاب در انتظار |
+| P0-4 | گیت شواهد CI | **PASS** | baseline ۱۹ رکورد؛ step در CI سبز روی `f62d87d` |
 | P0-3 | بازرسی مستقل | **PASS (مالک)** | فقط مستندات P0-5؛ استقلال ثابت نشده |
 
 ## چه چیزی انجام شد
@@ -31,8 +32,7 @@ P0-5، P0-2، P0-4 و P0-3 بسته شدند؛ قطار ادغام P0-1 به‌�
 - AGENTS و PROJECT_STATE با وضعیت P0 به‌روز شدند.
 
 ## چه چیزی NOT VERIFIED
-- اجرای CI گیت‌هاب روی head نهایی (پس از push نهایی) مشاهده نشده.
-- تست «رکورد legacy جعلی → CI قرمز» فقط در تست واحد اثبات شده، نه در GitHub.
+- اجرای CI گیت‌هاب روی head نهایی (`f62d87d`) سبز است؛ ولی تست «رکورد legacy جعلی → CI قرمز» در GitHub اجرا نشده.
 - Inspector مستقل روی head نهایی وجود ندارد؛ حکم A6 فقط مستندات `be27d74` را پوشش می‌دهد.
 - mismatch `phase3-bom-correction` با baseline فقط grandfather شده و حل نشده است.
 

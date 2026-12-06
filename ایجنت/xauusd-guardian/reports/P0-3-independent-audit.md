@@ -10,7 +10,7 @@ PASS (بر اساس حکم مالک A6) — استقلال فنی برقرار �
 - SHA بازرسی‌شده: `be27d74` (head شاخهٔ P0 پیش از commits بعدی).
 - دامنه: `AGENTS.md`، `skills/guardian-auditor/SKILL.md`، `plans/P0-5-*`، `reports/P0-5-*`.
 - حکم: PASS (A6) — بازبینی محتوایی توسط مالک، بدون هویت/محیط مستقل.
-- محدودیت: commits بعد از `be27d74` (PR URL، P0-2، P0-1، P0-4، P0-3، status) تحت این حکم نیستند.
+- محدودیت: commits بعد از `be27d74` (PR URL، P0-2، P0-1، P0-4، P0-3، status، fix CI) تحت این حکم نیستند؛ head فعلی `f62d87d` است.
 
 ## چه شد
 - حکم مالک طبق A6 ثبت شد.
