@@ -115,8 +115,21 @@ jobs:
           $helper=Join-Path $env:GITHUB_WORKSPACE '.github\guardian-inspector\run_as_inspector.ps1'
           $script=Join-Path $env:GITHUB_WORKSPACE '.github\phase9-auditor\phase9_auditor.py'
           $out=Join-Path $env:AUDIT_EVIDENCE 'phase9-audit-result.json'
-          & $helper -Python $env:PYTHON -WorkingDirectory $env:AUDIT_ROOT -EvidenceRoot $env:AUDIT_EVIDENCE -LogName 'phase9-audit.log' -TargetCommit $env:TARGET_SHA -Arguments @($script,'--root',$env:AUDIT_ROOT,'--output',$out,'--target-commit',$env:TARGET_SHA,'--auditor-sid',$env:AUDITOR_SID,'--runner-sid',$env:AUDITOR_RUNNER_SID)
-          if ($LASTEXITCODE -ne 0) { throw 'Independent Phase 9 audit BLOCK' }
+          try {
+            & $helper -Python $env:PYTHON -WorkingDirectory $env:AUDIT_ROOT -EvidenceRoot $env:AUDIT_EVIDENCE -LogName 'phase9-audit.log' -TargetCommit $env:TARGET_SHA -Arguments @($script,'--root',$env:AUDIT_ROOT,'--output',$out,'--target-commit',$env:TARGET_SHA,'--auditor-sid',$env:AUDITOR_SID,'--runner-sid',$env:AUDITOR_RUNNER_SID)
+            if ($LASTEXITCODE -ne 0) { throw 'Independent Phase 9 audit BLOCK' }
+          } catch {
+            Write-Host '--- Auditor stdout ---'
+            $stdout = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.stdout'
+            if (Test-Path $stdout) { Get-Content $stdout -Raw }
+            Write-Host '--- Auditor stderr ---'
+            $stderr = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.stderr'
+            if (Test-Path $stderr) { Get-Content $stderr -Raw }
+            Write-Host '--- Auditor exit code ---'
+            $exit = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.exit'
+            if (Test-Path $exit) { Get-Content $exit -Raw }
+            throw
+          }
 
       - name: Verify PASS and immutability
         shell: pwsh
