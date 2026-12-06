@@ -444,3 +444,21 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Independent Inspector review remains pending.
 - `scripts/research_edge.py` remains exploratory, not an evidence-grade ML evaluation path, because it compares multiple models on one holdout without enforcing the pre-registered protocol.
 - No local data replay, model training, strategy ranking, risk approval, account access, MT5, orders, DEMO/LIVE authorization, or merge.
+
+## P0 execution — 2026-12-06
+
+- PR #36 (Draft) opened from `work/P0-5-agents-skill-20261206`; base `docs/guardian-master-charter-20261205`.
+- P0-5: `AGENTS.md` (104 lines) + `skills/guardian-auditor/SKILL.md` (99 lines); owner verdict PASS on `be27d74` (A6); independent inspection not established.
+- P0-2: C1–C10 closed — C1/C9 body edits applied; C2–C4 closed by owner A4 (`cf3119a`, `f098952`, `1f9db03` authoritative).
+- P0-1: merge train READY_FOR_MERGE — 9 PRs green, mergeable, no conflicts; merge deferred to Final Audit. PR bases remain stacked feature branches.
+- P0-4: evidence gate implemented with `configs/evidence-baseline.json` (19 baselined records, including 1 `KNOWN_UNRESOLVED` mismatch); CI step added; local tests 20/20; GitHub run pending.
+- P0-3: owner-as-inspector PASS for P0-5 docs only; `INDEPENDENCE_NOT_ESTABLISHED`.
+- Block 0: owner dataset imported with scripts/import_owner_dataset.py; 3,238,308 M1 bars (2008-03-11 → 2026-12-04), 0 malformed, 0 OHLC violations, SHA-256 e87db8f4268d…; CSV is local/gitignored, data/DATA_SOURCE.md is committed.
+- P1-1: reference run executed on the 18-year M1 dataset (12,787 trades; PF 1.037; bootstrap CI includes zero; PBO not computed). Blocked on PBO/commission; no profitability claim.
+- Block 2b: pre-registered EMA grid (10/30, 20/50, 30/90, 50/150), CSCV PBO=0.614, walk-forward OOS mean 0.229, PSR 0.812, CI includes zero → INCONCLUSIVE; no profitability claim.
+- Block 3b: registry entry appended for Block 2b (config SHA recorded).
+- Block 4: M15 analog executed on 80,000 bars; Brier 0.277 vs baseline 0.251 (skill -0.104) → NO_SKILL; context only.
+- Block 5: guardian-auditor skill complete; 6 scripts + 10/10 golden tasks PASS.
+- Blocks 6/7/8: SKIPPED-DOCUMENTED with re-entry criteria.
+- Final audit: PASS_WITH_DISCLOSURES; merge train NOT executed because no Inspector PASS exists on the current PR heads.
+- No merge, order, MT5, account or goal-file action.

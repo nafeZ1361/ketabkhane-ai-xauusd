@@ -1,0 +1,21 @@
+{
+  "trades": 12787,
+  "mean_pnl_price_units": 0.1156244623445687,
+  "sd_pnl_price_units": 15.222104578360083,
+  "per_trade_sharpe": 0.007595826303081753,
+  "skew": 8.44172122975065,
+  "kurtosis": 163.15609443165624,
+  "psr_vs_zero": 0.81238747258276,
+  "dsr_trials": 1,
+  "dsr": 0.81238747258276,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 42,
+    "mean_ci95": [
+      -0.14294752482990536,
+      0.38512473606006103
+    ]
+  },
+  "pbo": "NOT_COMPUTED",
+  "pbo_reason": "single fixed EMA 20/50 configuration; CSCV needs >=2 pre-registered configurations"
+}

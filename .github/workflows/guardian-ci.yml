@@ -44,3 +44,6 @@ jobs:
 
       - name: Compile
         run: python -m compileall -q src scripts tests
+
+      - name: Verify evidence records
+        run: python scripts/verify_evidence.py --baseline configs/evidence-baseline.json --fail-on-legacy
