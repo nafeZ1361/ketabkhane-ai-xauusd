@@ -65,10 +65,10 @@ Never bulk-read the decision log, all reports, or PR bodies.
 |---|---|---|
 | `scripts/verify_evidence.py` | **available** | hash committed blobs, classify CRLF-era records |
 | `scripts/validate_guardian_charter_docs.py` | **available** | structural check of the charter folder |
-| `skills/guardian-auditor/scripts/status_table.py` | planned (P2-1) | build the PR/decision/CI table |
-| `skills/guardian-auditor/scripts/ci_check.py` | planned (P2-1) | check-runs for one exact SHA |
-| `skills/guardian-auditor/scripts/doc_lint.py` | planned (P2-1) | headings, UTF-8, relative links |
-| `skills/guardian-auditor/scripts/leakage_probe.py` | planned (P2-1) | shift and future-peek probes |
+| `skills/guardian-auditor/scripts/status_table.py` | available | build the PR/decision/CI table |
+| `skills/guardian-auditor/scripts/ci_check.py` | available | check-runs for one exact SHA |
+| `skills/guardian-auditor/scripts/doc_lint.py` | available | headings, UTF-8, relative links |
+| `skills/guardian-auditor/scripts/leakage_probe.py` | available | shift and future-peek probes |
 
 Do not describe a planned script as available.
 

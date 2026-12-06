@@ -457,4 +457,8 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - P1-1: reference run executed on the 18-year M1 dataset (12,787 trades; PF 1.037; bootstrap CI includes zero; PBO not computed). Blocked on PBO/commission; no profitability claim.
 - Block 2b: pre-registered EMA grid (10/30, 20/50, 30/90, 50/150), CSCV PBO=0.614, walk-forward OOS mean 0.229, PSR 0.812, CI includes zero → INCONCLUSIVE; no profitability claim.
 - Block 3b: registry entry appended for Block 2b (config SHA recorded).
+- Block 4: M15 analog executed on 80,000 bars; Brier 0.277 vs baseline 0.251 (skill -0.104) → NO_SKILL; context only.
+- Block 5: guardian-auditor skill complete; 6 scripts + 10/10 golden tasks PASS.
+- Blocks 6/7/8: SKIPPED-DOCUMENTED with re-entry criteria.
+- Final audit: PASS_WITH_DISCLOSURES; merge train NOT executed because no Inspector PASS exists on the current PR heads.
 - No merge, order, MT5, account or goal-file action.

@@ -1,0 +1,21 @@
+tasks:
+  - id: skill_frontmatter
+    description: SKILL.md has name and description frontmatter
+  - id: agents_line_budget
+    description: AGENTS.md is at most 150 lines
+  - id: verify_evidence_help
+    description: verify_evidence.py --help exits 0
+  - id: evidence_baseline_gate
+    description: evidence gate passes with the hashed baseline
+  - id: status_table_render
+    description: status_table.py renders a table from a JSON snapshot
+  - id: doc_lint_reports
+    description: doc_lint.py passes on two committed reports
+  - id: ci_check_help
+    description: ci_check.py --help exits 0
+  - id: backtest_determinism
+    description: synthetic backtest is deterministic
+  - id: leakage_probe
+    description: future-peek probe detects leakage
+  - id: registry_schema
+    description: experiments.jsonl parses and has entries

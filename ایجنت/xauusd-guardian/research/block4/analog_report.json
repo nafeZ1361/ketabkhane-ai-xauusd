@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "symbol": "XAUUSD.",
+  "timeframe": "M15",
+  "bars": 80000,
+  "window": 16,
+  "horizon": 8,
+  "purge": 8,
+  "k": 20,
+  "train_end_utc": "2025-12-01T01:00:00+00:00",
+  "query_points": 1200,
+  "baseline_p_up": 0.5336036872945548,
+  "predicted_p_up_mean": 0.5640833333333333,
+  "brier": 0.27738333333333337,
+  "brier_baseline": 0.25124122009077204,
+  "brier_skill": -0.10405184799339984,
+  "calibration": [
+    {
+      "bin": [
+        0.2,
+        0.4
+      ],
+      "n": 94,
+      "predicted": 0.32180851063829796,
+      "observed": 0.425531914893617
+    },
+    {
+      "bin": [
+        0.4,
+        0.6
+      ],
+      "n": 726,
+      "predicted": 0.5109504132231405,
+      "observed": 0.5303030303030303
+    },
+    {
+      "bin": [
+        0.6,
+        0.8
+      ],
+      "n": 284,
+      "predicted": 0.6869718309859155,
+      "observed": 0.4612676056338028
+    },
+    {
+      "bin": [
+        0.8,
+        1.0
+      ],
+      "n": 96,
+      "predicted": 0.8395833333333335,
+      "observed": 0.4375
+    }
+  ],
+  "regime": {
+    "method": "hmm+ruptures",
+    "state": 2,
+    "p": 1.0,
+    "change_points": 6
+  },
+  "analog_distance_mean": 9.567964587248701,
+  "limitations": [
+    "k=20 and 7 causal features; distances are Euclidean on z-scored windows",
+    "M15 resampled from M5; no interpolation",
+    "purge = one horizon; overlapping windows remain correlated",
+    "spread column max per bucket, not a fill model",
+    "context only; not an order signal"
+  ]
+}
