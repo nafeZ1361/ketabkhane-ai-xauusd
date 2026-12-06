@@ -453,5 +453,6 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - P0-1: merge train READY_FOR_MERGE — 9 PRs green, mergeable, no conflicts; merge deferred to Final Audit. PR bases remain stacked feature branches.
 - P0-4: evidence gate implemented with `configs/evidence-baseline.json` (19 baselined records, including 1 `KNOWN_UNRESOLVED` mismatch); CI step added; local tests 20/20; GitHub run pending.
 - P0-3: owner-as-inspector PASS for P0-5 docs only; `INDEPENDENCE_NOT_ESTABLISHED`.
-- P1-1: BLOCKED — the 3.2M-row Aron dataset and UTC-corrected DB are not present on this machine; no backtest run.
+- Block 0: read-only MT5 export created `scripts/export_mt5_data.py` and `src/guardian/adapters/mt5_export.py`; 80,000 M1 bars (2026-09-15 → 2026-12-04), SHA-256 `cb953b650aea…`; CSV is local/gitignored, `data/DATA_SOURCE.md` is committed.
+- P1-1: BLOCKED — the available M1 history is ~2.5 months, not the required 24; commission is UNKNOWN; no backtest run.
 - No merge, order, MT5, account or goal-file action.
