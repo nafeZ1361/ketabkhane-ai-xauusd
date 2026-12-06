@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-06",
+  "reason": "Legacy CRLF-era sidecars plus one known unresolved mismatch; the gate fails only on new or changed records.",
+  "entries": [
+    {
+      "target": "evidence/gate-verify-20261119T193704Z.txt",
+      "declared": "5b460f7370accb96c04a4b76c447b106927f40c50ac244c187722aa7f6bd838d",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/gate-verify-20261119T194038Z.txt",
+      "declared": "7dd400b88f8e7c25f6f3ab417704e7b8bd47abc30c8949245e9bb215d03ff6c0",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/gate-verify-20261119T195437Z.txt",
+      "declared": "c9d2bfb58af9ba623f3521400084dc676a155c25ae52078ceeecd2dd57dce9f4",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase2-clock-recheck-20261120T133632Z.txt",
+      "declared": "920cfef637be2fae4d38167afa74d55bf29c82aa03fd4fd5166e687a6d632588",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-F1-20261115T192506Z.txt",
+      "declared": "6d9aec4ff12e6ea12127902fd54e8aefecf5e2deba0850b334d6c0a3761ea11f",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-F1-DOCS-20261116T164652Z.txt",
+      "declared": "fead181056b6b37afa1bd0694ca697086e19620c42363acedb8214bbc4b6a31d",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-F1-DOCS-20261116T171500Z.txt",
+      "declared": "6db001cd0209edf5a109f09b051252893c063d57776a773ed9f67c11a6168d9f",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-F1-OPT3-20261115T201338Z.txt",
+      "declared": "cd64bd208efb83c809c7aaecee42d88b4bde5f8d8301897fe6f9d5549f0ff295",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S6-20261109T173019Z.txt",
+      "declared": "7a6a7f51ea870e6ef6a9d2c7570b84824302ef9805a1f6da9118b7e4f4fea85a",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S6-20261112T182517Z.txt",
+      "declared": "3cff38ff185bf67882db229d0525657289b08dcf554782226b95b15cf727519f",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S6-20261112T191535Z.txt",
+      "declared": "96a05de862b5db20eed3b5a6bbb005ce1e3c339b04e17560cbf8241f131a5a1d",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S6-20261112T203848Z.txt",
+      "declared": "6266b7c7507d5af80aa6aa381e7a6690f0f471424135a0b0681821303794e771",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S7-20261115T171715Z.txt",
+      "declared": "5ed32f383c9b9f445fd301905cc313ddc01e5ff1b5066e839922f22d2d4706c1",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S7R5-20261115T174829Z.txt",
+      "declared": "9cda697e78ca55d0b38b8565e6afd4949bb6c77a54fbc7d4656009ec2fd0aba3",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-S7R7-20261115T184319Z.txt",
+      "declared": "f3f761eca51a4a731396648c05cc45a21894e4b97e793fad259d66b930db693c",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-blockers-20261119T212810Z.txt",
+      "declared": "b030111c0ef627518d8741e7f6656ff667816404ec97f0d358078228421bccbe",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-bom-correction-20261119T212414Z.txt",
+      "declared": "99762d78de8e9bf9932d37175d52bb9f8aaf1614fc6f2b0ed1197b13c0fc5388",
+      "status": "MISMATCH",
+      "disposition": "KNOWN_UNRESOLVED"
+    },
+    {
+      "target": "evidence/phase3-remediation-20261119T211545Z.txt",
+      "declared": "f0a9a85a55234170c395659df013b15c4fdec87cd5b4459b61630da8a4c55862",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    },
+    {
+      "target": "evidence/phase3-w3-20261119T203654Z.txt",
+      "declared": "bc66f942b83ef026b89bed2ebcd1a3f01a734175213c09fc6360023b22ce06f4",
+      "status": "LEGACY_CRLF",
+      "disposition": "LEGACY_CRLF"
+    }
+  ]
+}

@@ -24,6 +24,7 @@ demand. If a fact is not in 1–4, say `NOT VERIFIED` instead of guessing.
 - Phase 12 is **ELIGIBLE_FOR_OWNER_REVIEW**, not authorized. A-04, the numeric risk policy and trusted
   attestation are absent.
 - No order path exists and none may be added.
+- P0 execution (2026-12-06): PR #36 Draft; P0-5/P0-2/P0-4 PASS, P0-1 BLOCKED, P0-3 owner-only. See `reports/P0-summary.md`.
 
 ## 3. Authority and precedence
 

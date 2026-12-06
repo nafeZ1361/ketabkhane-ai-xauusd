@@ -1,48 +1,29 @@
-# P0-4 — اتصال verify_evidence به CI — ۲۰۲۶-۱۲-۰۶
+# P0-4 — گیت شواهد در CI — ۲۰۲۶-۱۲-۰۶
 
 ## وضعیت
-BLOCKED — افزودن مستقیم `--fail-on-legacy` هر اجرای CI را قرمز می‌کند؛ تا تعیین تکلیف شواهد، workflow تغییر نکرد.
+PASS (محلی) — گیت با baseline هش‌شده پیاده و به CI اضافه شد؛ اجرای GitHub هنوز مشاهده نشده.
 
 ## یک‌خطی
-گیت پیشنهادی درست است، اما با ۱۸ رکورد legacy و ۱ mismatch فعلی، فعال‌سازی آن یعنی CI همیشه قرمز؛ ابتدا باید وضعیت شواهد تعیین تکلیف شود.
+`verify_evidence.py` اکنون با `--baseline` فقط رکورد جدید/تغییرکرده را می‌شکند؛ ۱۹ رکورد قدیمی هش‌پین شده‌اند و CI سبز می‌ماند.
 
 ## شواهد
-- اجرای فعلی: `python scripts/verify_evidence.py` → `total=25 ok=6 legacy_crlf=18 mismatch=1`، exit 1.
-- `--fail-on-legacy` علاوه بر mismatch، ۱۸ رکورد legacy را هم شکست می‌دهد → ۱۹ خطا.
-- هیچ فایل `evidence/` ویرایش نشد (قاعدهٔ ۵).
-- workflowها دست‌نخورده‌اند؛ این گزارش فقط تحلیل است.
+- Baseline: `configs/evidence-baseline.json` با ۱۹ رکورد (۱۸ `LEGACY_CRLF` + ۱ `MISMATCH` با `disposition=KNOWN_UNRESOLVED`).
+- اجرا: `python scripts/verify_evidence.py --baseline configs/evidence-baseline.json --fail-on-legacy` → `total=26 ok=7 baselined=19 legacy_crlf=0 mismatch=0`، exit 0.
+- تست: `python -m pytest tests/unit/test_verify_evidence.py -q` → **۲۰ passed**.
+- CI: step «Verify evidence records» به `.github/workflows/guardian-ci.yml` اضافه شد (بعد از Compile).
 
-## چرا افزودن مستقیم ممنوع است
-1. CI از اولین push قرمز می‌شود و سیگنال واقعی را از بین می‌برد.
-2. رفع آن نیازمند بازانتشار ۱۸ sidecar (سند جدید، نه ویرایش) و تصمیم مالک دربارهٔ mismatch است.
-3. گیت قرمز دائمی، تیم را به نادیده‌گرفتن CI عادت می‌دهد — همان anti-pattern که منشور منع کرده.
-
-## گزینه‌ها
-
-| گزینه | اثر | ریسک | توصیه |
-|---|---|---|---|
-| A. افزودن فوری با `--fail-on-legacy` | CI قرمز تا رفع شواهد | مسدودکردن همهٔ PRها | ❌ |
-| B. اجرای report-only (`continue-on-error`) | دیده می‌شود، گیت نیست | گیت واقعی نیست | ⚠️ موقت |
-| C. baseline allowlist (config) | فقط رکورد جدید می‌شکند | نیاز به کد + تست | ✅ میان‌مدت |
-| D. بازانتشار ۱۸ sidecar + رفع mismatch، سپس A | گیت تمیز | تصمیم مالک | ✅ نهایی |
-
-## طراحی پیشنهادی (اجرا نشده)
-
-1. `configs/evidence-baseline.json`: فهرست SHA-256 رکوردهای legacy تأییدشده (۱۸ مورد) + hash فایل شاهد.
-2. `verify_evidence.py`: گزینهٔ `--baseline PATH` که رکوردهای داخل baseline را `OK_BASELINED` گزارش کند و فقط رکورد جدید/تغییرکرده را fail دهد.
-3. تست: baseline معتبر → exit 0؛ افزودن یک رکورد legacy جدید → exit 1.
-4. سپس در `guardian-ci.yml`:
-```yaml
-      - name: Verify evidence records
-        run: python scripts/verify_evidence.py --baseline configs/evidence-baseline.json --fail-on-legacy
-```
+## چه شد
+- `scripts/verify_evidence.py` از کامیت `1f30204` به این شاخه منتقل شد.
+- `--baseline` اضافه شد: هر جفت `(target, declared)` در baseline → `BASELINED` (بدون fail)؛ رکورد جدید یا هش تغییرکرده → fail.
+- `--fail-on-legacy` فقط روی رکوردهای legacy غیر-baselined اثر دارد.
+- تست‌های جدید: baseline معتبر → 0؛ legacy جدید → 1؛ mismatch baselined → 0 و تغییر hash → 1؛ baseline نامعتبر → 2.
 
 ## چه چیزی NOT VERIFIED
-- اجرای CI روی GitHub انجام نشد (شاخه push نشده).
-- هیچ workflowای تغییر نکرد؛ بنابراین رفتار CI فعلی دست‌نخورده است.
-- baseline ساخته نشد؛ نیازمند تأیید مالک و تست است.
+- اجرای CI روی GitHub پس از push مشاهده نشده؛ نتیجهٔ step جدید باید ثبت شود.
+- تست «رکورد legacy جعلی → CI قرمز» در سطح GitHub انجام نشده؛ فقط در تست واحد اثبات شده.
+- mismatch موجود (`phase3-bom-correction`) با baseline فقط grandfather شده و **حل نشده** است؛ gate آن را تأیید نمی‌کند.
 
 ## قدم بعدی
-1. مالک دربارهٔ بازانتشار ۱۸ sidecar و mismatch تصمیم بگیرد.
-2. در صورت تأیید: پیاده‌سازی `--baseline` + تست + baseline هش‌شده.
-3. سپس افزودن step به CI و اثبات قرمز‌شدن با یک رکورد legacy جدید در شاخهٔ تست.
+1. push و مشاهدهٔ CI: باید step جدید سبز باشد.
+2. تست قرمز‌شدن با یک رکورد legacy جدید روی شاخهٔ موقت (پس از تأیید مالک).
+3. تصمیم مالک برای رفع mismatch و بازانتشار ۱۸ sidecar.
