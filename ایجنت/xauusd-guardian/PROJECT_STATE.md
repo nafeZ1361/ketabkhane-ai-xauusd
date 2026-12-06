@@ -454,5 +454,5 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - P0-4: evidence gate implemented with `configs/evidence-baseline.json` (19 baselined records, including 1 `KNOWN_UNRESOLVED` mismatch); CI step added; local tests 20/20; GitHub run pending.
 - P0-3: owner-as-inspector PASS for P0-5 docs only; `INDEPENDENCE_NOT_ESTABLISHED`.
 - Block 0: owner dataset imported with scripts/import_owner_dataset.py; 3,238,308 M1 bars (2008-03-11 → 2026-12-04), 0 malformed, 0 OHLC violations, SHA-256 e87db8f4268d…; CSV is local/gitignored, data/DATA_SOURCE.md is committed.
-- P1-1: dataset imported; reference run pending (commission UNKNOWN; DSR/PBO not yet implemented).
+- P1-1: reference run executed on the 18-year M1 dataset (12,787 trades; PF 1.037; bootstrap CI includes zero; PBO not computed). Blocked on PBO/commission; no profitability claim.
 - No merge, order, MT5, account or goal-file action.

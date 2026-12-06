@@ -1,30 +1,46 @@
 # P1-1 — بک‌تست مرجع — ۲۰۲۶-۱۲-۰۶
 
 ## وضعیت
-BLOCKED — تاریخچهٔ M1 موجود ۸۰٬۰۰۰ کندل (≈۲٫۵ ماه) است، نه ۲۴ ماه؛ commission نیز UNKNOWN است.
+BLOCKED (PBO) — اجرای مرجع انجام شد، اما PBO محاسبه نشد و هیچ ادعای سودآوری مجاز نیست.
 
 ## یک‌خطی
-داده از MT5 استخراج و هش شد، اما برای بک‌تست مرجع کافی نیست؛ هیچ عدد عملکردی ساخته نشد.
+روی ۱۸ سال M1، استراتژی EMA 20/50 M5 با ۱۲٬۷۸۷ معامله اجرا شد؛ انتظار ریاضی مثبت اما از نظر آماری نامعین و PBO نامحاسبه است.
 
 ## شواهد
-- Export: `data/XAUUSD_M1.csv` — ۸۰٬۰۰۰ کندل، ۸٬۷۹۵٬۷۰۳ بایت، SHA-256 `cb953b650aea646db1221d9dec5bb890960ee32cdf12f33905659b5e05d7dae9`.
-- بازه: server `2026-09-15 17:07` → `2026-12-04 23:54`؛ UTC `2026-09-15 14:07` → `2026-12-04 21:54`.
-- درخواست ۲۰۱۷-۱۰-۰۲ → ۲۰۱۷-۱۰-۰۳: فقط **۱ کندل**؛ بازهٔ ۹۰ روزه: `Invalid params`؛ سقف ترمینال ≈۸۰k کندل.
-- جزئیات در `data/DATA_SOURCE.md` (committed) ثبت شد؛ CSV به‌دلیل `*.csv` و >۵MB در Git نیست.
-- هیچ account/order API فراخوانی نشد؛ فقط `copy_rates_from_pos` و `symbol_info`.
+- Dataset: ۳٬۲۳۸٬۳۰۸ کندل M1، SHA-256 `e87db8f4268de3cb9d423e5d43a74c7ca548a3d56db5b15f167eafd9625f79f4` (owner-provided، ۲۰۰۸-۰۳-۱۱ → ۲۰۲۶-۱۲-۰۴).
+- DB پژوهشی: M1=۳٬۲۳۸٬۳۰۸، M5=۶۵۱٬۲۴۵ (`data/research/xauusd_research.sqlite3`).
+- Run: `reports/backtest-ref-20261206/report.json` — content SHA `38a9cb2c1089ca6084e4eb4dd4c090a40c467da27e6ce905470ffef30b4bd640`.
+- Stats: `reports/backtest-ref-20261206/stats.json` (seed 42).
+- Costs: spread از ستون per-bar، slippage=۲ point، commission=۰ (UNKNOWN، فرض مستند).
 
-## چه چیزی لازم است
-1. تاریخچهٔ M1 ≥۲۴ ماه با provenance (CSV/DB از منبع دیگر یا ترمینال با تاریخچهٔ بیشتر).
-2. SHA-256 دیتاست و manifest.
-3. commission رسمی (یا تصمیم صریح برای سناریوی محافظه‌کارانه)؛ spread از ستون per-bar موجود است.
-4. تأیید timezone/DST برای کل بازه.
+## نتایج (price units، یک واحد انتزاعی)
+
+| معیار | مقدار |
+|---|---|
+| معاملات | ۱۲٬۷۸۷ |
+| Win rate | ۲۶٫۵۷٪ |
+| Profit factor | ۱٫۰۳۷ |
+| انتظار ریاضی/معامله | ۰٫۱۱۵۶ |
+| انحراف معیار | ۱۵٫۲۲ |
+| Sharpe هر معامله | ۰٫۰۰۷۶ |
+| Skew / Kurtosis | ۸٫۴۴ / ۱۶۳ |
+| حداکثر افت | ۲٬۵۲۵٫۵ |
+| PSR (DSR با ۱ آزمون) | ۰٫۸۱ |
+| Bootstrap 95% CI میانگین | [−۰٫۱۴۳، ۰٫۳۸۵] |
+| PBO | **NOT COMPUTED** |
+
+## چه شد
+- دیتاست مالک با `scripts/import_owner_dataset.py` وارد شد (۰ ردیف خراب، ۰ نقض OHLC).
+- M5 با `resample_m1_to_m5` ساخته و بک‌تست قطعی اجرا شد.
+- `scripts/backtest_stats.py` ساخته شد: PSR/DSR، skew/kurtosis و bootstrap CI.
 
 ## چه چیزی NOT VERIFIED
-- هیچ بک‌تستی اجرا نشد؛ PBO/DSR/bootstrap محاسبه نشد.
-- کیفیت داده (gaps/duplicates/OHLC) روی این ۸۰k کندل اعتبارسنجی نشده.
-- commission/slippage/swap همچنان UNKNOWN؛ هیچ عددی حدس زده نشد.
+- **PBO:** موتور فقط یک پیکربندی ثابت EMA 20/50 دارد؛ CSCV نیازمند ≥۲ پیکربندی پیش‌ثبت‌شده است و ساخت پس‌ازواقعی گرید، سوگیری انتخاب ایجاد می‌کند.
+- **OOS:** اجرا روی کل نمونه است، نه walk-forward؛ DSR بالا in-sample است و به‌تنهایی معتبر نیست.
+- **Commission:** UNKNOWN و صفر فرض شده؛ هیچ منبع رسمی در دست نیست.
+- **واحد:** P&L در price units و بدون lot/equity است؛ ادعای دلاری یا R مجاز نیست.
 
 ## قدم بعدی
-1. مالک تاریخچهٔ بلندتر (≥۲۴ ماه) را بدهد.
-2. پس از آن: اعتبارسنجی داده، بک‌تست با هزینهٔ مستند، stop-first و PBO/DSR.
-3. بلوک‌های ۳–۸ تا آن زمان متوقف‌اند.
+1. تصمیم مالک دربارهٔ commission و تأیید slippage.
+2. تعریف پیش‌ثبت‌شدهٔ گرید پارامتر (≥۸ پیکربندی) برای CSCV/PBO.
+3. اجرای walk-forward با OOS دست‌نخورده و سپس حکم EDGE/NO_EDGE/INCONCLUSIVE.
