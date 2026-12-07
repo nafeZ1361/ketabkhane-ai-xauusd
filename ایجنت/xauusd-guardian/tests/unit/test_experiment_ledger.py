@@ -26,7 +26,7 @@ def sample_record(experiment_id="exp-001"):
         "config": config,
         "config_sha256": config_sha256,
         "split": {"train": [0, 60], "validation": [60, 80], "test": [80, 100]},
-        "costs": {"status": "UNVERIFIED", "commission": None},
+        "costs": {"status": "UNVERIFIED", "reason": "No independently verified broker cost schedule"},
         "outputs": {"report.json": "c" * 64},
         "metrics": {"expectancy_r": "0.1"},
         "test_status": "PASS",
@@ -84,3 +84,108 @@ def test_ledger_requires_complete_provenance(tmp_path, changes):
     record.update(changes)
     with pytest.raises(ExperimentLedgerError):
         append_experiment(path, record)
+
+
+@pytest.mark.parametrize("value", [[], {}, None, 1])
+def test_ledger_rejects_non_string_test_status_with_contract_error(tmp_path, value):
+    record = sample_record()
+    record["test_status"] = value
+    with pytest.raises(ExperimentLedgerError, match="test_status"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("raw", ["[]\n", '"text"\n', "null\n", "42\n"])
+def test_verify_ledger_rejects_non_object_json_records(tmp_path, raw):
+    path = tmp_path / "experiments.jsonl"
+    path.write_text(raw, encoding="utf-8")
+    with pytest.raises(ExperimentLedgerError, match="JSON object"):
+        verify_ledger(path)
+
+
+def test_verify_ledger_rejects_schema_invalid_costs_even_with_valid_hash(tmp_path):
+    record = sample_record()
+    record["costs"] = {"status": "UNVERIFIED"}
+    record["previous_sha256"] = "0" * 64
+    digest = hashlib.sha256(json.dumps(record, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    record["record_sha256"] = digest
+    path = tmp_path / "experiments.jsonl"
+    path.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    with pytest.raises(ExperimentLedgerError, match="UNVERIFIED costs require a reason"):
+        verify_ledger(path)
+
+
+@pytest.mark.parametrize("value", [None, [], "split", {"train": [0, 60]}])
+def test_ledger_requires_complete_split_mapping(tmp_path, value):
+    record = sample_record()
+    record["split"] = value
+    with pytest.raises(ExperimentLedgerError, match="split"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("value", [
+    {"train": [0, 60], "validation": [60, 80], "test": [80, True]},
+    {"train": [0, 60], "validation": [60, 80], "test": [80, 101]},
+    {"train": [0, 60], "validation": [55, 80], "test": [80, 100]},
+    {"train": [0, 60], "validation": [60, 80], "test": [80, 80]},
+])
+def test_ledger_rejects_invalid_or_overlapping_split_ranges(tmp_path, value):
+    record = sample_record()
+    record["split"] = value
+    with pytest.raises(ExperimentLedgerError, match="split"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+@pytest.mark.parametrize("value", [
+    None, [], "unknown", {"status": "  "}, {"commission": None},
+    {"status": "UNKNOWN", "reason": "not canonical"},
+    {"status": "UNVERIFIED"},
+    {"status": "UNVERIFIED", "reason": "scenario only", "unsupported": "field"},
+])
+def test_ledger_requires_canonical_costs_provenance(tmp_path, value):
+    record = sample_record()
+    record["costs"] = value
+    with pytest.raises(ExperimentLedgerError, match="costs"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
+
+
+def verified_costs(**changes):
+    evidence = {
+        "status": "VERIFIED",
+        "source_id": "broker-schedule-2026",
+        "document_sha256": "d" * 64,
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "instrument": "XAUUSD.",
+        "account_type": "AronMarkets-Demo Standard",
+        "currency": "USD",
+        "spread_basis": "floating broker quote",
+        "spread_unit": "price points",
+        "commission_basis": "per lot per side",
+        "commission_unit": "USD",
+        "slippage_basis": "measured execution deviation",
+        "slippage_unit": "price points",
+    }
+    evidence.update(changes)
+    return evidence
+
+
+def test_ledger_accepts_complete_structured_cost_provenance(tmp_path):
+    record = sample_record()
+    record["costs"] = verified_costs()
+    result = append_experiment(tmp_path / "experiments.jsonl", record)
+    assert len(result["record_sha256"]) == 64
+
+
+@pytest.mark.parametrize("changes", [
+    {"document_sha256": "not-a-hash"},
+    {"effective_from": "2027-01-01", "effective_to": "2026-01-01"},
+    {"effective_from": "20260101"},
+    {"source_id": ""},
+    {"commission_unit": ""},
+    {"unsupported": "field"},
+])
+def test_ledger_rejects_incomplete_or_malformed_verified_cost_provenance(tmp_path, changes):
+    record = sample_record()
+    record["costs"] = verified_costs(**changes)
+    with pytest.raises(ExperimentLedgerError, match="costs"):
+        append_experiment(tmp_path / "experiments.jsonl", record)
