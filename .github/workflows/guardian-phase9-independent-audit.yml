@@ -5,6 +5,7 @@ on:
     branches: [work/guardian-phase9-independent-audit-20261203]
     paths:
       - '.github/phase9-auditor/**'
+      - '.github/guardian-inspector/run_as_inspector.ps1'
       - '.github/workflows/guardian-phase9-independent-audit.yml'
   pull_request:
     branches: [work/guardian-phase8-integration-20261129]
