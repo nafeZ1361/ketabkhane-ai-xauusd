@@ -1,0 +1,33 @@
+{
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "files": [
+    {
+      "bytes": 1952,
+      "path": "README.md",
+      "sha256": "3fe5ac124d9fbcfce9d5b650afc3dd48dfc3e0a60f87f10a3cb6eff0ae4ef462"
+    },
+    {
+      "bytes": 4448,
+      "path": "authorization_snapshot.json",
+      "sha256": "5bab834a284365f8b74a361de238ba4cd90b759399e0cded1c0a54153dc4b7ba"
+    },
+    {
+      "bytes": 968,
+      "path": "blockers.json",
+      "sha256": "2ae882e41fc6894204e81b1ed0d5776c0df25062a9802264f8b9872d671629d7"
+    },
+    {
+      "bytes": 288,
+      "path": "gate_output.txt",
+      "sha256": "50f4ae32704514a12632f8f777d2f2e142fb4871ced264d6cf85e154e429a86f"
+    },
+    {
+      "bytes": 4365,
+      "path": "requirements_map.json",
+      "sha256": "c7827992f388f6e14e3f40c7cb5cd5f7619529f4471ab7ae21f1f32b81a09445"
+    }
+  ],
+  "independent_review": "PENDING",
+  "note": "hashes prove content identity only",
+  "schema": "guardian.phase12_review_package.v1"
+}

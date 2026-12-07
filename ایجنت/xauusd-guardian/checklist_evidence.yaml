@@ -1,12 +1,12 @@
 # PASS 4 — EVIDENCE
 
-commit: d80e2a2c50bc4ef3dda98d870e69acda29a1a230
-generated: 2026-12-04T23:04:26+03:30
+commit: b6270d4eed9769050dd08c9a73b9610e50346e7f
+generated: 2026-12-07T20:15:20+03:30
 items:
   - id: E-01
     description: "Exact commit recorded"
     expected: "every document states the commit"
-    actual: "`d80e2a2c50bc4ef3dda98d870e69acda29a1a230` in the generated headers"
+    actual: "`b6270d4eed9769050dd08c9a73b9610e50346e7f` in the generated headers"
     status: PASS
     reviewer: self (implementation agent)
   - id: E-02

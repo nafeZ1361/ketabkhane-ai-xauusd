@@ -1,0 +1,149 @@
+{
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "requirements": [
+    {
+      "evidence_paths": [
+        "scripts/phase12_boundary.py",
+        "tests/unit/test_phase12_boundary.py"
+      ],
+      "expected_missing": false,
+      "id": "R-01",
+      "missing": [],
+      "note": "boundary denies by construction",
+      "requirement": "DEMO-only execution boundary, no LIVE/CONTEST/SIMULATED path",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_records.py",
+        "tests/unit/test_phase12_records.py"
+      ],
+      "expected_missing": false,
+      "id": "R-02",
+      "missing": [],
+      "note": "no caller booleans remain",
+      "requirement": "Authorization is recomputed from records, not asserted by the caller",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_gate.py",
+        "approvals/A-09.json"
+      ],
+      "expected_missing": false,
+      "id": "R-03",
+      "missing": [],
+      "note": "chain check covers all present records",
+      "requirement": "Complete approval chain integrity, every link verified",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_risk_contract.py",
+        "tests/unit/test_phase12_risk_contract.py"
+      ],
+      "expected_missing": false,
+      "id": "R-04",
+      "missing": [],
+      "note": "A-04-bound risk path",
+      "requirement": "Risk-authorization record required and named as a prerequisite",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_account_snapshot_contract.py",
+        "tests/unit/test_phase12_account_snapshot_contract.py"
+      ],
+      "expected_missing": false,
+      "id": "R-05",
+      "missing": [],
+      "note": "snapshot provenance",
+      "requirement": "Account snapshot contract bound to the A-04 record",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_event_ledger.py",
+        "tests/unit/test_phase12_event_ledger.py"
+      ],
+      "expected_missing": false,
+      "id": "R-06",
+      "missing": [],
+      "note": "ledger head anchoring",
+      "requirement": "Event ledger is append-only and hash-anchored",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_exposure_reconciliation.py",
+        "tests/unit/test_phase12_exposure_reconciliation.py"
+      ],
+      "expected_missing": false,
+      "id": "R-07",
+      "missing": [],
+      "note": "aggregate exposure",
+      "requirement": "Exposure reconciliation covers pending and correlated positions",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_manifest.py",
+        "evidence/phase12/risk-manifest.json"
+      ],
+      "expected_missing": false,
+      "id": "R-08",
+      "missing": [],
+      "note": "manifest --check passes",
+      "requirement": "Deterministic artifact/risk manifest with regenerable hashes",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "scripts/phase12_gate.py"
+      ],
+      "expected_missing": false,
+      "id": "R-09",
+      "missing": [],
+      "note": "live gate output captured below",
+      "requirement": "Fail-closed gate reports every unmet prerequisite",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "../../.github/workflows/guardian-phase12-independent-inspector.yml",
+        "../../.github/guardian-inspector/phase12_inspector.py"
+      ],
+      "expected_missing": false,
+      "id": "R-10",
+      "missing": [],
+      "note": "pinned harness",
+      "requirement": "Independent Inspector workflow exists and is pinned",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "approvals/A-09.json"
+      ],
+      "expected_missing": false,
+      "id": "R-11",
+      "missing": [],
+      "note": "single-use, conditional",
+      "requirement": "Execution authorization record exists and verifies",
+      "satisfied": true
+    },
+    {
+      "evidence_paths": [
+        "approvals/A-04.json"
+      ],
+      "expected_missing": true,
+      "id": "R-12",
+      "missing": [
+        "approvals/A-04.json"
+      ],
+      "note": "expected ABSENT \u2014 this is blocker B-01",
+      "requirement": "Account-data authorization exists",
+      "satisfied": false
+    }
+  ],
+  "schema": "guardian.phase12_review_package.v1"
+}

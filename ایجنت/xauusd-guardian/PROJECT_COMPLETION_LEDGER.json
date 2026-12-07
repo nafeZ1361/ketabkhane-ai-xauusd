@@ -143,14 +143,14 @@
     "P12.1"
   ],
   "branch": "work/guardian-dataset-aromarkets-20261204",
-  "commit": "d80e2a2c50bc4ef3dda98d870e69acda29a1a230",
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
   "dimensions": {
     "authorization": "NOT_AUTHORIZED",
     "engineering": "PARTIAL \u2014 see phase matrix",
     "operational": "READY_FOR_DEMO_REVIEW (Phase 11 accepted) / Phase 12 BLOCKED",
     "quantitative": "INCONCLUSIVE \u2014 reference run reproducible, inputs unverified"
   },
-  "generated_utc": "2026-12-04T23:04:26+03:30",
+  "generated_utc": "2026-12-07T20:15:20+03:30",
   "independent_review": "INDEPENDENT_REVIEW_PENDING",
   "phase_weights": {
     "10": 8.0,
@@ -182,14 +182,14 @@
       "weight": 10.0
     },
     "12": {
-      "progress": 0.375,
-      "score": 3.0,
+      "progress": 0.42,
+      "score": 4.2,
       "status_counts": {
         "BLOCKED": 1,
         "NOT_STARTED": 2,
-        "SELF_REVIEWED": 5
+        "SELF_REVIEWED": 7
       },
-      "tasks": 8,
+      "tasks": 10,
       "weight": 8.0
     },
     "5": {
@@ -202,14 +202,14 @@
       "weight": 18.0
     },
     "6": {
-      "progress": 0.5,
-      "score": 4.0,
+      "progress": 0.5278,
+      "score": 4.75,
       "status_counts": {
         "BLOCKED": 2,
         "IMPLEMENTED": 2,
-        "TESTED": 4
+        "TESTED": 5
       },
-      "tasks": 8,
+      "tasks": 9,
       "weight": 22.0
     },
     "7": {
@@ -231,23 +231,25 @@
       "weight": 14.0
     },
     "9": {
-      "progress": 1.0,
-      "score": 1.0,
+      "progress": 0.5333,
+      "score": 1.6,
       "status_counts": {
-        "ACCEPTED": 1
+        "ACCEPTED": 1,
+        "NOT_STARTED": 1,
+        "SELF_REVIEWED": 1
       },
-      "tasks": 1,
+      "tasks": 3,
       "weight": 8.0
     }
   },
   "progress": {
     "denominator_defined": true,
-    "implementation": 0.84,
+    "implementation": 0.8124,
     "note": "weighted with provisional phase weights; mixes implementation and acceptance grades"
   },
   "review_status": "SELF_REVIEWED",
   "reviewer": "self (implementation agent)",
-  "run_utc": "2026-12-07T16:39:46Z",
+  "run_utc": "2026-12-07T17:28:56Z",
   "schema": "guardian.project_ledger.v1",
   "tasks": [
     {
@@ -499,6 +501,23 @@
       "task_id": "P6.7"
     },
     {
+      "declared_status": "TESTED",
+      "description": "Walk-forward report on the verified dataset",
+      "evidence": [
+        "WALK_FORWARD_REPORT.md",
+        "artifacts/walk_forward/walk_forward_primary.json",
+        "scripts/run_walk_forward.py"
+      ],
+      "missing_evidence": [],
+      "note": "10 chronological folds, 6,334 trades, net 2,483.25 price units at provisional costs; verdict INCONCLUSIVE",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.75,
+      "status": "TESTED",
+      "task_id": "P6.7b"
+    },
+    {
       "declared_status": "IMPLEMENTED",
       "description": "Statistical methodology (DSR, bootstrap, PBO, multiple testing)",
       "evidence": [
@@ -721,6 +740,70 @@
       "score": 0.6,
       "status": "SELF_REVIEWED",
       "task_id": "G5"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Consolidated security audit report",
+      "evidence": [
+        "SECURITY_AUDIT_REPORT.md",
+        "artifacts/four_pass/findings.json"
+      ],
+      "missing_evidence": [],
+      "note": "aggregate Phase 9/10 claims verified by test; per-finding artefacts absent from the tree (finding S-01)",
+      "phase": "9",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "P9.1"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Phase 12 blind-review package",
+      "evidence": [
+        "review/phase12_blind/README.md",
+        "review/phase12_blind/manifest.json",
+        "review/phase12_blind/requirements_map.json"
+      ],
+      "missing_evidence": [],
+      "note": "12 requirement rows mapped and existence-checked; reviewer must recompute, not read a verdict",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "R1"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Four-pass author-side inspection",
+      "evidence": [
+        "FOUR_PASS_INSPECTION.md",
+        "artifacts/four_pass/findings.json"
+      ],
+      "missing_evidence": [],
+      "note": "13 checks executed; independent review of them remains PENDING",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "R2"
+    },
+    {
+      "declared_status": "NOT_STARTED",
+      "description": "Threat T-18: a LIVE route behind a flag",
+      "evidence": [
+        "THREAT_MODEL.md"
+      ],
+      "missing_evidence": [],
+      "note": "no static control exists; recorded so it cannot silently disappear",
+      "phase": "9",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "NOT_STARTED",
+      "task_id": "T18"
     }
   ],
   "weights_provisional": true

@@ -1,0 +1,145 @@
+{
+  "author_side": true,
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "findings": [
+    {
+      "description": "every phase row that claims ACCEPTED cites a decision that exists in the log",
+      "disposition": "PASS",
+      "evidence": "accepted rows=9; unresolved decision refs=[]",
+      "id": "C-01",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "1-contradictions",
+      "severity": "INFO"
+    },
+    {
+      "description": "completion ledger is reproduced exactly by its generator",
+      "disposition": "PASS",
+      "evidence": "exit=0; {\n  \"ok\": true,\n  \"problems\": []\n}",
+      "id": "C-02",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "1-contradictions",
+      "severity": "INFO"
+    },
+    {
+      "description": "live gate does not report PASS while A-04 is absent",
+      "disposition": "PASS",
+      "evidence": "gate exit=2; blockers=['EXECUTION_AUTHORIZATION_MISSING', 'EXECUTION_AUTHORIZATION_UNUSABLE', 'ACCOUNT_DATA_AUTHORIZATION_MISSING', 'OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED', 'RISK_DATA_CONTRACT_MISSING', 'INSPECTOR_PASS_MISSING']",
+      "id": "C-03",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "1-contradictions",
+      "severity": "INFO"
+    },
+    {
+      "description": "every mapped Phase 12 requirement artefact exists (expected-missing blockers excluded)",
+      "disposition": "PASS",
+      "evidence": "requirements=12; unexpected misses=[]; expected misses=['R-12']",
+      "id": "S-01",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "2-scope",
+      "severity": "INFO"
+    },
+    {
+      "description": "no source file is modified at the reviewed commit",
+      "disposition": "OPEN",
+      "evidence": "modified source files=['M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/DELIVERABLES_INDEX.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/FINAL_EVIDENCE_MANIFEST.json', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/FINAL_SHA256SUMS.txt', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/OPEN_BLOCKERS.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PHASE_COMPLETION_MATRIX.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PROJECT_COMPLETION_LEDGER.json', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PROJECT_COMPLETION_MASTER.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_contradictions.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_evidence.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_scope.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_security.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/build_completion_ledger.py', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/SECURITY_AUDIT_REPORT.md', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/WALK_FORWARD_REPORT.md', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/artifacts/walk_forward/', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/review/', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/build_review_package.py', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/run_walk_forward.py']",
+      "id": "S-02",
+      "independently_verified": false,
+      "ok": false,
+      "pass": "2-scope",
+      "severity": "MEDIUM"
+    },
+    {
+      "description": "MetaTrader5 is imported only inside adapters",
+      "disposition": "PASS",
+      "evidence": "offending files=[]",
+      "id": "X-01",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "3-security",
+      "severity": "INFO"
+    },
+    {
+      "description": "no order call exists outside the firewall package",
+      "disposition": "PASS",
+      "evidence": "offending sites=[]",
+      "id": "X-02",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "3-security",
+      "severity": "INFO"
+    },
+    {
+      "description": "boundary security tests pass on this commit",
+      "disposition": "PASS",
+      "evidence": "exit=0; .....                                                                    [100%]",
+      "id": "X-03",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "3-security",
+      "severity": "INFO"
+    },
+    {
+      "description": "missing A-04 is treated as a blocker, not as implied consent",
+      "disposition": "PASS",
+      "evidence": "A-04 present=False; gate blockers=['EXECUTION_AUTHORIZATION_MISSING', 'EXECUTION_AUTHORIZATION_UNUSABLE', 'ACCOUNT_DATA_AUTHORIZATION_MISSING', 'OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED', 'RISK_DATA_CONTRACT_MISSING', 'INSPECTOR_PASS_MISSING']",
+      "id": "X-04",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "3-security",
+      "severity": "INFO"
+    },
+    {
+      "description": "Phase 12 artifact manifest re-verifies against the tree",
+      "disposition": "PASS",
+      "evidence": "exit=0; OK",
+      "id": "E-01",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "4-evidence",
+      "severity": "INFO"
+    },
+    {
+      "description": "FINAL_SHA256SUMS matches the files it lists",
+      "disposition": "OPEN",
+      "evidence": "mismatches=['DELIVERABLES_INDEX.md']",
+      "id": "E-02",
+      "independently_verified": false,
+      "ok": false,
+      "pass": "4-evidence",
+      "severity": "HIGH"
+    },
+    {
+      "description": "the reviewed commit is the commit that was inspected",
+      "disposition": "PASS",
+      "evidence": "expected=b6270d4eed9769050dd08c9a73b9610e50346e7f; actual=b6270d4eed9769050dd08c9a73b9610e50346e7f",
+      "id": "E-03",
+      "independently_verified": false,
+      "ok": true,
+      "pass": "4-evidence",
+      "severity": "INFO"
+    },
+    {
+      "description": "independent inspection has occurred",
+      "disposition": "PENDING_INDEPENDENT_REVIEW",
+      "evidence": "no separate reviewer context exists in this environment",
+      "id": "E-04",
+      "independently_verified": false,
+      "ok": false,
+      "pass": "4-evidence",
+      "severity": "HIGH"
+    }
+  ],
+  "generated_utc": "2026-12-07T17:34:11Z",
+  "note": "these passes were executed by the implementation agent; that is not independent review",
+  "schema": "guardian.four_pass.v1",
+  "summary": {
+    "open": 2,
+    "pass": 10,
+    "pending_independent": 1,
+    "total": 13
+  }
+}

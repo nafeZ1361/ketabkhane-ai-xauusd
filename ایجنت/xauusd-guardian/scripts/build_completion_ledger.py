@@ -90,6 +90,9 @@ TASKS = [
     ("P6.7", "6", "Walk-forward and out-of-sample evaluation", "IMPLEMENTED",
      ["src/guardian/domain/walk_forward.py", "src/guardian/domain/research_splits.py", "tests/unit/test_walk_forward.py"],
      "planner and purged splits implemented and tested; no OOS report produced yet"),
+    ("P6.7b", "6", "Walk-forward report on the verified dataset", "TESTED",
+     ["WALK_FORWARD_REPORT.md", "artifacts/walk_forward/walk_forward_primary.json", "scripts/run_walk_forward.py"],
+     "10 chronological folds, 6,334 trades, net 2,483.25 price units at provisional costs; verdict INCONCLUSIVE"),
     ("P6.8", "6", "Statistical methodology (DSR, bootstrap, PBO, multiple testing)", "IMPLEMENTED",
      ["src/guardian/domain/ml_evaluation.py", "src/guardian/domain/risk/montecarlo.py", "tests/unit/test_ml_metrics.py"],
      "evaluation contracts exist; no strategy-level statistical verdict claimed"),
@@ -114,6 +117,17 @@ TASKS = [
      ["checklist_contradictions.yaml", "checklist_scope.yaml", "checklist_security.yaml", "checklist_evidence.yaml"], "generated; self-assessed"),
     ("G4", "12", "Threat model (STRIDE)", "SELF_REVIEWED", ["THREAT_MODEL.md"], "written from the code surface, not from a review"),
     ("G5", "12", "Evidence manifest and SHA-256 index", "SELF_REVIEWED", ["FINAL_EVIDENCE_MANIFEST.json", "FINAL_SHA256SUMS.txt"], "hashes computed over committed files"),
+    ("P9.1", "9", "Consolidated security audit report", "SELF_REVIEWED",
+     ["SECURITY_AUDIT_REPORT.md", "artifacts/four_pass/findings.json"],
+     "aggregate Phase 9/10 claims verified by test; per-finding artefacts absent from the tree (finding S-01)"),
+    ("R1", "12", "Phase 12 blind-review package", "SELF_REVIEWED",
+     ["review/phase12_blind/README.md", "review/phase12_blind/manifest.json", "review/phase12_blind/requirements_map.json"],
+     "12 requirement rows mapped and existence-checked; reviewer must recompute, not read a verdict"),
+    ("R2", "12", "Four-pass author-side inspection", "SELF_REVIEWED",
+     ["FOUR_PASS_INSPECTION.md", "artifacts/four_pass/findings.json"],
+     "13 checks executed; independent review of them remains PENDING"),
+    ("T18", "9", "Threat T-18: a LIVE route behind a flag", "NOT_STARTED",
+     ["THREAT_MODEL.md"], "no static control exists; recorded so it cannot silently disappear"),
 ]
 
 #: Authorization records to interpret. A-04/A-05 are absent by design and are
@@ -563,7 +577,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check:
         problems = []
-        expected_json = json.dumps({k: v for k, v in payload.items() if k != "run_utc"}, indent=2, sort_keys=True) + "\n"
+        # commit and generated_utc identify the tree the documents were generated from;
+        # they necessarily differ from the commit that later contains them, so they are
+        # recorded but not compared. Everything else must reproduce exactly.
+        volatile = {"run_utc", "commit", "generated_utc"}
+        expected_json = json.dumps({k: v for k, v in payload.items() if k not in volatile}, indent=2, sort_keys=True) + "\n"
         for name, expected in targets.items():
             path = ROOT / name
             if not path.is_file():
@@ -573,7 +591,8 @@ def main(argv: list[str] | None = None) -> int:
             if name.endswith(".json"):
                 try:
                     body = json.loads(actual)
-                    body.pop("run_utc", None)
+                    for key in volatile:
+                        body.pop(key, None)
                     if json.dumps(body, indent=2, sort_keys=True) + "\n" != expected_json:
                         problems.append(f"drift:{name}")
                 except ValueError:

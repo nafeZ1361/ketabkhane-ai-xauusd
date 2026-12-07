@@ -1,6 +1,6 @@
 # OPEN BLOCKERS
 
-Commit `d80e2a2c50bc4ef3dda98d870e69acda29a1a230` · generated 2026-12-04T23:04:26+03:30
+Commit `b6270d4eed9769050dd08c9a73b9610e50346e7f` · generated 2026-12-07T20:15:20+03:30
 
 | ID | Blocker | Class | What it stops | What would clear it |
 |---|---|---|---|---|

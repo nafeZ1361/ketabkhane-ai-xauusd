@@ -1,6 +1,6 @@
 # PROJECT COMPLETION MASTER
 
-Commit: `d80e2a2c50bc4ef3dda98d870e69acda29a1a230` · branch `work/guardian-dataset-aromarkets-20261204` · generated 2026-12-04T23:04:26+03:30
+Commit: `b6270d4eed9769050dd08c9a73b9610e50346e7f` · branch `work/guardian-dataset-aromarkets-20261204` · generated 2026-12-07T20:15:20+03:30
 
 This file is generated. Do not edit it by hand: re-run `python scripts/build_completion_ledger.py`.
 
@@ -18,15 +18,15 @@ This file is generated. Do not edit it by hand: re-run `python scripts/build_com
 | Phase | Tasks | Weight | Progress | Status counts |
 |---|---|---|---|---|
 | 5 | 8 | 18.0 | 100.0% | ACCEPTED:8 |
-| 6 | 8 | 22.0 | 50.0% | BLOCKED:2, IMPLEMENTED:2, TESTED:4 |
+| 6 | 9 | 22.0 | 52.8% | BLOCKED:2, IMPLEMENTED:2, TESTED:5 |
 | 7 | 1 | 12.0 | 100.0% | ACCEPTED:1 |
 | 8 | 1 | 14.0 | 100.0% | ACCEPTED:1 |
-| 9 | 1 | 8.0 | 100.0% | ACCEPTED:1 |
+| 9 | 3 | 8.0 | 53.3% | ACCEPTED:1, NOT_STARTED:1, SELF_REVIEWED:1 |
 | 10 | 1 | 8.0 | 100.0% | ACCEPTED:1 |
 | 11 | 1 | 10.0 | 100.0% | ACCEPTED:1 |
-| 12 | 8 | 8.0 | 37.5% | BLOCKED:1, NOT_STARTED:2, SELF_REVIEWED:5 |
+| 12 | 10 | 8.0 | 42.0% | BLOCKED:1, NOT_STARTED:2, SELF_REVIEWED:7 |
 
-**Weighted implementation progress (provisional weights): 84.0%**
+**Weighted implementation progress (provisional weights): 81.2%**
 
 This number mixes implementation with acceptance, so it is reported for engineering planning only.
 It is **not** an acceptance figure and must not be quoted as one.
@@ -50,6 +50,7 @@ It is **not** an acceptance figure and must not be quoted as one.
 | P6.5 | 6 | TESTED | 0.75 | `src/guardian/domain/backtest.py`<br>`src/guardian/domain/backtest_stops.py`<br>`tests/unit/test_backtest_risk_layer.py` | ATR stop/target intrabar with gap fills; suite green; independent review pending |
 | P6.6 | 6 | TESTED | 0.75 | `artifacts/research_utc_corrected/validation.json`<br>`artifacts/research_utc_corrected/backtest_reference/report.md`<br>`reports/RESEARCH_UTC_CORRECTED.md` | 12,716 trades, net 1,697.19 price units, six validation checks true |
 | P6.7 | 6 | IMPLEMENTED | 0.50 | `src/guardian/domain/walk_forward.py`<br>`src/guardian/domain/research_splits.py`<br>`tests/unit/test_walk_forward.py` | planner and purged splits implemented and tested; no OOS report produced yet |
+| P6.7b | 6 | TESTED | 0.75 | `WALK_FORWARD_REPORT.md`<br>`artifacts/walk_forward/walk_forward_primary.json`<br>`scripts/run_walk_forward.py` | 10 chronological folds, 6,334 trades, net 2,483.25 price units at provisional costs; verdict INCONCLUSIVE |
 | P6.8 | 6 | IMPLEMENTED | 0.50 | `src/guardian/domain/ml_evaluation.py`<br>`src/guardian/domain/risk/montecarlo.py`<br>`tests/unit/test_ml_metrics.py` | evaluation contracts exist; no strategy-level statistical verdict claimed |
 | P7 | 7 | ACCEPTED | 1.00 | `src/guardian/monitoring.py`<br>`PROJECT_STATE.md` | accepted under D-049 with independent Inspector PASS |
 | P8 | 8 | ACCEPTED | 1.00 | `src/guardian/integration.py`<br>`PROJECT_STATE.md` | accepted under D-052 |
@@ -64,6 +65,10 @@ It is **not** an acceptance figure and must not be quoted as one.
 | G3 | 12 | SELF_REVIEWED | 0.60 | `checklist_contradictions.yaml`<br>`checklist_scope.yaml`<br>`checklist_security.yaml` | generated; self-assessed |
 | G4 | 12 | SELF_REVIEWED | 0.60 | `THREAT_MODEL.md` | written from the code surface, not from a review |
 | G5 | 12 | SELF_REVIEWED | 0.60 | `FINAL_EVIDENCE_MANIFEST.json`<br>`FINAL_SHA256SUMS.txt` | hashes computed over committed files |
+| P9.1 | 9 | SELF_REVIEWED | 0.60 | `SECURITY_AUDIT_REPORT.md`<br>`artifacts/four_pass/findings.json` | aggregate Phase 9/10 claims verified by test; per-finding artefacts absent from the tree (finding S-01) |
+| R1 | 12 | SELF_REVIEWED | 0.60 | `review/phase12_blind/README.md`<br>`review/phase12_blind/manifest.json`<br>`review/phase12_blind/requirements_map.json` | 12 requirement rows mapped and existence-checked; reviewer must recompute, not read a verdict |
+| R2 | 12 | SELF_REVIEWED | 0.60 | `FOUR_PASS_INSPECTION.md`<br>`artifacts/four_pass/findings.json` | 13 checks executed; independent review of them remains PENDING |
+| T18 | 9 | NOT_STARTED | 0.00 | `THREAT_MODEL.md` | no static control exists; recorded so it cannot silently disappear |
 
 ## Statuses that are deliberately not ACCEPTED
 

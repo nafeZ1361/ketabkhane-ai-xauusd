@@ -1,0 +1,128 @@
+{
+  "costs": {
+    "commission_primary": "0",
+    "point_size": "0.01",
+    "slippage_points": "1",
+    "status": "PROVISIONAL \u2014 DEMO commission unverified"
+  },
+  "folds": [
+    {
+      "commission_per_round_trip": "0",
+      "expectancy_price_units": "-0.09531039640987284966342557966",
+      "fold": 1,
+      "gross_pnl_price_units": "-127.43",
+      "max_drawdown_price_units": "368.22",
+      "net_pnl_price_units": "-127.43",
+      "oos_bars": 64774,
+      "profit_factor": "0.9473549399929768027927537130",
+      "report_sha256": "788827ab3c8728ceb54e5fa3c0216197d767fc0de8e61fefedfb0dd75dd8b9b7",
+      "status": "OK",
+      "test_start_utc": "2023-04-11T20:15:00+00:00",
+      "test_stop_utc": "2024-03-08T19:40:00+00:00",
+      "trades": 1337,
+      "win_rate": "0.2670157068062827225130890052"
+    },
+    {
+      "commission_per_round_trip": "0",
+      "expectancy_price_units": "-0.06417802726543704891740176423",
+      "fold": 2,
+      "gross_pnl_price_units": "-80.03",
+      "max_drawdown_price_units": "425.00",
+      "net_pnl_price_units": "-80.03",
+      "oos_bars": 64774,
+      "profit_factor": "0.9790336017772840877534018328",
+      "report_sha256": "bfa9c52522e0e47b586ff285e13ed5279f211908881703cdb50bbe576b778e1b",
+      "status": "OK",
+      "test_start_utc": "2024-03-08T19:45:00+00:00",
+      "test_stop_utc": "2025-02-06T15:55:00+00:00",
+      "trades": 1247,
+      "win_rate": "0.2726543704891740176423416199"
+    },
+    {
+      "commission_per_round_trip": "0",
+      "expectancy_price_units": "0.7356175298804780876494023904",
+      "fold": 3,
+      "gross_pnl_price_units": "923.20",
+      "max_drawdown_price_units": "538.36",
+      "net_pnl_price_units": "923.20",
+      "oos_bars": 64774,
+      "profit_factor": "1.143535239362735876191527503",
+      "report_sha256": "db16539fcebe919fb88479eb14c72574e31b933728e4c6ba502271014e7a0b57",
+      "status": "OK",
+      "test_start_utc": "2025-02-06T16:00:00+00:00",
+      "test_stop_utc": "2026-01-07T14:05:00+00:00",
+      "trades": 1255,
+      "win_rate": "0.2884462151394422310756972112"
+    }
+  ],
+  "generated_utc": "2026-12-07T16:58:41Z",
+  "inputs": {
+    "bars": 647746,
+    "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+    "db_path": "data\\research\\xauusd_research_utc_corrected.sqlite3",
+    "db_sha256": "2cb882e6c264c8b41f80731bfb65224f25b499571368b72ba97ed923523f2f26",
+    "first_utc": "2017-10-02T00:00:00+00:00",
+    "last_utc": "2026-12-04T12:35:00+00:00",
+    "spec_sha256": "6e00b7692edad90abd966d56d144d6005c329c7a1a84ba5180dff02ca3200455",
+    "strategy": "ema_cross_v1 (EMA 20/50, M5, parameter-free)",
+    "tsv_sha256": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af"
+  },
+  "limitations": [
+    "historical server clock/DST unverified",
+    "DEMO commission schedule unverified",
+    "per-bar spread model, not tick-level",
+    "parameter-free strategy: no selection bias, no optimality claim",
+    "single instrument, single venue, single period",
+    "no statistical significance test applied"
+  ],
+  "plan": {
+    "embargo_bars": 12,
+    "initial_train_fraction": 0.5,
+    "step_fraction": 0.1,
+    "test_fraction": 0.1,
+    "validation_fraction": 0.1
+  },
+  "schema": "guardian.walk_forward.v1",
+  "sensitivity": [
+    {
+      "commission": "0.01",
+      "summary": {
+        "consistency": "1/3 folds positive",
+        "folds_ok": 3,
+        "folds_positive": 1,
+        "folds_total": 3,
+        "net_best_fold": "910.65",
+        "net_mean_price_units": "225.7833333333333333333333333",
+        "net_total_price_units": "677.35",
+        "net_worst_fold": "-140.80",
+        "trades_total": 3839
+      }
+    },
+    {
+      "commission": "0.05",
+      "summary": {
+        "consistency": "1/3 folds positive",
+        "folds_ok": 3,
+        "folds_positive": 1,
+        "folds_total": 3,
+        "net_best_fold": "860.45",
+        "net_mean_price_units": "174.5966666666666666666666667",
+        "net_total_price_units": "523.79",
+        "net_worst_fold": "-194.28",
+        "trades_total": 3839
+      }
+    }
+  ],
+  "summary": {
+    "consistency": "1/3 folds positive",
+    "folds_ok": 3,
+    "folds_positive": 1,
+    "folds_total": 3,
+    "net_best_fold": "923.20",
+    "net_mean_price_units": "238.58",
+    "net_total_price_units": "715.74",
+    "net_worst_fold": "-127.43",
+    "trades_total": 3839
+  },
+  "verdict": "INCONCLUSIVE"
+}

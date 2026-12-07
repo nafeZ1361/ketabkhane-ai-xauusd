@@ -1,0 +1,35 @@
+{
+  "blockers": [
+    {
+      "blocker": "A-04 (account financial fields) not granted",
+      "evidence": "approvals/A-04.json present=False",
+      "id": "B-01",
+      "state": "OPEN"
+    },
+    {
+      "blocker": "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED",
+      "evidence": "phase12 gate blocker list",
+      "id": "B-02",
+      "state": "OPEN"
+    },
+    {
+      "blocker": "historical server clock / DST rule unverified",
+      "evidence": "reports/BROKER_OFFICIAL_CONDITIONS_RESEARCH_20261204.md",
+      "id": "B-03",
+      "state": "OPEN"
+    },
+    {
+      "blocker": "DEMO commission schedule unverified",
+      "evidence": "reports/BROKER_SPECIFICATION_REPORT.md",
+      "id": "B-04",
+      "state": "OPEN"
+    },
+    {
+      "blocker": "no independent reviewer context in this environment",
+      "evidence": "this package cannot close itself",
+      "id": "B-06",
+      "state": "OPEN"
+    }
+  ],
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f"
+}

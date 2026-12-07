@@ -15,9 +15,9 @@ Commit: recorded in `PROJECT_COMPLETION_LEDGER.json`. Author: implementation age
 | 5 | `DECISION_LOG.md` | `DECISIONS_LOG.md` | PRESENT | append-only; D-001…D-059 |
 | 6 | `AUTHORIZATION_REGISTER.md` | `AUTHORIZATION_REGISTER.md` | PRESENT (generated) | digests recomputed from `approvals/*.json` |
 | 7 | `THREAT_MODEL.md` | `THREAT_MODEL.md` | PRESENT | STRIDE; 20 threats, three without a control |
-| 8 | `SECURITY_AUDIT_REPORT.md` | *not present as such* | **NOT PRODUCED** | Phase 9 audit exists as findings recorded in `docs/agent-log` and `PROJECT_STATE.md`; a consolidated security report with an independent reviewer does not exist |
+| 8 | `SECURITY_AUDIT_REPORT.md` | `SECURITY_AUDIT_REPORT.md` | PRESENT (self-review) | aggregates the Phase 9/10 claims and re-tests the controls; per-finding artefacts missing (finding S-01) |
 | 9 | `BACKTEST_REFERENCE_REPORT.md` | `reports/RESEARCH_REFERENCE_BACKTEST.md`, `reports/RESEARCH_UTC_CORRECTED.md` | PRESENT (equivalent) | reference run + rebuilt UTC-preserved run |
-| 10 | `WALK_FORWARD_REPORT.md` | `src/guardian/domain/walk_forward.py` + tests | **NOT PRODUCED** | the planner exists and is tested; no walk-forward *result* has been produced |
+| 10 | `WALK_FORWARD_REPORT.md` | `WALK_FORWARD_REPORT.md`, `artifacts/walk_forward/` | PRESENT (equivalent) | 10 chronological folds on the verified dataset; verdict `INCONCLUSIVE` because time and cost inputs are unverified |
 | 11 | `OUT_OF_SAMPLE_REPORT.md` | — | **NOT PRODUCED** | no frozen OOS window has been evaluated; doing so before the timezone/cost gates clear would burn the holdout |
 | 12 | `DATA_PROVENANCE_REPORT.md` | `reports/DATASET_ARONMARKETS_M1_REPORT.md`, `reports/DATA_VALIDATION_XAUUSD_M1.md`, `data/metadata/*.json` | PRESENT (equivalent) | two datasets, hashes, exclusions, conflicts |
 | 13 | `RISK_VALIDATION_REPORT.md` | `RISK_EXPERIMENT_LAB.md`, `PHASE12_RISK_VALIDATOR_DESIGN.md`, `MONTE_CARLO.md`, `scripts/phase12_risk_contract.py` | PARTIAL | validator and Monte Carlo are implemented and tested; no validated risk-policy conclusion (A-04 absent) |

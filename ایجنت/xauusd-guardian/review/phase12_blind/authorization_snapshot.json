@@ -1,0 +1,87 @@
+{
+  "absent": [
+    "A-04",
+    "A-05"
+  ],
+  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "note": "digests recomputed with scripts/phase12_records.py; integrity is not identity",
+  "records": [
+    {
+      "approval_id": "A-01",
+      "expires": "none",
+      "file": "approvals/A-01.json",
+      "granted_utc": "2026-11-04T16:38:16.616177+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:74127b5f9dfe4459a940b6824c1b2ebbe1f93437cd17a4d3297a96022c06e500",
+      "scope": "xauusd-guardian/** (structure, src, tests, configs, docs)",
+      "sha256": "2aa3528cd478b6f387f94357eab5cc29fad9f9b5faa25a4b1ad9900ffc3f7674"
+    },
+    {
+      "approval_id": "A-02",
+      "expires": "none",
+      "file": "approvals/A-02.json",
+      "granted_utc": "2026-11-04T16:38:16.960139+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:15070563a75374bfda017b32582c324bad840d2ef8f674d0eab2366a7a76fecd",
+      "scope": "xauusd-guardian/.venv (local only, no global install, no PATH change)",
+      "sha256": "020352bdb8d27df2a1af00205b38a06d5b48052139fe1dadf43cff3b796675ad"
+    },
+    {
+      "approval_id": "A-03",
+      "expires": "none",
+      "file": "approvals/A-03.json",
+      "granted_utc": "2026-11-04T16:38:17.321341+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:a45547c5dfd78db8a361c2cf1cb9322d47f0dd4dcf639413ef2d7c1d001c4f99",
+      "scope": "xauusd-guardian/** local repo, no remotes",
+      "sha256": "7d00400e630dbc8877189f97a28bd70d965d2fdbb5d1dd8c71ba6dffecd7aaef"
+    },
+    {
+      "approval_id": "A-06",
+      "expires": "none",
+      "file": "approvals/A-06.json",
+      "granted_utc": "2026-11-04T17:46:15.510641+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:30b0612d3f61271aaff2eb5147a29c5f9ee424302800eda468226abbbba7cb2b",
+      "scope": "src/guardian/{contracts,domain,config,application,reporting}, scripts/preflight.py, configs/config.toml, tests/**; no commit, no order path",
+      "sha256": "37059a17fe0cbf3501df6150bfe497d8c4d6beb821c3e96b0db37acd1118b934"
+    },
+    {
+      "approval_id": "A-07",
+      "expires": "none",
+      "file": "approvals/A-07.json",
+      "granted_utc": "2026-11-05T13:07:58.787774+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:5ecbb48c1fb0b0e8437e0a6353270bfe15137d100dbf6df6c0c459dd54469dfb",
+      "scope": "xauusd-guardian Phase 2 only; no commit, no Phase 3",
+      "sha256": "06d4682fbf9f9fa167b88fca55da448b17fc7a4f3f6e509adb1582a652d8da35"
+    },
+    {
+      "approval_id": "A-08",
+      "expires": "none",
+      "file": "approvals/A-08.json",
+      "granted_utc": "2026-11-05T17:49:53.528133+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:d7126270255acacc2badfc3836ba8106fc4efc0670e3882457a9286d6d6acdf9",
+      "scope": "xauusd-guardian Phase 2 only: contracts/market, domain/market, adapters/mt5_market, application/market_data_service, storage/market_store, migrations 0001-0002, scripts/collect|data_health|quarantine, tests/**; no commit, no Phase 3, no order path",
+      "sha256": "9bde3bff6f700393ede1822dcc1149a0f402ade8e0cf342927050a587b7d9106"
+    },
+    {
+      "approval_id": "A-09",
+      "expires": "Single use; expires after the first authorized 4-hour-30-minute validation or upon any safety-gate change",
+      "file": "approvals/A-09.json",
+      "granted_utc": "2026-11-23T12:29:33+00:00",
+      "integrity": true,
+      "integrity_reason": "VALID",
+      "record_digest": "sha256:a9f8d36cf8cee605773377a25bf929afc0e67e95ba74ccf80257b5754e893919",
+      "scope": "One bounded 4-hour-30-minute validation only after Phase 11 acceptance and independent Inspector PASS; DEMO account only; approved Aron Markets DEMO server/company; exact symbol XAUUSD.; autonomous open, manage, modify and close test-owned positions during the window with no per-trade human approval. No LIVE or CONTEST account. No order activity before every Phase 5-11 gate and execution safety control passes. No balance, equity, margin or profit reads unless a separate A-04 approval is granted. If the approved sizing method needs a prohibited financial field, the test remains blocked.",
+      "sha256": "2562cb8a84cec9306ed35e674adc6bb292605ff6dad8a64c9a0e7c12afea80f7"
+    }
+  ]
+}
