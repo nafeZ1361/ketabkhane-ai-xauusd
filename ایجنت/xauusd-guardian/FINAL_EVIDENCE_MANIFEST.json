@@ -9,49 +9,49 @@
     {
       "bytes": 1247,
       "path": "OPEN_BLOCKERS.md",
-      "sha256": "3d791a100292d2d32af4c24cf873174a726a80e3265b661a433c1aa2a666e73d",
+      "sha256": "2ca524b281617ab9758d000277efdfcbe7cb47390a29f3ef0f8ad6e017123844",
       "type": "document"
     },
     {
       "bytes": 928,
       "path": "PHASE_COMPLETION_MATRIX.md",
-      "sha256": "d68fbe7a640797509a1bb59c6f0239d69c32ced7e02ed19e6882f83c79eb9e38",
+      "sha256": "097f7906677ee4fe23e1f24ded4b3bea5246c5f02065b240d76d396d81d5d8f8",
       "type": "document"
     },
     {
       "bytes": 27304,
       "path": "PROJECT_COMPLETION_LEDGER.json",
-      "sha256": "e680a6a88ca3b0352e324dbbd8d1ee47ea0c49a313a0a60940816eddd3a886b8",
+      "sha256": "02c8ecef39c43582b567b63c039317c710ab80b23d5dc6d25150dd3471b8e629",
       "type": "machine-readable"
     },
     {
       "bytes": 8012,
       "path": "PROJECT_COMPLETION_MASTER.md",
-      "sha256": "4219c7e21ca6928ff38fc2a875da35aec50002f6bd9d85bc9cdac6673581f668",
+      "sha256": "39f7af77306fb475f54870e6c2ba7227444104c9594bb4b471af3dc496f4de89",
       "type": "document"
     },
     {
       "bytes": 1478,
       "path": "checklist_contradictions.yaml",
-      "sha256": "c07edc089f1c0517cd7403c34677c0d71c39d1878387009edf15491f611d22e4",
+      "sha256": "58f57c427c32863a98156ad8eb1d5a8d98893bf69d00678c7322a0f7aca45857",
       "type": "machine-readable"
     },
     {
       "bytes": 1243,
       "path": "checklist_evidence.yaml",
-      "sha256": "1697f949bbfb9c2655a7818974c0ca1deb0b67e169deceea05e339b7f2161c27",
+      "sha256": "e5e9b2d4c38b44b9e1d7a6581d668fb676ab1f2b846fc88e3ac042302a6fd73e",
       "type": "machine-readable"
     },
     {
       "bytes": 1047,
       "path": "checklist_scope.yaml",
-      "sha256": "a8523296c96d1404dde30179a8a09f9526b428032bc92eb71e843d0fcd836251",
+      "sha256": "9eb750a859dfdffa4d0ebe0b5c4488e846952396bf6b1ec5f2e4aaf45925f3a5",
       "type": "machine-readable"
     },
     {
       "bytes": 1303,
       "path": "checklist_security.yaml",
-      "sha256": "e1bcc825b43cde47d150b44c59f0a18f00ce3d5d0f4a16c4cdce34cb4bb7c7f4",
+      "sha256": "eba2fdf429a9e0c7b2e54cb9dcff38539dd2b6f62ecaa4da62cd4e4d1d370860",
       "type": "machine-readable"
     },
     {
@@ -61,9 +61,9 @@
       "type": "document"
     },
     {
-      "bytes": 5078,
+      "bytes": 5080,
       "path": "DELIVERABLES_INDEX.md",
-      "sha256": "b764d048585e2086b86b6b234758a61307205eee6f051217819de1076dcce14b",
+      "sha256": "5f468594f78e49b9f77ff697509a22bc64edaeae77ff588515f03022f533e237",
       "type": "document"
     },
     {
@@ -74,8 +74,8 @@
     }
   ],
   "branch": "work/guardian-dataset-aromarkets-20261204",
-  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
-  "generated_utc": "2026-12-07T20:15:20+03:30",
+  "commit": "623314cff24acf983ea7cbb407df61ff47297b59",
+  "generated_utc": "2026-12-07T21:06:02+03:30",
   "generator": "scripts/build_completion_ledger.py",
   "note": "SHA-256 proves content identity relative to this digest, not authorship or time",
   "review_status": "SELF_REVIEWED",

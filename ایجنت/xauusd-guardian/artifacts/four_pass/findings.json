@@ -1,6 +1,6 @@
 {
   "author_side": true,
-  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "commit": "623314cff24acf983ea7cbb407df61ff47297b59",
   "findings": [
     {
       "description": "every phase row that claims ACCEPTED cites a decision that exists in the log",
@@ -44,13 +44,13 @@
     },
     {
       "description": "no source file is modified at the reviewed commit",
-      "disposition": "OPEN",
-      "evidence": "modified source files=['M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/DELIVERABLES_INDEX.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/FINAL_EVIDENCE_MANIFEST.json', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/FINAL_SHA256SUMS.txt', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/OPEN_BLOCKERS.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PHASE_COMPLETION_MATRIX.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PROJECT_COMPLETION_LEDGER.json', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/PROJECT_COMPLETION_MASTER.md', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_contradictions.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_evidence.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_scope.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/checklist_security.yaml', ' M \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/build_completion_ledger.py', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/SECURITY_AUDIT_REPORT.md', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/WALK_FORWARD_REPORT.md', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/artifacts/walk_forward/', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/review/', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/build_review_package.py', '?? \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/scripts/run_walk_forward.py']",
+      "disposition": "PASS",
+      "evidence": "modified source files=[]",
       "id": "S-02",
       "independently_verified": false,
-      "ok": false,
+      "ok": true,
       "pass": "2-scope",
-      "severity": "MEDIUM"
+      "severity": "INFO"
     },
     {
       "description": "MetaTrader5 is imported only inside adapters",
@@ -104,18 +104,18 @@
     },
     {
       "description": "FINAL_SHA256SUMS matches the files it lists",
-      "disposition": "OPEN",
-      "evidence": "mismatches=['DELIVERABLES_INDEX.md']",
+      "disposition": "PASS",
+      "evidence": "mismatches=[]",
       "id": "E-02",
       "independently_verified": false,
-      "ok": false,
+      "ok": true,
       "pass": "4-evidence",
-      "severity": "HIGH"
+      "severity": "INFO"
     },
     {
       "description": "the reviewed commit is the commit that was inspected",
       "disposition": "PASS",
-      "evidence": "expected=b6270d4eed9769050dd08c9a73b9610e50346e7f; actual=b6270d4eed9769050dd08c9a73b9610e50346e7f",
+      "evidence": "expected=623314cff24acf983ea7cbb407df61ff47297b59; actual=623314cff24acf983ea7cbb407df61ff47297b59",
       "id": "E-03",
       "independently_verified": false,
       "ok": true,
@@ -133,12 +133,12 @@
       "severity": "HIGH"
     }
   ],
-  "generated_utc": "2026-12-07T17:34:11Z",
+  "generated_utc": "2026-12-07T17:36:43Z",
   "note": "these passes were executed by the implementation agent; that is not independent review",
   "schema": "guardian.four_pass.v1",
   "summary": {
-    "open": 2,
-    "pass": 10,
+    "open": 0,
+    "pass": 12,
     "pending_independent": 1,
     "total": 13
   }

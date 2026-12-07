@@ -143,14 +143,14 @@
     "P12.1"
   ],
   "branch": "work/guardian-dataset-aromarkets-20261204",
-  "commit": "b6270d4eed9769050dd08c9a73b9610e50346e7f",
+  "commit": "623314cff24acf983ea7cbb407df61ff47297b59",
   "dimensions": {
     "authorization": "NOT_AUTHORIZED",
     "engineering": "PARTIAL \u2014 see phase matrix",
     "operational": "READY_FOR_DEMO_REVIEW (Phase 11 accepted) / Phase 12 BLOCKED",
     "quantitative": "INCONCLUSIVE \u2014 reference run reproducible, inputs unverified"
   },
-  "generated_utc": "2026-12-07T20:15:20+03:30",
+  "generated_utc": "2026-12-07T21:06:02+03:30",
   "independent_review": "INDEPENDENT_REVIEW_PENDING",
   "phase_weights": {
     "10": 8.0,
@@ -249,7 +249,7 @@
   },
   "review_status": "SELF_REVIEWED",
   "reviewer": "self (implementation agent)",
-  "run_utc": "2026-12-07T17:28:56Z",
+  "run_utc": "2026-12-07T17:36:34Z",
   "schema": "guardian.project_ledger.v1",
   "tasks": [
     {

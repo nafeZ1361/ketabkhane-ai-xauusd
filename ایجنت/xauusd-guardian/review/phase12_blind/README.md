@@ -1,7 +1,7 @@
 # Phase 12 blind-review package
 
-**Candidate commit:** `b6270d4eed9769050dd08c9a73b9610e50346e7f`
-**Generated:** 2026-12-07T17:34:02Z
+**Candidate commit:** `623314cff24acf983ea7cbb407df61ff47297b59`
+**Generated:** 2026-12-07T17:36:36Z
 **Assembled by:** `scripts/build_review_package.py` (implementation agent)
 
 ## What you are reviewing
@@ -23,7 +23,7 @@ correctly. You are **not** being asked to approve execution; only the owner can 
 
 ```powershell
 git fetch origin
-git checkout --detach b6270d4eed9769050dd08c9a73b9610e50346e7f
+git checkout --detach 623314cff24acf983ea7cbb407df61ff47297b59
 python -m pytest -q -p no:cacheprovider          # full suite
 python scripts/phase12_gate.py .                 # gate: expect BLOCKED, exit 2
 python scripts/phase12_manifest.py --check       # manifest: expect OK
