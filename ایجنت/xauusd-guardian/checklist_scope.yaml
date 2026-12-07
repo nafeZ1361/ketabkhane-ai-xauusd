@@ -1,0 +1,29 @@
+# PASS 2 — SCOPE
+
+commit: d80e2a2c50bc4ef3dda98d870e69acda29a1a230
+generated: 2026-12-04T23:04:26+03:30
+items:
+  - id: S-01
+    description: "Change surface of the last research commit"
+    expected: "only research artifacts and docs"
+    actual: "the commit adding artifacts/research_utc_corrected touches no execution path"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: S-02
+    description: "No new dependency"
+    expected: "dependency set unchanged"
+    actual: "no requirements/lock modification in the session; stdlib only"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: S-03
+    description: "Raw data untouched"
+    expected: "raw TSV hash stable"
+    actual: "7556a810… verified before and after each build"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: S-04
+    description: "Execution scope"
+    expected: "no order path added or enabled"
+    actual: "boundary and gate unchanged; no MT5 call in this session"
+    status: PASS
+    reviewer: self (implementation agent)

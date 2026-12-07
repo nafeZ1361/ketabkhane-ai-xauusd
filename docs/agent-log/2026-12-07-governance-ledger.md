@@ -1,0 +1,24 @@
+# 2026-12-07 — Governance layer: generated completion ledger, authorization register, threat model
+
+- ROLE: Developer (automation agent, AutoClaw) · ACTOR: local automation, worktree `C:/GuardianP12/wt`, branch `work/guardian-dataset-aromarkets-20261204`
+- SCOPE: allowed — reconcile the repository, build the authorization register, the task ledger and the governance documents, write the threat model, run the four inspection passes, hash the bundle, commit and push. Out of scope — any trading operation, account read, order path, risk activation, change to an approval record, merge, PR #26 changes, fabricating an independent review.
+- BASE: `4593875` fast-forwarded to `d80e2a2c50bc4ef3dda98d870e69acda29a1a230` (remote advanced during the session; no conflict, no rewrite; worktree clean before and after).
+- DELIVERED:
+  - `scripts/build_completion_ledger.py` — 30e7bb9a8c5c2489037e3b93093d556633f5c4f5419af4e14e3cc3a52820bc81
+  - `PROJECT_COMPLETION_MASTER.md`, `PROJECT_COMPLETION_LEDGER.json` (29 tasks), `AUTHORIZATION_REGISTER.md`, `PHASE_COMPLETION_MATRIX.md`, `OPEN_BLOCKERS.md`
+  - `checklist_contradictions.yaml`, `checklist_scope.yaml`, `checklist_security.yaml`, `checklist_evidence.yaml`
+  - `THREAT_MODEL.md` — dac0d435e2bf877efcd877f31bdc9d3bb6ea82be22bcce16fded0fb5db119b27
+  - `DELIVERABLES_INDEX.md` — b764d048585e2086b86b6b234758a61307205eee6f051217819de1076dcce14b
+  - `reports/OWNER_SUMMARY_FA.md` (Persian owner summary) — 68622d8b0f0e0dd60c1f102b042ecea5cb9f6b5949ebf68ed3f114a287d93876
+  - `FINAL_EVIDENCE_MANIFEST.json` — d6c971b235e0d6866fdd3871237d967caee8008537b5c041c7034e170956c94b
+  - `FINAL_SHA256SUMS.txt` — 2cf15e997409e6aea2e6356dd4bc999c3e155e1d678b12a071e6ae4aec32eb80
+  - `PROJECT_STATE.md` — 057afac02a65fc06af46d36caeeb4c83ce332a5b1141658c045d2eefa2cd22ef (governance section)
+  - `DECISIONS_LOG.md` — 6d08a2d47eb0504fac37b499e6270ba0554281709e6f1ad7926774d049b8d9c8 (D-059)
+- AUTHORIZATION FACTS RE-VERIFIED FROM THE RECORDS (not from memory): A-01, A-02, A-03, A-06, A-08, A-09 present and digest-valid; **A-04 and A-05 absent**; A-07 present and superseded by A-08. A-09 is conditional, single-use, unconsumed. No record was created, edited or reinterpreted in favour of permission.
+- LEDGER RESULT: 29 tasks; **three blockers only** — `P6.3` (historical server clock/DST unverified), `P6.4` (DEMO commission unverified), `P12.1` (authorization). Provisional weighted implementation progress **0.84**, with weights that no owner decision approved and with acceptance explicitly separated. Phase 6 50 %, Phase 12 37.5 % `BLOCKED_AUTHORIZATION`, Phases 5/7/8/9/10/11 at 100 % implementation of their scope.
+- FOUR-PASS INSPECTION: 18 items. 16 `PASS`, 2 `PENDING` — both are the independent-review items (`X-05`, `E-05`), which cannot be satisfied in this environment and are not reported as passed.
+- TESTS (`C:/Python311/python.exe` 3.11.8, pytest 9.2.0): full Guardian suite **1225 tests, 0 failures, 0 errors, 0 skipped** (92.3 s); `compileall src scripts tests` exit 0; `scripts/build_completion_ledger.py --check` → `ok: true`.
+- DETERMINISM FIX: the generator first embedded the wall-clock run time in every document, so `--check` always drifted. Documents now carry the **commit** timestamp and only `run_utc` inside the JSON varies; it is excluded from the comparison. The check passes on an unchanged tree.
+- FAIL-CLOSED FIX: the first generation marked `F8`, `P10` and its own `G*` outputs as `BLOCKED` because the cited paths (`docs/agent-log`, `docs`) live at the repository root, and the governance documents did not exist before the generator ran. Evidence paths were corrected and self-outputs are excluded from the existence test while remaining capped at `SELF_REVIEWED`.
+- VERDICT: **PASS** for this deliverable's engineering scope (documents generated, hashed, tests green). Reviewer status **SELF_REVIEWED**; independent review **PENDING** — no separate reviewer context exists here, and none is claimed. No phase was accepted by this work and no authorization changed.
+- REMAINING: B-01/B-02 (owner authorization and an owner-authenticity verifier), B-03/B-04 (broker confirmation of the historical clock and the DEMO commission schedule). None of these can be cleared by code.

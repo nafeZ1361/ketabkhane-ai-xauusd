@@ -1,0 +1,35 @@
+# PASS 1 — CONTRADICTIONS
+
+commit: d80e2a2c50bc4ef3dda98d870e69acda29a1a230
+generated: 2026-12-04T23:04:26+03:30
+items:
+  - id: C-01
+    description: "PROJECT_STATE phase table vs decision log"
+    expected: "no row claims ACCEPTED without a decision entry"
+    actual: "verified by reading both; D-034…D-056 cover every ACCEPTED row"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: C-02
+    description: "Phase 11 accepted vs Phase 12 blocked"
+    expected: "Phase 12 never inherits Phase 11 acceptance"
+    actual: "PHASE12_DEMO_EXECUTION_PLAN.md and the live gate both keep Phase 12 blocked"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: C-03
+    description: "Timezone statements across documents"
+    expected: "every document labels the server clock unverified"
+    actual: "BROKER_OFFICIAL_CONDITIONS_RESEARCH, RESEARCH_UTC_CORRECTED, metadata all say UNVERIFIED"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: C-04
+    description: "Commission statements"
+    expected: "no document treats the published Standard tier as confirmed"
+    actual: "broker research marks it PROVISIONAL; the sweep is labelled a bracket"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: C-05
+    description: "Frozen firewall weights"
+    expected: "weights still 10/12/12/15/15/15/13/8 = 100"
+    actual: "unchanged in PROJECT_STATE and this ledger"
+    status: PASS
+    reviewer: self (implementation agent)

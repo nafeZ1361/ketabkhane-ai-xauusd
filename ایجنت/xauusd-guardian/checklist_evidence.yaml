@@ -1,0 +1,35 @@
+# PASS 4 — EVIDENCE
+
+commit: d80e2a2c50bc4ef3dda98d870e69acda29a1a230
+generated: 2026-12-04T23:04:26+03:30
+items:
+  - id: E-01
+    description: "Exact commit recorded"
+    expected: "every document states the commit"
+    actual: "`d80e2a2c50bc4ef3dda98d870e69acda29a1a230` in the generated headers"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: E-02
+    description: "Commands and exit codes recorded"
+    expected: "agent log carries them"
+    actual: "docs/agent-log entries for each session"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: E-03
+    description: "Hashes for acceptance artifacts"
+    expected: "SHA-256 present"
+    actual: "FINAL_SHA256SUMS.txt is generated from the tree"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: E-04
+    description: "Reproducible environment"
+    expected: "interpreter and pins recorded"
+    actual: "Python 3.11.8, pytest 9.2.0, requirements-hashed.lock present"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: E-05
+    description: "Independent review of the evidence"
+    expected: "reviewer is separate"
+    actual: "no separate reviewer available"
+    status: PENDING
+    reviewer: self (implementation agent)

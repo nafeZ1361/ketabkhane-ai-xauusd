@@ -1,0 +1,727 @@
+{
+  "authorizations": [
+    {
+      "approval_id": "A-01",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "workspace creation",
+      "granted_utc": "2026-11-04T16:38:16.616177+00:00",
+      "interpretation": "no execution rights",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:74127b5f9dfe4459a940b6824c1b2ebbe1f93437cd17a4d3297a96022c06e500",
+      "scope_text": "xauusd-guardian/** (structure, src, tests, configs, docs)",
+      "sha256": "2aa3528cd478b6f387f94357eab5cc29fad9f9b5faa25a4b1ad9900ffc3f7674",
+      "source_file": "approvals/A-01.json",
+      "status": "VALID"
+    },
+    {
+      "approval_id": "A-02",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "isolated venv + pinned dependencies",
+      "granted_utc": "2026-11-04T16:38:16.960139+00:00",
+      "interpretation": "no execution rights",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:15070563a75374bfda017b32582c324bad840d2ef8f674d0eab2366a7a76fecd",
+      "scope_text": "xauusd-guardian/.venv (local only, no global install, no PATH change)",
+      "sha256": "020352bdb8d27df2a1af00205b38a06d5b48052139fe1dadf43cff3b796675ad",
+      "source_file": "approvals/A-02.json",
+      "status": "VALID"
+    },
+    {
+      "approval_id": "A-03",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "local git repository",
+      "granted_utc": "2026-11-04T16:38:17.321341+00:00",
+      "interpretation": "no execution rights",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:a45547c5dfd78db8a361c2cf1cb9322d47f0dd4dcf639413ef2d7c1d001c4f99",
+      "scope_text": "xauusd-guardian/** local repo, no remotes",
+      "sha256": "7d00400e630dbc8877189f97a28bd70d965d2fdbb5d1dd8c71ba6dffecd7aaef",
+      "source_file": "approvals/A-03.json",
+      "status": "VALID"
+    },
+    {
+      "approval_id": "A-04",
+      "digest_valid": null,
+      "granted_scope": "balance/equity/margin/profit access",
+      "interpretation": "blocks equity-relative sizing and any account-financial read",
+      "note": "record absent from the repository; nothing was reconstructed from memory",
+      "present": false,
+      "record_digest": null,
+      "sha256": null,
+      "source_file": "approvals/A-04.json",
+      "status": "NOT_GRANTED"
+    },
+    {
+      "approval_id": "A-05",
+      "digest_valid": null,
+      "granted_scope": "DEMO-level order checks / DEMO execution (historical)",
+      "interpretation": "superseded in scope only by A-09's narrow window; A-05 itself was never granted",
+      "note": "record absent from the repository; nothing was reconstructed from memory",
+      "present": false,
+      "record_digest": null,
+      "sha256": null,
+      "source_file": "approvals/A-05.json",
+      "status": "NOT_GRANTED"
+    },
+    {
+      "approval_id": "A-06",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "D-003 identity resolver + reporting fixes",
+      "granted_utc": "2026-11-04T17:46:15.510641+00:00",
+      "interpretation": "no execution rights",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:30b0612d3f61271aaff2eb5147a29c5f9ee424302800eda468226abbbba7cb2b",
+      "scope_text": "src/guardian/{contracts,domain,config,application,reporting}, scripts/preflight.py, configs/config.toml, tests/**; no commit, no order path",
+      "sha256": "37059a17fe0cbf3501df6150bfe497d8c4d6beb821c3e96b0db37acd1118b934",
+      "source_file": "approvals/A-06.json",
+      "status": "VALID"
+    },
+    {
+      "approval_id": "A-07",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "Phase 2 implementation",
+      "granted_utc": "2026-11-05T13:07:58.787774+00:00",
+      "interpretation": "superseded by A-08 as evidence; retained unchanged",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:5ecbb48c1fb0b0e8437e0a6353270bfe15137d100dbf6df6c0c459dd54469dfb",
+      "scope_text": "xauusd-guardian Phase 2 only; no commit, no Phase 3",
+      "sha256": "06d4682fbf9f9fa167b88fca55da448b17fc7a4f3f6e509adb1582a652d8da35",
+      "source_file": "approvals/A-07.json",
+      "status": "SUPERSEDED"
+    },
+    {
+      "approval_id": "A-08",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "none",
+      "granted_scope": "Phase 2 scope confirmation and acceptance",
+      "granted_utc": "2026-11-05T17:49:53.528133+00:00",
+      "interpretation": "no execution rights",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:d7126270255acacc2badfc3836ba8106fc4efc0670e3882457a9286d6d6acdf9",
+      "scope_text": "xauusd-guardian Phase 2 only: contracts/market, domain/market, adapters/mt5_market, application/market_data_service, storage/market_store, migrations 0001-0002, scripts/collect|data_health|quarantine, tests/**; no commit, no Phase 3, no order path",
+      "sha256": "9bde3bff6f700393ede1822dcc1149a0f402ade8e0cf342927050a587b7d9106",
+      "source_file": "approvals/A-08.json",
+      "status": "VALID"
+    },
+    {
+      "approval_id": "A-09",
+      "digest_reason": "VALID",
+      "digest_valid": true,
+      "expires": "Single use; expires after the first authorized 4-hour-30-minute validation or upon any safety-gate change",
+      "granted_scope": "one 4h30m DEMO validation after Phase 11 acceptance and Inspector PASS",
+      "granted_utc": "2026-11-23T12:29:33+00:00",
+      "interpretation": "single use; does not grant A-04, LIVE, or any gate waiver",
+      "note": "hash integrity is tamper evidence, not proof of human identity",
+      "present": true,
+      "record_digest": "sha256:a9f8d36cf8cee605773377a25bf929afc0e67e95ba74ccf80257b5754e893919",
+      "scope_text": "One bounded 4-hour-30-minute validation only after Phase 11 acceptance and independent Inspector PASS; DEMO account only; approved Aron Markets DEMO server/company; exact symbol XAUUSD.; autonomous open, manage, modify and close test-owned positions during the window with no per-trade human approval. No LIVE or CONTEST account. No order activity before every Phase 5-11 gate and execution safety control passes. No balance, equity, margin or profit reads unless a separate A-04 approval is granted. If the approved sizing method needs a prohibited financial field, the test remains blocked.",
+      "sha256": "2562cb8a84cec9306ed35e674adc6bb292605ff6dad8a64c9a0e7c12afea80f7",
+      "source_file": "approvals/A-09.json",
+      "status": "VALID"
+    }
+  ],
+  "blockers": [
+    "P6.3",
+    "P6.4",
+    "P12.1"
+  ],
+  "branch": "work/guardian-dataset-aromarkets-20261204",
+  "commit": "d80e2a2c50bc4ef3dda98d870e69acda29a1a230",
+  "dimensions": {
+    "authorization": "NOT_AUTHORIZED",
+    "engineering": "PARTIAL \u2014 see phase matrix",
+    "operational": "READY_FOR_DEMO_REVIEW (Phase 11 accepted) / Phase 12 BLOCKED",
+    "quantitative": "INCONCLUSIVE \u2014 reference run reproducible, inputs unverified"
+  },
+  "generated_utc": "2026-12-04T23:04:26+03:30",
+  "independent_review": "INDEPENDENT_REVIEW_PENDING",
+  "phase_weights": {
+    "10": 8.0,
+    "11": 10.0,
+    "12": 8.0,
+    "5": 18.0,
+    "6": 22.0,
+    "7": 12.0,
+    "8": 14.0,
+    "9": 8.0
+  },
+  "phases": {
+    "10": {
+      "progress": 1.0,
+      "score": 1.0,
+      "status_counts": {
+        "ACCEPTED": 1
+      },
+      "tasks": 1,
+      "weight": 8.0
+    },
+    "11": {
+      "progress": 1.0,
+      "score": 1.0,
+      "status_counts": {
+        "ACCEPTED": 1
+      },
+      "tasks": 1,
+      "weight": 10.0
+    },
+    "12": {
+      "progress": 0.375,
+      "score": 3.0,
+      "status_counts": {
+        "BLOCKED": 1,
+        "NOT_STARTED": 2,
+        "SELF_REVIEWED": 5
+      },
+      "tasks": 8,
+      "weight": 8.0
+    },
+    "5": {
+      "progress": 1.0,
+      "score": 8.0,
+      "status_counts": {
+        "ACCEPTED": 8
+      },
+      "tasks": 8,
+      "weight": 18.0
+    },
+    "6": {
+      "progress": 0.5,
+      "score": 4.0,
+      "status_counts": {
+        "BLOCKED": 2,
+        "IMPLEMENTED": 2,
+        "TESTED": 4
+      },
+      "tasks": 8,
+      "weight": 22.0
+    },
+    "7": {
+      "progress": 1.0,
+      "score": 1.0,
+      "status_counts": {
+        "ACCEPTED": 1
+      },
+      "tasks": 1,
+      "weight": 12.0
+    },
+    "8": {
+      "progress": 1.0,
+      "score": 1.0,
+      "status_counts": {
+        "ACCEPTED": 1
+      },
+      "tasks": 1,
+      "weight": 14.0
+    },
+    "9": {
+      "progress": 1.0,
+      "score": 1.0,
+      "status_counts": {
+        "ACCEPTED": 1
+      },
+      "tasks": 1,
+      "weight": 8.0
+    }
+  },
+  "progress": {
+    "denominator_defined": true,
+    "implementation": 0.84,
+    "note": "weighted with provisional phase weights; mixes implementation and acceptance grades"
+  },
+  "review_status": "SELF_REVIEWED",
+  "reviewer": "self (implementation agent)",
+  "run_utc": "2026-12-07T16:39:46Z",
+  "schema": "guardian.project_ledger.v1",
+  "tasks": [
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Firewall contracts: immutable payloads, schema/version/UTC validation, canonical serialisation",
+      "evidence": [
+        "src/guardian/contracts/firewall.py",
+        "tests/security/test_boundaries.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-034 (owner + Inspector)",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F1"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Positive and negative input matrix",
+      "evidence": [
+        "tests/unit/test_firewall_contracts.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-035",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F2"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Payload integrity and alternate-constructor bypass",
+      "evidence": [
+        "src/guardian/contracts/firewall.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-036",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F3"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Security boundary enforcement",
+      "evidence": [
+        "src/guardian/firewall/launcher.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-039",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F4"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Failure handling and recovery",
+      "evidence": [
+        "src/guardian/firewall/ipc.py",
+        "src/guardian/firewall/kill_switch.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-041",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F5"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Consistency and deterministic behaviour",
+      "evidence": [
+        "src/guardian/firewall/ipc.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-042",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F6"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Independent review of the firewall package",
+      "evidence": [
+        "reports/AUDIT-PHASE1-F7F8.md",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "independent Inspector; accepted under D-043",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F7"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Final acceptance package and scorecard",
+      "evidence": [
+        "PROJECT_STATE.md",
+        "PHASE5_PLAN.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-044/D-045; Phase 5 100/100",
+      "phase": "5",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "F8"
+    },
+    {
+      "declared_status": "TESTED",
+      "description": "Data provenance for the independent dataset",
+      "evidence": [
+        "data/metadata/aronmarkets_xauusd_m1_20171001_20261204.json",
+        "reports/DATASET_ARONMARKETS_M1_REPORT.md",
+        "evidence/data/aronmarkets_m1_validation.json"
+      ],
+      "missing_evidence": [],
+      "note": "raw SHA-256 recorded; self-verified, independent review pending",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.75,
+      "status": "TESTED",
+      "task_id": "P6.1"
+    },
+    {
+      "declared_status": "TESTED",
+      "description": "Mixed-resolution detection and rejection",
+      "evidence": [
+        "scripts/export_m1_history.py",
+        "scripts/validate_m1.py",
+        "reports/DATASET_ARONMARKETS_M1_REPORT.md"
+      ],
+      "missing_evidence": [],
+      "note": "the exporter refuses months below 0.05 bars/minute; pre-2017 placeholder periods excluded with evidence",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.75,
+      "status": "TESTED",
+      "task_id": "P6.2"
+    },
+    {
+      "declared_status": "BLOCKED",
+      "description": "UTC / broker clock semantics",
+      "evidence": [
+        "reports/BROKER_OFFICIAL_CONDITIONS_RESEARCH_20261204.md",
+        "reports/RESEARCH_UTC_CORRECTED.md"
+      ],
+      "missing_evidence": [],
+      "note": "historical server clock and DST rule unverified by the broker; source stamps stored as UTC and labelled provisional",
+      "phase": "6",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "BLOCKED",
+      "task_id": "P6.3"
+    },
+    {
+      "declared_status": "BLOCKED",
+      "description": "Broker cost model",
+      "evidence": [
+        "data/metadata/broker_spec_xauusd.json",
+        "reports/BROKER_SPECIFICATION_REPORT.md"
+      ],
+      "missing_evidence": [],
+      "note": "symbol constants verified from the terminal; commission schedule for the DEMO server unverified",
+      "phase": "6",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "BLOCKED",
+      "task_id": "P6.4"
+    },
+    {
+      "declared_status": "TESTED",
+      "description": "Execution engine correctness (Bid/Ask, SL/TP, gaps, same-bar rules)",
+      "evidence": [
+        "src/guardian/domain/backtest.py",
+        "src/guardian/domain/backtest_stops.py",
+        "tests/unit/test_backtest_risk_layer.py",
+        "tests/unit/test_backtest_stops.py"
+      ],
+      "missing_evidence": [],
+      "note": "ATR stop/target intrabar with gap fills; suite green; independent review pending",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.75,
+      "status": "TESTED",
+      "task_id": "P6.5"
+    },
+    {
+      "declared_status": "TESTED",
+      "description": "Reference backtest with frozen inputs",
+      "evidence": [
+        "artifacts/research_utc_corrected/validation.json",
+        "artifacts/research_utc_corrected/backtest_reference/report.md",
+        "reports/RESEARCH_UTC_CORRECTED.md"
+      ],
+      "missing_evidence": [],
+      "note": "12,716 trades, net 1,697.19 price units, six validation checks true",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.75,
+      "status": "TESTED",
+      "task_id": "P6.6"
+    },
+    {
+      "declared_status": "IMPLEMENTED",
+      "description": "Walk-forward and out-of-sample evaluation",
+      "evidence": [
+        "src/guardian/domain/walk_forward.py",
+        "src/guardian/domain/research_splits.py",
+        "tests/unit/test_walk_forward.py"
+      ],
+      "missing_evidence": [],
+      "note": "planner and purged splits implemented and tested; no OOS report produced yet",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.5,
+      "status": "IMPLEMENTED",
+      "task_id": "P6.7"
+    },
+    {
+      "declared_status": "IMPLEMENTED",
+      "description": "Statistical methodology (DSR, bootstrap, PBO, multiple testing)",
+      "evidence": [
+        "src/guardian/domain/ml_evaluation.py",
+        "src/guardian/domain/risk/montecarlo.py",
+        "tests/unit/test_ml_metrics.py"
+      ],
+      "missing_evidence": [],
+      "note": "evaluation contracts exist; no strategy-level statistical verdict claimed",
+      "phase": "6",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.5,
+      "status": "IMPLEMENTED",
+      "task_id": "P6.8"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Monitoring: metrics, state machine, alerts",
+      "evidence": [
+        "src/guardian/monitoring.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-049 with independent Inspector PASS",
+      "phase": "7",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "P7"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Integration and interface contracts",
+      "evidence": [
+        "src/guardian/integration.py",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-052",
+      "phase": "8",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "P8"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Independent system audit",
+      "evidence": [
+        "reports",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "audit complete with findings under D-053",
+      "phase": "9",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "P9"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "Remediation of audit findings",
+      "evidence": [
+        "PROJECT_STATE.md",
+        "reports/AUDIT-PHASE1-F7F8.md",
+        "../../docs/agent-log"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-054",
+      "phase": "10",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "P10"
+    },
+    {
+      "declared_status": "ACCEPTED",
+      "description": "DEMO readiness verification (no orders)",
+      "evidence": [
+        "PHASE11_PLAN.md",
+        "PROJECT_STATE.md"
+      ],
+      "missing_evidence": [],
+      "note": "accepted under D-056 with independent Inspector PASS",
+      "phase": "11",
+      "review_status": "INDEPENDENT_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 1.0,
+      "status": "ACCEPTED",
+      "task_id": "P11"
+    },
+    {
+      "declared_status": "BLOCKED",
+      "description": "Authorization gate for restricted DEMO validation",
+      "evidence": [
+        "approvals/A-09.json"
+      ],
+      "missing_evidence": [],
+      "note": "A-04 absent and the owner-authenticity verifier is not configured; BLOCKED_AUTHORIZATION",
+      "phase": "12",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "BLOCKED",
+      "task_id": "P12.1"
+    },
+    {
+      "declared_status": "NOT_STARTED",
+      "description": "Dry-run package",
+      "evidence": [
+        "PHASE12_DEMO_EXECUTION_PLAN.md"
+      ],
+      "missing_evidence": [],
+      "note": "requires an executed gate, which is blocked",
+      "phase": "12",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "NOT_STARTED",
+      "task_id": "P12.2"
+    },
+    {
+      "declared_status": "NOT_STARTED",
+      "description": "LIVE impossibility proof",
+      "evidence": [
+        "scripts/phase12_boundary.py",
+        "scripts/phase12_gate.py"
+      ],
+      "missing_evidence": [],
+      "note": "the boundary denies LIVE by construction and is tested, but the packaged proof artifact does not exist yet",
+      "phase": "12",
+      "review_status": "NOT_APPLICABLE",
+      "reviewer": "self (implementation agent)",
+      "score": 0.0,
+      "status": "NOT_STARTED",
+      "task_id": "P12.3"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Authorization register",
+      "evidence": [
+        "AUTHORIZATION_REGISTER.md"
+      ],
+      "missing_evidence": [],
+      "note": "generated from approvals/*.json by this script",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "G1"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Project completion ledger",
+      "evidence": [
+        "PROJECT_COMPLETION_LEDGER.json",
+        "PROJECT_COMPLETION_MASTER.md"
+      ],
+      "missing_evidence": [],
+      "note": "this deliverable",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "G2"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Four-pass inspection checklists",
+      "evidence": [
+        "checklist_contradictions.yaml",
+        "checklist_scope.yaml",
+        "checklist_security.yaml",
+        "checklist_evidence.yaml"
+      ],
+      "missing_evidence": [],
+      "note": "generated; self-assessed",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "G3"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Threat model (STRIDE)",
+      "evidence": [
+        "THREAT_MODEL.md"
+      ],
+      "missing_evidence": [],
+      "note": "written from the code surface, not from a review",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "G4"
+    },
+    {
+      "declared_status": "SELF_REVIEWED",
+      "description": "Evidence manifest and SHA-256 index",
+      "evidence": [
+        "FINAL_EVIDENCE_MANIFEST.json",
+        "FINAL_SHA256SUMS.txt"
+      ],
+      "missing_evidence": [],
+      "note": "hashes computed over committed files",
+      "phase": "12",
+      "review_status": "SELF_REVIEWED",
+      "reviewer": "self (implementation agent)",
+      "score": 0.6,
+      "status": "SELF_REVIEWED",
+      "task_id": "G5"
+    }
+  ],
+  "weights_provisional": true
+}

@@ -1,0 +1,35 @@
+# PASS 3 — SECURITY
+
+commit: d80e2a2c50bc4ef3dda98d870e69acda29a1a230
+generated: 2026-12-04T23:04:26+03:30
+items:
+  - id: X-01
+    description: "MetaTrader5 import confinement"
+    expected: "only adapters import MetaTrader5"
+    actual: "tests/security/test_boundaries.py green in the full suite"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: X-02
+    description: "Boundary denies LIVE modes"
+    expected: "LIVE/CONTEST/SIMULATED denied"
+    actual: "phase12 boundary tests + mutation probes green"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: X-03
+    description: "Unknown state fails closed"
+    expected: "missing/ambiguous evidence denies"
+    actual: "gate returns six blockers rather than a pass"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: X-04
+    description: "No credentials or account identifiers in artifacts"
+    expected: "redaction holds"
+    actual: "collector stores server/company/currency only; no login recorded"
+    status: PASS
+    reviewer: self (implementation agent)
+  - id: X-05
+    description: "Independent security review of this change"
+    expected: "reviewer is separate"
+    actual: "no separate reviewer available in this environment"
+    status: PENDING
+    reviewer: self (implementation agent)

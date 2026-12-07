@@ -444,3 +444,26 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Independent Inspector review remains pending.
 - `scripts/research_edge.py` remains exploratory, not an evidence-grade ML evaluation path, because it compares multiple models on one holdout without enforcing the pre-registered protocol.
 - No local data replay, model training, strategy ranking, risk approval, account access, MT5, orders, DEMO/LIVE authorization, or merge.
+
+
+## Governance and completion ledger (2026-12-07)
+
+The project now carries a generated governance layer instead of prose status claims:
+
+- `PROJECT_COMPLETION_MASTER.md` + `PROJECT_COMPLETION_LEDGER.json` - 29 evidence-checked tasks. The generator
+  (`scripts/build_completion_ledger.py`) downgrades any task whose cited evidence file is missing to `BLOCKED`,
+  so the ledger cannot claim work the tree does not contain.
+- `AUTHORIZATION_REGISTER.md` - every A-xx record re-verified with the project's own digest function; A-04 and
+  A-05 are recorded as absent rather than reconstructed.
+- `PHASE_COMPLETION_MATRIX.md`, `OPEN_BLOCKERS.md`, `THREAT_MODEL.md`, `DELIVERABLES_INDEX.md` and the four
+  `checklist_*.yaml` passes.
+- `FINAL_EVIDENCE_MANIFEST.json` + `FINAL_SHA256SUMS.txt` - hashes of the whole bundle.
+
+Provisional weighted implementation progress: **84%**, with weights that no owner decision has approved, and
+explicitly mixing implementation with acceptance grades. Phase 6 stands at 50% because the timezone and broker
+cost inputs remain unverified; Phase 12 stands at 37.5% and `BLOCKED_AUTHORIZATION`.
+
+Review status: `SELF_REVIEWED`; `INDEPENDENT_REVIEW_PENDING`. No acceptance statement in this section, and no
+authorization change: A-04 is still not granted and A-09 remains conditional and unconsumed.
+
+Regenerate with `python scripts/build_completion_ledger.py`; verify with `--check`.

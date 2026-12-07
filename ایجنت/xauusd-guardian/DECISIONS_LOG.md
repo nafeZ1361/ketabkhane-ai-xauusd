@@ -925,3 +925,31 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - Independent Inspector review is still pending. CI is not an independent verdict.
 - The legacy `scripts/research_edge.py` remains exploratory only because it evaluates multiple models on one holdout and bypasses the pre-registered Guardian ML protocol. No evidence-grade ML comparison is authorized until refactored or quarantined.
 - No local database, real dataset, model training, profitability claim, risk activation, MT5/account access, order activity, merge, or execution authorization is included.
+
+## D-059 - Governance layer: generated completion ledger, authorization register and evidence manifest (2026-12-07)
+
+**Decision: the project's status documents are generated from repository evidence, not maintained by hand.**
+
+Added `scripts/build_completion_ledger.py`, which produces `PROJECT_COMPLETION_MASTER.md`,
+`PROJECT_COMPLETION_LEDGER.json`, `AUTHORIZATION_REGISTER.md`, `PHASE_COMPLETION_MATRIX.md`,
+`OPEN_BLOCKERS.md`, the four `checklist_*.yaml` inspection passes, `FINAL_EVIDENCE_MANIFEST.json` and
+`FINAL_SHA256SUMS.txt`. `THREAT_MODEL.md`, `DELIVERABLES_INDEX.md` and `reports/OWNER_SUMMARY_FA.md` are the
+hand-written companions, and all three are hashed into the same bundle.
+
+**Fail-closed rule inside the generator:** a task whose cited evidence path does not exist is reported as
+`BLOCKED`, not as done. This is why the ledger shows 29 tasks with exactly three blockers (`P6.3` timezone,
+`P6.4` broker costs, `P12.1` authorization) instead of a blanket completion claim.
+
+**What this decision does not do.** It grants no approval, accepts no phase, and changes no gate. A-04 remains
+not granted; A-09 remains conditional, single-use and unconsumed; Phase 12 stays `BLOCKED_AUTHORIZATION` with
+`OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED` among its blockers. The weighted implementation figure (84%) is
+marked provisional because no owner-approved phase weighting exists, and it mixes implementation with
+acceptance grades, so it must never be quoted as acceptance.
+
+**Reproducibility.** Documents carry the commit timestamp rather than the run clock, so `--check` passes on an
+unchanged tree; only `run_utc` inside the JSON varies and is excluded from the comparison.
+
+**Review status:** `SELF_REVIEWED`; independent review `PENDING`. No separate reviewer context existed in this
+environment, so no independent PASS is claimed.
+
+**Evidence:** `FINAL_EVIDENCE_MANIFEST.json`, `FINAL_SHA256SUMS.txt`, `docs/agent-log/2026-12-07-governance-ledger.md`.
