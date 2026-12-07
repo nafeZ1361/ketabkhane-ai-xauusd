@@ -27,7 +27,7 @@ def write_trades(result, path):
     return path
 
 
-def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=None):
+def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=None, date_range=None):
     payload = {
         "strategy": result.spec.name,
         "fast": result.spec.fast,
@@ -37,8 +37,10 @@ def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=
         "broker_profile": profile,
         "server_tz": server_tz,
         "time_reference": "UTC",
+        "date_range": date_range or {"start": None, "end": None},
         "rows": report.rows,
         "gaps": report.gaps,
+        "resolution": getattr(report, "resolution", {}),
         "issues": [{"code": i.code, "message": i.message, "row": i.row} for i in report.issues],
         "metrics": result.metrics,
         "input_sha256": sha256_file(input_path),

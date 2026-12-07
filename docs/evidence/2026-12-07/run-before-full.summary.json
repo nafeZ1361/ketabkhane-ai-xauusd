@@ -1,0 +1,34 @@
+{
+  "strategy": "ma_100_400",
+  "fast": 100,
+  "slow": 400,
+  "cost_label": "PROVISIONAL_COST_SCENARIO",
+  "pnl_unit": "ACCOUNT_CURRENCY",
+  "broker_profile": {
+    "profile_id": "XAUUSD-AronMarkets-2026-10-s3",
+    "symbol": "XAUUSD",
+    "source": "MT5 Specification screenshot (AronMarkets-Demo, XAUUSD Gold vs US Dollar/Spot): digits=2, contract_size=100, min_lot=0.01, lot_step=0.01, max_lot=10, stops_level=10, spread=floating. Trade history 2026-09-07: commission=0.00 and swap=0.00 for 0.01 lot; price move 6.05 USD on 0.01 lot = 6.05 USD P/L (confirms contract_size=100). point_size = 10^-digits = 0.01 (MT5 definition). tick_value derived = tick_size * contract_size = 1.0. spread_points = median 30 of the dataset SPREAD column (3,489,359 rows); slippage not modeled. | scenario s3: slippage=2 points round-trip, swap_daily_pct=0.01",
+    "verified": false,
+    "contract_size": 100.0,
+    "point_size": 0.01,
+    "spread_points": 30.0,
+    "slippage_points": 2.0,
+    "commission_per_lot_round_turn": 0.0,
+    "swap_daily_pct": 0.01,
+    "lots": 0.01,
+    "cost_per_trade": 0.32
+  },
+  "server_tz": "eu-dst",
+  "time_reference": "UTC",
+  "rows": 2555143,
+  "gaps": 6600,
+  "issues": [],
+  "metrics": {
+    "trades": 3117,
+    "net_pnl": -781.759183,
+    "win_rate": 0.331729,
+    "profit_factor": 0.9081351153698116,
+    "max_drawdown": 948.409433
+  },
+  "input_sha256": "ad67e3839e1bdc2b871386e6f4258ec09e460fe2a88ad57d0f200a283dc015b5"
+}
