@@ -1,6 +1,6 @@
 # PHASE 12 — CONTROLLED DEMO EXECUTION VALIDATION
 
-Status: **PREPARATION — PHASE 11 ACCEPTED; BOUNDARY AND GATE HARDENED (v2); STILL BLOCKED ON A-04/RISK AND INDEPENDENT INSPECTION (2026-12-02)**  
+Status: **TECHNICAL CANDIDATE PASS ON `266e4e45`; OPERATIONAL EXECUTION BLOCKED — A-04 / NUMERIC RISK / CURRENT-HEAD ATTESTATION (2026-12-04)**  
 Authority: D-030 + append-only approval A-09. No execution is authorized before all prerequisites pass.  
 Prerequisite: Phase 11 accepted under D-056 with independent read-only Inspector PASS (run 46922086061).
 
@@ -9,6 +9,24 @@ Prerequisite: Phase 11 accepted under D-056 with independent read-only Inspector
 The repository snapshot contains a valid `A-09.json` — its body hashes to its own `record_sha256` and its `prev_sha256` matches `A-08.record_sha256` — and **no `A-04`** authorization record. The execution boundary is frozen in `PHASE12_EXECUTION_BOUNDARY_CONTRACT.md` and `scripts/phase12_boundary.py`. The Phase 12 gate evaluator therefore returns BLOCKED and exit code 2. This is intentional fail-closed behavior; no approval record is synthesized.
 
 A-09 verifies as a record but is **not usable** as execution authorization: it predates the record schema and carries free-text `expires`, prose `phase`, and no `record_type`, `prerequisites` or `single_use` field. The gate reports `EXECUTION_AUTHORIZATION_MISSING` and `EXECUTION_AUTHORIZATION_UNUSABLE` for exactly that reason. Denying it is the honest outcome; a digest is tamper evidence, never proof of consent.
+
+
+
+## Subsequent technical verification — D-058 (2026-12-04)
+
+The project state and D-058 record a later technical candidate after the original 2026-12-02 status above:
+
+- Candidate: `266e4e45e4ac95c622249085346e10b84822edcc`.
+- Guardian CI: run `47200848349` SUCCESS; push run `47200842047` SUCCESS.
+- CI Test & Evidence Gate: run `47200848341` SUCCESS; Python 3.10 and 3.12 each 120/120.
+- Phase 11 readiness evidence: run `47200848350` SUCCESS.
+- Phase 11 Inspector: run `47200848348` SUCCESS.
+- Phase 12 Inspector: run `47200848344` SUCCESS; recorded result 364/0/0/0, independence established, manifest and mutation probes PASS.
+- D-058 added an isolated experimental ATR-SMA stop replay with gross/cost/net R output. The accepted reference backtest engine remains unchanged.
+- The repository does not yet contain a validated historical XAUUSD dataset for market-based risk ranking. No strategy/risk ranking or profitability conclusion is made.
+- Current-head Trusted Attestation has not been rerun after subsequent documentation/research changes.
+
+This supersedes only the stale phrase that Phase 12 independent technical inspection was still pending. It does **not** supersede any operational blocker below: A-04 remains absent, the hybrid numeric risk policy remains unapproved, historical A-09 is unusable under the current record schema, DEMO remains disabled, and no account read or execution is authorized. Technical candidate PASS and operational authorization BLOCKED must remain separate states.
 
 ## Phase 12 engineering artefacts (boundary v2, 2026-12-02)
 
