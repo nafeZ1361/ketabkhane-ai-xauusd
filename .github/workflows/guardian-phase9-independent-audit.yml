@@ -1,0 +1,157 @@
+name: Guardian Phase 9 Independent Audit
+
+on:
+  push:
+    branches: [work/guardian-phase9-independent-audit-20261203]
+    paths:
+      - '.github/phase9-auditor/**'
+      - '.github/guardian-inspector/run_as_inspector.ps1'
+      - '.github/workflows/guardian-phase9-independent-audit.yml'
+  pull_request:
+    branches: [work/guardian-phase8-integration-20261129]
+    paths:
+      - '.github/phase9-auditor/**'
+      - '.github/workflows/guardian-phase9-independent-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  audit:
+    name: Fresh independent Phase 9 audit
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      TARGET_SHA: 517e644e431da4e8489a437665f3393576285465
+    steps:
+      - name: Checkout audit tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Freeze exact Phase 8 snapshot
+        shell: pwsh
+        run: |
+          $archive=Join-Path $env:RUNNER_TEMP 'guardian-p9-source.tar'
+          $root=Join-Path $env:RUNNER_TEMP 'guardian-p9-snapshot'
+          git archive --format=tar --output=$archive $env:TARGET_SHA 'ایجنت/xauusd-guardian'
+          if ($LASTEXITCODE -ne 0) { throw 'Phase 8 source archive failed' }
+          New-Item -ItemType Directory -Force -Path $root | Out-Null
+          tar -xf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { throw 'Snapshot extraction failed' }
+          $plan=Get-ChildItem -Path $root -Recurse -File -Filter 'PHASE9_PLAN.md' | Select-Object -First 1
+          if (-not $plan) { throw 'Phase 9 plan missing' }
+          $guardian=$plan.Directory.FullName
+          $ascii=Join-Path $env:RUNNER_TEMP 'guardian-p9-ascii'
+          Move-Item -LiteralPath $guardian -Destination $ascii
+          if (-not (Test-Path (Join-Path $ascii 'PHASE8_PLAN.md'))) { throw 'Snapshot relocation failed' }
+          'AUDIT_ROOT='+$ascii | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Verify frozen target
+        shell: pwsh
+        run: |
+          $commit=(git rev-parse $env:TARGET_SHA).Trim()
+          if ($commit -ne $env:TARGET_SHA) { throw 'Target commit mismatch' }
+          Write-Host ('Audit target: '+$commit)
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.8'
+          architecture: x64
+
+      - name: Create pinned venv
+        shell: pwsh
+        run: |
+          $venv=Join-Path $env:RUNNER_TEMP 'guardian-p9-venv'
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'venv creation failed' }
+          $py=Join-Path $venv 'Scripts\python.exe'
+          $env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8'
+          & $py -m pip install --disable-pip-version-check --require-hashes -r (Join-Path $env:AUDIT_ROOT 'requirements-hashed.lock')
+          if ($LASTEXITCODE -ne 0) { throw 'dependency installation failed' }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'pip check failed' }
+          'PYTHON='+$py | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create non-admin auditor and read-only ACL
+        shell: pwsh
+        run: |
+          $account='GuardianP9Auditor'
+          if (Get-LocalUser -Name $account -ErrorAction SilentlyContinue) { throw 'Auditor account already exists' }
+          $bytes=New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $password=[Convert]::ToBase64String($bytes)+'aA1!'
+          $secure=ConvertTo-SecureString $password -AsPlainText -Force
+          New-LocalUser -Name $account -Password $secure -PasswordNeverExpires -UserMayNotChangePassword -AccountNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member $account
+          $sid=(Get-LocalUser -Name $account).SID.Value
+          $runnerSid=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          if ($sid -eq $runnerSid) { throw 'Auditor equals runner' }
+          if (@(Get-LocalGroupMember -Group Administrators | ForEach-Object { $_.SID.Value }) -contains $sid) { throw 'Auditor is administrator' }
+          $evidence=Join-Path $env:RUNNER_TEMP 'guardian-p9-evidence'; New-Item -ItemType Directory -Force -Path $evidence | Out-Null
+          $principal=$env:COMPUTERNAME+'\'+$account
+          icacls $evidence /grant ($principal+':(OI)(CI)(M)') /T /C | Out-Null
+          & icacls $env:AUDIT_ROOT /grant:r '*S-1-5-18:(OI)(CI)(F)' '*S-1-5-32-544:(OI)(CI)(F)' /T | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Admin ACL preservation failed' }
+          & icacls $env:AUDIT_ROOT /inheritance:r /T | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Inheritance removal failed' }
+          & icacls $env:AUDIT_ROOT /grant:r '*S-1-5-18:(F)' '*S-1-5-32-544:(F)' ('*'+$sid+':(RX)') /T | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Read-only ACL assignment failed' }
+          'AUDITOR_ACCOUNT='+$account | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'AUDITOR_PASSWORD='+$password | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'AUDITOR_SID='+$sid | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'AUDITOR_RUNNER_SID='+$runnerSid | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'AUDIT_EVIDENCE='+$evidence | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # The shared read-only runner helper consumes the INSPECTOR_* contract.
+          'INSPECTOR_ACCOUNT='+$account | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'INSPECTOR_PASSWORD='+$password | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'INSPECTOR_TEMP='+$evidence | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output ('::add-mask::'+$password)
+
+      - name: Run independent audit
+        shell: pwsh
+        run: |
+          $helper=Join-Path $env:GITHUB_WORKSPACE '.github\guardian-inspector\run_as_inspector.ps1'
+          $script=Join-Path $env:GITHUB_WORKSPACE '.github\phase9-auditor\phase9_auditor.py'
+          $out=Join-Path $env:AUDIT_EVIDENCE 'phase9-audit-result.json'
+          try {
+            & $helper -Python $env:PYTHON -WorkingDirectory $env:AUDIT_ROOT -EvidenceRoot $env:AUDIT_EVIDENCE -LogName 'phase9-audit.log' -TargetCommit $env:TARGET_SHA -Arguments @($script,'--root',$env:AUDIT_ROOT,'--output',$out,'--target-commit',$env:TARGET_SHA,'--auditor-sid',$env:AUDITOR_SID,'--runner-sid',$env:AUDITOR_RUNNER_SID)
+            if ($LASTEXITCODE -ne 0) { throw 'Independent Phase 9 audit BLOCK' }
+          } catch {
+            Write-Host '--- Auditor stdout ---'
+            $stdout = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.stdout'
+            if (Test-Path $stdout) { Get-Content $stdout -Raw }
+            Write-Host '--- Auditor stderr ---'
+            $stderr = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.stderr'
+            if (Test-Path $stderr) { Get-Content $stderr -Raw }
+            Write-Host '--- Auditor exit code ---'
+            $exit = Join-Path $env:AUDIT_EVIDENCE 'phase9-audit.log.exit'
+            if (Test-Path $exit) { Get-Content $exit -Raw }
+            throw
+          }
+
+      - name: Verify PASS and immutability
+        shell: pwsh
+        run: |
+          $result=Get-Content (Join-Path $env:AUDIT_EVIDENCE 'phase9-audit-result.json') -Raw | ConvertFrom-Json
+          if ($result.verdict -ne 'PASS') { throw 'Phase 9 verdict is not PASS' }
+          if (-not $result.auditor_identity.distinct) { throw 'Auditor identity is not independent' }
+          if (-not $result.checks.source_unchanged) { throw 'Audited snapshot changed' }
+          if (-not $result.checks.read_only_probe_denied) { throw 'Read-only probe was not denied' }
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: guardian-phase9-independent-audit
+          path: ${{ runner.temp }}/guardian-p9-evidence/**
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove auditor identity
+        if: always()
+        shell: pwsh
+        run: |
+          if (Get-LocalUser -Name 'GuardianP9Auditor' -ErrorAction SilentlyContinue) { Remove-LocalUser -Name 'GuardianP9Auditor' }

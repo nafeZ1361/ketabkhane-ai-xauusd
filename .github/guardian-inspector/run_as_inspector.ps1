@@ -92,6 +92,7 @@ try {
         COMSPEC = "$env:SystemRoot\System32\cmd.exe"
         PATHEXT = ".COM;.EXE;.BAT;.CMD"
         PATH = "$(Split-Path -Parent $Python);$env:SystemRoot\System32;$env:SystemRoot"
+        PYTHON = $Python
         USERNAME = $account
         USERDOMAIN = $env:COMPUTERNAME
         USERPROFILE = $profilePath
