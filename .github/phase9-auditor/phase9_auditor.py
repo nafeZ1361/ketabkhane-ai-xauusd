@@ -24,7 +24,7 @@ def run(cmd, root, timeout, extra_env=None):
         return {"exit_code": 124, "stdout": (e.stdout or "")[-30000:] if isinstance(e.stdout, str) else "", "stderr": "command_timeout"}
 
 def count_passed(x):
-    m = re.findall(r"(\\d+) passed", x)
+    m = re.findall(r"(\d+) passed", x)
     return int(m[-1]) if m else 0
 
 def scan(root):
@@ -92,10 +92,10 @@ def main():
         probe.unlink()
     unchanged = before == manifest(root)
 
-    p8_accepted = ("D-052" in p8 and re.search(r"Status:\\s*ACCEPTED", p8, re.I) is not None
+    p8_accepted = ("D-052" in p8 and re.search(r"Status:\s*ACCEPTED", p8, re.I) is not None
                    and "D-052" in decisions)
     p9_preregistered = ("PRE-REGISTERED" in p9 and
-                        re.search(r"\\|\\s*9 Independent audit\\s*\\|\\s*NOT STARTED\\s*\\|", state, re.I) is not None)
+                        re.search(r"\|\s*9 Independent audit\s*\|\s*NOT STARTED\s*\|", state, re.I) is not None)
     checks = {
         "target_commit_exact": a.target_commit == TARGET,
         "required_docs": all(docs.values()),
@@ -123,9 +123,9 @@ def main():
         "logs": {"focused": focused, "full_suite": full, "compileall": comp},
     }
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    raw = (json.dumps(result, sort_keys=True, indent=2) + "\\n").encode()
+    raw = (json.dumps(result, sort_keys=True, indent=2) + "\n").encode()
     a.output.write_bytes(raw)
-    a.output.with_suffix(a.output.suffix + ".sha256").write_text(f"{hashlib.sha256(raw).hexdigest()}  {a.output.name}\\n", encoding="ascii")
+    a.output.with_suffix(a.output.suffix + ".sha256").write_text(f"{hashlib.sha256(raw).hexdigest()}  {a.output.name}\n", encoding="ascii")
     print(json.dumps({"verdict": verdict, "checks": checks, "focused": result["focused"],
                       "full_suite": result["full_suite"], "compileall_exit_code": comp["exit_code"],
                       "safety_findings": findings}, sort_keys=True))
