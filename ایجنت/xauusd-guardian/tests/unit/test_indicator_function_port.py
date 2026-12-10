@@ -1,0 +1,50 @@
+from dataclasses import dataclass
+from datetime import datetime,timedelta,timezone
+from types import SimpleNamespace
+import pytest
+from guardian.domain.indicators.candles import evaluate_candle_patterns
+from guardian.domain.indicators.custom_builder_core import sma,ema,wma,vwma,conditional_ema,conditional_sma,conditional_stdev,true_range,range_size,range_filter
+from guardian.domain.indicators.builder_signals import compose_signals
+@dataclass(frozen=True)
+class Bar:
+    time_utc:datetime
+    timeframe:object
+    open:float
+    high:float
+    low:float
+    close:float
+T=SimpleNamespace(minutes=5);S=datetime(2026,12,1,tzinfo=timezone.utc)
+def b(i,o,h,l,c):return Bar(S+timedelta(minutes=5*i),T,o,h,l,c)
+def test_candle_legacy_hammer_predicate_and_closed_bar():
+    x=evaluate_candle_patterns([b(0,.7,1,0,.8)],now=S+timedelta(minutes=5))
+    assert x[0].patterns==("HAMMER",)
+    with pytest.raises(ValueError,match="forming"):evaluate_candle_patterns([b(0,1,2,0,1)],now=S+timedelta(minutes=4))
+def test_candle_prefix_is_independent_of_future():
+    p=[b(0,10,11,9,10),b(1,10,11,9,10)]
+    full=p+[b(2,10,12,9,11)]
+    assert evaluate_candle_patterns(p,now=S+timedelta(minutes=10))==evaluate_candle_patterns(full,now=S+timedelta(minutes=15))[:2]
+def test_moving_averages_and_conditional_sampling():
+    v=[1.,2.,3.,4.,5.]
+    assert sma(v,3)==[None,None,2.,3.,4.]
+    assert ema(v,3)==[None,None,2.,3.,4.]
+    assert wma(v,3)[2:]==pytest.approx([14/6,20/6,26/6])
+    assert vwma(v,[1.]*5,3)==sma(v,3)
+    assert conditional_ema([2.,4.,8.,10.],[True,False,True,False],3)==[2.,2.,5.,5.]
+    assert conditional_sma([2.,4.,8.,10.],[True,False,True,False],2)==[2.,2.,5.,5.]
+    assert conditional_stdev([2.,4.,8.,10.],[True,False,True,False],2)==pytest.approx([0.,0.,3.,3.])
+def test_range_functions():
+    h=[11.,12.,13.];l=[9.,10.,11.];c=[10.,11.,12.]
+    assert true_range(h,l,c)==[2.,2.,2.]
+    assert range_size(closes=c,highs=h,lows=l,quantity=2,scale="Ticks",period=2,mintick=.01,pointvalue=1)==[.02]*3
+    assert range_size(closes=c,highs=h,lows=l,quantity=2,scale="ATR",period=2,mintick=.01,pointvalue=1)[-1]==pytest.approx(4.)
+    assert len(range_filter(h,l,[1.]*3)[2])==3
+def test_builder_composition_and_expiry():
+    s=compose_signals(leading_long=[True,True,False,True],leading_short=[False,False,True,False],confirmations={"ema":([True,False,True,True],[True]*4)},enabled_confirmations=("ema",),alternate_signal=False)
+    assert [(x.index,x.direction) for x in s]==[(0,"LONG"),(2,"SHORT"),(3,"LONG")]
+    s=compose_signals(leading_long=[True]*4,leading_short=[False]*4,confirmations={},signal_expiry=3,alternate_signal=False)
+    assert [x.index for x in s]==[0,1,2]
+def test_builder_alternate_and_fail_closed():
+    s=compose_signals(leading_long=[True,False,False,True],leading_short=[False,True,False,False],confirmations={},alternate_signal=True)
+    assert [(x.index,x.direction) for x in s]==[(1,"SHORT"),(3,"LONG")]
+    with pytest.raises(ValueError,match="missing confirmation"):compose_signals(leading_long=[True],leading_short=[False],confirmations={},enabled_confirmations=("missing",))
+    with pytest.raises(ValueError,match="simultaneous"):compose_signals(leading_long=[True],leading_short=[True],confirmations={},alternate_signal=False)
