@@ -1,12 +1,26 @@
 # PROJECT COMPLETION PLAN — XAUUSD GUARDIAN
 
-Status: OWNER-DIRECTED EXECUTION PLAN (2026-11-22)
+Status: OWNER-DIRECTED EXECUTION PLAN (updated 2026-12-03)
 Authority: D-029 + phase-specific plans.
 
 ## Objective
-Complete all engineering, safety, testing, audit, and readiness work without requiring LIVE trading. After engineering completion, Guardian performs the separately authorized Phase 12 DEMO validation under D-030/A-09; no LIVE account is permitted.
+
+Complete all engineering, safety, testing, audit, and readiness work without requiring LIVE trading. Phase 11 readiness is accepted. Phase 12 engineering is now technically complete and independently verified; any DEMO execution remains a separate, explicitly authorized operation and is currently blocked because A-04 and the required numeric risk policy are not approved.
+
+## Current state
+
+- Phases 0–11: completed/accepted as recorded in `PROJECT_STATE.md`.
+- Phase 12 engineering baseline: **TECHNICAL PASS** on inspected target `93dc01e0072c2725a2b445cb2da9a6d3b7746f08` (run `47120225688`; 266/266 tests; 5/5 mutation probes; independence established).
+- Fresh documentation revision: capital-management architecture added in commit `67fdb2363b135abada4ab2995b9b9392bdaec6a8`; fresh CI and independent Inspector verification on the new exact head are required before claiming that revision is accepted.
+- Baseline CI: Guardian CI and Python 3.10/3.12 evidence gates PASS on the inspected baseline.
+- A-04: **NOT GRANTED**.
+- Numeric hybrid risk policy: **NOT APPROVED**.
+- DEMO execution: **NOT AUTHORIZED**.
+- LIVE execution: **FORBIDDEN**.
+- Phase 13: **NOT STARTED**.
 
 ## Sequence
+
 1. Close Phase 5 entry gates, especially D-008.
 2. Execute Phase 5 Firewall F1–F8 under PHASE5_PLAN.md.
 3. Independently inspect and accept Phase 5.
@@ -19,42 +33,76 @@ Complete all engineering, safety, testing, audit, and readiness work without req
 10. Pre-register and execute Phase 9 Independent Audit.
 11. Apply only approved Phase 10 Remediation; re-inspect affected gates.
 12. Pre-register and execute Phase 11 DEMO-readiness preparation without enabling DEMO or sending orders.
-13. Independent final readiness inspection and completion report.
-14. After engineering completion and Phase 11 independent PASS, execute the separate one-time Phase 12 autonomous DEMO validation under D-030 / A-09 (4h30m, DEMO only, XAUUSD.); no LIVE execution is permitted. This validation is separate from engineering completion and retains its own evidence and independent verdict.
+13. Independently inspect and accept Phase 11.
+14. Execute Phase 12 engineering validation and independent inspection. **This engineering step is complete.**
+15. Obtain the required owner decisions for A-04 and the numeric hybrid risk policy.
+16. Only after those decisions, implement the approved authorization records and rerun the independent gates on the exact frozen revision.
+17. Only after explicit execution authorization and all required gates pass may a separately bounded DEMO validation be considered.
+18. Do not start Phase 13 until Phase 12 is formally accepted.
 
 ## Completion rule
+
 A phase is complete only when its approved criteria are satisfied, required evidence is recorded, and an independent read-only Inspector returns PASS on a frozen snapshot. Developer self-approval never counts.
 
-## Phase 5
-Use PHASE5_PLAN.md unchanged unless a new owner-approved decision supersedes it. F1–F8 weights remain 10/12/12/15/15/15/13/8 = 100.
+## Phase 12 current boundary
 
-## Phases 6–11
-Each phase must have its own plan before implementation. The plan must freeze scope, acceptance criteria, safety boundary, evidence requirements, and independent-inspection rule. Do not assign completion weights until the owner approves a phase plan.
+The selected engineering design is `phase12.risk.hybrid_equity_fixed_cap.v1`:
+
+```
+effective_trade_loss_cap =
+    min(equity_snapshot * approved_risk_fraction,
+        approved_fixed_max_trade_loss)
+```
+
+The current implementation is an offline, fail-closed prototype. It returns only `REVIEW_ONLY` or `DENY` and is not connected to MT5, account equity, order construction, order submission, or trading execution.
+
+Required owner inputs remain unset until explicitly approved:
+- exact account currency and policy scope;
+- equity-relative risk fraction;
+- fixed maximum monetary loss per trade;
+- cumulative maximum loss for the authorized window;
+- maximum lots and stop distance;
+- spread, gap, slippage and transaction-cost reserves;
+- maximum concurrent positions;
+- metadata/equity freshness limits.
+
+No numeric value from historical configuration or synthetic tests may be treated as an approved production value.
+
+## Capital management architecture addition
+
+The modular design proposal is recorded in `CAPITAL_MANAGEMENT_ARCHITECTURE.md`. It separates:
+- owner-authorized capital allocation and allocation ledger;
+- reserved/available allocation and restart-safe exposure ledger;
+- per-trade, aggregate, daily/weekly/window loss and drawdown controls;
+- position sizing bounded by all limits and rounded down;
+- market-condition risk reduction / denial;
+- capital protection, reconciliation and redacted reporting.
+
+This is an engineering proposal only. It adds no numeric values, no account-field reads, no MT5 connection, no order construction/submission, and no execution authority. Guardian allocation is a budget, never a loss allowance. Missing or unauthorized capital data fails closed. Owner approval is still required for allocation, currency, capital reference, and all monetary/drawdown limits.
 
 ## Safety boundary
-- No LIVE mode.
-- DEMO remains disabled throughout Phases 5–11. The single post-completion Phase 12 test is separately governed by D-030/A-09; A-05 remains ungranted and is superseded only for that bounded Phase 12 test.
-- No account financial-field access without A-04.
-- No order construction/submission during Phases 5–10.
-- Phase 11 prepares and verifies readiness only; it does not activate execution.
-- No live execution test is required for project engineering completion.
-- No destructive data operations, history rewrite, force-push, or unrelated-project changes.
 
-## D-008 closure work
-D-008 is the current Phase 5 entry blocker. Closure requires real evidence of:
-- isolated Python 3.11 environment with system-site-packages disabled;
-- pinned dependency versions;
-- verified package hashes;
-- documented package provenance;
-- reproducible offline installation from a documented wheelhouse or equivalent immutable source;
-- full suite + compileall + preflight evidence from that environment.
-No claimed closure may rely on an inherited/system package or an unverified package source.
+- No LIVE mode.
+- DEMO remains disabled until a separate valid execution authorization exists.
+- No account financial-field access without A-04.
+- No order construction/submission during engineering work.
+- No account equity read to fill missing policy values.
+- No destructive data operations, history rewrite, force-push, or unrelated-project changes.
+- No merge of the Phase 12 PR unless separately instructed.
+
+## Post-completion DEMO validation
+
+A future DEMO validation is a separate stage, not part of the current technical PASS. It requires a valid owner authorization record, approved numeric risk policy, independently verified symbol/economic inputs, fresh Inspector PASS on the exact candidate revision, and explicit execution authorization. The historical A-09 record is not usable as current execution authorization because it predates the required approval-record schema.
+
+The future validation must remain DEMO-only, bounded, auditable, and fail-closed. LIVE execution is never permitted by this plan.
 
 ## Post-completion Live Verification
-This is a separate validation stage, not a prerequisite for engineering completion. The owner may run the approved real-environment verification later and return:
+
+This is a separate validation stage and is not a prerequisite for engineering completion. Any later owner-authorized real-environment verification must return:
 - exact environment/revision;
 - timestamps and market/session window;
 - commands and exit codes;
 - raw outputs/evidence with SHA-256;
 - any observed deviations or failures.
+
 The project then receives a separate PASS/FAIL/BLOCKED/REMEDIATION verdict for that validation.

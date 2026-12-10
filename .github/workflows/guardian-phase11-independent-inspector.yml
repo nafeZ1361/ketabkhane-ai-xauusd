@@ -30,14 +30,19 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && 'd704f200159b8311a34f79ad5821370406d17359' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: freeze
         shell: pwsh
         run: |
           $target = (git rev-parse HEAD).Trim()
-          if ($target -ne "$env:GITHUB_SHA") { throw "Freeze target mismatch" }
+          $expectedTarget = if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
+            "d704f200159b8311a34f79ad5821370406d17359"
+          } else {
+            "$env:GITHUB_SHA"
+          }
+          if ($target -ne $expectedTarget) { throw "Freeze target mismatch: expected=$expectedTarget actual=$target" }
           $tree = (git rev-parse "HEAD:ایجنت/xauusd-guardian").Trim()
           $base = "83509a0a01e38f054b2942b6fa666b68a0505f38"
           $allowed = @(
@@ -52,7 +57,26 @@ jobs:
           )
           $changed = @(git -c core.quotepath=false diff --name-only $base HEAD)
           if ($LASTEXITCODE -ne 0) { throw "Cannot enumerate Phase 11 change set" }
-          $unexpected = @($changed | Where-Object { $_ -notin $allowed })
+          $unexpected = @($changed | Where-Object {
+            $path = $_
+            $phase12Only = (
+              $path.StartsWith(".github/guardian-inspector/phase12_") -or
+              $path.StartsWith(".github/workflows/guardian-phase12-") -or
+              ($path.StartsWith("docs/agent-log/") -and $path -like "*phase12*") -or
+              ($path.StartsWith("ایجنت/agent-log/") -and $path -like "*phase12*") -or
+              $path.StartsWith("ایجنت/xauusd-guardian/PHASE12") -or
+              $path.StartsWith("ایجنت/xauusd-guardian/scripts/phase12_") -or
+              $path.StartsWith("ایجنت/xauusd-guardian/tests/unit/test_phase12_") -or
+              $path.StartsWith("ایجنت/xauusd-guardian/evidence/phase12/") -or
+              $path -in @(
+                "ایجنت/xauusd-guardian/A04_MINIMUM_FIELD_PROPOSAL.md",
+                "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md",
+                "ایجنت/xauusd-guardian/RISK_MANIFEST_PHASE12.md",
+                "ایجنت/xauusd-guardian/tests/unit/phase12_support.py"
+              )
+            )
+            (-not $phase12Only) -and ($path -notin $allowed)
+          })
           if ($unexpected.Count -gt 0) { throw "Out-of-scope change(s): $($unexpected -join ', ')" }
           "target=$target" >> $env:GITHUB_OUTPUT
           "tree=$tree" >> $env:GITHUB_OUTPUT

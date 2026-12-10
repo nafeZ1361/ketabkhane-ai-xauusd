@@ -133,7 +133,7 @@ class Mt5ReadOnlyAdapter:
         return next((s for s in self.symbol_specs() if s.name == name), None)
 
     def account_identity(self) -> dict[str, str]:
-        """Minimum identity fields only. No balance, equity, margin or profit."""
+        """Minimum identity fields only. Never read leverage or financial fields."""
         mt5 = self._require()
         info = mt5.account_info()
         if info is None:
@@ -143,10 +143,124 @@ class Mt5ReadOnlyAdapter:
             "server": str(info.server),
             "company": str(info.company),
             "currency": str(info.currency),
-            "leverage": str(info.leverage),
         }
 
     def symbol_spread_points(self, name: str) -> int | None:
         mt5 = self._require()
         info = mt5.symbol_info(name)
         return None if info is None else int(info.spread)
+
+    # -- specification collection (read-only) --------------------------------
+    SPEC_FIELDS = (
+        "name",
+        "path",
+        "description",
+        "digits",
+        "point",
+        "trade_tick_size",
+        "trade_tick_value",
+        "trade_tick_value_profit",
+        "trade_tick_value_loss",
+        "trade_contract_size",
+        "volume_min",
+        "volume_max",
+        "volume_step",
+        "volume_limit",
+        "trade_stops_level",
+        "trade_freeze_level",
+        "filling_mode",
+        "order_mode",
+        "expiration_mode",
+        "trade_mode",
+        "trade_exemode",
+        "trade_calc_mode",
+        "spread",
+        "spread_float",
+        "swap_mode",
+        "swap_long",
+        "swap_short",
+        "swap_rollover3days",
+        "margin_initial",
+        "margin_maintenance",
+        "currency_base",
+        "currency_profit",
+        "currency_margin",
+        "bid",
+        "ask",
+        "time",
+    )
+
+    def symbol_details(self, name: str) -> dict[str, Any] | None:
+        """Raw read-only specification fields for one symbol.
+
+        Collects only what the specification task needs and nothing financial:
+        no balance, equity or account margin. ``margin_initial`` and
+        ``margin_maintenance`` are *symbol* constants published in the
+        specification dialog, not account values, and they are recorded as
+        context rather than used to size anything.
+        """
+
+        mt5 = self._require()
+        info = mt5.symbol_info(name)
+        if info is None:
+            return None
+        details: dict[str, Any] = {}
+        for field in self.SPEC_FIELDS:
+            value = getattr(info, field, None)
+            if isinstance(value, float) and value != value:  # NaN guard
+                value = None
+            details[field] = value
+        return details
+
+    def terminal_details(self) -> dict[str, Any]:
+        """Terminal identity and connection state. Financial fields are excluded."""
+
+        mt5 = self._require()
+        info = mt5.terminal_info()
+        if info is None:
+            raise TerminalGuardError("terminal_info() returned None")
+        return {
+            "path": str(info.path or ""),
+            "data_path": str(getattr(info, "data_path", "") or ""),
+            "company": str(getattr(info, "company", "") or ""),
+            "name": str(getattr(info, "name", "") or ""),
+            "language": str(getattr(info, "language", "") or ""),
+            "build": int(getattr(info, "build", 0)),
+            "connected": bool(getattr(info, "connected", False)),
+            "trade_allowed": bool(getattr(info, "trade_allowed", False)),
+            "dlls_allowed": bool(getattr(info, "dlls_allowed", False)),
+            "community_connection": bool(getattr(info, "community_connection", False)),
+            "maxbars": int(getattr(info, "maxbars", 0)),
+            "ping_last": int(getattr(info, "ping_last", 0)),
+        }
+
+    def server_time_probe(self, name: str) -> dict[str, Any] | None:
+        """Compare the broker's own clock with UTC at one instant.
+
+        ``symbol_info_tick().time`` is *server* time expressed as a Unix epoch,
+        so the difference against ``time.time()`` is the server's current offset
+        from UTC, rounded to the nearest quarter hour. This measures the offset
+        now; it says nothing by itself about the historical rule.
+        """
+
+        import time as _time
+
+        mt5 = self._require()
+        tick = mt5.symbol_info_tick(name)
+        if tick is None:
+            return None
+        server_epoch = int(tick.time)
+        utc_epoch = int(_time.time())
+        difference = server_epoch - utc_epoch
+        quarter = int(round(difference / 900.0) * 900)
+        return {
+            "symbol": name,
+            "server_epoch": server_epoch,
+            "utc_epoch": utc_epoch,
+            "raw_difference_seconds": difference,
+            "offset_seconds": quarter,
+            "offset_hours": quarter / 3600.0,
+            "probe_utc": _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime(utc_epoch)),
+            "tick_bid": float(getattr(tick, "bid", 0.0)),
+            "tick_ask": float(getattr(tick, "ask", 0.0)),
+        }

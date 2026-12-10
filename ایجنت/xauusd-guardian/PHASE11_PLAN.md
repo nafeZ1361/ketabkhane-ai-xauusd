@@ -25,3 +25,6 @@ Readiness checklist, control evidence matrix (`PHASE11_CONTROL_EVIDENCE_MATRIX.m
 ## Post-completion validation
 Guardian may later perform the separately authorized Phase 12 DEMO validation under D-030/A-09 only after Phase 11 independent PASS. It is one-use, 4h30m, DEMO-only and separately inspected; it does not authorize LIVE trading.
 
+## Explicit readiness status and safety boundary
+
+**NOT DEMO-READY for execution.** Phase 11 engineering acceptance under D-056 is limited to the documented readiness scope; it does not authorize DEMO execution, account-data access, order construction, order submission, or LIVE operation. Any later DEMO validation remains separately gated and must satisfy its own approvals and independent evidence.

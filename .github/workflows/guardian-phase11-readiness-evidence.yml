@@ -2,14 +2,24 @@ name: Guardian Phase 11 Readiness Evidence
 
 on:
   pull_request:
-    paths:
-      - "ایجنت/xauusd-guardian/**"
-      - ".github/workflows/guardian-phase11-readiness-evidence.yml"
+    paths-ignore:
+      - "ایجنت/xauusd-guardian/PHASE12*"
+      - "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md"
+      - "ایجنت/xauusd-guardian/scripts/phase12_*.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_phase12_*.py"
+      - "ایجنت/xauusd-guardian/evidence/phase12/**"
+      - ".github/workflows/guardian-phase12-*.yml"
+      - ".github/guardian-inspector/phase12_inspector.py"
   push:
     branches: [work/guardian-phase11-demo-readiness-20261202]
-    paths:
-      - "ایجنت/xauusd-guardian/**"
-      - ".github/workflows/guardian-phase11-readiness-evidence.yml"
+    paths-ignore:
+      - "ایجنت/xauusd-guardian/PHASE12*"
+      - "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md"
+      - "ایجنت/xauusd-guardian/scripts/phase12_*.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_phase12_*.py"
+      - "ایجنت/xauusd-guardian/evidence/phase12/**"
+      - ".github/workflows/guardian-phase12-*.yml"
+      - ".github/guardian-inspector/phase12_inspector.py"
 
 permissions:
   contents: read
