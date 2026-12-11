@@ -41,7 +41,7 @@ def build_manifest(guardian_root: Path, repo_root: Path) -> dict[str, object]:
         )
     raw_paths = git("ls-files", "-z", "--", relative_root, cwd=repo_root)
     tracked_paths = sorted(
-        p.decode("utf-8", errors="strict") for p in raw_paths.split(b"\\0") if p
+        p.decode("utf-8", errors="strict") for p in raw_paths.split(b"\0") if p
     )
     entries: list[dict[str, object]] = []
     total_bytes = 0
