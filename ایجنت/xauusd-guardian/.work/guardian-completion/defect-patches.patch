@@ -1,0 +1,11 @@
+diff --git a/ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine b/ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine
+--- a/ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine
++++ b/ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine
+@@ -4090,6 +4090,6 @@
+ else if leadingindicator == 'QQE Mod'
+     leadinglongcond := isqqeabove
+-    leadingshortcond := isqqeabove
++    leadingshortcond := isqqebelow
+
+
+ else if leadingindicator == 'MACD'

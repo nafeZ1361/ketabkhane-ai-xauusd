@@ -51,3 +51,4 @@
 | `2026-11-19_to_2026-11-21-guardian.md` | 2026-11-19 → 2026-11-21 | Graphify، Phase 3، Phase 4، بازرسی‌ها |
 | `2026-11-21-agent-log-system.md` | 2026-11-21 | ایجاد همین سیستم ثبت + بند ۹ قواعد |
 | `2026-11-21-monte-carlo.md` | 2026-11-21 | موتور Monte Carlo (D-026) |
+| `2026-12-11-guardian-completion-audit.md` | 2026-12-11 | Guardian completion evidence recovery; offline only; acceptance not claimed |

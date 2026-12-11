@@ -405,3 +405,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Removed leverage from the identity output; the identity contract now returns only trade mode, server, company and currency.
 - Added a regression test that fails if the adapter accesses leverage, Balance, Equity, margin or profit.
 - This is a source change and requires fresh exact-head CI and independent Inspector results. It does not grant A-04 or authorize any account financial read.
+
+
+## Guardian completion evidence recovery — 2026-12-11
+
+- Recovery target: `work/guardian-indicator-port-phase11-accepted-20261210`, base HEAD `ab1eb58204500bd103d63e062fd1671d495469a5`. The initial Pine indicator-function port remains a draft and is not integrated into the production signal/backtest path. The source inbox is present on this branch.
+- The AutoClaw workflow `uwfrun-17f83099` could not be resumed from this execution context; the replacement workflow was reported paused for insufficient credits. The original 19-step manifest/journal was not present in the Git tree and is not independently available here. Do not mark those steps complete from narrative status alone.
+- Recovery artifacts added: execution ledger, DEMO execution-blocker checklist, offline runbook, deterministic tracked-file manifest builder and its unit tests, plus a reviewed/unapplied QQE Mod short-side source patch candidate.
+- Manifest-builder synthetic-repository tests: 4 passed; patch dry-run against the downloaded source snapshot: `git apply --check` exit 0. These are local synthetic checks, not Guardian full-suite, CI, or independent Inspector evidence.
+- AutoClaw-reported baseline tests (root 120, Guardian 1124, indicator subset 8) remain reported-only until raw outputs or exact CI evidence are attached.
+- Current exact-head CI and independent Inspector remain required. Actual-branch manifest reproduction and mirrored-log hash verification remain required after the recovery commit.
+- A-04 remains NOT GRANTED; numeric hybrid risk policy remains NOT APPROVED; DEMO execution remains NOT AUTHORIZED; LIVE remains FORBIDDEN. No MT5, account, order or trading operation was performed in this recovery.
