@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -33,9 +34,12 @@ class ReleaseManifestTests(unittest.TestCase):
         self.temp.cleanup()
 
     def run_script(self, *args: str) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        # Exercise the non-UTF-8 Windows console failure mode on every platform.
+        env["PYTHONIOENCODING"] = "ascii"
         return subprocess.run(
             [sys.executable, str(self.script), *args], cwd=self.repo,
-            text=True, capture_output=True,
+            text=True, capture_output=True, env=env,
         )
 
     def test_build_is_byte_reproducible_and_check_passes(self) -> None:

@@ -41,7 +41,7 @@ def build_manifest(guardian_root: Path, repo_root: Path) -> dict[str, object]:
         )
     raw_paths = git("ls-files", "-z", "--", relative_root, cwd=repo_root)
     tracked_paths = sorted(
-        p.decode("utf-8", errors="strict") for p in raw_paths.split(b"\0") if p
+        p.decode("utf-8", errors="strict") for p in raw_paths.split(b"\\0") if p
     )
     entries: list[dict[str, object]] = []
     total_bytes = 0
@@ -79,6 +79,12 @@ def canonical_bytes(manifest: dict[str, object]) -> bytes:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Git paths may contain Persian or other non-ASCII characters on Windows.
+    # Keep diagnostics printable instead of letting the console encoding mask
+    # the original result with a secondary UnicodeEncodeError.
+    sys.stdout.reconfigure(errors="backslashreplace")
+    sys.stderr.reconfigure(errors="backslashreplace")
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT_RELATIVE)
     parser.add_argument(
