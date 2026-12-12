@@ -1,0 +1,130 @@
+{
+  "schema": "guardian.ml-v2-second-brain-review.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "guardian_branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "guardian_base": "3982cb8f4277ec3d6db3ad5caa43fabcc93ed8f0",
+  "ml_v2": {
+    "branch": "feat/ml-v2-geometry-features-dnn",
+    "head": "5bb82d7d155b2efb5ef489f8ba9934ba9e8b6ba2",
+    "pr": 5,
+    "pr_state": "open",
+    "draft": false,
+    "merged": false,
+    "mergeable_state": "dirty",
+    "reviews": 0,
+    "ci": {
+      "python_3_10": "failure",
+      "python_3_12": "failure",
+      "reason": "ModuleNotFoundError: No module named 'numpy'",
+      "workflow_run": 40722643079
+    },
+    "integration": "not connected to Guardian integration.py or SignalService",
+    "status": "research prototype / NOT ACCEPTED"
+  },
+  "ml_findings": [
+    {
+      "id": "MLV2-001",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "summary": "CI installs pytest only; ML v2 imports NumPy/scikit-learn; PR CI collection fails because NumPy missing."
+    },
+    {
+      "id": "MLV2-002",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "summary": "DNN fold fit/validation split has no purge/embargo."
+    },
+    {
+      "id": "MLV2-003",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "summary": "Final DNN holdout uses last 10% of all samples and overlaps reserved final evaluation segment."
+    },
+    {
+      "id": "MLV2-004",
+      "severity": "HIGH",
+      "status": "CONFIRMED",
+      "summary": "joblib artifacts loaded before trusted digest/signature verification; manifest has no model artifact digest."
+    },
+    {
+      "id": "MLV2-005",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "Missing CSV fallback hashes only virtual path name, not in-memory dataset content."
+    },
+    {
+      "id": "MLV2-006",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "Fold majority baseline derives from y_test; descriptive test distribution, not deployable train-derived baseline."
+    },
+    {
+      "id": "MLV2-007",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "DNN load exceptions silently fall back to RF without a surfaced reason."
+    },
+    {
+      "id": "MLV2-008",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "Empty candle inference path indexes candles[-1] and raises IndexError."
+    },
+    {
+      "id": "MLV2-009",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "Disagreement ensemble confidence formula uses max(probabilities)*0.5 rather than average for selected class."
+    },
+    {
+      "id": "MLV2-010",
+      "severity": "MEDIUM",
+      "status": "CONFIRMED",
+      "summary": "Feedback adaptation is non-idempotent and denominator counts all trades, not only losses."
+    },
+    {
+      "id": "MLV2-011",
+      "severity": "DESIGN_LIMIT",
+      "status": "CONFIRMED",
+      "summary": "Triple barrier uses close-only touches, not intrabar high/low."
+    },
+    {
+      "id": "MLV2-012",
+      "severity": "DESIGN_LIMIT",
+      "status": "CONFIRMED",
+      "summary": "ATR for labels is SMA of true range, not Wilder/RMA ATR."
+    }
+  ],
+  "second_brain": {
+    "branch": "work/guardian-risk-research-second-brain-audit",
+    "head": "04e95c4340783bb5d7c10cc283306cd75b4bb429",
+    "pr": 6,
+    "pr_state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeable_state": "dirty",
+    "reviews": 0,
+    "ci": "success",
+    "schema": "v0.1 proposal only, NOT LOCKED",
+    "owner_command_required": "قفل Schema v0.1",
+    "layer1": "NOT_STARTED / OWNER-GATED"
+  },
+  "changes": {
+    "review_doc": "ایجنت/xauusd-guardian/docs/ml-v2/REVIEW_2026-12-12.md",
+    "external_branches_modified": false,
+    "prs_modified": false,
+    "main_modified": false,
+    "merge": false,
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false
+  },
+  "blobs": {
+    "review": "372bb9cb3d0955ebd40622eb1812063f009d87c5",
+    "state": "8d209760301a12623c6df60ac66bdaf48478fb09",
+    "log": "68e1bf3ef47cbe3cd0b7e83afcc14432371cfddc"
+  }
+}

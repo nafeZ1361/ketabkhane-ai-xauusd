@@ -718,3 +718,13 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes centered and uncentered formulas, warm-up, positive/negative signal predicates, prefix invariance, and input validation.
 - Important qualification: CI verifies the Python helper and tests only. The conversion of Pine's `period / 2 + 1` expression into a history offset remains **NOT VERIFIED** against Pine runtime; do not claim exact DPO parity until a trusted fixture confirms it.
 - Evidence: `evidence/dpo_helper_ci_20261212.md`.
+
+
+## ML v2 / Second Brain independent status review — 2026-12-12
+
+- Recorded review: `docs/ml-v2/REVIEW_2026-12-12.md`.
+- ML v2 branch `feat/ml-v2-geometry-features-dnn` HEAD `5bb82d7d155b2efb5ef489f8ba9934ba9e8b6ba2`, PR #5 remains open non-Draft, unmerged, dirty merge state, no reviews; both recorded CI checks fail at test collection because NumPy is missing.
+- Confirmed review findings include unpurged DNN internal validation, path-only synthetic data hash fallback, unverified joblib artifact loading, test-set-derived majority comparator, silent DNN fallback reason, empty-input inference crash, incorrect disagreement confidence formula, and non-idempotent feedback adaptation.
+- ML v2 remains a separate research prototype and is not connected to Guardian `integration.py` or `SignalService`.
+- Second Brain PR #6 remains open Draft and unmerged. Schema v0.1 is DESIGN ONLY / NOT LOCKED; owner command `قفل Schema v0.1` is required. Layer 1 remains NOT STARTED / OWNER-GATED.
+- No code, branch, PR, risk setting, or trading permission was changed by this review.
