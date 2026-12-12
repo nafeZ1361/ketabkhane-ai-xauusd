@@ -1,0 +1,61 @@
+{
+  "schema": "guardian.donchian-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "2ec48e73de020c96cccd3a852e7533f30177dd97",
+  "source": {
+    "file": "ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine",
+    "function": "dchannel(len)",
+    "lines": "1485-1492",
+    "default_period": 15,
+    "selection_lines": "4032-4034"
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/donchian.py",
+    "semantics": [
+      "previous-period highest high and lowest low",
+      "strict current-close breakout comparisons",
+      "persistent prior trend carry",
+      "zero warm-up state",
+      "caller supplies closed bars"
+    ]
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_donchian_indicator.py",
+    "cases": [
+      "warm-up",
+      "strict equality boundary",
+      "long breakout",
+      "state persistence",
+      "short reversal",
+      "prior-window semantics",
+      "prefix independence",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "git_blobs": {
+    "module": "3d2d5c241eb551c27330b0903209d848d2b17efc",
+    "tests": "3aebdac30c32b7c35c7b4f14a20126f5edcbe54f",
+    "audit": "43c055bc8919273451af793189772f81945df269",
+    "map": "206d682b31ad036fa8d924d01194ae824d9a76b6",
+    "state": "f5369b0cfdd2166914fe8e200760c4ff012a5568"
+  },
+  "scope_limits": [
+    "Not connected to SignalService",
+    "Not connected to integration.py or backtest",
+    "No TradingView runtime differential validation",
+    "Independent Inspector pending"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

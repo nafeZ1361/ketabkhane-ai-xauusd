@@ -513,3 +513,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Scope remains helper-level causality only. It does not prove no-lookahead for unported higher-timeframe/pivot families or production integration.
 - Independent Inspector and owner-local Python 3.11.8 verification remain pending. No acceptance claimed.
 - Evidence URL: https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49016225949
+
+
+## Donchian Trend Ribbon helper port — 2026-12-12
+
+- Source: INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine, dchannel(len) lines 1485–1492, default period line 1488, leading selection lines 4032–4034.
+- Added src/guardian/domain/indicators/donchian.py: strict close breakout against the previous period's highest high / lowest low, persistent trend carry, and zero warm-up state.
+- Added focused tests for warm-up, breakout/reversal, equality boundary, previous-window semantics, prefix independence, and invalid inputs.
+- This is an isolated research helper. No SignalService/backtest/MT5/account/order integration.
+- Expected-value tests are not TradingView runtime differential evidence. Local tests were not run in this remote-only session; exact-head CI and independent Inspector remain pending.
