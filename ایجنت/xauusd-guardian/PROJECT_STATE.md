@@ -423,4 +423,4 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Re-verified locally on Windows 10 / git 2.50.1 / Python 3.11.8 / pytest 9.2.0: focused manifest tests 8/8, full suite 1132/1132, `compileall` exit 0; the pre-fix script reproduced the NUL-split defect (exit 2).
 - Added four regression tests: missing tracked file, unexpected tracked file, empty tracked set, non-ASCII path under an ASCII console. Evidence: `evidence/release_manifest_verification_20261212T112427Z.md`.
 - Symlink refusal is NOT_RUN locally: the session lacks the Windows privilege to create symlinks.
-- Exact-head CI (`guardian-ci`) and independent Inspector remain REQUIRED for the post-verification HEAD; no acceptance is claimed. Safety boundary unchanged: no MT5, account, order, DEMO or LIVE operation.
+- Guardian CI run `48973738886` PASSED on `d36a3a6` (Tests and Compile steps green). An independent Inspector remains REQUIRED; no acceptance is claimed. Safety boundary unchanged: no MT5, account, order, DEMO or LIVE operation.
