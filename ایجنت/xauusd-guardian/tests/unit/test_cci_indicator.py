@@ -27,7 +27,7 @@ def test_cci_strict_signal_thresholds_and_direction():
     assert short_signals[-1] is False
 
     _, long_signals, short_signals = cci_signals(
-        [3.0, 1.0, 1.0, 1.0, 1.0], period=5
+        [3.0, 3.0, 3.0, 3.0, 1.0], period=5
     )
     assert long_signals[-1] is False
     assert short_signals[-1] is True
