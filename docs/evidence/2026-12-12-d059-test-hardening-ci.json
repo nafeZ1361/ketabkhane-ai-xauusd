@@ -1,0 +1,35 @@
+{
+  "schema": "guardian.d059-test-hardening-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "28de7dc5befcb80cbb8768c4cc7a9241d22314a0",
+  "workflow_run_id": 49015476429,
+  "job_id": 150764461322,
+  "overall": "success",
+  "tests": "success",
+  "pytest_progress": "100%",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "required_local_python": "3.11.8",
+    "required_local_run": "pending"
+  },
+  "evidence_limits": [
+    "No numeric pytest test count claimed.",
+    "No independent Inspector PASS.",
+    "No Pine runtime differential test.",
+    "No full indicator port acceptance."
+  ],
+  "state_blob_sha": "89b54483f916af962f518e31d16eb40ab80ff706",
+  "safety": {
+    "mt5": false,
+    "account_financial_reads": false,
+    "orders": false,
+    "demo_activation": false,
+    "live_activation": false,
+    "merge": false
+  }
+}

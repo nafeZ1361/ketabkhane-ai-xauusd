@@ -461,3 +461,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Test file Git blob: `262d19b59dd1a70bbdc888dd72cc41da79a4ae78`.
 - No production code, signal logic, risk, account, MT5, DEMO or LIVE behavior changed.
 - Local Python 3.11.8 tests were not run in this remote-only session. Exact-head CI is pending; no PASS or acceptance is claimed.
+
+
+## D-059 regression coverage hardening — CI result (2026-12-12)
+
+- Exact tested commit: `28de7dc5befcb80cbb8768c4cc7a9241d22314a0`; Guardian CI run `49015476429`, job `150764461322`.
+- Tests: SUCCESS; pytest progress reached 100%. The retained job log does not expose a numeric final summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, Python 3.11.9 x64. This is not the owner-required local Python 3.11.8 run.
+- The strengthened D-059 test now pins the smoothed filter and both smoothed bands, the default-`smooth` equivalence, and the raw filter and both raw bands.
+- No production code or trading capability changed. Independent Inspector and Python 3.11.8 local verification remain pending; no acceptance is claimed.
+- Evidence: `evidence/d059_range_filter_test_hardening_ci_20261212.md`.
