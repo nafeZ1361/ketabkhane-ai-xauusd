@@ -1,0 +1,60 @@
+{
+  "schema": "guardian.cci-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "2db767ae42e914a15fbd07df56770b9c56ce3266",
+  "source": {
+    "pine_version": 6,
+    "formula": "(source - ta.sma(source, length)) / (0.015 * ta.dev(source, length))",
+    "default_length": 20,
+    "default_upper": 100,
+    "default_lower": -100,
+    "signal_rules": [
+      "cci > upper_band",
+      "cci < lower_band"
+    ]
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/cci.py",
+    "mean_deviation": "mean absolute deviation from rolling SMA",
+    "warmup": null,
+    "zero_mean_deviation": null,
+    "strict_thresholds": true
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_cci_indicator.py",
+    "cases": [
+      "formula/warm-up",
+      "strict thresholds",
+      "long/short direction",
+      "zero mean deviation",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "abf089d5ec845c2a7976eec55f8b77010588fa08",
+    "tests": "cf17150ebb333544848a40d4d1b6354058970472",
+    "audit": "515c99672a95a8c8752c75083483f61793c17795",
+    "map": "dd76456173c08c54e63b97fa164873bdb4a79b72",
+    "state": "bf33d19fbcdcb0339088c8d1a50c942c64d79c52"
+  },
+  "scope_limits": [
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no Pine runtime differential",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

@@ -561,3 +561,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - ROC tests cover percent arithmetic, strict positive/negative signals, zero-change neutrality, warm-up, zero denominator fail-closed handling, prefix invariance, and invalid inputs.
 - Scope remains a pure research helper. No Pine runtime differential, production SignalService/backtest integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/roc_helper_ci_20261212.md`.
+
+
+## CCI helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 CCI block; `ta.sma` plus `ta.dev`, default length 20, upper/lower bands +100/-100.
+- Added `src/guardian/domain/indicators/cci.py`: rolling SMA, mean absolute deviation, 0.015 scaling, strict threshold signals, and unavailable warm-up/zero-deviation values.
+- Added focused tests for formula values, threshold strictness, long/short direction, zero deviation, prefix invariance, and invalid inputs.
+- Research helper only. The optional plotted CCI smoothing line is not part of the source's CCI signal predicates and is not included.
+- No Pine runtime differential, production integration, or independent Inspector acceptance claimed; local Python 3.11.8 tests not run in this remote-only session.
