@@ -581,3 +581,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - The CCI test fixture now compares strict threshold behavior against the exact computed boundary, avoiding false failures from binary floating-point representation.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/cci_helper_ci_20261212.md`.
+
+
+## Chaikin Money Flow (CMF) helper port — isolated research primitive (2026-12-12)
+
+- Source: DIY Builder Pine v6 lines 1897–1909; default length 20, min 1; accumulation/distribution multiplier and rolling sum ratio; strict positive/negative signals; leading selection lines 4109–4110.
+- Added src/guardian/domain/indicators/chaikin.py with rolling money-flow/volume ratio, None warm-up/zero-volume handling, and strict directional signals.
+- Added five focused test functions covering formula, thresholds, zero range/volume, prefix invariance, and invalid OHLCV.
+- Pure research helper only. Caller supplies closed OHLCV bars; no SignalService/backtest/MT5/account/order integration. Exact-head CI and independent Inspector pending.

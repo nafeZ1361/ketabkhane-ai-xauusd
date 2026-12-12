@@ -1,0 +1,66 @@
+{
+  "schema": "guardian.chaikin-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "a1d6143df7117b96e888d4b8800e89c643000e46",
+  "source": {
+    "file": "ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine",
+    "lines": "1897-1909",
+    "leading_selection": "4109-4110",
+    "period_default": 20,
+    "period_min": 1,
+    "formula": "sum(AD multiplier * volume, period) / sum(volume, period)",
+    "long": "mf > 0",
+    "short": "mf < 0"
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/chaikin.py",
+    "inputs": [
+      "highs",
+      "lows",
+      "closes",
+      "volumes"
+    ],
+    "warmup": null,
+    "zero_volume_denominator": null,
+    "zero_range_multiplier": 0
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_chaikin_indicator.py",
+    "functions": 5,
+    "cases": [
+      "rolling arithmetic",
+      "warm-up",
+      "positive/negative/zero signals",
+      "zero high-low range",
+      "zero-volume denominator",
+      "prefix invariance",
+      "invalid OHLCV"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "scope_limits": [
+    "Caller supplies closed OHLCV bars.",
+    "No SignalService/backtest/integration wiring.",
+    "Zero-volume denominator is fail-closed helper policy.",
+    "No independent Inspector."
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  },
+  "blobs": {
+    "module": "33b915823c8f3cfd8159f34f1735b8f2104170f8",
+    "tests": "a0acedc06473d8d9360a7ab79cce81c51d62ebc3",
+    "audit": "96e875efe5f9086748a3fab5f09dae2c849bd9ec",
+    "map": "2b835abae48442ac542cf218ac331b16fba53c7e",
+    "state": "1a4ff9c375b545fbdd61c4e77875fce8bd111b6d"
+  }
+}
