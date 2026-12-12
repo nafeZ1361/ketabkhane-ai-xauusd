@@ -13,7 +13,9 @@
     "signal_rules": [
       "cci > upper_band",
       "cci < lower_band"
-    ]
+    ],
+    "lines": "1654-1675",
+    "default_source": "hlc3"
   },
   "implementation": {
     "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/cci.py",
