@@ -1,0 +1,45 @@
+{
+  "schema": "guardian.dpo-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "f80cac7dc09cf0d4cd859bcda635ffa199b62271",
+  "workflow_run_id": 49021574367,
+  "job_id": 150784219737,
+  "overall": "success",
+  "tests": "success",
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "centered DPO formula",
+    "uncentered DPO formula",
+    "warm-up",
+    "positive/negative predicates",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "parity_qualification": {
+    "pine_history_offset_expression": "period / 2 + 1",
+    "python_expression": "period // 2 + 1",
+    "status": "NOT_VERIFIED",
+    "required_evidence": "trusted Pine runtime differential fixture"
+  },
+  "limits": [
+    "CI does not establish Pine history-offset coercion.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "2d89ae5020f328fd58264d54f9141cb42740c132",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

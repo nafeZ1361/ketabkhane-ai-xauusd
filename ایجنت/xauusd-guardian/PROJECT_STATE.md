@@ -708,3 +708,13 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Tests cover both modes, warm-up, direction, prefix invariance, and invalid inputs.
 - Important NOT VERIFIED item: Pine's `period / 2 + 1` is used as a history index; Python uses `period // 2 + 1`. Exact Pine coercion must be confirmed by a trusted Pine runtime fixture before claiming parity.
 - Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
+
+
+## DPO helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `f80cac7dc09cf0d4cd859bcda635ffa199b62271`; Guardian CI run `49021574367`, job `150784219737`.
+- Tests: SUCCESS; Compile: SUCCESS.
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Coverage includes centered and uncentered formulas, warm-up, positive/negative signal predicates, prefix invariance, and input validation.
+- Important qualification: CI verifies the Python helper and tests only. The conversion of Pine's `period / 2 + 1` expression into a history offset remains **NOT VERIFIED** against Pine runtime; do not claim exact DPO parity until a trusted fixture confirms it.
+- Evidence: `evidence/dpo_helper_ci_20261212.md`.
