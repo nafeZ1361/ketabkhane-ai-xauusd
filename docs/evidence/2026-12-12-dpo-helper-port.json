@@ -1,0 +1,60 @@
+{
+  "schema": "guardian.dpo-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "a7a24c015e551dcafc55522f1b87f2d0cbacf27b",
+  "source": {
+    "pine_version": 6,
+    "source_lines": "2114-2129",
+    "default_period": 10,
+    "default_centered": false,
+    "bars_back_expression": "period/2+1",
+    "centered_formula": "close[barsback]-SMA(close,period)",
+    "uncentered_formula": "close-SMA(close,period)[barsback]",
+    "signals": [
+      "dpo>0",
+      "dpo<0"
+    ]
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/dpo.py",
+    "bars_back_conversion": "period // 2 + 1",
+    "conversion_status": "NOT_VERIFIED"
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_dpo_indicator.py",
+    "cases": [
+      "centered formula",
+      "uncentered formula",
+      "warm-up",
+      "positive/negative predicates",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "0fd0d62cdfbb0b00e3c7cab7ff6771e1c280c0e5",
+    "tests": "eef8917de8fb0bf8e2b33ad65c7192da39414ef2",
+    "audit": "cc64f3d3c24077745ba7b8c6e8efdb3590dd3e8e",
+    "map": "603d36556359e8c2364dbc0af60f1be2c62e4a83",
+    "state": "b41ebcea1a633d9a39d9870b9bd217421bef1d3c"
+  },
+  "scope_limits": [
+    "history-offset coercion NOT VERIFIED",
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

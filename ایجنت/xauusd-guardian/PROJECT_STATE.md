@@ -699,3 +699,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - No signal formula or mode predicate changed.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/stochastic_hardening_ci_20261212.md`.
+
+
+## DPO helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 DPO block lines 2114–2129; default length 10, centered false.
+- Added `src/guardian/domain/indicators/dpo.py`: centered and uncentered source formulas, strict positive/negative predicates, and closed-bar history indexing.
+- Tests cover both modes, warm-up, direction, prefix invariance, and invalid inputs.
+- Important NOT VERIFIED item: Pine's `period / 2 + 1` is used as a history index; Python uses `period // 2 + 1`. Exact Pine coercion must be confirmed by a trusted Pine runtime fixture before claiming parity.
+- Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
