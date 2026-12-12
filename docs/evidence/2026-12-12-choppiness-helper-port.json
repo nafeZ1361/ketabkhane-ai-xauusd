@@ -1,0 +1,60 @@
+{
+  "schema": "guardian.choppiness-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "fb3a2b27e3f582defdb713d9a8850484ff3ec08c",
+  "source": {
+    "pine_version": 6,
+    "limit_input_line": 247,
+    "calculation_lines": "2200-2210",
+    "formula": "100*log10(sum(ATR(1),length)/(highest(high,length)-lowest(low,length)))/log10(length)",
+    "default_period": 14,
+    "default_limit": 61.8,
+    "filter": "ci_index < ci_limit",
+    "directional": false,
+    "shared_long_short_filter": true
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/choppiness.py",
+    "inputs": "closed OHLC",
+    "period_one": null,
+    "zero_price_range": null
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_choppiness_indicator.py",
+    "cases": [
+      "formula/warm-up",
+      "strict threshold equality",
+      "shared filter semantics",
+      "period-one fail-closed",
+      "zero-range fail-closed",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "32961c26b8a8be2b345bebc77da696510b1a2d54",
+    "tests": "2955b24ff9a305bbc402a4355ce116e9b69cbf7f",
+    "audit": "3af999e2645b6a10f2a8bdfe726a0f54b291a825",
+    "map": "f630238087da0d6c5486fd22a658dbcbb7e59010",
+    "state": "acab133013116d6f710fa8d2147f40edc0cac891"
+  },
+  "scope_limits": [
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no Pine runtime differential",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

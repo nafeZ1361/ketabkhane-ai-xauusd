@@ -640,3 +640,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes K/D warm-up and smoothing, Pine-style NA-skipping SMA, all three source modes, zero-range behavior, prefix invariance, and invalid input handling.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/stochastic_helper_ci_20261212.md`.
+
+
+## Choppiness Index helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 threshold input line 247 and calculation lines 2200–2210.
+- Added `src/guardian/domain/indicators/choppiness.py`: rolling true-range sum, high/low range, base-10 logarithmic index, and strict shared `ci_index < ci_limit` filter.
+- Tests cover formula values, strict threshold equality, same filter for long/short, warm-up, period-one/zero-range fail-closed behavior, prefix invariance, and invalid inputs.
+- Source uses the same CI filter for both long and short confirmation paths; it is not a directional signal.
+- Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
