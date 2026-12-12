@@ -620,3 +620,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes rolling money-flow/volume calculation, positive/negative/zero signals, zero-range and zero-volume handling, prefix invariance, and input validation.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/chaikin_helper_ci_20261212.md`.
+
+
+## Stochastic helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 mode selector line 257 and calculation block lines 2761–2790.
+- Added `src/guardian/domain/indicators/stochastic.py`: rolling stochastic %K, Pine-style NA-skipping SMA K/D smoothing, and exact three source mode predicates.
+- Tests cover warm-up, K/D formula, NA-skipping SMA behavior, CrossOver, CrossOver in OB/OS levels, %K above/below %D, zero-range fail-closed handling, prefix invariance, and invalid inputs.
+- Pine `request.security` requests the chart's current timeframe; helper accepts caller-supplied closed bars at that timeframe and performs no extra MTF conversion.
+- Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.

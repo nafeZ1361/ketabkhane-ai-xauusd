@@ -1,0 +1,71 @@
+{
+  "schema": "guardian.stochastic-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "facc99ceea1e333eca21f68ac78b92646c7267de",
+  "source": {
+    "pine_version": 6,
+    "mode_input_line": 257,
+    "calculation_lines": "2761-2790",
+    "raw_k": "100*(close-lowest(low,length))/(highest(high,length)-lowest(low,length))",
+    "defaults": {
+      "length": 14,
+      "smooth_k": 3,
+      "smooth_d": 3,
+      "overbought": 80,
+      "oversold": 20
+    },
+    "modes": [
+      "CrossOver",
+      "CrossOver in OB & OS levels",
+      "%K above/below %D"
+    ],
+    "security_timeframe": "timeframe.period",
+    "sma_na_behavior": "ignores unavailable source values"
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/stochastic.py",
+    "inputs": "closed chart-timeframe OHLC",
+    "warmup": null,
+    "zero_range": null,
+    "source_modes_preserved": true
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_stochastic_indicator.py",
+    "cases": [
+      "K/D smoothing and warm-up",
+      "NA-skipping SMA after zero-range raw K",
+      "CrossOver",
+      "CrossOver in OB/OS levels",
+      "%K above/below %D",
+      "zero-range fail-closed",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "77b26dac1122f8aaa40dd0704efca0d8809f1d19",
+    "tests": "9b3a433b5e845b88dcf86211e9f5403b58f3895b",
+    "audit": "9ac28fc650da092bc6f329ed49cd87e1f51669d0",
+    "map": "ff07deaaf88ba5e12a628a3b5d4dd850edc5f837",
+    "state": "48e358191c7cf518f61ff7d8baa65d613b29b29b"
+  },
+  "scope_limits": [
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no Pine runtime differential",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
