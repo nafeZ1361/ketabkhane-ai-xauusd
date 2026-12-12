@@ -598,3 +598,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Tests cover AO warm-up and default periods, AC warm-up and configurable periods, all three modes, prefix invariance, and invalid input.
 - The source labels two modes as cross modes but implements strict level/momentum predicates; the port preserves the actual predicates. Source `diff` and `reverse` do not affect these signals and are not implemented.
 - Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
+
+
+## Awesome Oscillator / AC helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `4c1247722585beb741efe6e5e10501f28b09aef5`; Guardian CI run `49019600984`, job `150777795321`.
+- Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Coverage includes fixed AO 5/34 warm-up, configurable AC fast/slow periods, all three Pine source modes, prefix invariance, and invalid input handling.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/ao_ac_helper_ci_20261212.md`.
