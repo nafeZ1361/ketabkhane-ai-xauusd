@@ -63,6 +63,27 @@ def test_non_finite_market_inputs_fail_closed():
         evaluate_candle_patterns([b(0, 1, 2, 0, 1)], now=S + timedelta(minutes=5), doji_size=float("nan"))
 
 
+def test_hammer_keeps_source_signed_body():
+    # Source: span > 3 * (open - close), not abs(open - close). For this
+    # bullish bar the signed expression passes while an abs() rewrite fails.
+    result = evaluate_candle_patterns(
+        [b(0, 0.61, 1.0, 0.0, 0.99)], now=S + timedelta(minutes=5)
+    )
+    assert "HAMMER" in result[0].patterns
+
+
+def test_alternate_mode_suppresses_signals_until_opposite_state():
+    # CondIni starts at 0, so a long-only series can never satisfy
+    # CondIni[1] == -1 and must emit nothing.
+    result = compose_signals(
+        leading_long=[True, True, True],
+        leading_short=[False, False, False],
+        confirmations={},
+        alternate_signal=True,
+    )
+    assert result == []
+
+
 def test_signal_expiry_is_consecutive_leading_bar_window():
     result = compose_signals(
         leading_long=[True, True, True, True, False, True],

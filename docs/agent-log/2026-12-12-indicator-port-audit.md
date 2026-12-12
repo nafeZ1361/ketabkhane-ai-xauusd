@@ -1,0 +1,21 @@
+# 2026-12-12 — Indicator port audit and parity tests
+
+- ROLE: Developer · ACTOR: AutoClaw agent session (this workspace)
+- TIME: 2026-12-12T14:27:07Z · Asia/Tehran 2026-12-12 17:57:07 (+03:30)
+- SCOPE: Audit the draft indicator slice against `INDICATORS_INBOX/candles_legacy.pine` and `INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine`, and pin two source behaviours with tests. No production signal/backtest wiring, no MT5/account/DEMO/LIVE operation, no claim of a completed port.
+- BASE: `37ebb645ea0947ea6f2dbc3d43c616499243b6c4` (branch tip before this entry).
+- CHANGED:
+  - `ایجنت/xauusd-guardian/tests/unit/test_indicator_function_port.py` — `65774f1f2f8398b4f4c5210399d5a6ad043e9a2ebb671aa0d6cacbb03826a764`
+  - `ایجنت/xauusd-guardian/docs/indicator-port/AUDIT_2026-12-12.md` — `953d2cdce1693d7d20a1a5967e11f7f139217ac9ea2a1dfb2504823181eff979`
+  - `ایجنت/xauusd-guardian/docs/indicator-port/IMPLEMENTATION_MAP.md` — `3dd60d615f73f9579022d4f6bafb5edce798bf6a97a36d7373d3a3fd8dc890c1`
+  - `ایجنت/xauusd-guardian/PROJECT_STATE.md` — `4498ec2e0287085d8665c4994ac700a3650922bd94924dd5b0077ea8e76f508f`
+  - `ایجنت/xauusd-guardian/evidence/indicator_audit_focused_pytest_20261212T141130Z.txt` — `594c1f902c29c82d8353791ddf6923e9be6e76e6180c17d6e25b204aa51e3d40`
+  - `ایجنت/xauusd-guardian/evidence/indicator_audit_fullsuite_pytest_20261212T141130Z.txt` — `8049c0cf0994251ee11e89e1243c157fc747927ae2320aa111011befc407b6c8`
+- TESTS:
+  - `py -3.11 -m pytest tests/unit/test_indicator_function_port.py -v` → exit 0, 10 passed
+  - `py -3.11 -m pytest` → exit 0, 1134 passed in 191.03s
+  - `py -3.11 -m compileall -q src scripts tests` → exit 0
+- FINDINGS: QQE leading branch uses `isqqeabove` for both directions (builder 4091–4092, source defect); signed candle bodies preserved (candles_legacy 19/22/52); expiry tooltip contradicts the same-bar conjunction (113 vs 4212–4269); `lookahead_on` at builder line 829 plus right-side pivot confirmation (1367–1368, 3206–3207); `range_filter` lacks the `smooth` switch; expiry counting diverges above 100 bars; non-alternating simultaneous signals fail closed by design.
+- VERDICT: PASS — audit and parity tests for the implemented slice. Port completeness is **NOT DONE**; production integration remains blocked.
+- EVIDENCE: `ایجنت/xauusd-guardian/docs/indicator-port/AUDIT_2026-12-12.md` — `953d2cdce1693d7d20a1a5967e11f7f139217ac9ea2a1dfb2504823181eff979`
+- REMAINING: 40+ unported families; Pine-vs-Python fixture set; no-lookahead proof for pivots and `request.security`; exact-head CI for this commit; independent Inspector; owner-only items unchanged.

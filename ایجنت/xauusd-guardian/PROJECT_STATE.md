@@ -424,3 +424,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added four regression tests: missing tracked file, unexpected tracked file, empty tracked set, non-ASCII path under an ASCII console. Evidence: `evidence/release_manifest_verification_20261212T112427Z.md`.
 - Symlink refusal is NOT_RUN locally: the session lacks the Windows privilege to create symlinks.
 - Guardian CI run `48973738886` PASSED on `d36a3a6` (Tests and Compile steps green). An independent Inspector remains REQUIRED; no acceptance is claimed. Safety boundary unchanged: no MT5, account, order, DEMO or LIVE operation.
+
+## Indicator port audit — 2026-12-12
+
+- Audited the draft slice (`candles.py`, `custom_builder_core.py`, `builder_signals.py`) against both Pine sources. Report: `docs/indicator-port/AUDIT_2026-12-12.md`.
+- Confirmed source defects preserved: QQE leading branch uses `isqqeabove` on both sides (builder 4091–4092); signed candle bodies (candles_legacy 19/22/52); expiry tooltip contradicts the same-bar conjunction (113 vs 4212–4269).
+- Lookahead risk: `request.security(..., lookahead_on)` at builder line 829; pivots require right-side confirmation (1367–1368, 3206–3207). Not ported.
+- Added two parity tests (signed body, alternate-mode initial state): focused 10/10, full suite 1134/1134, `compileall` exit 0.
+- The 40+ unported families remain explicitly out of scope; no production signal/backtest integration. Independent Inspector still required.
