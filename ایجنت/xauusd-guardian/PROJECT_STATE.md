@@ -677,3 +677,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Pine inputs constrain overbought to integer 50–90 and oversold to integer 10–50; helper validation now enforces those bounds.
 - Replaced unbounded NA-observation history with a deque holding at most `period` values; NA-skipping SMA semantics are preserved with O(period) auxiliary memory.
 - Signal formulas and mode predicates are unchanged. Corrected exact-head CI pending.
+
+
+## Volatility Oscillator helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `dd12b0dc472286ca485384f80af891bdac052b3d`; Guardian CI run `49021144186`, job `150782805485`.
+- Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Coverage includes candle-body calculation, population standard deviation with current bar included, strict long/short thresholds, zero-variance behavior, prefix invariance, and invalid input handling.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/volatility_oscillator_ci_20261212.md`.

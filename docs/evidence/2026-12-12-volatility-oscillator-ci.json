@@ -1,0 +1,42 @@
+{
+  "schema": "guardian.volatility-oscillator-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "dd12b0dc472286ca485384f80af891bdac052b3d",
+  "workflow_run_id": 49021144186,
+  "job_id": 150782805485,
+  "overall": "success",
+  "tests": "success",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "candle body calculation",
+    "population standard deviation",
+    "current bar included",
+    "strict long/short thresholds",
+    "zero variance",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "fec6d83653e32af5eba3726666e6059826420d98",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
