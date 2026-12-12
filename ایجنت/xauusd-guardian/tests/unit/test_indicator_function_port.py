@@ -103,7 +103,16 @@ def test_range_filter_smooth_flag_matches_source_switch():
     smoothed = range_filter(highs, lows, ranges, smooth_period=3, smooth=True)
     raw = range_filter(highs, lows, ranges, smooth_period=3, smooth=False)
 
+    # Pin the complete smoothed path, including both bands.
     assert smoothed[2] == pytest.approx([1.0, 5.0, 3.0, 4.0])
+    assert smoothed[0] == pytest.approx([2.0, 10.0, 6.0, 10.0])
+    assert smoothed[1] == pytest.approx([0.0, 0.0, 0.0, -2.0])
+
+    # The default must remain source-compatible with the explicit True path.
+    defaulted = range_filter(highs, lows, ranges, smooth_period=3)
+    assert defaulted == smoothed
+
+    # Pin the unsmoothed filter and both raw-range bands independently.
     assert raw[2] == pytest.approx([1.0, 1.0, 9.0, 9.0])
     assert raw[0] == pytest.approx([2.0, 10.0, 10.0, 18.0])
     assert raw[1] == pytest.approx([0.0, -8.0, 8.0, 0.0])

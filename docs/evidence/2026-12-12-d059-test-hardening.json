@@ -1,0 +1,66 @@
+{
+  "schema": "guardian.d059-test-hardening.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "39d2f7ff15022f56946c7023f4d0c4397dbdfd80",
+  "change_type": "test_only",
+  "changed_files": [
+    "ایجنت/xauusd-guardian/tests/unit/test_indicator_function_port.py",
+    "ایجنت/xauusd-guardian/PROJECT_STATE.md",
+    "docs/agent-log/2026-12-12-d059-test-hardening.md",
+    "ایجنت/agent-log/2026-12-12-d059-test-hardening.md"
+  ],
+  "defect": "D-059 regression test did not assert smoothed upper/lower bands or default smooth=True equivalence.",
+  "assertions_added": {
+    "smoothed_filter": [
+      1,
+      5,
+      3,
+      4
+    ],
+    "smoothed_upper": [
+      2,
+      10,
+      6,
+      10
+    ],
+    "smoothed_lower": [
+      0,
+      0,
+      0,
+      -2
+    ],
+    "default_equals_explicit_smooth_true": true,
+    "raw_filter": [
+      1,
+      1,
+      9,
+      9
+    ],
+    "raw_upper": [
+      2,
+      10,
+      10,
+      18
+    ],
+    "raw_lower": [
+      0,
+      -8,
+      8,
+      0
+    ]
+  },
+  "test_blob_sha": "262d19b59dd1a70bbdc888dd72cc41da79a4ae78",
+  "code_changed": false,
+  "local_tests_run": false,
+  "ci": "pending exact new commit",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

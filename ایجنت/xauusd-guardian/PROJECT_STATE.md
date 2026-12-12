@@ -452,3 +452,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Clarified that the expiry-counter source defect remains intentionally distinct from the Python exact-run implementation; no compatibility emulation was introduced.
 - Audit file Git blob: `b29a88921597d14084aaf0924f9fed9e4c54ab91`.
 - Documentation-only correction. No Python source, strategy, risk, account, MT5, DEMO or LIVE code changed. No tests were run for this text-only correction; the previously recorded D-059 CI evidence remains tied to its exact candidate SHA and is not represented as a run on this documentation commit.
+
+
+## D-059 regression coverage hardening — 2026-12-12
+
+- The existing D-059 test pinned the smoothed filter values and the raw filter/bands, but did not pin the smoothed upper/lower bands or explicitly assert that the default argument equals `smooth=True`.
+- Added assertions for smoothed upper band `[2, 10, 6, 10]`, smoothed lower band `[0, 0, 0, -2]`, and default-call equivalence to the explicit smoothed path. Raw filter and both raw bands remain pinned.
+- Test file Git blob: `262d19b59dd1a70bbdc888dd72cc41da79a4ae78`.
+- No production code, signal logic, risk, account, MT5, DEMO or LIVE behavior changed.
+- Local Python 3.11.8 tests were not run in this remote-only session. Exact-head CI is pending; no PASS or acceptance is claimed.
