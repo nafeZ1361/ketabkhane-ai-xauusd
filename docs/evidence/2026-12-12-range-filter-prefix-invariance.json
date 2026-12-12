@@ -1,0 +1,38 @@
+{
+  "schema": "guardian.range-filter-prefix-invariance.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "0ed30fd9d6115092c08dd48e1ebae8badff5c8bc",
+  "change_type": "test_only",
+  "test_file": "ایجنت/xauusd-guardian/tests/unit/test_indicator_function_port.py",
+  "test_name": "test_range_filter_prefix_is_independent_of_future_bars",
+  "dimensions": {
+    "filter_types": [
+      "Type 1",
+      "Type 2"
+    ],
+    "smooth": [
+      true,
+      false
+    ],
+    "average_filter": [
+      false,
+      true
+    ],
+    "prefixes": "all strict non-empty prefixes"
+  },
+  "local_tests_run": false,
+  "exact_head_ci": "pending",
+  "independent_inspector": "pending",
+  "acceptance": "not_claimed",
+  "safety": {
+    "production_code_changed": false,
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

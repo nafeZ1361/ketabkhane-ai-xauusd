@@ -141,3 +141,35 @@ def test_range_filter_type2_and_average_filter_source_paths():
     assert averaged[2] == pytest.approx([None, 9.0, 15.6666666667, 12.5555555556])
     assert averaged[0] == pytest.approx([None, 10.0, 16.6666666667, 13.5555555556])
     assert averaged[1] == pytest.approx([None, 8.0, 14.6666666667, 11.5555555556])
+
+def test_range_filter_prefix_is_independent_of_future_bars():
+    highs = [10.0, 10.0, 10.0, 12.0, 12.0, 11.0]
+    lows = [0.0, 0.0, 0.0, 2.0, 2.0, 1.0]
+    ranges = [1.0, 3.0, 2.0, 1.0, 4.0, 2.0]
+
+    for filter_type in ("Type 1", "Type 2"):
+        for smooth in (True, False):
+            for average_filter in (False, True):
+                full = range_filter(
+                    highs,
+                    lows,
+                    ranges,
+                    filter_type=filter_type,
+                    smooth=smooth,
+                    smooth_period=3,
+                    average_filter=average_filter,
+                    average_period=2,
+                )
+                for stop in range(1, len(highs)):
+                    prefix = range_filter(
+                        highs[:stop],
+                        lows[:stop],
+                        ranges[:stop],
+                        filter_type=filter_type,
+                        smooth=smooth,
+                        smooth_period=3,
+                        average_filter=average_filter,
+                        average_period=2,
+                    )
+                    for prefix_series, full_series in zip(prefix, full):
+                        assert prefix_series == full_series[:stop]

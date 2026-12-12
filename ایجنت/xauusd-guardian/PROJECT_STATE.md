@@ -493,3 +493,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added deterministic coverage for Type 2 filter transitions and optional average-filter conditional EMA across the filter and both bands.
 - These are helper-level regression tests, not TradingView/Pine runtime differential validation. Independent Inspector and full port acceptance remain pending.
 - Evidence: `evidence/range_filter_branch_tests_ci_20261212.md`.
+
+## Range-filter prefix-invariance regression — 2026-12-12
+
+- Added a deterministic prefix-invariance test across Type 1/Type 2, smooth/raw range selection, and optional average-filter modes.
+- For every non-empty strict prefix of the six-bar fixture, the helper's filter and both bands must equal the corresponding prefix of the full-series result exactly.
+- This is a helper-level causality regression for the implemented slice only. It is not a global no-lookahead proof for higher-timeframe, pivot, or unported Pine families.
+- Test-only change. No production code, signal wiring, risk, account, MT5, DEMO or LIVE behavior changed.
+- Exact-head CI is pending; no result or acceptance is claimed.
