@@ -533,3 +533,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - The pure Donchian helper tests cover warm-up, strict previous-window breakout, state carry/reversal, prefix invariance, and invalid input handling.
 - Scope remains research-only. This is not a TradingView/Pine runtime differential test, not production SignalService/backtest integration, and not independent Inspector acceptance.
 - Evidence: `evidence/donchian_helper_ci_20261212.md`.
+
+
+## EMA seed/warm-up parity audit — NOT VERIFIED (2026-12-12)
+
+- The generic helper ema() currently uses an SMA seed after n values; the Pine v6 source ma_function dispatches to ta.ema at lines 82–90.
+- The existing unit test pins Python helper behavior only and is not Pine v6 parity evidence.
+- No implementation change was made because the exact Pine v6 seed/warm-up convention has not been established from a trusted fixture.
+- Do not use the generic ema() helper for EMA Cross or claim EMA-family parity until a trusted v6 reference fixture resolves the initialization behavior.

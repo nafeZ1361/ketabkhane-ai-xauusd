@@ -1,0 +1,29 @@
+{
+  "schema": "guardian.ema-parity-audit.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "2c8c625145141aaa0854037255a899aea5cb3450",
+  "finding": "Generic Python ema() uses an SMA seed and warm-up None values; Pine source ma_function calls ta.ema at lines 82-90.",
+  "status": "NOT_VERIFIED",
+  "evidence": {
+    "python_helper_behavior": "SMA seed after n samples",
+    "existing_test": "Pins helper output only; does not establish Pine v6 parity",
+    "pine_source": "ma_function lines 82-90 dispatches to ta.ema"
+  },
+  "action": "No behavior change. Block use of this helper for EMA Cross or EMA-family parity claims until a trusted Pine v6 seed/warm-up fixture exists.",
+  "blobs": {
+    "audit": "9aeea783a5bfd5be252db816b106afadbbf43c02",
+    "test": "9167f66d154d04e5934491a52643d3f6e9f579fb",
+    "state": "38b3cf701e9361f3534188c01666b9f93084dae3"
+  },
+  "tests_run": false,
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

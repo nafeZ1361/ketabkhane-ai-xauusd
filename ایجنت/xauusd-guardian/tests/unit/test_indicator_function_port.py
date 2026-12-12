@@ -26,6 +26,7 @@ def test_candle_prefix_is_independent_of_future():
 def test_moving_averages_and_conditional_sampling():
     v=[1.,2.,3.,4.,5.]
     assert sma(v,3)==[None,None,2.,3.,4.]
+    # Pins this helper's current SMA-seeded EMA only; Pine v6 ta.ema parity is NOT VERIFIED.
     assert ema(v,3)==[None,None,2.,3.,4.]
     assert wma(v,3)[2:]==pytest.approx([14/6,20/6,26/6])
     assert vwma(v,[1.]*5,3)==sma(v,3)
