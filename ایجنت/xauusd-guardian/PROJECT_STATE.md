@@ -577,7 +577,7 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Exact tested commit: `95f35990813971c313b1ea8ee1928cee637fa1d4`; Guardian CI run `49018830178`, job `150775295951`.
 - Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
 - Compile: SUCCESS (`python -m compileall -q src scripts tests`).
-- Runtime: Windows `windows-latest`; workflow requests Python `3.11`. The exact patch version is not exposed in the retained log.
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
 - The CCI test fixture now compares strict threshold behavior against the exact computed boundary, avoiding false failures from binary floating-point representation.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/cci_helper_ci_20261212.md`.
