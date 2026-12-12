@@ -1,0 +1,43 @@
+{
+  "schema": "guardian.cci-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "95f35990813971c313b1ea8ee1928cee637fa1d4",
+  "workflow_run_id": 49018830178,
+  "job_id": 150775295951,
+  "overall": "success",
+  "tests": "success",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python_requested": "3.11",
+    "exact_patch_version": null,
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "rolling SMA and mean absolute deviation formula",
+    "warm-up",
+    "strict upper and lower threshold equality",
+    "long and short direction",
+    "zero mean deviation",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "d6ae93a6c9c6ef13edf4295e9acdaeccdd94f557",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

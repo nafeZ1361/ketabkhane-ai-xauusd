@@ -570,3 +570,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added focused tests for formula values, threshold strictness, long/short direction, zero deviation, prefix invariance, and invalid inputs.
 - Research helper only. The optional plotted CCI smoothing line is not part of the source's CCI signal predicates and is not included.
 - No Pine runtime differential, production integration, or independent Inspector acceptance claimed; local Python 3.11.8 tests not run in this remote-only session.
+
+
+## CCI helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `95f35990813971c313b1ea8ee1928cee637fa1d4`; Guardian CI run `49018830178`, job `150775295951`.
+- Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`; workflow requests Python `3.11`. The exact patch version is not exposed in the retained log.
+- The CCI test fixture now compares strict threshold behavior against the exact computed boundary, avoiding false failures from binary floating-point representation.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/cci_helper_ci_20261212.md`.
