@@ -629,3 +629,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Tests cover warm-up, K/D formula, NA-skipping SMA behavior, CrossOver, CrossOver in OB/OS levels, %K above/below %D, zero-range fail-closed handling, prefix invariance, and invalid inputs.
 - Pine `request.security` requests the chart's current timeframe; helper accepts caller-supplied closed bars at that timeframe and performs no extra MTF conversion.
 - Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
+
+
+## Stochastic helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `d2dc5784350d37bfda8db1c6d8e1bbbc7f9ea396`; Guardian CI run `49020450295`, job `150780570923`.
+- Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Coverage includes K/D warm-up and smoothing, Pine-style NA-skipping SMA, all three source modes, zero-range behavior, prefix invariance, and invalid input handling.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/stochastic_helper_ci_20261212.md`.

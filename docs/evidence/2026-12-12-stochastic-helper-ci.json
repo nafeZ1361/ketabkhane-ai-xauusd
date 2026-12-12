@@ -1,0 +1,43 @@
+{
+  "schema": "guardian.stochastic-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "d2dc5784350d37bfda8db1c6d8e1bbbc7f9ea396",
+  "workflow_run_id": 49020450295,
+  "job_id": 150780570923,
+  "overall": "success",
+  "tests": "success",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "K/D smoothing and warm-up",
+    "NA-skipping SMA after zero-range raw K",
+    "CrossOver",
+    "CrossOver in OB & OS levels",
+    "%K above/below %D",
+    "zero-range fail-closed",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "e6f789095e2ce7323421da751705a72a53185654",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
