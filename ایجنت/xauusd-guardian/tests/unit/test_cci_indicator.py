@@ -11,13 +11,23 @@ def test_cci_warmup_and_rolling_mean_deviation_formula():
 
 
 def test_cci_strict_signal_thresholds_and_direction():
-    values, long_signals, short_signals = cci_signals(
-        [1.0, 2.0, 3.0, 4.0, 5.0], period=3,
-        upper_band=100.0, lower_band=-100.0,
-    )
+    values = commodity_channel_index([1.0, 2.0, 3.0, 4.0, 5.0], period=3)
     assert values[-1] == pytest.approx(100.0)
-    assert long_signals == [False, False, False, False, False]
-    assert short_signals == [False, False, False, False, False]
+
+    # Compare against the exact computed boundary to test strict > semantics
+    # without assuming a binary float will represent the mathematical 100.
+    _, long_signals, _ = cci_signals(
+        [1.0, 2.0, 3.0, 4.0, 5.0], period=3,
+        upper_band=values[-1], lower_band=-100.0,
+    )
+    assert long_signals[-1] is False
+
+    falling = commodity_channel_index([5.0, 4.0, 3.0, 2.0, 1.0], period=3)
+    _, _, short_signals = cci_signals(
+        [5.0, 4.0, 3.0, 2.0, 1.0], period=3,
+        upper_band=100.0, lower_band=falling[-1],
+    )
+    assert short_signals[-1] is False
 
     values, long_signals, short_signals = cci_signals(
         [1.0, 1.0, 1.0, 1.0, 3.0], period=5
