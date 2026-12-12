@@ -1,0 +1,45 @@
+{
+  "schema": "guardian.stochastic-hardening-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "dc3a29e99d9d26108b13a8702229ce2a74cc4501",
+  "workflow_run_id": 49021318871,
+  "job_id": 150783377239,
+  "overall": "success",
+  "tests": "success",
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "corrections": {
+    "overbought": {
+      "type": "integer",
+      "min": 50,
+      "max": 90
+    },
+    "oversold": {
+      "type": "integer",
+      "min": 10,
+      "max": 50
+    },
+    "sma_memory": "bounded deque O(period)"
+  },
+  "signal_formula_changed": false,
+  "limits": [
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "70eddad629b58c5a4cabbdef391013d3d9044e97",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

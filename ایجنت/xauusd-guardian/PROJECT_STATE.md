@@ -676,7 +676,7 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 
 - Pine inputs constrain overbought to integer 50–90 and oversold to integer 10–50; helper validation now enforces those bounds.
 - Replaced unbounded NA-observation history with a deque holding at most `period` values; NA-skipping SMA semantics are preserved with O(period) auxiliary memory.
-- Signal formulas and mode predicates are unchanged. Corrected exact-head CI pending.
+- Signal formulas and mode predicates are unchanged. Corrected exact-head CI SUCCESS on commit `dc3a29e99d9d26108b13a8702229ce2a74cc4501` (run `49021318871`); Windows CPython 3.11.9 x64, Tests and Compile PASS.
 
 
 ## Volatility Oscillator helper — exact-head Guardian CI result (2026-12-12)
@@ -688,3 +688,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes candle-body calculation, population standard deviation with current bar included, strict long/short thresholds, zero-variance behavior, prefix invariance, and invalid input handling.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/volatility_oscillator_ci_20261212.md`.
+
+
+## Stochastic source-contract/memory hardening — exact-head CI result (2026-12-12)
+
+- Exact tested commit: `dc3a29e99d9d26108b13a8702229ce2a74cc4501`; Guardian CI run `49021318871`, job `150783377239`.
+- Tests: SUCCESS; Compile: SUCCESS.
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Hardening: overbought is integer 50–90, oversold is integer 10–50, matching the Pine input bounds; NA-skipping SMA now uses a bounded deque with O(period) auxiliary memory.
+- No signal formula or mode predicate changed.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/stochastic_hardening_ci_20261212.md`.
