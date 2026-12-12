@@ -12,6 +12,7 @@
 - `src/guardian/domain/indicators/chaikin.py`: pure Chaikin Money Flow values and strict positive/negative signal helper over caller-supplied closed OHLCV bars; not wired into production signal generation.
 - `src/guardian/domain/indicators/stochastic.py`: pure smoothed %K/%D and the three source-mode signal predicates over caller-supplied closed chart-timeframe OHLC bars; not wired into production signal generation.
 - `src/guardian/domain/indicators/choppiness.py`: pure Choppiness Index and shared strict threshold confirmation filter over caller-supplied closed OHLC bars; not wired into production signal generation.
+- `src/guardian/domain/indicators/volatility_oscillator.py`: pure candle-body population-standard-deviation thresholds over caller-supplied closed open/close bars; not wired into production signal generation.
 - `tests/unit/test_indicator_function_port.py`: focused unit tests; not yet independently accepted.
 - `docs/indicator-port/AUDIT_2026-12-12.md`: source-by-source audit of the implemented slice, D-059 range-filter follow-up, confirmed source defects, lookahead risks and remaining divergences.
 

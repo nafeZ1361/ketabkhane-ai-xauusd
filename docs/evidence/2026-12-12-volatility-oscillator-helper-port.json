@@ -1,0 +1,58 @@
+{
+  "schema": "guardian.volatility-oscillator-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "5c7f17167fd9e2be1152fc7a6640737573b0fac8",
+  "source": {
+    "pine_version": 6,
+    "source_lines": "2097-2110",
+    "default_period": 100,
+    "spike": "close-open",
+    "stdev": "ta.stdev(spike,period)",
+    "biased_default": true,
+    "long": "spike > stdev",
+    "short": "spike < -stdev"
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/volatility_oscillator.py",
+    "population_standard_deviation": true,
+    "current_bar_included": true,
+    "warmup": null
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_volatility_oscillator.py",
+    "cases": [
+      "warm-up",
+      "population vs sample deviation",
+      "long/short threshold",
+      "zero variance",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "142cb29477e8809fcfd981e55c4efd785a01d40d",
+    "tests": "e8de95cf84ce86ec22f255bcad4f870e72263d40",
+    "audit": "10ac7472f3bfcc7236cf65ae701fb62cd66695a1",
+    "map": "e3588da0caad64143be86c6a5e627a39c682ff78",
+    "state": "beb56ea80b329bf47e252e8d60158efcb39f3732"
+  },
+  "scope_limits": [
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no Pine runtime differential",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

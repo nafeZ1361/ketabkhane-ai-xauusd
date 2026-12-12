@@ -661,3 +661,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes formula values, strict threshold equality, shared long/short filter semantics, warm-up, period-one/zero-range fail-closed behavior, prefix invariance, and invalid input handling.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/choppiness_helper_ci_20261212.md`.
+
+
+## Volatility Oscillator helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 block lines 2097–2110; default length 100.
+- Added `src/guardian/domain/indicators/volatility_oscillator.py`: spike = close - open, population standard deviation (ta.stdev default biased=true), and strict long/short threshold comparisons.
+- Tests cover warm-up, population standard deviation, long/short direction, zero-variance source behavior, prefix invariance, and invalid inputs.
+- Source predicates are threshold comparisons, not cross events. Current bar is included in the standard-deviation window.
+- Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
