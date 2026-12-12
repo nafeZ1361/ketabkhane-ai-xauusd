@@ -1,0 +1,37 @@
+{
+  "schema": "guardian.stochastic-hardening.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "dd12b0dc472286ca485384f80af891bdac052b3d",
+  "initial_ci": {
+    "run_id": 49020450295,
+    "conclusion": "success",
+    "python": "3.11.9 x64"
+  },
+  "findings": [
+    "Overbought Pine input is integer 50..90.",
+    "Oversold Pine input is integer 10..50.",
+    "Initial SMA helper retained all prior non-NA observations despite only needing the last period values."
+  ],
+  "corrections": [
+    "Enforce integer overbought/oversold bounds exactly as Pine inputs.",
+    "Use bounded deque for NA-skipping SMA, O(period) auxiliary memory.",
+    "No signal formula or mode predicate changed."
+  ],
+  "corrected_ci": "pending",
+  "blobs": {
+    "module": "77fd11c9f847d581f2893e3c6bc9385d92fab24a",
+    "tests": "ad2dbbcce43c56875223d6edb234cb0f5f131cd1",
+    "audit": "7dc191e592bace7ebe1546f61c39685ca07e6c49",
+    "state": "dcd6534a8f73470c01f604d6f578efd394c7ed51"
+  },
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

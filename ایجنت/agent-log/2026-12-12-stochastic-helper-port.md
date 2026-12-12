@@ -14,3 +14,9 @@
 - TESTS: Not run locally; exact-head CI pending. No PASS claimed.
 - LIMIT: Pure research helper only; no Pine runtime differential or production integration.
 - SAFETY: No MT5/account/order/DEMO/LIVE operation; no merge.
+
+
+## Follow-up correction
+- Source review found overbought/oversold bounds were not enforced; they now require integer 50–90 / 10–50, matching Pine inputs.
+- NA-skipping SMA now uses a bounded deque (O(period) auxiliary memory) instead of retaining the entire history.
+- No signal formula changed. Exact-head CI pending.

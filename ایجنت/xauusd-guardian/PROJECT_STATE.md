@@ -670,3 +670,10 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Tests cover warm-up, population standard deviation, long/short direction, zero-variance source behavior, prefix invariance, and invalid inputs.
 - Source predicates are threshold comparisons, not cross events. Current bar is included in the standard-deviation window.
 - Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
+
+
+## Stochastic source-contract and memory follow-up (2026-12-12)
+
+- Pine inputs constrain overbought to integer 50–90 and oversold to integer 10–50; helper validation now enforces those bounds.
+- Replaced unbounded NA-observation history with a deque holding at most `period` values; NA-skipping SMA semantics are preserved with O(period) auxiliary memory.
+- Signal formulas and mode predicates are unchanged. Corrected exact-head CI pending.

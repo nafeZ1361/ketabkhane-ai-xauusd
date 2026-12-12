@@ -97,3 +97,13 @@ def test_stochastic_rejects_invalid_modes_parameters_and_ohlc():
         stochastic_signals([0.0], [1.0], [0.5])
     with pytest.raises(ValueError, match="outside"):
         stochastic_signals([1.0], [0.0], [2.0])
+    with pytest.raises(ValueError, match="overbought must be an integer"):
+        stochastic_signals([1.0], [0.0], [0.5], overbought=80.0)
+    with pytest.raises(ValueError, match="overbought must be an integer"):
+        stochastic_signals([1.0], [0.0], [0.5], overbought=49)
+    with pytest.raises(ValueError, match="overbought must be an integer"):
+        stochastic_signals([1.0], [0.0], [0.5], overbought=91)
+    with pytest.raises(ValueError, match="oversold must be an integer"):
+        stochastic_signals([1.0], [0.0], [0.5], oversold=9)
+    with pytest.raises(ValueError, match="oversold must be an integer"):
+        stochastic_signals([1.0], [0.0], [0.5], oversold=51)

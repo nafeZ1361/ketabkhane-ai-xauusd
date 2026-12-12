@@ -6,21 +6,22 @@ resampling is performed here.
 """
 from __future__ import annotations
 
-from math import isfinite
+from collections import deque
+from math import fsum, isfinite
 from typing import Sequence
 
 _MODES = {"CrossOver", "CrossOver in OB & OS levels", "%K above/below %D"}
 
 
 def _sma(values: Sequence[float | None], period: int) -> list[float | None]:
-    """Pine ta.sma behavior: average the latest period non-NA observations."""
+    """Pine ta.sma behavior with O(period) auxiliary memory."""
     result: list[float | None] = [None] * len(values)
-    observed: list[float] = []
+    observed: deque[float] = deque(maxlen=period)
     for index, value in enumerate(values):
         if value is not None:
-            observed.append(value)
-        if len(observed) >= period:
-            result[index] = sum(observed[-period:]) / period
+            observed.append(float(value))
+        if len(observed) == period:
+            result[index] = fsum(observed) / period
     return result
 
 
@@ -31,8 +32,8 @@ def stochastic_signals(
     length: int = 14,
     smooth_k: int = 3,
     smooth_d: int = 3,
-    overbought: float = 80.0,
-    oversold: float = 20.0,
+    overbought: int = 80,
+    oversold: int = 20,
     mode: str = "CrossOver",
 ) -> tuple[list[float | None], list[float | None], list[bool], list[bool]]:
     """Return smoothed %K, %D, and the source's three signal modes."""
@@ -41,11 +42,14 @@ def stochastic_signals(
     for name, value in (("length", length), ("smooth_k", smooth_k), ("smooth_d", smooth_d)):
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise ValueError(f"{name} must be a positive integer")
-    for name, value in (("overbought", overbought), ("oversold", oversold)):
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f"{name} must be finite numeric")
-        if not isfinite(float(value)):
-            raise ValueError(f"{name} must be finite numeric")
+    if isinstance(overbought, bool) or not isinstance(overbought, int):
+        raise ValueError("overbought must be an integer from 50 through 90")
+    if not 50 <= overbought <= 90:
+        raise ValueError("overbought must be an integer from 50 through 90")
+    if isinstance(oversold, bool) or not isinstance(oversold, int):
+        raise ValueError("oversold must be an integer from 10 through 50")
+    if not 10 <= oversold <= 50:
+        raise ValueError("oversold must be an integer from 10 through 50")
     if not (len(highs) == len(lows) == len(closes)):
         raise ValueError("OHLC series length mismatch")
 
