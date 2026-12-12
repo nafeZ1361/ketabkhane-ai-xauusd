@@ -550,3 +550,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added focused tests for arithmetic, zero ROC, zero denominator, prefix invariance, and invalid input.
 - Research helper only; no SignalService/backtest/MT5/account/order integration.
 - Local tests were not run in this remote-only session. Exact-head CI and independent Inspector remain pending.
+
+
+## Rate of Change (ROC) helper — exact-head CI result (2026-12-12)
+
+- Exact tested commit: `32cd5c7564f1c00093afae9cc4bad0aa81fd2953`; Guardian CI run `49017385155`, job `150770614824`.
+- Workflow and job: SUCCESS. Dependency installation, full pytest step, and compile step all succeeded.
+- Pytest output reached 100%. The retained log does not include the numeric final summary; no exact test count is claimed.
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64. This is not the owner-required local Python `3.11.8` verification.
+- ROC tests cover percent arithmetic, strict positive/negative signals, zero-change neutrality, warm-up, zero denominator fail-closed handling, prefix invariance, and invalid inputs.
+- Scope remains a pure research helper. No Pine runtime differential, production SignalService/backtest integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/roc_helper_ci_20261212.md`.

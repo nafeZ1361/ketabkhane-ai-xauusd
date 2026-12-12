@@ -1,0 +1,44 @@
+{
+  "schema": "guardian.roc-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "32cd5c7564f1c00093afae9cc4bad0aa81fd2953",
+  "workflow_run_id": 49017385155,
+  "job_id": 150770614824,
+  "overall": "success",
+  "dependency_install": "success",
+  "pytest": "success",
+  "pytest_progress": "100%",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runner": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "required_local_python": "3.11.8",
+    "required_local_run": "pending"
+  },
+  "test_coverage": [
+    "percentage arithmetic",
+    "strict positive/negative signals",
+    "zero-change neutrality",
+    "warm-up",
+    "zero-denominator fail-closed",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
