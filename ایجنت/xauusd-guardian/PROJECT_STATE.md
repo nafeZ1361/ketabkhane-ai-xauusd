@@ -416,3 +416,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - AutoClaw-reported baseline tests (root 120, Guardian 1124, indicator subset 8) remain reported-only until raw outputs or exact CI evidence are attached.
 - Current exact-head CI and independent Inspector remain required. Actual-branch manifest reproduction and mirrored-log hash verification remain required after the recovery commit.
 - A-04 remains NOT GRANTED; numeric hybrid risk policy remains NOT APPROVED; DEMO execution remains NOT AUTHORIZED; LIVE remains FORBIDDEN. No MT5, account, order or trading operation was performed in this recovery.
+
+## Release Manifest verification — 2026-12-12
+
+- Target branch `work/guardian-indicator-port-phase11-accepted-20261210` at `c6cfe80e00b5f36e887d8042fd6cd2865dadde3d` (fixes `488495b`, `c6cfe80`). Guardian CI run `48849726143` is green but covers that commit only.
+- Re-verified locally on Windows 10 / git 2.50.1 / Python 3.11.8 / pytest 9.2.0: focused manifest tests 8/8, full suite 1132/1132, `compileall` exit 0; the pre-fix script reproduced the NUL-split defect (exit 2).
+- Added four regression tests: missing tracked file, unexpected tracked file, empty tracked set, non-ASCII path under an ASCII console. Evidence: `evidence/release_manifest_verification_20261212T112427Z.md`.
+- Symlink refusal is NOT_RUN locally: the session lacks the Windows privilege to create symlinks.
+- Exact-head CI (`guardian-ci`) and independent Inspector remain REQUIRED for the post-verification HEAD; no acceptance is claimed. Safety boundary unchanged: no MT5, account, order, DEMO or LIVE operation.

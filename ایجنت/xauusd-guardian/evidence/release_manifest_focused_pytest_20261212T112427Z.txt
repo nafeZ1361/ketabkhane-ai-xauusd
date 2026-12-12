@@ -1,0 +1,9 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.work\wt-c6cfe80\ایجنت\xauusd-guardian
+configfile: pyproject.toml
+collected 8 items
+
+tests\unit\test_build_release_manifest.py ........                       [100%]
+
+============================= 8 passed in 39.69s ==============================

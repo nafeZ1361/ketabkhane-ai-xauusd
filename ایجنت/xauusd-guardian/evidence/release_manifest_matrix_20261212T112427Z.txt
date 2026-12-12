@@ -1,0 +1,14 @@
+PASS old_script_fails :: exit=2 stderr=BLOCKED: ValueError: Tracked path is missing or not a regular file: \u0627\u06cc\u062c\u0646\u062a/xauusd-guardian/a.txt
+PASS build_exit_zero :: exit=0 err=
+PASS byte_reproducible :: bytes=706
+PASS check_passes :: exit=0 out=PASS: manifest reproducible (0f29b10ef1dc46a744aa96c71790f49280b6d5142cf6c88b6f3
+PASS persian_path_manifest :: exit=0 paths=3 err=
+PASS persian_check_ascii_console :: exit=0 out=PASS: manifest reproducible (dfe7c6affdc725ffe6b5a66e77f1aa399c240bf048a1fcb52bd
+PASS modified_untracked_dirty_block :: exit=2 stderr=BLOCKED: ValueError: Guardian tracked worktree/index is dirty; commit or revert tracked changes firs
+PASS modified_committed_check_fails :: exit=1 stderr=FAIL: manifest differs from current tracked-file state
+PASS missing_tracked_blocked :: exit=2 stderr=BLOCKED: ValueError: Guardian tracked worktree/index is dirty; commit or revert tracked changes firs
+PASS unexpected_tracked_check_fails :: exit=1 stderr=FAIL: manifest differs from current tracked-file state
+PASS empty_tracked_set_blocked :: exit=2 stderr=BLOCKED: ValueError: No tracked files found under Guardian root
+NOT_RUN symlink_refused :: Windows symlink privilege unavailable: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\tmpg1ckrqy3\\symlink\\ایجنت\\xauusd-guardian\\a.txt' -> 'C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\tmpg1ckrqy3\\symlink\\ایجنت\\xauusd-guardian\\link.txt'
+
+SUMMARY: 11/11 checks passed

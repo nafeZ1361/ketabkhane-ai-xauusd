@@ -1,0 +1,22 @@
+# 2026-12-12 — Release Manifest verification and regression coverage
+
+- ROLE: Developer · ACTOR: AutoClaw agent session (this workspace)
+- TIME: 2026-12-12T11:47:37Z · Asia/Tehran 2026-12-12 15:17:37 (+03:30)
+- SCOPE: Release Manifest blocker on `work/guardian-indicator-port-phase11-accepted-20261210` at base `c6cfe80e00b5f36e887d8042fd6cd2865dadde3d`, executed in the isolated worktree `.work/wt-c6cfe80`. The primary checkout (`codex/guardian-ledger-integrity-20261211`, 233 dirty entries) was not touched. Out of scope: merge, branch deletion/rewrite, independent Inspector verdict, MT5/account/order/DEMO/LIVE operations.
+- BASE: HEAD `c6cfe80e00b5f36e887d8042fd6cd2865dadde3d`; parent fixes `488495bba0da6d1df4be2192404492a36372be89` and `ab1eb58204500bd103d63e062fd1671d495469a5`.
+- CHANGED:
+  - `ایجنت/xauusd-guardian/tests/unit/test_build_release_manifest.py` — `1fb22350c2d3381b58929d55712ae7f1ab75924b812b9fcdb0a5c1accec6c66e`
+  - `ایجنت/xauusd-guardian/PROJECT_STATE.md` — `63183d2333e02280c3b384acf94a11b1bdd9c3fda4737dbc05c7a659df2deb5c`
+  - `ایجنت/xauusd-guardian/evidence/release_manifest_verification_20261212T112427Z.md` — `3089cd27c78fb8f7913019e01ed82d16e6e8fecc22448540fc2074483e6524ef`
+  - `ایجنت/xauusd-guardian/evidence/release_manifest_focused_pytest_20261212T112427Z.txt` — `97b02189849c8f0dbf6d26a9985d70780fa79f3cd95f38509dbf390a4e941b7d`
+  - `ایجنت/xauusd-guardian/evidence/release_manifest_fullsuite_pytest_20261212T112427Z.txt` — `d84c48fd9ee6f25d79e7631f225b4d33d4369acc3a09197f72143e2f2b9aa991`
+  - `ایجنت/xauusd-guardian/evidence/release_manifest_matrix_20261212T112427Z.txt` — `879f65476492e361bbb94a1a2dec616226030b83465afde6a475f841c5f226ab`
+  - `docs/agent-log/2026-12-11-guardian-completion-audit.md` — `0359e8a7ac6413cca44197a59e0916e60ae7cdf6c8587da94ec7e2ca76a14750` (mirror repair; the entry existed only in `ایجنت/agent-log/`)
+- TESTS:
+  - `py -3.11 -m pytest tests/unit/test_build_release_manifest.py -v` → exit 0, 8 passed (4 pre-existing + 4 added)
+  - `py -3.11 -m pytest` → exit 0, 1132 passed in 223.52s (pre-change unit baseline 1123)
+  - `py -3.11 -m compileall -q src scripts tests` → exit 0
+  - ad-hoc synthetic matrix incl. pre-fix reproduction → exit 0, 11/11 PASS, 1 NOT_RUN (symlink: Windows privilege `WinError 1314`)
+- VERDICT: PASS — local verification of the manifest builder and the four added regression tests. GitHub CI and independent Inspector are not claimed.
+- EVIDENCE: `ایجنت/xauusd-guardian/evidence/release_manifest_verification_20261212T112427Z.md` — `3089cd27c78fb8f7913019e01ed82d16e6e8fecc22448540fc2074483e6524ef`
+- REMAINING: exact-head `guardian-ci` on the commit produced by this session; independent Inspector on the same exact head; green run `48849726143` covers `c6cfe80` only. Owner-only items unchanged: A-04 not granted, numeric risk policy not approved, DEMO execution not authorized. Synced byte-identical copy: `ایجنت/agent-log/2026-12-12-release-manifest-verification.md`.
