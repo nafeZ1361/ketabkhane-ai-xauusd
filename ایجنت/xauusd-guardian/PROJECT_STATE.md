@@ -649,3 +649,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Tests cover formula values, strict threshold equality, same filter for long/short, warm-up, period-one/zero-range fail-closed behavior, prefix invariance, and invalid inputs.
 - Source uses the same CI filter for both long and short confirmation paths; it is not a directional signal.
 - Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
+
+
+## Choppiness Index helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `b347603a043da515e8d7ef8ca75f7ed2e30654fb`; Guardian CI run `49020851267`, job `150781875204`.
+- Tests: SUCCESS. The retained PowerShell log does not expose a numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Initial run `49020787514` exposed a fixture arithmetic error: true range includes close-to-next-bar gaps, so the expected CI value was corrected from zero to approximately 11.3928402445. The production formula was unchanged.
+- Coverage includes formula values, strict threshold equality, shared long/short filter semantics, warm-up, period-one/zero-range fail-closed behavior, prefix invariance, and invalid input handling.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/choppiness_helper_ci_20261212.md`.

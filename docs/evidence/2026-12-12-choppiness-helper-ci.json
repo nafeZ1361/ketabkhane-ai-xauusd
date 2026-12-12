@@ -1,0 +1,47 @@
+{
+  "schema": "guardian.choppiness-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "b347603a043da515e8d7ef8ca75f7ed2e30654fb",
+  "workflow_run_id": 49020851267,
+  "job_id": 150781875204,
+  "overall": "success",
+  "tests": "success",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "formula/warm-up",
+    "strict threshold equality",
+    "shared filter semantics",
+    "period-one fail-closed",
+    "zero-range fail-closed",
+    "prefix invariance",
+    "invalid inputs"
+  ],
+  "prior_failed_run": {
+    "id": 49020787514,
+    "reason": "incorrect fixture expected value; true range includes close-to-next-bar gaps",
+    "production_code_changed": false
+  },
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "4e50de45f5223463a9d58502871d8ec28a58d8dc",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
