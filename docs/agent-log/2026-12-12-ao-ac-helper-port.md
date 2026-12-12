@@ -14,3 +14,11 @@
 - TESTS: Not run locally; exact-head CI pending. No PASS claimed.
 - LIMIT: Pure research helper only; no Pine runtime differential or production integration.
 - SAFETY: No MT5/account/order/DEMO/LIVE operation; no merge.
+
+
+## CI result
+- Exact tested SHA: 4c1247722585beb741efe6e5e10501f28b09aef5.
+- Guardian CI run 49019600984 / job 150777795321: SUCCESS; tests and compile succeeded; pytest reached 100%.
+- Windows windows-latest, CPython 3.11.9 x64. No numeric pytest count in retained log.
+- Source code checks AO/AC levels and momentum, not actual cross events; this source quirk is preserved.
+- No Pine runtime differential, independent Inspector or production integration.

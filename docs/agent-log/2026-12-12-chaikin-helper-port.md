@@ -13,3 +13,10 @@
 - TESTS: NOT RUN locally; exact-head CI pending. No PASS claimed.
 - LIMIT: Helper-level only; caller supplies closed OHLCV; no Pine runtime differential, production integration or independent Inspector.
 - SAFETY: No MT5/account/order/DEMO/LIVE operation; no merge.
+
+
+## CI result
+- Exact tested SHA: 96d07475bb2ecf7e6ed9860e3b5a8f8dd831ab93.
+- Guardian CI run 49019422144 / job 150777237280: SUCCESS; tests and compile succeeded; pytest reached 100%.
+- Windows windows-latest, CPython 3.11.9 x64. No numeric pytest count in retained log.
+- No Pine runtime differential, independent Inspector or production integration.
