@@ -1,0 +1,43 @@
+{
+  "schema": "guardian.donchian-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "c87dcdcc0ada81f371d04b948b0973a989295e70",
+  "workflow_run_id": 49016892886,
+  "job_id": 150769032962,
+  "overall": "success",
+  "tests": "success",
+  "pytest_progress": "100%",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "required_local_python": "3.11.8",
+    "required_local_run": "pending"
+  },
+  "coverage": [
+    "warm-up",
+    "strict previous-window breakout",
+    "trend carry",
+    "reversal",
+    "prefix invariance",
+    "invalid input validation"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No independent Inspector.",
+    "No TradingView runtime differential.",
+    "No production integration."
+  ],
+  "state_blob_sha": "0c86d869a53d6fc02e4c17ca9199d2daf61d39b1",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

@@ -522,3 +522,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added focused tests for warm-up, breakout/reversal, equality boundary, previous-window semantics, prefix independence, and invalid inputs.
 - This is an isolated research helper. No SignalService/backtest/MT5/account/order integration.
 - Expected-value tests are not TradingView runtime differential evidence. Local tests were not run in this remote-only session; exact-head CI and independent Inspector remain pending.
+
+
+## Donchian Trend Ribbon helper — exact-head CI result (2026-12-12)
+
+- Exact tested commit: `c87dcdcc0ada81f371d04b948b0973a989295e70`; Guardian CI run `49016892886`, job `150769032962`.
+- Tests: SUCCESS; pytest progress reached 100%. The retained log has no numeric final summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, Python 3.11.9 x64. Exact Python 3.11.8 local run remains pending.
+- The pure Donchian helper tests cover warm-up, strict previous-window breakout, state carry/reversal, prefix invariance, and invalid input handling.
+- Scope remains research-only. This is not a TradingView/Pine runtime differential test, not production SignalService/backtest integration, and not independent Inspector acceptance.
+- Evidence: `evidence/donchian_helper_ci_20261212.md`.
