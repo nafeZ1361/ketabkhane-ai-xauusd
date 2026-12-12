@@ -728,3 +728,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - ML v2 remains a separate research prototype and is not connected to Guardian `integration.py` or `SignalService`.
 - Second Brain PR #6 remains open Draft and unmerged. Schema v0.1 is DESIGN ONLY / NOT LOCKED; owner command `قفل Schema v0.1` is required. Layer 1 remains NOT STARTED / OWNER-GATED.
 - No code, branch, PR, risk setting, or trading permission was changed by this review.
+
+
+## Full Guardian branch CI snapshot — 2026-12-12
+
+- Exact tested branch snapshot: `9d9193dddf449cd2112ec3d3e9ef420177491aa4` on `work/guardian-indicator-port-phase11-accepted-20261210`.
+- Guardian CI run `49022182000`, job `150786192091`: overall SUCCESS.
+- Tests: SUCCESS; pytest progress reached 100%. The retained PowerShell log contains no numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- This snapshot includes the nine isolated indicator helper modules and the ML v2 / Second Brain status review.
+- This is not the owner-required local Python 3.11.8 run, Pine runtime differential, independent Inspector acceptance, production SignalService/backtest integration, or strategy acceptance.
+- Evidence: `evidence/guardian_full_ci_20261212.md`.
