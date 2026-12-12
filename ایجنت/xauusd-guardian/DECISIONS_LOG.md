@@ -890,7 +890,7 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 
 ## D-059 — Expose the Pine range-filter smoothing switch
 
-**Status:** IMPLEMENTATION CANDIDATE — exact-head CI pending; no acceptance claimed.
+**Status:** CI PASS on exact candidate `a9de1e9045cf1b84620e676aa9ba9ad40779399e` (run `49013730653`); independent Inspector and exact Python 3.11.8 local run pending. No acceptance claimed.
 
 **Decision:** Extend the isolated research helper `range_filter` with an explicit `smooth: bool = True` argument. When true, preserve the current conditional-EMA range path. When false, use the original `ranges` series directly, matching the source expression `r = smooth ? rng_smooth : rng_`. Keep Type 1/Type 2 transitions, average-filter behavior, and all existing call sites unchanged.
 

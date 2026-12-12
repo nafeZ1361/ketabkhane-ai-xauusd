@@ -3,9 +3,9 @@
 - `INDICATORS_INBOX/candles_legacy.pine`: supplied candle-pattern source.
 - `INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine`: supplied Pine v6 Builder source with unrelated leading text removed.
 - `src/guardian/domain/indicators/candles.py`: pure candle predicates over closed bars with finite OHLC checks.
-- `src/guardian/domain/indicators/custom_builder_core.py`: reusable numeric primitives and range filter with finite market-input checks at range boundaries.
+- `src/guardian/domain/indicators/custom_builder_core.py`: reusable numeric primitives and range filter with finite market-input checks plus the explicit source `smooth` switch (D-059).
 - `src/guardian/domain/indicators/builder_signals.py`: pure backtest signal composition.
 - `tests/unit/test_indicator_function_port.py`: focused unit tests; not yet independently accepted.
-- `docs/indicator-port/AUDIT_2026-12-12.md`: source-by-source audit of the implemented slice, confirmed source defects, lookahead risks and known divergences.
+- `docs/indicator-port/AUDIT_2026-12-12.md`: source-by-source audit of the implemented slice, D-059 range-filter follow-up, confirmed source defects, lookahead risks and remaining divergences.
 
 Production signal/backtest integration remains blocked until complete family coverage, Pine parity, no-lookahead tests, full Guardian CI and independent Inspector acceptance.

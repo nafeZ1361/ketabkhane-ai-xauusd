@@ -436,9 +436,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 
 ## Indicator range-filter parity follow-up — D-059 (2026-12-12)
 
-- Status: **IMPLEMENTATION CANDIDATE — exact-head CI pending; no acceptance claimed.**
+- Status: **CI PASS on exact candidate `a9de1e9045cf1b84620e676aa9ba9ad40779399e` (run `49013730653`); independent Inspector and exact Python 3.11.8 local run pending. No acceptance claimed.**
 - Base snapshot: `2adbd6c4f3cbc58976b510b825ec5c32be7743b2` on `work/guardian-indicator-port-phase11-accepted-20261210`.
 - Exposed the source `smooth` switch in the pure research `range_filter` helper. Default `True` preserves prior call behavior; `False` selects raw range values.
 - Added a deterministic regression fixture for both paths and their expected bands.
+- GitHub Actions run `49013730653` passed on the exact candidate: test step and compile step succeeded. Runner log identifies Windows `windows-latest` and Python 3.11.9 x64 (the workflow requests `3.11`); exact Python 3.11.8 was not run. The job log omitted pytest's numeric summary, so no exact test count is claimed.
+- Evidence: `evidence/range_filter_smoothing_ci_20261212.md`.
 - No production SignalService/backtest integration. The 40+ unported Pine families, no-lookahead proof for higher-timeframe/pivot families, and independent Inspector remain open.
 - Phase 12 authorization boundaries are unchanged: A-04 NOT GRANTED, numeric risk policy NOT APPROVED, DEMO disabled, LIVE forbidden. No account or MT5 operation.
