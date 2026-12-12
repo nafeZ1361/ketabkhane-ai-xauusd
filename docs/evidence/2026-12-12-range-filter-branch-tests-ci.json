@@ -1,0 +1,39 @@
+{
+  "schema": "guardian.range-filter-branch-tests-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "b024809a3eabb97a093b44d05de71c7af79fcf84",
+  "workflow_run_id": 49015890359,
+  "job_id": 150765787881,
+  "overall": "success",
+  "tests": "success",
+  "pytest_progress": "100%",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "required_local_python": "3.11.8",
+    "required_local_run": "pending"
+  },
+  "coverage": [
+    "Type 2 filter and upper/lower bands",
+    "average_filter conditional EMA for filter and upper/lower bands"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No independent Inspector.",
+    "No Pine runtime differential test.",
+    "No full port acceptance."
+  ],
+  "state_blob_sha": "a9d1c2f3a87ef71ddae3a1d13d2a68a492a80f6c",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

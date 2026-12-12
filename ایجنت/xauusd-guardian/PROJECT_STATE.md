@@ -482,3 +482,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Test file Git blob: `5d23f6db2190f48d4d8686fa3d7587ae238d3455`.
 - Local Guardian pytest was not run in this remote-only session. Exact-head CI is pending; no PASS or acceptance is claimed.
 - No production code, signal wiring, risk, account, MT5, DEMO or LIVE behavior changed.
+
+
+## Range-filter Type 2 and average-filter tests — CI result (2026-12-12)
+
+- Exact tested commit: `b024809a3eabb97a093b44d05de71c7af79fcf84`; Guardian CI run `49015890359`, job `150765787881`.
+- Tests: SUCCESS; pytest progress reached 100%. The retained job log has no numeric final summary, so no exact count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, Python 3.11.9 x64. Exact Python 3.11.8 local run remains pending.
+- Added deterministic coverage for Type 2 filter transitions and optional average-filter conditional EMA across the filter and both bands.
+- These are helper-level regression tests, not TradingView/Pine runtime differential validation. Independent Inspector and full port acceptance remain pending.
+- Evidence: `evidence/range_filter_branch_tests_ci_20261212.md`.
