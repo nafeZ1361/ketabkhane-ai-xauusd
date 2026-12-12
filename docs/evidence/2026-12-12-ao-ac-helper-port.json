@@ -1,0 +1,64 @@
+{
+  "schema": "guardian.ao-ac-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "96d07475bb2ecf7e6ed9860e3b5a8f8dd831ab93",
+  "source": {
+    "pine_version": 6,
+    "mode_input_line": 228,
+    "implementation_lines": "2277-2307",
+    "ao_formula": "SMA(hl2,5)-SMA(hl2,34)",
+    "ac_formula": "(SMA(hl2,fast)-SMA(hl2,slow))-SMA(SMA(hl2,fast)-SMA(hl2,slow),fast)",
+    "default_fast": 5,
+    "default_slow": 34,
+    "modes": [
+      "Zero Line Cross",
+      "AC Zero Line Cross",
+      "AC Momentum Bar"
+    ]
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/awesome_oscillator.py",
+    "inputs": "closed-bar hl2",
+    "source_predicates_preserved": true,
+    "unused_source_variables": [
+      "diff",
+      "reverse"
+    ]
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_awesome_oscillator.py",
+    "cases": [
+      "AO warm-up/default periods",
+      "AC formula and custom periods",
+      "all three source modes",
+      "prefix invariance",
+      "invalid inputs"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "blobs": {
+    "module": "995cd55810ed4d425a34ac3d4dbb89b0e36e73b0",
+    "tests": "8ffc5ee8246c1f45159e700feb3060854df3a892",
+    "audit": "49505c5bd37829d1400465ade1d2ec2ad547b895",
+    "map": "42591760cf4b6cef6dfc09c733a936743a3298e3",
+    "state": "f07813269984182746716a00c27d3559f80c0e83"
+  },
+  "scope_limits": [
+    "not connected to SignalService",
+    "not connected to backtest",
+    "no Pine runtime differential",
+    "no independent Inspector acceptance"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

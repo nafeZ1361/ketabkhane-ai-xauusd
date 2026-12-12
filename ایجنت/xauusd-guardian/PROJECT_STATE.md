@@ -589,3 +589,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added src/guardian/domain/indicators/chaikin.py with rolling money-flow/volume ratio, None warm-up/zero-volume handling, and strict directional signals.
 - Added five focused test functions covering formula, thresholds, zero range/volume, prefix invariance, and invalid OHLCV.
 - Pure research helper only. Caller supplies closed OHLCV bars; no SignalService/backtest/MT5/account/order integration. Exact-head CI and independent Inspector pending.
+
+
+## Awesome Oscillator / Accelerator Oscillator helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 mode selector line 228 and AO/AC block lines 2277–2307.
+- Added `src/guardian/domain/indicators/awesome_oscillator.py`: fixed AO SMA(hl2,5)-SMA(hl2,34), configurable AC residual, and exact three source mode predicates.
+- Tests cover AO warm-up and default periods, AC warm-up and configurable periods, all three modes, prefix invariance, and invalid input.
+- The source labels two modes as cross modes but implements strict level/momentum predicates; the port preserves the actual predicates. Source `diff` and `reverse` do not affect these signals and are not implemented.
+- Research helper only. No Pine runtime differential, production integration, or independent Inspector acceptance; local Python 3.11.8 tests not run.
