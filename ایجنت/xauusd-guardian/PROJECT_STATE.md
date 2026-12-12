@@ -501,3 +501,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - This is a helper-level causality regression for the implemented slice only. It is not a global no-lookahead proof for higher-timeframe, pivot, or unported Pine families.
 - Test-only change. No production code, signal wiring, risk, account, MT5, DEMO or LIVE behavior changed.
 - Exact-head CI is pending; no result or acceptance is claimed.
+
+## Range-filter prefix-invariance regression — exact-head CI result — 2026-12-12
+
+- Exact tested commit: `a9dede95ae5d7bc5a08eae7fadedd52366a0768c`.
+- Guardian CI run `49016225949`, job `150766881718`: SUCCESS.
+- Tests step SUCCESS; pytest progress reached 100%. The retained job log has no numeric final summary, so no test count is asserted.
+- Compile step SUCCESS: `python -m compileall -q src scripts tests`.
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64. This is not the owner-required local Python `3.11.8` run.
+- The prefix-invariance test covers Type 1/Type 2, smooth/raw, average-filter off/on, and every strict non-empty prefix.
+- Scope remains helper-level causality only. It does not prove no-lookahead for unported higher-timeframe/pivot families or production integration.
+- Independent Inspector and owner-local Python 3.11.8 verification remain pending. No acceptance claimed.
+- Evidence URL: https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49016225949

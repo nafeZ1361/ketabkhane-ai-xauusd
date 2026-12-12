@@ -23,7 +23,19 @@
     "prefixes": "all strict non-empty prefixes"
   },
   "local_tests_run": false,
-  "exact_head_ci": "pending",
+  "exact_head_ci": {
+    "run_id": 49016225949,
+    "job_id": 150766881718,
+    "tested_commit": "a9dede95ae5d7bc5a08eae7fadedd52366a0768c",
+    "overall": "success",
+    "tests": "success",
+    "pytest_progress": "100%",
+    "pytest_numeric_summary": null,
+    "compile": "success",
+    "runtime": "Windows windows-latest, CPython 3.11.9 x64",
+    "local_python_3_11_8": "pending",
+    "independent_inspector": "pending"
+  },
   "independent_inspector": "pending",
   "acceptance": "not_claimed",
   "safety": {
