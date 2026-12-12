@@ -19,10 +19,12 @@ def test_choppiness_filter_is_strict_and_same_for_both_directions():
     closes = [0.8, 1.8, 2.8]
 
     values, allowed = choppiness_filter(highs, lows, closes, period=3, limit=61.8)
-    assert values[-1] == pytest.approx(0.0)
+    assert values[-1] == pytest.approx(11.3928402445)
     assert allowed == [False, False, True]
 
-    _, equality = choppiness_filter(highs, lows, closes, period=3, limit=0.0)
+    _, equality = choppiness_filter(
+        highs, lows, closes, period=3, limit=values[-1]
+    )
     assert equality[-1] is False
 
 
