@@ -6,6 +6,7 @@
 - `src/guardian/domain/indicators/custom_builder_core.py`: reusable numeric primitives and range filter with finite market-input checks plus the explicit source `smooth` switch (D-059).
 - `src/guardian/domain/indicators/builder_signals.py`: pure backtest signal composition.
 - `src/guardian/domain/indicators/donchian.py`: pure Donchian Trend Ribbon state helper over caller-supplied closed OHLC arrays; not wired into production signal generation.
+- `src/guardian/domain/indicators/roc.py`: pure Rate of Change values and strict long/short signal helper over caller-supplied closed source values; not wired into production signal generation.
 - `tests/unit/test_indicator_function_port.py`: focused unit tests; not yet independently accepted.
 - `docs/indicator-port/AUDIT_2026-12-12.md`: source-by-source audit of the implemented slice, D-059 range-filter follow-up, confirmed source defects, lookahead risks and remaining divergences.
 

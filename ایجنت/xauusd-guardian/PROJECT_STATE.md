@@ -541,3 +541,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - The existing unit test pins Python helper behavior only and is not Pine v6 parity evidence.
 - No implementation change was made because the exact Pine v6 seed/warm-up convention has not been established from a trusted fixture.
 - Do not use the generic ema() helper for EMA Cross or claim EMA-family parity until a trusted v6 reference fixture resolves the initialization behavior.
+
+
+## Rate of Change (ROC) helper port — 2026-12-12
+
+- Source: DIY Builder Pine v6 lines 1865–1875; default lookback 9, minimum 1; formula 100 * (source - source[n]) / source[n]; Long > 0, Short < 0.
+- Added src/guardian/domain/indicators/roc.py with explicit percentage calculation, warm-up None, zero-denominator None, and strict signal arrays.
+- Added focused tests for arithmetic, zero ROC, zero denominator, prefix invariance, and invalid input.
+- Research helper only; no SignalService/backtest/MT5/account/order integration.
+- Local tests were not run in this remote-only session. Exact-head CI and independent Inspector remain pending.

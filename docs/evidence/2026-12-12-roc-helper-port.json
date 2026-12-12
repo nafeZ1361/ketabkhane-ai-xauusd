@@ -1,0 +1,62 @@
+{
+  "schema": "guardian.roc-helper-port.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "44eeba202845fd99666dcfdb7fa903531ec2fef7",
+  "source": {
+    "file": "ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine",
+    "lines": "1865-1875",
+    "formula": "100 * (source[i] - source[i-period]) / source[i-period]",
+    "default_period": 9,
+    "min_period": 1,
+    "long": "roc > 0",
+    "short": "roc < 0",
+    "leading_selection": "4036-4038"
+  },
+  "implementation": {
+    "file": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/roc.py",
+    "outputs": [
+      "ROC values",
+      "strict long booleans",
+      "strict short booleans"
+    ],
+    "warmup": null,
+    "zero_denominator": null
+  },
+  "tests": {
+    "file": "ایجنت/xauusd-guardian/tests/unit/test_roc_indicator.py",
+    "cases": [
+      "percentage arithmetic and strict signs",
+      "zero ROC",
+      "zero lookback denominator",
+      "prefix invariance",
+      "invalid period/non-finite"
+    ],
+    "local_run": false,
+    "ci": "pending",
+    "pine_runtime_differential": false
+  },
+  "edge_policy": "Zero denominator returns None as a fail-closed helper policy; not claimed as exact Pine runtime parity.",
+  "blobs": {
+    "module": "eb5a9c6231660481322323a6221476581271fec3",
+    "tests": "e59abef22c19c0084a7c289c520f84bbce3a5900",
+    "audit": "1ff1583b01dccf2c56ad6edc61630f1412d432e6",
+    "map": "dede89807762372bc051488d65959f92f9833bef",
+    "state": "7c5f2fc9be9ba6a526421862befa69fe30dd4c54"
+  },
+  "scope_limits": [
+    "Not connected to SignalService",
+    "Not connected to backtest/integration",
+    "No TradingView runtime differential",
+    "Independent Inspector pending"
+  ],
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}
