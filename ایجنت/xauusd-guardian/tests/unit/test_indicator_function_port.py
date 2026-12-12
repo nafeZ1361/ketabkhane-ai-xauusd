@@ -93,3 +93,17 @@ def test_signal_expiry_is_consecutive_leading_bar_window():
         alternate_signal=False,
     )
     assert [item.index for item in result] == [0, 1, 2, 5]
+
+
+def test_range_filter_smooth_flag_matches_source_switch():
+    highs = [10.0, 10.0, 10.0, 10.0]
+    lows = [0.0, 0.0, 0.0, 0.0]
+    ranges = [1.0, 9.0, 1.0, 9.0]
+
+    smoothed = range_filter(highs, lows, ranges, smooth_period=3, smooth=True)
+    raw = range_filter(highs, lows, ranges, smooth_period=3, smooth=False)
+
+    assert smoothed[2] == pytest.approx([1.0, 5.0, 3.0, 4.0])
+    assert raw[2] == pytest.approx([1.0, 1.0, 9.0, 9.0])
+    assert raw[0] == pytest.approx([2.0, 10.0, 10.0, 18.0])
+    assert raw[1] == pytest.approx([0.0, -8.0, 8.0, 0.0])

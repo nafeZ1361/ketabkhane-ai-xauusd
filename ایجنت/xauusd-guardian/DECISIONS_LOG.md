@@ -887,3 +887,18 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - A-04 remains absent; account financial reads remain prohibited. DEMO execution remains unauthorized. LIVE/CONTEST remain forbidden. No MT5/account access or trade execution occurred.
 - Phase 12 formal owner acceptance remains pending; Phase 13 remains gated. PR #26 remains Draft/open/unmerged.
 
+
+## D-059 — Expose the Pine range-filter smoothing switch
+
+**Status:** IMPLEMENTATION CANDIDATE — exact-head CI pending; no acceptance claimed.
+
+**Decision:** Extend the isolated research helper `range_filter` with an explicit `smooth: bool = True` argument. When true, preserve the current conditional-EMA range path. When false, use the original `ranges` series directly, matching the source expression `r = smooth ? rng_smooth : rng_`. Keep Type 1/Type 2 transitions, average-filter behavior, and all existing call sites unchanged.
+
+**Pre-registered acceptance criteria**
+1. Existing calls without the new argument retain their current output.
+2. A deterministic fixture with `smooth_period > 1` distinguishes smoothed and raw range paths and pins the expected filter/band outputs.
+3. Focused indicator tests, full Guardian suite, and `compileall` pass under the repository's Python 3.11 CI workflow.
+4. No production signal/backtest integration is added; no lookahead, account, MT5, order, DEMO, or LIVE capability is introduced.
+5. Exact-head CI is evidence only. Independent Inspector review and formal acceptance remain separate.
+
+**Scope note:** This closes one documented API divergence only. It does not complete the Pine port or authorize use of the draft indicators in production.

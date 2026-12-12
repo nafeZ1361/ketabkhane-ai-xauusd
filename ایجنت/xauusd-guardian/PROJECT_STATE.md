@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-04 (Phase 1 accepted under D-055; Phase 10 accepted under D-054; Phase 11 **ACCEPTED — D-056**; Phase 12 technical gates and independent Inspector PASS on candidate 266e4e45; modular offline stop/R experiment added under D-058; current-head Trusted Attestation not rerun; A-04 and numeric risk policy remain blocked; DEMO remains disabled.)
+Last updated: 2026-12-12 (Phase 11 **ACCEPTED — D-056**; Phase 12 remains technical-pass / owner-authorization-blocked; D-059 range-filter parity candidate in progress; current-head Trusted Attestation not rerun; A-04 and numeric risk policy remain blocked; DEMO remains disabled.)
 
 
 ## Phase status
@@ -432,3 +432,13 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Lookahead risk: `request.security(..., lookahead_on)` at builder line 829; pivots require right-side confirmation (1367–1368, 3206–3207). Not ported.
 - Added two parity tests (signed body, alternate-mode initial state): focused 10/10, full suite 1134/1134, `compileall` exit 0.
 - The 40+ unported families remain explicitly out of scope; no production signal/backtest integration. Independent Inspector still required.
+
+
+## Indicator range-filter parity follow-up — D-059 (2026-12-12)
+
+- Status: **IMPLEMENTATION CANDIDATE — exact-head CI pending; no acceptance claimed.**
+- Base snapshot: `2adbd6c4f3cbc58976b510b825ec5c32be7743b2` on `work/guardian-indicator-port-phase11-accepted-20261210`.
+- Exposed the source `smooth` switch in the pure research `range_filter` helper. Default `True` preserves prior call behavior; `False` selects raw range values.
+- Added a deterministic regression fixture for both paths and their expected bands.
+- No production SignalService/backtest integration. The 40+ unported Pine families, no-lookahead proof for higher-timeframe/pivot families, and independent Inspector remain open.
+- Phase 12 authorization boundaries are unchanged: A-04 NOT GRANTED, numeric risk policy NOT APPROVED, DEMO disabled, LIVE forbidden. No account or MT5 operation.

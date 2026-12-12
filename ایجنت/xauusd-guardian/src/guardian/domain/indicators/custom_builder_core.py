@@ -104,13 +104,14 @@ def range_size(*,closes,highs,lows,quantity,scale,period,mintick,pointvalue):
         x=quantity*.0001 if k=="pips" else quantity*pointvalue if k=="points" else c*quantity/100 if k in {"% of price","percent of price"} else None if k=="atr" and atr[i] is None else quantity*atr[i] if k=="atr" else None if k=="average change" and ac[i] is None else quantity*ac[i] if k=="average change" else None if k=="standard deviation" and sd[i] is None else quantity*sd[i] if k=="standard deviation" else quantity*mintick if k=="ticks" else quantity
         out.append(x)
     return out
-def range_filter(highs,lows,ranges,*,filter_type="Type 1",smooth_period=1,average_filter=False,average_period=1):
+def range_filter(highs,lows,ranges,*,filter_type="Type 1",smooth_period=1,smooth=True,average_filter=False,average_period=1):
     if not(len(highs)==len(lows)==len(ranges)):raise ValueError("series length mismatch")
     _finite(highs,"highs");_finite(lows,"lows");_finite(ranges,"ranges",allow_none=True)
     if filter_type not in {"Type 1","Type 2"}:raise ValueError("unknown filter type")
     sm=conditional_ema([0 if x is None else x for x in ranges],[x is not None for x in ranges],smooth_period)
+    selected_ranges=sm if smooth else ranges
     f=None;raw=[];up=[];lo=[]
-    for h,l,rr,ss in zip(highs,lows,ranges,sm):
+    for h,l,rr,ss in zip(highs,lows,ranges,selected_ranges):
         r=ss if ss is not None else rr
         if f is None:f=(h+l)/2
         prev=f
