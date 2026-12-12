@@ -1,0 +1,40 @@
+{
+  "schema": "guardian.audit-consistency-evidence.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "db66f182e4236c708ecd0f2081285e7e43ff63ad",
+  "change_type": "documentation_only",
+  "changed_files": [
+    "ایجنت/xauusd-guardian/docs/indicator-port/AUDIT_2026-12-12.md",
+    "ایجنت/xauusd-guardian/PROJECT_STATE.md",
+    "docs/agent-log/2026-12-12-indicator-audit-consistency.md",
+    "ایجنت/agent-log/2026-12-12-indicator-audit-consistency.md"
+  ],
+  "issue": "AUDIT_2026-12-12.md §5 incorrectly continued to list range_filter smooth switch as unresolved after D-059.",
+  "correction": {
+    "resolved": "range_filter smooth argument; smooth=true default preserves existing call behavior and smooth=false selects raw ranges.",
+    "retained": [
+      "Pine persistent expiry-counter accumulation defect; Python exact consecutive-run behavior remains intentionally different.",
+      "Non-alternating simultaneous long/short source possibility; Python composition fails closed."
+    ]
+  },
+  "audit_git_blob_sha": "b29a88921597d14084aaf0924f9fed9e4c54ab91",
+  "code_changed": false,
+  "tests_run": false,
+  "prior_ci": {
+    "run_id": 49013730653,
+    "tested_commit": "a9de1e9045cf1b84620e676aa9ba9ad40779399e",
+    "conclusion": "success",
+    "runtime": "Windows latest, Python 3.11.9 x64",
+    "caveat": "Not this documentation commit; no Python 3.11.8 local run or independent Inspector acceptance."
+  },
+  "safety": {
+    "mt5_access": false,
+    "account_financial_reads": false,
+    "orders": false,
+    "demo_activation": false,
+    "live_activation": false,
+    "merge": false
+  }
+}

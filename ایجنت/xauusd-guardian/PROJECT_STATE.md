@@ -444,3 +444,11 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Evidence: `evidence/range_filter_smoothing_ci_20261212.md`.
 - No production SignalService/backtest integration. The 40+ unported Pine families, no-lookahead proof for higher-timeframe/pivot families, and independent Inspector remain open.
 - Phase 12 authorization boundaries are unchanged: A-04 NOT GRANTED, numeric risk policy NOT APPROVED, DEMO disabled, LIVE forbidden. No account or MT5 operation.
+
+
+## Indicator audit consistency correction — 2026-12-12
+
+- Corrected the stale §5 statement that `range_filter` still lacked the `smooth` switch. D-059 already implemented and tested this option; the audit now marks that divergence resolved and retains only the actual expiry-counter and simultaneous-signal differences.
+- Clarified that the expiry-counter source defect remains intentionally distinct from the Python exact-run implementation; no compatibility emulation was introduced.
+- Audit file Git blob: `b29a88921597d14084aaf0924f9fed9e4c54ab91`.
+- Documentation-only correction. No Python source, strategy, risk, account, MT5, DEMO or LIVE code changed. No tests were run for this text-only correction; the previously recorded D-059 CI evidence remains tied to its exact candidate SHA and is not represented as a run on this documentation commit.
