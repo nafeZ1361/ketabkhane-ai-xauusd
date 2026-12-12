@@ -1,0 +1,41 @@
+{
+  "schema": "guardian.chaikin-helper-ci.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "exact_tested_commit": "96d07475bb2ecf7e6ed9860e3b5a8f8dd831ab93",
+  "workflow_run_id": 49019422144,
+  "job_id": 150777237280,
+  "overall": "success",
+  "tests": "success",
+  "pytest_numeric_summary": null,
+  "compile": "success",
+  "runtime": {
+    "os": "Windows windows-latest",
+    "python": "3.11.9 x64",
+    "owner_local_python_3_11_8_run": "pending"
+  },
+  "test_coverage": [
+    "rolling money-flow/volume formula",
+    "positive/negative/zero signals",
+    "zero-range multiplier",
+    "zero-volume denominator",
+    "prefix invariance",
+    "invalid OHLCV validation"
+  ],
+  "limits": [
+    "No exact test count claimed.",
+    "No Pine runtime differential.",
+    "No independent Inspector.",
+    "No production integration."
+  ],
+  "project_state_blob": "7234cca3fe35fa15646b18aed0a9bc0995f0638b",
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

@@ -609,3 +609,14 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Coverage includes fixed AO 5/34 warm-up, configurable AC fast/slow periods, all three Pine source modes, prefix invariance, and invalid input handling.
 - This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
 - Evidence: `evidence/ao_ac_helper_ci_20261212.md`.
+
+
+## Chaikin Money Flow helper — exact-head Guardian CI result (2026-12-12)
+
+- Exact tested commit: `96d07475bb2ecf7e6ed9860e3b5a8f8dd831ab93`; Guardian CI run `49019422144`, job `150777237280`.
+- Tests: SUCCESS. The retained PowerShell log contains no numeric pytest summary, so no exact test count is claimed.
+- Compile: SUCCESS (`python -m compileall -q src scripts tests`).
+- Runtime: Windows `windows-latest`, CPython `3.11.9` x64.
+- Coverage includes rolling money-flow/volume calculation, positive/negative/zero signals, zero-range and zero-volume handling, prefix invariance, and input validation.
+- This is helper-level regression evidence only. No TradingView/Pine runtime differential, owner-local Python 3.11.8 run, production integration, or independent Inspector acceptance is claimed.
+- Evidence: `evidence/chaikin_helper_ci_20261212.md`.
