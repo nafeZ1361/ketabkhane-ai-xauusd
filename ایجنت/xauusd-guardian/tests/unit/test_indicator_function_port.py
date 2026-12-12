@@ -116,3 +116,28 @@ def test_range_filter_smooth_flag_matches_source_switch():
     assert raw[2] == pytest.approx([1.0, 1.0, 9.0, 9.0])
     assert raw[0] == pytest.approx([2.0, 10.0, 10.0, 18.0])
     assert raw[1] == pytest.approx([0.0, -8.0, 8.0, 0.0])
+
+
+def test_range_filter_type2_and_average_filter_source_paths():
+    # Type 2 uses the prior filter value for both independent transition tests.
+    type2 = range_filter(
+        [10.0, 14.0, 16.0, 11.0],
+        [0.0, 2.0, 4.0, 0.0],
+        [2.0, 2.0, 2.0, 2.0],
+        filter_type="Type 2",
+    )
+    assert type2[2] == pytest.approx([1.0, 13.0, 5.0, 1.0])
+    assert type2[0] == pytest.approx([3.0, 15.0, 7.0, 3.0])
+    assert type2[1] == pytest.approx([-1.0, 11.0, 3.0, -1.0])
+
+    # Average-filter EMA updates only when the underlying filter changes.
+    averaged = range_filter(
+        [10.0, 10.0, 20.0, 20.0],
+        [0.0, 0.0, 10.0, 10.0],
+        [1.0, 1.0, 1.0, 1.0],
+        average_filter=True,
+        average_period=2,
+    )
+    assert averaged[2] == pytest.approx([None, 9.0, 15.6666666667, 12.5555555556])
+    assert averaged[0] == pytest.approx([None, 10.0, 16.6666666667, 13.5555555556])
+    assert averaged[1] == pytest.approx([None, 8.0, 14.6666666667, 11.5555555556])

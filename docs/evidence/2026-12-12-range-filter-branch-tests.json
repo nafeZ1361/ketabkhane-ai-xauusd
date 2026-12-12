@@ -1,0 +1,66 @@
+{
+  "schema": "guardian.range-filter-branch-tests.v1",
+  "date": "2026-12-12",
+  "repository": "nafeZ1361/ketabkhane-ai-xauusd",
+  "branch": "work/guardian-indicator-port-phase11-accepted-20261210",
+  "base_commit": "d530aa58db1af85bdc47a21de60ec4caa25914fc",
+  "change_type": "test_only",
+  "test_file_blob_sha": "5d23f6db2190f48d4d8686fa3d7587ae238d3455",
+  "branches_covered": [
+    "Type 2 filter transitions and upper/lower bands",
+    "average_filter conditional EMA for filter and upper/lower bands"
+  ],
+  "expected": {
+    "type2": {
+      "filter": [
+        1,
+        13,
+        5,
+        1
+      ],
+      "upper": [
+        3,
+        15,
+        7,
+        3
+      ],
+      "lower": [
+        -1,
+        11,
+        3,
+        -1
+      ]
+    },
+    "average_filter": {
+      "filter": [
+        null,
+        9,
+        15.6666666667,
+        12.5555555556
+      ],
+      "upper": [
+        null,
+        10,
+        16.6666666667,
+        13.5555555556
+      ],
+      "lower": [
+        null,
+        8,
+        14.6666666667,
+        11.5555555556
+      ]
+    }
+  },
+  "local_tests_run": false,
+  "ci": "pending",
+  "pine_runtime_differential": false,
+  "safety": {
+    "mt5": false,
+    "account_reads": false,
+    "orders": false,
+    "demo": false,
+    "live": false,
+    "merge": false
+  }
+}

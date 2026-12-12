@@ -472,3 +472,13 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - The strengthened D-059 test now pins the smoothed filter and both smoothed bands, the default-`smooth` equivalence, and the raw filter and both raw bands.
 - No production code or trading capability changed. Independent Inspector and Python 3.11.8 local verification remain pending; no acceptance is claimed.
 - Evidence: `evidence/d059_range_filter_test_hardening_ci_20261212.md`.
+
+
+## Range-filter Type 2 and average-filter regression coverage — 2026-12-12
+
+- Added deterministic assertions for the Pine Type 2 transition path, including the independent upper/lower transition checks against the prior filter value.
+- Added deterministic assertions for the optional average-filter path, which conditionally EMA-smooths the filter and bands only when the underlying filter changes.
+- The expected vectors were first executed against the exact helper source snapshot and then pinned in the test. This is a helper-level regression fixture, not an external TradingView runtime differential test.
+- Test file Git blob: `5d23f6db2190f48d4d8686fa3d7587ae238d3455`.
+- Local Guardian pytest was not run in this remote-only session. Exact-head CI is pending; no PASS or acceptance is claimed.
+- No production code, signal wiring, risk, account, MT5, DEMO or LIVE behavior changed.
