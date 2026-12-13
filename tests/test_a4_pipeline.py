@@ -40,15 +40,21 @@ class A4PipelineTests(unittest.TestCase):
 
     def test_at_a4_03_ten_recorded(self):
         candles = self._candles()
-        before = count()
-        results = generate_and_evaluate(10, seed=11, candles=candles)
-        self.assertGreaterEqual(len(results), 5)
-        self.assertEqual(count() - before, len(results))
+        with tempfile.TemporaryDirectory(prefix="a4-ledger-") as directory:
+            ledger = Path(directory) / "a4_ledger.jsonl"
+            before = count(ledger)
+            results = generate_and_evaluate(10, seed=11, candles=candles,
+                                            ledger_path=ledger)
+            self.assertGreaterEqual(len(results), 5)
+            self.assertEqual(count(ledger) - before, len(results))
 
     def test_at_a4_04_verdict_never_none(self):
         candles = self._candles()
-        for row in generate_and_evaluate(10, seed=13, candles=candles):
-            self.assertIn(row["verdict"], {"PASS", "FAIL", "INSUFFICIENT_EVIDENCE"})
+        with tempfile.TemporaryDirectory(prefix="a4-ledger-") as directory:
+            ledger = Path(directory) / "a4_ledger.jsonl"
+            for row in generate_and_evaluate(10, seed=13, candles=candles,
+                                             ledger_path=ledger):
+                self.assertIn(row["verdict"], {"PASS", "FAIL", "INSUFFICIENT_EVIDENCE"})
 
 
 if __name__ == "__main__":
