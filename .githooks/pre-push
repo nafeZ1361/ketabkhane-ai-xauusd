@@ -1,0 +1,6 @@
+#!/bin/sh
+# Opt-in local gate — enable with:  git config core.hooksPath .githooks
+# Mirrors the "Governance — Drift Sentinel" CI check in ~1-2 seconds.
+# A non-zero exit blocks the push (fix the docs, do not bypass the gate).
+echo "pre-push: checking doc/repo drift (scripts/check_doc_drift.py)..."
+exec python3 scripts/check_doc_drift.py
