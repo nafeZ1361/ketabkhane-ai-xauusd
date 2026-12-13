@@ -21,7 +21,7 @@
 
 ## Evidence
 - Tests: 120 passed (root), 379 passed (nested), 0 failed (2026-12-13).
-- Coverage: 95.77% (`docs/evidence/coverage.md`).
+- Coverage: 95.78% (`docs/evidence/coverage.md`).
 - Doc drift: `python scripts/check_doc_drift.py` → "No document/repo drift detected".
 - End-to-end + clean venv: `docs/evidence/e2e.md`.
 

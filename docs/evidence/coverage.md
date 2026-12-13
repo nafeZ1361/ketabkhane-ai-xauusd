@@ -12,12 +12,12 @@
 | report.py | 44 | 44 |  |
 | schema.py | 100 | 100 |  |
 | strategies.py | 42 | 42 |  |
-| strategy_generator.py | 45 | 47 | 33, 57 |
+| strategy_generator.py | 47 | 49 | 33, 63 |
 | stream.py | 72 | 72 |  |
 | timezones.py | 48 | 49 | 58 |
 | validation.py | 71 | 72 | 72 |
-| **total** | **724** | **756** | |
+| **total** | **726** | **758** | |
 
-- total coverage: 95.77%
+- total coverage: 95.78%
 - threshold: 80%
-- tests: 120, failures: 0, errors: 0
+- tests: 150, failures: 0, errors: 0

@@ -1,5 +1,9 @@
 # ketabkhane-ai-xauusd
 
+[![CI — Test & Evidence Gate](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/ci.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/ci.yml)
+[![Governance — Drift Sentinel](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/gov-drift.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/gov-drift.yml)
+[![guardian-ci](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/guardian-ci.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/guardian-ci.yml)
+
 Auditable XAUUSD research, backtesting, and validation system.
 
 ## Layout
