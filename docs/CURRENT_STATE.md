@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۸۶ آزمون، پوشش ۹۵٫۵۸٪.
+- آزمون‌ها: ۱۵۰ آزمون، پوشش ۹۵٫۷۸٪ (به‌روزرسانی ۲۰۲۶-۱۲-۱۳؛ شمارش مطابق `scripts/quality.py`).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -42,3 +42,19 @@
 - رفع باگ collect در pytest 9: `pytest.ini` با `-p no:libtmux` (پلاگین bundled مخرب؛ پروژه هیچ استفاده‌ای از libtmux ندارد).
 - شواهد: PR #1 (`a22ae23`) + PR #2 (`229a65d`)؛ run نهایی main: test-gate ✅ (هر دو پایتون 3.10/3.12)، sentinel ✅ «No document/repo drift detected»؛ evidence: passed=109, failed=0.
 - تگ rollback: `checkpoint/pre-ci-gate-main` (روی `a0c67bd`).
+
+## به‌روزرسانی ۲۰۲۶-۱۲-۱۳ (رفع drift گیت‌ها + الحاق پروژهٔ ایجنت)
+- `tests/test_a4_pipeline.py` دیگر به `data/sample_300k.tsv` (gitignored) وابسته نیست؛ با TSV مصنوعی deterministic اجرا می‌شود (رویکرد PR #9) — suite روی checkout تمیز سبز است: **۱۵۰ passed**.
+- ادعاهای شماره تست در همین سند و `AI_MEMORY/01_STATE.md` با شمارش واقعی (۱۵۰) و پوشش واقعی (`scripts/quality.py` = 95.78%) هم‌تراز شد تا گیت `gov-drift` سبز شود.
+- پروژهٔ توده‌ای `ایجنت/xauusd-guardian/` (۲۴۳ فایل: src/tests/scripts/docs/evidence) به‌همراه `.github/workflows/guardian-ci.yml` و `docs/agent-log/` از شاخهٔ `fix/w1-timezone-validation` روی این شاخه آورده شد؛ پیش‌تر `main` فقط `PHASE6_PLAN.md` را از این پروژه داشت.
+- `README.md`: بلوک کد UI (بک‌تیک-`n`) اصلاح و Layout با `ایجنت/` و `docs/agent-log/` کامل شد.
+- اصلاحات کد پروژهٔ ایجنت (redaction، `settings.py`، `ema_cross.py`، `session.py`، README/HANDOFF، `guardian-ci`، تست‌های جدید) در همین تغییر است؛ جزئیات در `ایجنت/xauusd-guardian/CHANGELOG.md`.
+- `docs/evidence/a4_ledger.jsonl` به نسخهٔ commitشده بازگردانده شد (اجرای تست‌ها ۵۰ سطر تکراری به آن اضافه کرده بود؛ اثبات‌شدنِ «دست نزدن به evidence» لازم بود).
+- **سخت‌سازی CI:** `guardian-ci.yml` حالا `permissions: contents: read`، `concurrency`، `workflow_dispatch` و نصب `--require-hashes` دارد؛ `requirements.lock` وابستهٔ جاافتادهٔ pytest 9 یعنی `pygments` را (با sha256 برای ۸ چرخ) گرفت و با `pip download --require-hashes --platform win_amd64 --python-version 311 --implementation cp` تا انتها تأیید شد.
+- **بررسی drift به `scripts/check_doc_drift.py` استخراج شد** (همان منطق sentinelِ `gov-drift`؛ اجرای محلی ~۱ ثانیه‌ای + هوک اختیاری `.githooks/pre-push` با `git config core.hooksPath .githooks`).
+- **`.github/skills/` اضافه شد** — سه skill متعلق به پروژه برای agentهای Copilot: `guardian-verify` (تعریف واحدِ «سبز»)، `guardian-fail-closed` (فقط DEMO، مرزهای ورود MetaTrader5، تأییدنامه‌های A-04/A-05، redaction، تأییدنامه‌های فقط‌افزودنی)، `research-memory` (جای ثبت تصمیم/درس/وضعیت — بدون سند وضعیت رقیب).
+- `vault/STATUS.md` با واقعیت هم‌تراز شد (نسخهٔ قبلی وضعیتِ پیش‌از-اصلاحات را می‌گفت).
+- **لایهٔ آماری A2.5 ساخته شد** (`validation/stats.py`: PSR/DSR/E[max]، PBO با CSCV، بوت‌استرپ بلوکی، پارسر و ارزیگ gates — فقط stdlib) به‌همراه ۳۰ آزمون AT-STAT-07 (مجموع ۱۵۰). جزئیات: DEC-2026-033.
+- `scripts/hash_gates.py` به stub قدیمی اشاره می‌کرد؛ به `config/gates.yaml` اصلاح و `config_hash` بازمحاسبه شد (`4d268cf5…`).
+- A3: گزارش `docs/evidence/a3_grid_report.md` (از شواهد موجود) + پیش‌ثبت قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md`؛ اجرای شاهدِ خانوادهٔ دوم به‌علت نبودِ دادهٔ واقعی در workspace مسدود است (`ISSUE-2026-0017`).
+- «درس از خطا» (LESSON) به الگوی `docs/agent-log/README.md` اضافه شد؛ بج‌های سه گیت CI به README اضافه شد.

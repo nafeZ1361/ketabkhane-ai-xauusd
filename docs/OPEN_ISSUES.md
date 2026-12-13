@@ -19,6 +19,8 @@
 
 | ISSUE-2026-0016 | medium | دو بلاب ~۱۸ مگابایتی (CSV و RAR) در تاریخچهٔ گیت باقی مانده‌اند؛ پاک‌سازی نیازمند force-push با مجوز صریح | `git log --all -- XAUUSD*` | 0 | OPEN | مجوز صریح + بازنویسی تاریخچه (filter-repo) |
 
+| ISSUE-2026-0017 | high | دادهٔ واقعی (`data/sample_300k.tsv` و `data/XAUUSD_M1_*.csv`) در workspace موجود نیست؛ اجرای شاهدِ خانوادهٔ دوم A3 و اجرای پیش‌ثبت `gap_sensitivity` مسدود است | `docs/evidence/a3_grid_report.md` | 1 | BLOCKED | بازگردانی داده + ثبت هش در `validation/prereg/a3_grid_rerun.md` + اجرای موفق پیش‌ثبت |
+
 ## قواعد
 - هر مسئله حداکثر سه تلاش دارد؛ هر تلاش باید فرضیهٔ ریشه‌ای متفاوت داشته باشد.
 - هیچ تستی بدون دلیل و بدون ثبت در همین سند skip نمی‌شود.

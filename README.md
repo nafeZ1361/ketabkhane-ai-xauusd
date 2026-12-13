@@ -1,12 +1,17 @@
 # ketabkhane-ai-xauusd
 
+[![CI — Test & Evidence Gate](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/ci.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/ci.yml)
+[![Governance — Drift Sentinel](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/gov-drift.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/gov-drift.yml)
+[![guardian-ci](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/guardian-ci.yml/badge.svg)](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/workflows/guardian-ci.yml)
+
 Auditable XAUUSD research, backtesting, and validation system.
 
 ## Layout
 - `src/xauusd_research/` - MVP-1 core: schema/TSV loader, timezone conversion, validation, strategies, backtest, streaming engine, report, CLI
 - `tests/` - unit and end-to-end tests, plus the synthetic fixture
 - `scripts/` - fixture generator, quality gate, dataset audit, parity check, full run
-- `docs/` - governing documents and evidence
+- `docs/` - governing documents and evidence (incl. `docs/agent-log/` - dated agent work logs)
+- `ایجنت/xauusd-guardian/` - nested Guardian project (DEMO-only market-data/signal system) with its own `AGENTS.md`, tests, and `guardian-ci` workflow; see its `README.md`
 - `legacy/source/` - archived original library (quarantined, never imported)
 - `data/` - local market data (gitignored; never commit CSV/TSV)
 - `artifacts/` - generated outputs (gitignored)
@@ -35,7 +40,9 @@ python run_mvp.py run --csv "data\XAUUSD_M1_201610030100_202610092354.csv" --out
 ```powershell
 python -m xauusd_research.ui --port 8765
 # GET http://127.0.0.1:8765/health
-# GET http://127.0.0.1:8765/quality`n# GET http://127.0.0.1:8765/  (run form)`n# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
+# GET http://127.0.0.1:8765/quality
+# GET http://127.0.0.1:8765/  (run form)
+# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
 ```
 
 Contract: `docs/UI_CONTRACT.md`. Localhost only, no write endpoints.
@@ -47,6 +54,17 @@ python scripts\quality.py
 ```
 
 Runs the full test suite and measures line coverage of `src/xauusd_research` (threshold 80%).
+
+### Doc-drift check (local + CI, read-only)
+
+```powershell
+python scripts\check_doc_drift.py
+```
+
+Same check as the read-only `gov-drift.yml` workflow (docs-paths + daily schedule;
+never commits or pushes). On drift it fails and requires a reconciliation PR
+(AGENTS.md rules 2-4, 6); `legacy/source/` is excluded from the scan. Optional
+pre-push hook: `git config core.hooksPath .githooks` (run it yourself once first).
 
 ### Documents
 - `docs/PROJECT_CHARTER.pdf` / `.md` - mother charter (authoritative PDF)

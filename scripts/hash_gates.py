@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
-    config = ROOT / "validation" / "gates.yaml"
+    config = ROOT / "config" / "gates.yaml"
     digest = hashlib.sha256(config.read_bytes()).hexdigest()
     (ROOT / "validation" / "gates.sha256").write_text(digest + "\n", encoding="utf-8")
     print("config_hash", digest)

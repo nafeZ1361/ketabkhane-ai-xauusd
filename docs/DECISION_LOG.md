@@ -143,3 +143,15 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
 - `pbo.status` به `INACTIVE_M_LESS_THAN_2` بازگردانده شد؛ آستانهٔ `pbo.max_allowed` بدون تغییر ماند.
 - `validation/gates.yaml` منبع فعلی است؛ نسخهٔ `config/gates.yaml` برای هم‌راستایی با قاعدهٔ پوشه ساخته شد (منبع یگانه در چرخهٔ بعد یکدست می‌شود).
 - DSR با N=23 همچنان `ACTIVE` است (N≥10).
+
+## DEC-2026-033 — لایهٔ آماری A2.5، اصلاح config_hash، و تکمیل مستندات A3
+- مبنا: DEC-2026-025 (ساخت ledger/metrics موکول شده بود)؛ DEC-2026-031/032 (گرید اجرا شد اما گزارش نداشت).
+- تصمیم:
+  1. `validation/stats.py` ساخته شد — فقط کتابخانهٔ استاندارد: PSR و DSR (Bailey & López de Prado 2014)، کران E[max SR]، PBO با CSCV (Bailey et al. 2017)، بوت‌استرپ بلوکی متحرک (بلوک ۶۰ و alpha 0.05 مطابق `config/gates.yaml`)، پارسرِ محدودِ gates و ارزیابِ `gates_report`.
+  2. `slope` جانبی CSCV **عمداً گزارش نشد**: در اسپلیت‌های مکمل، میانگین‌های نمونه‌ای IS/OOS ارتباط ساختاری معکوس دارند؛ بدون پیاده‌سازی مرجعِ قفل‌شده، عددِ آن گمراه‌کننده است (قاعدهٔ بدون‌توهم).
+  3. `scripts/hash_gates.py` هنوز stub قدیمی (`validation/gates.yaml`) را هش می‌کرد؛ به `config/gates.yaml` اصلاح و پین بازمحاسبه شد: `config_hash = 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761`.
+  4. معنای گیت‌ها مشخص شد: دو وضعیتِ آستانه‌ای (`INACTIVE_N_TOO_SMALL` / `INACTIVE_M_LESS_THAN_2`) با رد شدنِ آستانه به‌صورت خودکار فعال می‌شوند (خودِ آستانه پیش‌ثبت است)؛ هر وضعیتِ غیرفعالِ دیگر (`DEFERRED*`) دستی است و با هیچ عددی فعال نمی‌شود (fail-closed).
+  5. ۳۰ آزمون `AT-STAT-07` به `tests/test_at_stats.py` اضافه شد (مجموع ریشه: ۱۵۰).
+  6. A3: گزارش جامع `docs/evidence/a3_grid_report.md` (جدول ۲۳ ترکیب + انحرافات + معیارهای خروج) و پیش‌ثبت قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md` (۱۹ MA + ۹ breakout، انضباط walk-forward با purge/embargo ثابت)؛ **اجرای شاهد مسدود است** چون دادهٔ واقعی در workspace نیست → `ISSUE-2026-0017`.
+- شواهد: `tests/test_at_stats.py`، `docs/evidence/a3_grid_report.md`، `validation/gates.sha256`.
+- گام بعد: بازگردانی داده (ISSUE-2026-0017) → اجرای پیش‌ثبت A3 → در صورت M≥2 بازمحاسبهٔ PBO با `validation/stats.py`.
