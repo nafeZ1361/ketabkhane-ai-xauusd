@@ -1,0 +1,41 @@
+name: guardian-ci
+
+# Read-only workflow (AGENTS.md / charter): never commits, pushes or merges.
+permissions:
+  contents: read
+
+on:
+  push:
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-ci.yml"
+  pull_request:
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+  workflow_dispatch:
+
+concurrency:
+  group: guardian-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "ایجنت/xauusd-guardian"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --require-hashes -r requirements.lock
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Compile
+        run: python -m compileall -q src scripts tests
