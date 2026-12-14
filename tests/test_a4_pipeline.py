@@ -59,3 +59,29 @@ class A4PipelineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LedgerProvenanceTests(unittest.TestCase):
+    """DEC-2026-035: ledger rows are reproducible (seed / data hash / gates pin / commit)."""
+
+    def _candles(self):
+        with tempfile.TemporaryDirectory(prefix="a4-prov-") as directory:
+            path = _write_synthetic_data(Path(directory) / "a4_sample.tsv")
+            return list(iter_candles(path))
+
+    def test_rows_carry_provenance_fields(self):
+        import json
+        candles = self._candles()
+        with tempfile.TemporaryDirectory(prefix="a4-ledger-") as directory:
+            ledger = Path(directory) / "a4_ledger.jsonl"
+            generate_and_evaluate(4, seed=21, candles=candles, ledger_path=ledger,
+                                  data_sha256="a" * 64)
+            rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(row["seed"], 21)
+            self.assertEqual(row["data_sha256"], "a" * 64)
+            self.assertEqual(len(row["gates_sha256"]), 64)
+            self.assertIn("commit", row)
+            self.assertEqual(len(row["prev_hash"]), 64)
+            self.assertEqual(len(row["record_hash"]), 64)

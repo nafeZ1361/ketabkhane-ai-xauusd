@@ -30,16 +30,28 @@ class BacktestResult:
 
 
 def compute_metrics(trades, equity):
+    """Summary metrics.
+
+    ``profit_factor`` is ``None`` when there are no losing trades but at least
+    one winner (an infinite ratio cannot be serialised as strict JSON); in that
+    case the flag ``profit_factor_infinite`` is set to True. The flag is only
+    present when it applies, so the no-trade metric dict keeps its shape.
+
+    ``max_drawdown`` is the peak-to-trough drop of the cumulative-PnL equity
+    curve (absolute, in PnL units; initial capital is 0 by construction).
+    """
     n = len(trades)
     net = sum(t.pnl for t in trades)
     wins = [t.pnl for t in trades if t.pnl > 0]
     losses = [t.pnl for t in trades if t.pnl < 0]
     gross_win = sum(wins)
     gross_loss = -sum(losses)
+    infinite = False
     if gross_loss > 0:
         profit_factor = gross_win / gross_loss
     elif gross_win > 0:
-        profit_factor = float("inf")
+        profit_factor = None
+        infinite = True
     else:
         profit_factor = 0.0
     peak = 0.0
@@ -47,13 +59,16 @@ def compute_metrics(trades, equity):
     for value in equity:
         peak = max(peak, value)
         max_dd = max(max_dd, peak - value)
-    return {
+    metrics = {
         "trades": n,
         "net_pnl": round(net, 6),
         "win_rate": round(len(wins) / n, 6) if n else 0.0,
         "profit_factor": profit_factor,
         "max_drawdown": round(max_dd, 6),
     }
+    if infinite:
+        metrics["profit_factor_infinite"] = True
+    return metrics
 
 
 def run_backtest(candles, spec, profile=None, trend_window=None):

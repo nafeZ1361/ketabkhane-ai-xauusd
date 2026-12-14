@@ -18,13 +18,26 @@ class BarrierEvent:
     label: int        # 1 if profit_take, 0 otherwise
 
 
-def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, max_holding_bars=1440):
+def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100,
+                        max_holding_bars=1440, point_size=0.01,
+                        assume_intrabar="sl_first"):
     """Applies horizontal profit-taking, horizontal stop-loss, and vertical time-limit barriers.
 
     Next-bar execution rule strictly observed.
+
+    When a single bar's range touches BOTH barriers (high >= PT and low <= SL),
+    the intrabar path is unknown from OHLC data. ``assume_intrabar`` selects the
+    conservative convention:
+      - "sl_first" (default): the stop-loss is assumed hit first -> label 0;
+      - "pt_first": the profit-take is assumed hit first -> label 1 (optimistic;
+        the historical behaviour of this function, kept only for explicit opt-in).
+
+    ``point_size`` must come from the broker profile (do not rely on the 0.01
+    XAUUSD default for other instruments).
     """
+    if assume_intrabar not in ("sl_first", "pt_first"):
+        raise ValueError("assume_intrabar must be 'sl_first' or 'pt_first'")
     out = []
-    point_size = 0.01  # XAUUSD standard point
     for idx in events_indices:
         if idx >= len(candles) - 1:
             continue
@@ -40,13 +53,21 @@ def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, m
 
         for cur in range(idx + 1, exit_idx + 1):
             c = candles[cur]
-            if c.high >= pt_price:
+            hits_pt = c.high >= pt_price
+            hits_sl = c.low <= sl_price
+            if hits_pt and hits_sl:
+                if assume_intrabar == "pt_first":
+                    hit, exit_idx, exit_price, label = 'profit_take', cur, pt_price, 1
+                else:
+                    hit, exit_idx, exit_price, label = 'stop_loss', cur, sl_price, 0
+                break
+            if hits_pt:
                 hit = 'profit_take'
                 exit_idx = cur
                 exit_price = pt_price
                 label = 1
                 break
-            if c.low <= sl_price:
+            if hits_sl:
                 hit = 'stop_loss'
                 exit_idx = cur
                 exit_price = sl_price

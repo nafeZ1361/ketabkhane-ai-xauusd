@@ -29,10 +29,6 @@ class GeneratedStrategy:
     executable: bool
 
 
-def count_families() -> int:
-    return len(SPACE)
-
-
 def generate(count: int = 5, seed: int = 0) -> list[GeneratedStrategy]:
     rng = random.Random(seed)
     out: list[GeneratedStrategy] = []
@@ -48,28 +44,37 @@ def generate(count: int = 5, seed: int = 0) -> list[GeneratedStrategy]:
 
 
 def generate_and_evaluate(n: int = 10, seed: int = 0, candles=None,
-                          ledger_path=None):
+                          ledger_path=None, data_sha256=None):
     """Generate n strategies, backtest them, record in ledger and return verdicts.
 
     `ledger_path` selects the ledger file; None appends to the project's
     evidence ledger (validation.ledger.PATH). Tests must pass a temporary
     path — committed evidence files must never be mutated by test runs.
+
+    Every ledger row carries provenance (DEC-2026-035): `seed`, `data_sha256`
+    (when the caller knows it), `gates_sha256` and the code `commit`. The
+    verdict thresholds are read from the pinned `config/gates.yaml`.
     """
     from .backtest import run_backtest
-    from validation.ledger import append
+    from validation.ledger import append, gates_sha256, git_commit
     from validation.verdict import evaluate
 
     if candles is None:
         raise ValueError("candles are required for evaluation")
 
+    gates_pin = gates_sha256()
+    commit = git_commit()
     results = []
     for item in generate(n, seed=seed):
         if not item.executable:
             continue
         result = run_backtest(candles, item.spec)
         verdict = evaluate(result.metrics)
-        append({"spec": item.spec.name, "family": item.family,
-                "metrics": result.metrics, "verdict": verdict},
-               path=ledger_path)
+        record = {"spec": item.spec.name, "family": item.family,
+                  "metrics": result.metrics, "verdict": verdict,
+                  "seed": seed, "gates_sha256": gates_pin, "commit": commit}
+        if data_sha256 is not None:
+            record["data_sha256"] = data_sha256
+        append(record, path=ledger_path)
         results.append({"spec": item.spec, "metrics": result.metrics, "verdict": verdict})
     return results

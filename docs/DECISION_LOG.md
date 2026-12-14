@@ -167,3 +167,15 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
   6. CI: افزودن `check_repo_hygiene`، `hash_gates` (بررسی pin بدون نوشتن)، `check_parity` روی fixture، مجموعهٔ nested روی لینوکس؛ یکدست‌سازی pytest به ۹٫۲٫۰ در هر سه workflow؛ حذف `pytest.ini` تکراری و انتقال `-p no:libtmux` به `pyproject.toml`.
   7. مستندات/حاکمیت: رفع کهنگی `CURRENT_STATE`/`AI_HANDOFF`/`DELIVERY`/`ADL-005`/`AI_MEMORY`؛ گسترش `check_doc_drift` به `vault/` و `.github/skills/` با معنای «همهٔ ادعاها»؛ `LICENSE` (MIT)؛ `CHANGELOG.md`؛ ثبت DEC-2026-030/035؛ رفع `quick_run.py` (کد خروج صادقانه، shebang)؛ مسیرهای ویندوزی hardcode اسکریپت‌ها به آرگومان/استدلال صریح؛ حذف `count_families` مرده؛ `research_edge.py` + دو تست research به پوشهٔ `research/` با lock و DEC (خروج از درخت Guardian).
 - محدودهٔ مجاز: نصب وابستگی جدید در ریشه ممنوع (stdlib-only حفظ می‌شود)؛ هیچ تغییر در approvals/rulesetها؛ هیچ force-push.
+
+## DEC-2026-035 — گیت‌های verdict در فایل قفل‌شده، بازتولیدپذیری لجر، JSON اکید، قرارداد محافظه‌کارانهٔ بریر
+- مبنا: یافته‌های H-01/H-05 بازرسی مشورتی ۲۰۲۶-۱۲-۱۴؛ DEC-2026-034.
+- تصمیم:
+  1. بلوک `verdict` (`min_trades: 30`, `pf_min: 1.0`, `dd_max: 1000.0`) به `config/gates.yaml` اضافه شد؛ `validation/verdict.py` آستانه‌ها را از همان فایل می‌خواند (پیش‌فرض hardcode حذف شد؛ فقط fallback مستند). `config_hash` جدید: `0f7d6e817f25ad1c271bfc567799f1d7be17c98b22c14c143c6266a00be2527c` (در `validation/gates.sha256`).
+  2. هر ردیف لجر تولیدشده توسط `generate_and_evaluate` دارای `seed`, `data_sha256` (در صورت ارائه), `gates_sha256`, `commit` است.
+  3. `report.py` و متریک‌ها با `allow_nan=False` نوشته می‌شوند؛ `profit_factor` بی‌نهایت (بدون معاملهٔ بازنده) به `null` + پرچم `profit_factor_infinite` تبدیل می‌شود (شکل dict بدون‌معامله تغییر نکرده).
+  4. `meta_labeling.get_triple_barriers`: `assume_intrabar="sl_first"` پیش‌فرض (برخورد هم‌زمان PT و SL در یک کندل = stop_loss)؛ `pt_first` فقط با انتخاب صریح؛ `point_size` پارامتری (پیش‌فرض 0.01 سازگار با قبل).
+  5. `max_drawdown` سنددار شد: افت peak-to-trough منحنی equity تجمعی (سرمایهٔ اولیه ۰).
+  6. تابع مردهٔ `strategy_generator.count_families` حذف شد.
+- آزمون‌ها: ۱۱ آزمون جدید (`tests/test_verdict_gates.py` ۶، `TestBarrierConvention` ۴، `LedgerProvenanceTests` ۱) → مجموع ریشه **۱۷۲**.
+- گام بعد: اسکریپت اجرای زنجیرهٔ اعتبارسنجی (`run_validation.py`) + پیش‌ثبت gap_sensitivity.

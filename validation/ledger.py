@@ -29,3 +29,25 @@ def append(record: dict, path: Path | None = None) -> dict:
 
 def count(path: Path | None = None) -> int:
     return len(_load(path or PATH))
+
+
+def gates_sha256(path: Path | None = None) -> str | None:
+    """SHA-256 of the pre-registered gates file, or None if it is missing."""
+    gate_file = path or (Path(__file__).resolve().parents[1] / "config" / "gates.yaml")
+    if not gate_file.is_file():
+        return None
+    return hashlib.sha256(gate_file.read_bytes()).hexdigest()
+
+
+def git_commit() -> str | None:
+    """Short HEAD sha if the ledger lives inside a git checkout, else None."""
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(Path(__file__).resolve().parents[1]), "rev-parse", "--short", "HEAD"],
+            capture_output=True, text=True, timeout=5,
+        )
+        return out.stdout.strip() or None if out.returncode == 0 else None
+    except Exception:  # pragma: no cover - git missing / timeout
+        return None

@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۱۶۱ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
+- آزمون‌ها: ۱۷۲ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -63,4 +63,5 @@
 - **گیت پوشش (`scripts/quality.py`)**: دامنهٔ سنجش از فقط `src/xauusd_research/*.py` (۷۵۸ statement) به کل بسته گسترش یافت — `src/xauusd_research/**/*.py` (زیرپکیج‌های `ui/`, `indicators/`, `ml_engine/`) + `validation/*.py` = ۲۳۳۵ statement؛ ترسیم threadها با `threading.settrace` تا کد سرور UI هم دیده شود. عدد جدید: **93.96%** (۲۱۹۴/۲۳۳۵)؛ آستانهٔ ۸۰٪ روی کل دامنه. سه آزمون ابزار در `tests/test_quality_tool.py` (مجموع ۱۵۳).
 - آزمون‌ها: **۱۵۳ passed** ریشه؛ `docs/evidence/coverage.md` با دامنهٔ جدید بازتولید شد.
 - **امنیت UI (H-03)**: `Host` allow-list (403 FORBIDDEN_HOST)، `Origin`/`Sec-Fetch-Site` (403 FORBIDDEN_ORIGIN)، `Content-Type: application/json` (415), `html.escape` برای گزینه‌های صفحه، جدول `RUNS` سقف‌دار (۲۰۰ ردیف + پاک‌سازی `artifacts/ui_runs/<id>`) و سقف ۴ اجرای هم‌زمان (503 BUSY). ۸ آزمون جدید در `tests/test_ui_security.py` → **۱۶۱ passed**؛ `docs/UI_CONTRACT.md` §۱۰/§۱۱ به‌روز شد.
+- **بازتولیدپذیری و گیت‌مندی (H-01/H-05)**: بلوک `verdict` (min_trades=30، pf_min=1.0، dd_max=1000) به `config/gates.yaml` اضافه و `validation/verdict.py` از همان می‌خواند؛ `config_hash` جدید = `0f7d6e817f25…`؛ ردیف‌های لجر اکنون `seed`/`data_sha256`/`gates_sha256`/`commit` دارند؛ خروجی‌های JSON با `allow_nan=False` و `profit_factor` بی‌نهایت به `null` + پرچم `profit_factor_infinite`؛ `meta_labeling` پیش‌فرض محافظه‌کارانهٔ `sl_first` و `point_size` پارامتری؛ حذف تابع مردهٔ `count_families`؛ ۶+۴+۱ آزمون جدید (`test_verdict_gates.py`، `TestBarrierConvention`، `LedgerProvenanceTests`) → **۱۷۲ passed**.
 - `vault/STATUS.md` و `.github/skills/guardian-verify/SKILL.md`: شمارش کهنهٔ «۱۲۰» به «۱۵۳» اصلاح شد (تناقض قدیمی با ۱۵۰/۱۵۳).
