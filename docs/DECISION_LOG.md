@@ -226,3 +226,12 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
   6. `config/README.md` اضافه شد (نقشهٔ مصرف‌کنندهٔ همهٔ فایل‌های config؛ بدون حذف هیچ فایل — `scenario_s2/s3` از طریق انتخاب پروفایل UI و `broker_profile_s20/s30/s42` طبق `spread_sensitivity.md` مصرف می‌شوند).
 - آزمون‌ها: `tests/test_breakout_risk.py` (۱۵ آزمون: سیگنال/ورود-خروج/warmup/فیلتر روند/parity ۹ ترکیب/generator/cross-config/سقف‌ها/CLI) → ریشه **۲۰۰ passed**؛ پوشش کل بسته **94.12%** (2448/2601)؛ نستد بدون تغییر **379 passed**.
 - یادداشت: هیچ نتیجهٔ عملکردی از این تغییر ادعا نمی‌شود؛ اجرای گرید هنوز به دادهٔ واقعی (`ISSUE-2026-0017`) مشروط است و عدد breakout روی fixture مصنوعی شاهد بازار نیست.
+
+## DEC-2026-041 — تکمیل پین‌های هش‌دار CI برای پایتون ۳٫۱۰ و اصلاح نصب `test-linux`
+- مبنا: شکست شغل‌های `test (3.10)` و `test-linux` در نخستین اجرای CI پریس #39.
+- تصمیم:
+  1. `requirements-ci.txt`: `exceptiongroup==1.3.2`، `tomli==2.5.0`، `typing-extensions==4.16.0` با مارکر `python_version < "3.11"` و هش sha256 (closure کامل pytest 9.2.0 روی کف `requires-python` = 3.10). اعتبارسنجی: `pip download --python-version 3.10 ...` → ۹ چرخ؛ نصب روی venv 3.11 → فقط ۶ بسته (مارکرها skip).
+  2. `guardian-ci.yml` شغل `test-linux`: هش‌ها فقط داخل فایل مجازند → نصب با `-r "$GITHUB_WORKSPACE/requirements-ci.txt"` (همان نسخهٔ pytest نستد) به‌جای `--hash=` روی خط فرمان pip.
+  3. `tests/test_ci_requirements.py` (۳ آزمون): هر سطر پین دقیق + هش sha256؛ نسخه‌های مستقیم؛ وجود سه پین مارکری 3.10 → جلوگیری از تکرار شکست در مخزن.
+- آزمون‌ها: ریشه **۲۰۳ passed**؛ نستد روی لینوکس 3.11 با فقط `requirements-ci.txt` → **۳۷۹ passed**؛ drift/quality سبز.
+- LESSON ثبت‌شده در `docs/agent-log/2026-12-14-ci-fix.md`.

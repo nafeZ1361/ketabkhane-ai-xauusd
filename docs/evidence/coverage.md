@@ -37,4 +37,4 @@ Scope: `src/xauusd_research/**/*.py` and `validation/*.py` (main + worker thread
 
 - total coverage: 94.12%
 - threshold: 80%
-- tests: 200, failures: 0, errors: 0
+- tests: 203, failures: 0, errors: 0

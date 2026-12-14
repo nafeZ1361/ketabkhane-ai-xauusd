@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۲۰۰ آزمون، پوشش ۹۴٫۱۲٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۶۰۱ statement).
+- آزمون‌ها: ۲۰۳ آزمون، پوشش ۹۴٫۱۲٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۶۰۱ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -72,4 +72,5 @@
 - **جداسازی پژوهش (H-06)**: `research_edge.py` و دو تست pandas/sklearn از درخت Guardian به `research/` منتقل شدند (`research/requirements.lock` هش‌دار: numpy 2.4.6، scipy 1.17.1، scikit-learn 1.9.1، pandas 3.1.2 + pytest 9.2.0؛ ۶ تست روی venv جدا سبز)، `collect_ignore` در conftest نستد حذف شد (DEC-2026-038).
 - **خانوادهٔ دوم اجرایی — Donchian breakout (پیش‌ثبت A3)**: `strategies.breakout_specs()` ۹ ترکیب قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md` (`N∈{20,50,100}`, `M∈{10,20,50}`) را می‌سازد؛ `signals`/`breakout_signals` و `stream._feed_breakout` هم‌ارز بیت‌به‌بیت (تست parity برای هر ۹ ترکیب)؛ ورود بسته بالای بالاترین High N کندل قبل، خروج زیر پایین‌ترین Low M کندل قبل؛ `STRATEGY_BY_NAME` شامل `bo_*` شد و `strategy_generator.EXECUTABLE_FAMILIES = ("ma", "breakout")` → M≥2 و PBO/DSR با N واقعی قابل محاسبه است (DEC-2026-040).
 - **سیم‌کشی `config/risk.yaml` (H-05)**: ماژول جدید `risk.py` (پارسر stdlib + `RiskConfig` + `RiskState`)؛ `run_backtest`/`StreamingBacktester`/`run_pipeline` پارامترهای `risk=` و `initial_equity=` گرفتند؛ CLI: `--risk-config` و `--initial-equity`؛ سقف ضرر روزانه (٪ equity)، سقف تعداد معامله در روز و سقف اسپرد روی هر ورود اعمال می‌شود؛ خلاصهٔ خروجی `kind`/`risk_config`/`initial_equity` را ثبت می‌کند.
-- آزمون‌ها: **۲۰۰ passed** ریشه، **۳۷۹ passed** نستد.
+- **رفع شکست CI پس از پوش (۲۰۲۶-۱۲-۱۴)**: (۱) `test (3.10)` — pytest 9.2.0 روی پایتون <3.11 به `exceptiongroup`/`tomli` نیاز دارد و `exceptiongroup` به `typing-extensions` → این سه با مارکر `python_version < "3.11"` و هش sha256 به `requirements-ci.txt` اضافه شدند؛ اعتبارسنجی با `pip download --python-version 3.10 ... -r` (۹ چرخ، exit 0) و نصب کامل روی venv 3.11 (exit 0)؛ (۲) `test-linux` — `--hash=` روی خط فرمان pip مجاز نیست («no such option: --hash») → همان فایل هش‌دار ریشه (`$GITHUB_WORKSPACE/requirements-ci.txt`) از طریق `-r` نصب می‌شود؛ نستد روی لینوکس 3.11 با همین venv: ۳۷۹ passed + compileall OK؛ (۳) تست رگرسیون `tests/test_ci_requirements.py` (۳ آزمون: پین دقیق/هش هر سطر، نسخه‌ها، وجود سه وابستگی مارکری 3.10) → ریشه **۲۰۳ passed**. LESSON در `docs/agent-log/2026-12-14-advisory-remediation.md` بخش «پیوست».
+- آزمون‌ها: **۲۰۳ passed** ریشه، **۳۷۹ passed** نستد.
