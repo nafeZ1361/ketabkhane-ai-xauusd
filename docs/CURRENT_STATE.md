@@ -13,12 +13,12 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۱۸۳ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
+- آزمون‌ها: ۱۸۵ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
 - A2.2: `GET /`، `GET /datasets`، `POST /runs`، `GET /runs/{id}` با صف در حافظه و محافظت Path Traversal — `docs/evidence/a2_2_run_form.md`.
-- گام بعد: A2.3 (صفحهٔ نتایج و جدول معاملات).
+- گام بعد: A2.3 (صفحهٔ نتایج و جدول معاملات) — پس از A2.5 که ساخته شد؛ A2.4-جزئی هم اعمال شد (به‌روزرسانی ۲۰۲۶-۱۲-۱۴).
 
 ## محدودیت‌ها
 - هیچ ادعای سودآوری مجاز نیست (بدون تأیید خارج از نمونه).
@@ -64,5 +64,10 @@
 - آزمون‌ها: **۱۵۳ passed** ریشه؛ `docs/evidence/coverage.md` با دامنهٔ جدید بازتولید شد.
 - **امنیت UI (H-03)**: `Host` allow-list (403 FORBIDDEN_HOST)، `Origin`/`Sec-Fetch-Site` (403 FORBIDDEN_ORIGIN)، `Content-Type: application/json` (415), `html.escape` برای گزینه‌های صفحه، جدول `RUNS` سقف‌دار (۲۰۰ ردیف + پاک‌سازی `artifacts/ui_runs/<id>`) و سقف ۴ اجرای هم‌زمان (503 BUSY). ۸ آزمون جدید در `tests/test_ui_security.py` → **۱۶۱ passed**؛ `docs/UI_CONTRACT.md` §۱۰/§۱۱ به‌روز شد.
 - **بازتولیدپذیری و گیت‌مندی (H-01/H-05)**: بلوک `verdict` (min_trades=30، pf_min=1.0، dd_max=1000) به `config/gates.yaml` اضافه و `validation/verdict.py` از همان می‌خواند؛ `config_hash` جدید = `0f7d6e817f25…`؛ ردیف‌های لجر اکنون `seed`/`data_sha256`/`gates_sha256`/`commit` دارند؛ خروجی‌های JSON با `allow_nan=False` و `profit_factor` بی‌نهایت به `null` + پرچم `profit_factor_infinite`؛ `meta_labeling` پیش‌فرض محافظه‌کارانهٔ `sl_first` و `point_size` پارامتری؛ حذف تابع مردهٔ `count_families`؛ ۶+۴+۱ آزمون جدید (`test_verdict_gates.py`، `TestBarrierConvention`، `LedgerProvenanceTests`) → **۱۷۲ passed**.
-- **اسکریپت اجرای زنجیرهٔ اعتبارسنجی (H-01)**: `scripts/run_validation.py` — بارگذاری داده، `splits.walk_forward` با purge/embargo، بک‌تست پنجرهٔ آزمون با گرم‌کردن از انتهای قطار، PSR و بوت‌استرپ PF، PBO اختیاری با ماتریس بازدهی، `gates_report` روی `config/gates.yaml`، `verdict.evaluate`، ثبت ردیف لجر با provenance و گزارش JSON اکید (`validation-report/v1`). `scripts/gap_sensitivity.py` پیاده‌سازی قفل‌شدهٔ DEC-2026-027 (fail-closed: تا `data_corrected_sha256=TBD` اجرا با exit 3 رد می‌شود). ۱۱ آزمون جدید (`test_run_validation.py` ۵، `test_gap_sensitivity.py` ۶) → **۱۸۳ passed**.
+- **اسکریپت اجرای زنجیرهٔ اعتبارسنجی (H-01)**: `scripts/run_validation.py` — بارگذاری داده، `splits.walk_forward` با purge/embargo، بک‌تست پنجرهٔ آزمون با گرم‌کردن از انتهای قطار، PSR و بوت‌استرپ PF، PBO اختیاری با ماتریس بازدهی، `gates_report` روی `config/gates.yaml`، `verdict.evaluate`، ثبت ردیف لجر با provenance و گزارش JSON اکید (`validation-report/v1`). `scripts/gap_sensitivity.py` پیاده‌سازی قفل‌شدهٔ DEC-2026-027 (fail-closed: تا `data_corrected_sha256=TBD` اجرا با exit 3 رد می‌شود). ۱۱ آزمون جدید (`test_run_validation.py` ۵، `test_gap_sensitivity.py` ۶) → **۱۸۵ passed**.
 - `vault/STATUS.md` و `.github/skills/guardian-verify/SKILL.md`: شمارش کهنهٔ «۱۲۰» به «۱۵۳» اصلاح شد (تناقض قدیمی با ۱۵۰/۱۵۳).
+
+- **CI/ابزار (M-04/M-07)**: `ci.yml` حالا `check_repo_hygiene`، `hash_gates.py --check`، `check_parity` روی fixture و `requirements-ci.txt` هش‌دار (pytest 9.2.0، هم‌نسخه با lock نستد) را هم اجرا می‌کند؛ `guardian-ci.yml` شغل لینوکسی برای ۳۷۹ آزمون نستد + شغل اختیاری `research-ci` گرفت؛ `pytest.ini` حذف و `pyproject.toml` تنها منبع تنظیمات pytest شد؛ `LICENSE` (MIT) و `CHANGELOG.md` اضافه شدند.
+- **پزشکی‌بودن ابزار (M-03/M-06)**: `scripts/check_doc_drift.py` بازنویسی شد — ادعاهای شمارش «همه» باید با شمارش واقعی بخوانند (نه یکی)، شمارش نستد هم چک می‌شود، `vault/` و `.github/skills/` پوشش داده می‌شوند و پین `config/gates.yaml` با `validation/gates.sha256` و ذکر پیشوند در CURRENT_STATE بررسی می‌شود. `quick_run.py` دیگر هرگز «ZERO errors» با ۰ معامله نمی‌گوید (exit 1)، با fixture روی `ma_5_20` ۱۸ معامله می‌دهد؛ `run_full/sweep/sweep3` به `--csv` منتقل شدند و `run_full` روی لینوکس RSS می‌دهد.
+- **جداسازی پژوهش (H-06)**: `research_edge.py` و دو تست pandas/sklearn از درخت Guardian به `research/` منتقل شدند (`research/requirements.lock` هش‌دار: numpy 2.4.6، scipy 1.17.1، scikit-learn 1.9.1، pandas 3.1.2 + pytest 9.2.0؛ ۶ تست روی venv جدا سبز)، `collect_ignore` در conftest نستد حذف شد (DEC-2026-038).
+- آزمون‌ها: **۱۸۵ passed** ریشه، **۳۷۹ passed** نستد.

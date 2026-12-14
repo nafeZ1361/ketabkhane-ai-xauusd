@@ -11,7 +11,7 @@ nested `ایجنت/xauusd-guardian/AGENTS.md` + `PROJECT_STATE.md` + `DECISIONS_
 ## Commands (run from the repository root)
 
 ```bash
-# 1) Root research suite — expect 183 passed
+# 1) Root research suite — expect 185 passed
 python -m pytest
 
 # 2) Nested Guardian suite — expect 379 passed
@@ -33,7 +33,7 @@ Windows PowerShell: quote the Persian path — `cd "ایجنت/xauusd-guardian"`
 
 - If you add or remove tests, update the counts in `docs/CURRENT_STATE.md` and
   `AI_MEMORY/01_STATE.md` **in the same change** — `scripts/check_doc_drift.py` and the
-  `gov-drift` workflow fail otherwise. Current counts: root **183**, nested **379**
+  `gov-drift` workflow fail otherwise. Current counts: root **185**, nested **379**
   (nested counts live in `ایجنت/xauusd-guardian/CHANGELOG.md`).
 - A red test is information: never delete, skip, or weaken a test to go green (AGENTS rule 6).
 - Never edit files under any `evidence/` directory; add a new timestamped file instead.

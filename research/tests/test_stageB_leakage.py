@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "research_edge.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "research_edge.py"
 spec = importlib.util.spec_from_file_location("research_edge", SCRIPT)
 research_edge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(research_edge)

@@ -29,8 +29,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
       - name: Install test runner (CI infrastructure only, not a project dependency)
-        run: python -m pip install --quiet pytest==8.3.4
+        run: python -m pip install --quiet -r requirements-ci.txt
 
       - name: Compare doc claims vs real repo state
         env:

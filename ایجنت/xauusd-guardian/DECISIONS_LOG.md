@@ -444,3 +444,10 @@ Append-only. One entry per decision that changes a contract, a rule, or the stac
 - **Live verification:** no live execution is required for engineering completion and no LIVE mode is authorized. After completion, the owner may perform a separately authorized real-environment validation and return the raw evidence for review.
 - **Safety unchanged:** DEMO remains disabled pending A-05 + explicit owner authorization; A-04 remains absent; no order construction/submission is authorized by this decision; no destructive operations, force-push, history rewrite, or unrelated-project changes.
 - **Current blocker:** D-008 remains the immediate Phase 5 entry gate and must be closed with real hermetic/provenance/hash evidence, not documentation alone.
+
+## D-030 — Research harness relocated out of the Guardian tree (2026-12-14)
+
+- **Problem.** D-019/D-021 recorded two research tests (`tests/unit/test_stageB_leakage.py`, `tests/unit/test_research_features.py`) and `scripts/research_edge.py` that import pandas/numpy/sklearn (AGENTS rule 7 bans them here without written approval); the tests were hidden via `collect_ignore` and the owner decision was pending.
+- **Change (research project, DEC-2026-038).** The three files were moved with `git mv` to the research project's `research/` directory (`research/scripts/research_edge.py`, `research/tests/...`), which has its own hash-pinned `research/requirements.lock`. `tests/conftest.py` here no longer needs `collect_ignore` (now empty). No Guardian source, test, approval, migration or evidence file was edited; no dependency was added to Guardian's lock; nothing was executed against MT5.
+- **Verification.** Guardian suite on Linux (Python 3.11, pytest 9.2.0, MT5 wheel absent): 379 passed. Research harness in an isolated venv (`pip install --require-hashes --no-deps -r research/requirements.lock`): 6 passed.
+- **Effect on D-019/D-021.** The `out_of_scope` status is unchanged; the pending relocation is now DONE. `research_edge.py` is no longer part of this project's tree.

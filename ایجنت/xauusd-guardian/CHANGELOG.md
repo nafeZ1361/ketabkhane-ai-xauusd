@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [Unreleased] — 2026-12-14 — research harness relocated (D-030)
+
+### Removed
+- `scripts/research_edge.py`, `tests/unit/test_stageB_leakage.py`, `tests/unit/test_research_features.py`
+  moved (git mv) to the research project's `research/` directory (pandas/sklearn harness, D-019/D-021/D-030).
+- `collect_ignore` in `tests/conftest.py` is now empty (no research tests remain to hide).
+
+### Unchanged
+- Suite: 379 passed on Windows (CI) and Linux; no dependency added; no approvals/migrations/evidence touched.
+
 ## [0.3.1] — 2026-12-13 — audit remediation (W1 review follow-up)
 
 ### Fixed

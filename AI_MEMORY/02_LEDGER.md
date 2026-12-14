@@ -14,13 +14,13 @@
 | 8 | Sanity 2024–2026 | DONE (درون‌نمونه‌ای) | sanity_check_2024_2026.md |
 | 9 | UI A2.1 | DONE | a2_1_ui_skeleton.md |
 | 10 | UI A2.2 | DONE (ولی طبق v2.0 باید پس از A2.5 باشد) | a2_2_run_form.md |
-| 11 | A2.5 اعتبارسنجی آماری | IN_PROGRESS | gates.yaml + splits.py + AT-STAT-06 (لایهٔ اول) |
+| 11 | A2.5 اعتبارسنجی آماری | DONE | validation/stats.py + ledger.py + gates.yaml + AT-STAT-06/07 + scripts/run_validation.py (DEC-2026-033/036) |
 | 12 | ADL.md | DONE | docs/ADL.md |
 | 13 | سند مادر ۲.۰ + AI_MEMORY | DONE | PROJECT_CHARTER_V3.md, AI_MEMORY |
 | 14 | ارتقای نهادی: Meta-Labeling + FracDiff + Regime | DONE | docs/evidence/institutional_enhancements.md |
 | 15 | اندیکاتورهای TradingView + حلقه بازخورد یادگیری ماشین (DEC-2026-029) | DONE | docs/evidence/tv_indicators_ml_feedback.md |
 
 ## بعدی
-1) `ADL.md` بساز (سند پنجم الزامی).
-2) A2.5 را با ۵ آزمون و قرارداد JSON بساز.
+1) A2.3 — صفحهٔ نتایج UI (پس از سخت‌سازی A2.4-جزئی؛ DEC-2026-034).
+2) بازگردانی دادهٔ واقعی (`ISSUE-2026-0017`) → اجرای پیش‌ثبت `a3_grid_rerun` و `gap_sensitivity`.
 3) `access_log.jsonl` برای خواندن OOS.

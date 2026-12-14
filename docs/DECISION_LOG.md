@@ -187,3 +187,30 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
   2. `scripts/gap_sensitivity.py`: قاعدهٔ قفل‌شدهٔ DEC-2026-027 پیاده شد (هم‌پوشانی هر دو CI = دادهٔ کامل مرجع؛ ناهم‌پوشانی = INSUFFICIENT_EVIDENCE و توقف). تا وقتی `data_corrected_sha256` در فایل پیش‌ثبت `TBD` است، اجرا fail-closed با exit 3 رد می‌شود؛ تطابق هش فایل‌ها با پین‌ها الزامی است.
   3. `validation/ledger.py`: پارامترهای `path` می‌توانند `str` یا `Path` باشند؛ `gates_sha256()` و `git_commit()` اضافه شد.
 - آزمون‌ها: ۱۱ آزمون جدید (`tests/test_run_validation.py` ۵، `tests/test_gap_sensitivity.py` ۶) → مجموع ریشه **۱۸۳**.
+
+## DEC-2026-037 — CI کامل‌تر، یکدست‌سازی pytest، اسناد هم‌تراز، صداقت ابزارها
+- مبنا: یافته‌های M-03/M-04/M-06/M-07 و H-04 (بازرسی مشورتی ۲۰۲۶-۱۲-۱۴).
+- تصمیم:
+  1. `ci.yml`: افزودن `check_repo_hygiene`، `hash_gates.py --check` (فقط‌خواندنی)، `check_parity` روی fixture؛ نصب pytest از `requirements-ci.txt` هش‌دار با نسخهٔ 9.2.0 (هم‌نسخه با lock نستد، رفع ناهم‌گونی 8.3.4/9.2.0)؛ کش pip.
+  2. `guardian-ci.yml`: نام شغل‌ها به `test-windows`/`test-linux` تصحیح شد (تکراری نبودن)؛ شغل `test-linux` برای اجرای ۳۷۹ آزمون نستد روی لینوکس بدون چرخ MetaTrader5 (فقط pytest با همان هش‌های lock). شغل اختیاری `research-ci` برای `research/` (DEC-2026-038).
+  3. `pytest.ini` حذف شد؛ `pyproject.toml` تنها منبع تنظیمات pytest شد (`addopts = "-q -p no:libtmux"`). `scripts/hash_gates.py` گزینهٔ `--check` گرفت (بدون نوشتن).
+  4. `scripts/check_doc_drift.py` بازنویسی شد: (الف) همهٔ ادعاهای شمارش آزمون ریشه (الگوهای لنگرشده در ۴ سند) باید با شمارش pytest برابر باشند نه «حداقل یکی»؛ (ب) شمارش نستد هم چک می‌شود؛ (ج) پین `config/gates.yaml` باید با `validation/gates.sha256` برابر و پیشوندش در `CURRENT_STATE` ذکر باشد.
+  5. `quick_run.py`: shebang + کد خروج صادقانه (۰ فقط با ≥۱ معامله، ۱ با صفر معامله)؛ روی fixture با `ma_5_20` اجرا می‌شود (۱۸ معامله). `run_full.py/sweep.py/sweep3.py`: `--csv` اجباری به‌جای مسیر ویندوزی hardcode؛ `run_full.py` روی لینوکس RSS می‌دهد.
+  6. مستندات کهنه هم‌تراز شد: `AI_HANDOFF.md` (۸۶→۱۸۵ آزمون، گام بعد)، `DELIVERY.md` (لجر/metrics «ساخته شد»، وضعیت DSR/PBO شرطی)، `ADL.md` (ADL-005 پیاده‌سازی‌شده)، `AI_MEMORY/02_LEDGER.md` (A2.5 → DONE)، `ROADMAP.md` (وضعیت گام‌ها)؛ `LICENSE` (MIT) و `CHANGELOG.md` اضافه شد.
+  7. یادداشت شماره‌گذاری: `DEC-2026-026` و `DEC-2026-030` در این مخزن وجود ندارند (قبلاً در DEC-2026-027 یادداشت شده بود)؛ شمارهٔ ۰۳۰ عمداً خالی می‌ماند تا شماره‌گذاری قبلی بازنویسی نشود.
+- آزمون‌ها: `test_quick_run.py` (۲ آزمون) → ریشه **۱۸۵ passed**؛ نستد **۳۷۹ passed** روی لینوکس.
+
+## DEC-2026-038 — انتقال harness پژوهشی (pandas/sklearn) از درخت Guardian به `research/`
+- مبنا: یافتهٔ H-06 (نقض قانون ۷ AGENTS نستد: `research_edge.py` و دو تست pandas/sklearn داخل `ایجنت/xauusd-guardian/` بودند و با `collect_ignore` پنهان می‌شدند؛ D-019 منتظر تصمیم مالک بود).
+- تصمیم:
+  1. `research_edge.py` → `research/scripts/research_edge.py`؛ `test_stageB_leakage.py` و `test_research_features.py` → `research/tests/` (با `git mv`؛ مسیر SCRIPT نسبی به‌روز شد؛ `df.index.dayofweek` → `day_of_week` برای pandas 3).
+  2. `collect_ignore` در `ایجنت/xauusd-guardian/tests/conftest.py` حذف شد (خالی)؛ چیز دیگری در Guardian به این فایل‌ها ارجاع نمی‌دهد.
+  3. `research/requirements.lock` هش‌دار ساخته شد (numpy 2.4.6، scipy 1.17.1، scikit-learn 1.9.1، pandas 3.1.2، joblib 1.6.0، narwhals 2.31.0، python-dateutil 4.0.0، threadpoolctl 3.8.0، cloudpickle 3.1.3، tzdata 2026.6، pytest 9.2.0، pluggy 1.7.0، iniconfig 2.3.1، packaging 26.4، Pygments 2.21.0)؛ نصب با `pip install --require-hashes --no-deps` و ۶ آزمون روی venv جدا سبز تأیید شد (پایتون 3.11، لینوکس x86_64).
+  4. کتابخانهٔ اصلی و تست‌های ریشه دست‌نخورده و همچنان stdlib-only؛ CI اختیاری `research-ci` فقط با تغییرات `research/**` یا dispatch اجرا می‌شود.
+- ریسک: نسخه‌های این harness به پایتون 3.11 و لینوکس x86_64 پین شده‌اند؛ برای ویندوز نیاز به lock جدا (چرخ‌های win) است — در README ثبت شد.
+
+## DEC-2026-039 — ترجمان یافته‌های بازرسی: چه چیزی عمداً باز گذاشته شد
+- `data_audit.json` مسیر شخصی ویندوزی دارد (`file`). فایل شاهد است و «بازنویسی شواهد ممنوع» (agent-log README)؛ تغییر ندادم. پیشنهاد: تولید دوباره در آرشیو داده با `audit_dataset.py --csv` روی مسیر نسبی و ثبت به‌عنوان سند جدید.
+- `run_backtest` فقط long است؛ افزودن short نیازمند تغییر منطق استراتژی/موتور و پیش‌ثبت جدید (خارج از دامنهٔ این اصلاح مستند).
+- کانفیگ‌های `config/risk.yaml`، `broker_profile_s20/s30/s42.json` و `scenario_s2.json` حذف نشدند (سند `spread_sensitivity.md` به آن‌ها استناد دارد)؛ به‌جای حذف، در `docs/evidence/spread_sensitivity.md` یادداشت «بازتولیدپذیر با sweep.py --csv» لازم است (بعدی).
+- `ml_engine/`، `indicators/` و `regime/fracdiff` همچنان فقط توسط تست‌ها مصرف می‌شوند؛ سیم‌کشی آن‌ها به استراتژی‌ها نیازمند تصمیم پیش‌ثبت‌شده و دادهٔ واقعی است.
