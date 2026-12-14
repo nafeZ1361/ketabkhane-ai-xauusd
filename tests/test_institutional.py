@@ -46,3 +46,41 @@ class TestInstitutionalEnhancements(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestBarrierConvention(unittest.TestCase):
+    """Conservative intrabar convention + point_size parameter (DEC-2026-035)."""
+
+    def _candles_with_both_barriers(self):
+        from datetime import datetime
+        from xauusd_research.schema import Candle
+        candles = [
+            Candle(datetime(2024, 1, 1, 10, 0), 2000.0, 2000.5, 1999.5, 2000.0),
+            Candle(datetime(2024, 1, 1, 10, 1), 2000.0, 2000.5, 1999.5, 2000.0),  # entry bar (next-bar open)
+            Candle(datetime(2024, 1, 1, 10, 2), 2000.0, 2003.0, 1997.0, 2000.0),  # touches BOTH PT(+2) and SL(-2)
+        ]
+        return candles
+
+    def test_same_bar_touch_defaults_to_stop_loss(self):
+        candles = self._candles_with_both_barriers()
+        events = get_triple_barriers(candles, [0], pt_points=200, sl_points=200)
+        self.assertEqual(events[0].barrier_hit, "stop_loss")
+        self.assertEqual(events[0].label, 0)
+        self.assertEqual(events[0].exit_price, 1998.0)
+
+    def test_pt_first_is_opt_in(self):
+        candles = self._candles_with_both_barriers()
+        events = get_triple_barriers(candles, [0], pt_points=200, sl_points=200,
+                                     assume_intrabar="pt_first")
+        self.assertEqual(events[0].barrier_hit, "profit_take")
+        self.assertEqual(events[0].label, 1)
+
+    def test_invalid_assumption_rejected(self):
+        with self.assertRaises(ValueError):
+            get_triple_barriers(self._candles_with_both_barriers(), [0], assume_intrabar="coin_flip")
+
+    def test_point_size_is_parameterised(self):
+        candles = self._candles_with_both_barriers()
+        # 1.0 point size -> +200/-200 price units: the bar never reaches either barrier
+        events = get_triple_barriers(candles, [0], pt_points=200, sl_points=200, point_size=1.0)
+        self.assertEqual(events[0].barrier_hit, "time_expiry")

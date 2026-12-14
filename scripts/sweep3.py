@@ -1,5 +1,6 @@
 """Attempt 3: slower MAs and a trend-regime filter, evaluated in one pass."""
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -11,7 +12,6 @@ from xauusd_research.schema import iter_candles  # noqa: E402
 from xauusd_research.strategies import StrategySpec  # noqa: E402
 from xauusd_research.stream import StreamingBacktester  # noqa: E402
 
-CSV = ROOT / "data" / "XAUUSD_M1_201610030100_202610092354.csv"
 OUT = ROOT / "artifacts" / "sweep_attempt3"
 SPREADS = (20, 30, 42)
 POINT_COST = 0.01
@@ -29,13 +29,21 @@ def key(name, trend):
     return name if trend is None else f"{name}_t{trend}"
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--csv", required=True)
+    parser.add_argument("--out", default=str(OUT))
+    args = parser.parse_args(argv)
+    csv_path = Path(args.csv)
+    if not csv_path.is_file():
+        print(f"ERROR: input file not found: {csv_path}", file=sys.stderr)
+        return 2
     engines = {}
     for name, spec, trend in CANDIDATES:
         engines[key(name, trend)] = StreamingBacktester(spec, None, trend)
 
     rows = 0
-    for candle in iter_candles(CSV):
+    for candle in iter_candles(csv_path):
         rows += 1
         for engine in engines.values():
             engine.feed(candle)
@@ -54,8 +62,9 @@ def main() -> int:
         print(label, "trades", n, "gross", gross, "net20", row["net_s20"],
               "net30", row["net_s30"], "be", row["break_even_spread"])
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "sweep.json").write_text(json.dumps({"rows": rows, "results": results}, indent=2), encoding="utf-8")
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "sweep.json").write_text(json.dumps({"rows": rows, "results": results}, indent=2), encoding="utf-8")
     print("rows", rows)
     return 0
 

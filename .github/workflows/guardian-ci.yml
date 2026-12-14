@@ -1,0 +1,99 @@
+name: guardian-ci
+
+# Read-only workflow (AGENTS.md / charter): never commits, pushes or merges.
+permissions:
+  contents: read
+
+on:
+  push:
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - "research/**"
+      - ".github/workflows/guardian-ci.yml"
+  pull_request:
+    paths:
+      - "ایجنت/xauusd-guardian/**"
+      - "research/**"
+  workflow_dispatch:
+
+concurrency:
+  group: guardian-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "ایجنت/xauusd-guardian"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "ایجنت/xauusd-guardian/requirements.lock"
+
+      - name: Install dependencies
+        run: python -m pip install --require-hashes -r requirements.lock
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Compile
+        run: python -m compileall -q src scripts tests
+
+  # The nested suite also runs on Linux without the runtime-only MetaTrader5
+  # wheel (it is imported solely inside adapters, which skip without it).
+  # This keeps the 379 tests from being visible only on Windows.
+  test-linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "ایجنت/xauusd-guardian"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-ci.txt
+            ایجنت/xauusd-guardian/requirements.lock
+
+      # The nested requirements.lock pins MetaTrader5/numpy win_amd64 wheels
+      # (not installable on Linux). The pytest pins are identical to the root
+      # requirements-ci.txt, so reuse that hash-pinned file (hashes are only
+      # valid inside a requirements file, never on the pip command line).
+      - name: Install test tooling (pytest from the shared hash-pinned file, no MT5 wheel on Linux)
+        run: python -m pip install --disable-pip-version-check -r "$GITHUB_WORKSPACE/requirements-ci.txt"
+
+      - name: Tests
+        run: python -m pytest -q
+
+      - name: Compile
+        run: python -m compileall -q src scripts tests
+
+  # Optional, informational (not a required check): the relocated pandas/sklearn
+  # research harness (DEC-2026-038) with its own hash-pinned lock.
+  research-ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "research"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: "research/requirements.lock"
+
+      - name: Install research environment (hash-pinned)
+        run: python -m pip install --require-hashes --no-deps -r requirements.lock
+
+      - name: Research harness tests (no-look-ahead + purge/embargo)
+        run: python -m pytest tests -q

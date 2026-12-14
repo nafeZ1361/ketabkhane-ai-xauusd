@@ -13,4 +13,4 @@
 تصمیم: `costs.py` + JSON؛ فیلد ناقص => خطا. دلیل: جلوگیری از ساختن هزینهٔ خیالی.
 
 ## ADL-005 — دفتر آزمایش append-only با زنجیرهٔ هش
-تصمیم: هر آزمایش با `prev_hash`/`record_hash` ثبت شود. وضعیت: طراحی، پیاده‌سازی در A2.5.
+تصمیم: هر آزمایش با `prev_hash`/`record_hash` ثبت شود. وضعیت: **پیاده‌سازی شد** (`validation/ledger.py`, DEC-2026-033)؛ ذخیره‌سازی provenance (`seed`/`data_sha256`/`gates_sha256`/`commit`) در DEC-2026-035.

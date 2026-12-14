@@ -14,7 +14,7 @@
 | اجرای سریع تک‌فرمانی | آماده | `quick_run.py` |
 | رابط کاربری محلی (health/quality/run/results API) | آماده (A2.2 منجمد) | `src/xauusd_research/ui/` |
 | لایهٔ اعتبارسنجی آماری | لایهٔ اول: gates + splits | `validation/` |
-| دفتر آزمایش و metrics (PSR/DSR/PBO) | **ساخته نشده** | — |
+| دفتر آزمایش و metrics (PSR/DSR/PBO) | ساخته شد (PSR/DSR/E[max]/PBO CSCV/بوت‌استرپ + لجر زنجیره‌هش) | `validation/stats.py`, `validation/ledger.py`, `scripts/run_validation.py` |
 | CI + drift sentinel | آماده | `.github/workflows/` |
 | تست‌ها | سبز (unittest؛ pytest در CI) | `tests/` |
 
@@ -41,7 +41,7 @@ python -m unittest discover -s tests -t .
 |---|---|---|
 | ISSUE-2026-0010 | DEFERRED | دادهٔ M1 دیده‌نشده برای OOS وجود ندارد |
 | DATA_2008_2015_RECOVERY | OPEN | تلاش برای تأمین داده (سقف سه تلاش) |
-| DSR/PBO | INACTIVE | با N<10 و M<2 عدد گزارش نمی‌شود |
+| DSR/PBO | شرطی (طبق `config/gates.yaml`) | DSR با N≥10 فعال، PBO با M≥2 فعال؛ اکنون با N=1/M=1 غیرفعال و fail-closed |
 | ISSUE-2026-0002/0006/0007 | OPEN | مجوز داده، تأیید DST، منبع حجم |
 | ISSUE-2026-0003 | BLOCKED | مهندسی معکوس SQ در LEGAL_HOLD |
 
@@ -54,8 +54,8 @@ python -m unittest discover -s tests -t .
 ## ۶. گام بعد برای عامل بعدی
 
 1. `python scripts\check_repo_hygiene.py` و `quality.py` را اجرا کن؛ هر دو باید سبز باشند.
-2. `validation/ledger.py` و `metrics.py` (PSR/DSR/PBO/بوت‌استرپ) را بساز.
-3. گرید A3 (بدون GA) برای رسیدن به N≥10 و M≥2.
+2. ~~`validation/ledger.py` و `metrics.py` را بساز~~ — ساخته شد (DEC-2026-033/036).
+3. گرید A3 (بدون GA) روی دادهٔ واقعی برای رسیدن به N≥10 و M≥2 (`ISSUE-2026-0017`).
 4. پس از فعال‌شدن آستانه‌ها، `gates.yaml` را به‌روز و `config_hash` را دوباره ثبت کن.
 
 ## History Debt (Layer 2)

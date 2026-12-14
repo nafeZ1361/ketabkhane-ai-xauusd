@@ -18,3 +18,11 @@ bootstrap:
   block_size: 60
   alpha: 0.05
   decision_rule: "lower_ci_bound"
+# Verdict thresholds for the single-run A4 pipeline (DEC-2026-035).
+# Previously these three values were hardcoded in validation/verdict.py;
+# they now live in the pre-registered gates file and are covered by the
+# validation/gates.sha256 pin.
+verdict:
+  min_trades: 30
+  pf_min: 1.0
+  dd_max: 1000.0

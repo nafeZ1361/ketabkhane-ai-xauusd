@@ -1,0 +1,37 @@
+# Pinned research-only dependencies (pandas/numpy/scipy/sklearn live ONLY here;
+# the library itself stays stdlib-only: pyproject dependencies = []).
+# Python 3.11 (cp311, manylinux x86_64) — linux wheels for scientific stack,
+# py3-none-any for the pure-Python packages.
+# Install (research venv only):  pip install --require-hashes -r research/requirements.lock
+# Re-pin:  pip download --only-binary=:all: --platform manylinux2014_x86_64 \
+#          --python-version 311 --implementation cp -r research/requirements.lock -d /tmp/wheels
+numpy==2.4.6 \
+    --hash=sha256:89cd468399cfd2504718f0ba50e410dca55a170b61a02ad92bb18c8a65186e93  # numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+scipy==1.17.1 \
+    --hash=sha256:43af8d1f3bea642559019edfe64e9b11192a8978efbd1539d7bc2aaa23d92de4  # scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+scikit-learn==1.9.1 \
+    --hash=sha256:52a0703bbc07ad27f560fa63fa68e4c54dd735bfbbf65b4dd3c225dc7547b6df  # scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+pandas==3.1.2 \
+    --hash=sha256:430246ff24c68d22e83a00976928095bee4bf82885ce5123ef71baa0f303dbbd  # pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+joblib==1.6.0 \
+    --hash=sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba  # joblib-1.6.0-py3-none-any.whl
+narwhals==2.31.0 \
+    --hash=sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6  # narwhals-2.31.0-py3-none-any.whl
+python-dateutil==4.0.0 \
+    --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c  # python_dateutil-4.0.0-py3-none-any.whl
+threadpoolctl==3.8.0 \
+    --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da  # threadpoolctl-3.8.0-py3-none-any.whl
+cloudpickle==3.1.3 \
+    --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb  # cloudpickle-3.1.3-py3-none-any.whl
+tzdata==2026.6 \
+    --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec  # tzdata-2026.6-py2.py3-none-any.whl
+pytest==9.2.0 \
+    --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588  # pytest-9.2.0-py3-none-any.whl
+pluggy==1.7.0 \
+    --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec  # pluggy-1.7.0-py3-none-any.whl
+iniconfig==2.3.1 \
+    --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7  # iniconfig-2.3.1-py3-none-any.whl
+packaging==26.4 \
+    --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2  # packaging-26.4-py3-none-any.whl
+Pygments==2.21.0 \
+    --hash=sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9  # pygments-2.21.0-py3-none-any.whl
