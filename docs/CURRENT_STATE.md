@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۱۸۵ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
+- آزمون‌ها: ۲۰۰ آزمون، پوشش ۹۴٫۱۲٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۶۰۱ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -70,4 +70,6 @@
 - **CI/ابزار (M-04/M-07)**: `ci.yml` حالا `check_repo_hygiene`، `hash_gates.py --check`، `check_parity` روی fixture و `requirements-ci.txt` هش‌دار (pytest 9.2.0، هم‌نسخه با lock نستد) را هم اجرا می‌کند؛ `guardian-ci.yml` شغل لینوکسی برای ۳۷۹ آزمون نستد + شغل اختیاری `research-ci` گرفت؛ `pytest.ini` حذف و `pyproject.toml` تنها منبع تنظیمات pytest شد؛ `LICENSE` (MIT) و `CHANGELOG.md` اضافه شدند.
 - **پزشکی‌بودن ابزار (M-03/M-06)**: `scripts/check_doc_drift.py` بازنویسی شد — ادعاهای شمارش «همه» باید با شمارش واقعی بخوانند (نه یکی)، شمارش نستد هم چک می‌شود، `vault/` و `.github/skills/` پوشش داده می‌شوند و پین `config/gates.yaml` با `validation/gates.sha256` و ذکر پیشوند در CURRENT_STATE بررسی می‌شود. `quick_run.py` دیگر هرگز «ZERO errors» با ۰ معامله نمی‌گوید (exit 1)، با fixture روی `ma_5_20` ۱۸ معامله می‌دهد؛ `run_full/sweep/sweep3` به `--csv` منتقل شدند و `run_full` روی لینوکس RSS می‌دهد.
 - **جداسازی پژوهش (H-06)**: `research_edge.py` و دو تست pandas/sklearn از درخت Guardian به `research/` منتقل شدند (`research/requirements.lock` هش‌دار: numpy 2.4.6، scipy 1.17.1، scikit-learn 1.9.1، pandas 3.1.2 + pytest 9.2.0؛ ۶ تست روی venv جدا سبز)، `collect_ignore` در conftest نستد حذف شد (DEC-2026-038).
-- آزمون‌ها: **۱۸۵ passed** ریشه، **۳۷۹ passed** نستد.
+- **خانوادهٔ دوم اجرایی — Donchian breakout (پیش‌ثبت A3)**: `strategies.breakout_specs()` ۹ ترکیب قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md` (`N∈{20,50,100}`, `M∈{10,20,50}`) را می‌سازد؛ `signals`/`breakout_signals` و `stream._feed_breakout` هم‌ارز بیت‌به‌بیت (تست parity برای هر ۹ ترکیب)؛ ورود بسته بالای بالاترین High N کندل قبل، خروج زیر پایین‌ترین Low M کندل قبل؛ `STRATEGY_BY_NAME` شامل `bo_*` شد و `strategy_generator.EXECUTABLE_FAMILIES = ("ma", "breakout")` → M≥2 و PBO/DSR با N واقعی قابل محاسبه است (DEC-2026-040).
+- **سیم‌کشی `config/risk.yaml` (H-05)**: ماژول جدید `risk.py` (پارسر stdlib + `RiskConfig` + `RiskState`)؛ `run_backtest`/`StreamingBacktester`/`run_pipeline` پارامترهای `risk=` و `initial_equity=` گرفتند؛ CLI: `--risk-config` و `--initial-equity`؛ سقف ضرر روزانه (٪ equity)، سقف تعداد معامله در روز و سقف اسپرد روی هر ورود اعمال می‌شود؛ خلاصهٔ خروجی `kind`/`risk_config`/`initial_equity` را ثبت می‌کند.
+- آزمون‌ها: **۲۰۰ passed** ریشه، **۳۷۹ passed** نستد.

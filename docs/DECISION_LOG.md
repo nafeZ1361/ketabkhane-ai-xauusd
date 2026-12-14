@@ -214,3 +214,15 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
 - `run_backtest` فقط long است؛ افزودن short نیازمند تغییر منطق استراتژی/موتور و پیش‌ثبت جدید (خارج از دامنهٔ این اصلاح مستند).
 - کانفیگ‌های `config/risk.yaml`، `broker_profile_s20/s30/s42.json` و `scenario_s2.json` حذف نشدند (سند `spread_sensitivity.md` به آن‌ها استناد دارد)؛ به‌جای حذف، در `docs/evidence/spread_sensitivity.md` یادداشت «بازتولیدپذیر با sweep.py --csv» لازم است (بعدی).
 - `ml_engine/`، `indicators/` و `regime/fracdiff` همچنان فقط توسط تست‌ها مصرف می‌شوند؛ سیم‌کشی آن‌ها به استراتژی‌ها نیازمند تصمیم پیش‌ثبت‌شده و دادهٔ واقعی است.
+
+## DEC-2026-040 — اجرایی‌شدن خانوادهٔ دوم (Donchian breakout) و سیم‌کشی `config/risk.yaml`
+- مبنا: یافته‌های H-05 (کانفیگ‌های بی‌مصرف: `risk.yaml` هیچ خواننده‌ای نداشت) و M-01/M-02 (استراتژی‌های generator فقط `ma` اجرایی بود → M=1 و PBO/DSR بی‌معنا؛ famiglia دوم پیش‌ثبت‌شدهٔ A3 اجرایی نبود).
+- تصمیم:
+  1. `strategies.py`: `StrategySpec.kind` (`"ma"` پیش‌فرض / `"breakout"`)؛ `breakout_specs()` دقیقاً ۹ ترکیب قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md` (`N∈{20,50,100}`, `M∈{10,20,50}`, نام `bo_<N>_<M>`)؛ قاعده بر اساس خود پیش‌ثبت: ورود `close > max(high[i-N..i-1])` (فیلتر روند اختیاری مثل خانوادهٔ MA)، خروج `close < min(low[i-M..i-1])`. `STRATEGY_BY_NAME` شامل هر ۹ ترکیب شد؛ CLI/UI بدون تغییر فهرست، آن‌ها را می‌پذیرند.
+  2. `stream.py::_feed_breakout` آینهٔ بیت‌به‌بیت `breakout_signals` (مقایسه روی پنجرهٔ n/m کندل قبلی، سپس append)؛ تست parity روی هر ۹ ترکیب (metrics و لیست معاملات یکسان).
+  3. `risk.py` جدید (stdlib): `parse_risk_text` / `load_risk_config` (سخت‌گیر: کلید گمشده/مقدار منفی/غیرعددی → `ValueError`) / `RiskConfig` / `RiskState`؛ اعمال در `run_backtest`, `StreamingBacktester.feed/_close_position`, `run_pipeline` و CLI (`--risk-config`, `--initial-equity`): سقف معاملات روز (UTC)، سقف ضرر تحقق‌یافتهٔ روز (`daily_loss_limit_pct × initial_equity`)، سقف اسپرد کندل ورود. هر سه در هر دو موتور یکسان‌اند (تست parity با ریسک).
+  4. `strategy_generator.py`: `EXECUTABLE_FAMILIES = ("ma", "breakout")`؛ `SPACE["breakout"]` = ۹ ترکیب پیش‌ثبت؛ `GeneratedStrategy.executable` برای breakout هم True → با N≥2 واقعی، DSR/PBO معنا پیدا می‌کند.
+  5. `report.py::write_summary` فیلد `kind` را ثبت می‌کند؛ `run_pipeline` در payload `risk_config`/`initial_equity` را برمی‌گرداند.
+  6. `config/README.md` اضافه شد (نقشهٔ مصرف‌کنندهٔ همهٔ فایل‌های config؛ بدون حذف هیچ فایل — `scenario_s2/s3` از طریق انتخاب پروفایل UI و `broker_profile_s20/s30/s42` طبق `spread_sensitivity.md` مصرف می‌شوند).
+- آزمون‌ها: `tests/test_breakout_risk.py` (۱۵ آزمون: سیگنال/ورود-خروج/warmup/فیلتر روند/parity ۹ ترکیب/generator/cross-config/سقف‌ها/CLI) → ریشه **۲۰۰ passed**؛ پوشش کل بسته **94.12%** (2448/2601)؛ نستد بدون تغییر **379 passed**.
+- یادداشت: هیچ نتیجهٔ عملکردی از این تغییر ادعا نمی‌شود؛ اجرای گرید هنوز به دادهٔ واقعی (`ISSUE-2026-0017`) مشروط است و عدد breakout روی fixture مصنوعی شاهد بازار نیست.

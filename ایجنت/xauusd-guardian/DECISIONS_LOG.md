@@ -451,3 +451,10 @@ Append-only. One entry per decision that changes a contract, a rule, or the stac
 - **Change (research project, DEC-2026-038).** The three files were moved with `git mv` to the research project's `research/` directory (`research/scripts/research_edge.py`, `research/tests/...`), which has its own hash-pinned `research/requirements.lock`. `tests/conftest.py` here no longer needs `collect_ignore` (now empty). No Guardian source, test, approval, migration or evidence file was edited; no dependency was added to Guardian's lock; nothing was executed against MT5.
 - **Verification.** Guardian suite on Linux (Python 3.11, pytest 9.2.0, MT5 wheel absent): 379 passed. Research harness in an isolated venv (`pip install --require-hashes --no-deps -r research/requirements.lock`): 6 passed.
 - **Effect on D-019/D-021.** The `out_of_scope` status is unchanged; the pending relocation is now DONE. `research_edge.py` is no longer part of this project's tree.
+
+## D-031 — پاسخ به یافته‌های بازرسی H-01..H-06 (سمت ریشه)
+- تاریخ: 2026-12-14 · وضعیت: اجراشده روی شاخهٔ arena/69b433a7 (کامیت‌های 2b4780e..step6)
+- ارتباط با درخت Guardian: هیچ فایلی در scope Guardian تغییر نکرد جز حذف collect_ignore و انتقال research harness به research/ (D-030). اجرای CI ویندوز Guardian همان 379 تست را اجرا می‌کند؛ شغل test-linux اضافه شد.
+- خلاصه: (۱) کیفیت: دامنهٔ coverage کل بسته 2335→2601 statement و 94.12%; (۲) UI: Host/Origin/Content-Type/ظرفیت/LRU/escape; (۳) گیت‌ها: verdict سه‌وضعیتی از gates پین‌شده و ledger provenance; (۴) زنجیرهٔ اعتبارسنجی run_validation + gap_sensitivity fail-closed; (۵) CI: requirements-ci هش‌دار، pytest.ini→pyproject، hash_gates --check، check_doc_drift همه‌ادعایی، LICENSE/CHANGELOG، research/ جدا; (۶) خانوادهٔ دوم Donchian breakout (۹ ترکیب پیش‌ثبت) + سیم‌کشی config/risk.yaml (DEC-2026-040).
+- آزمون‌ها: ریشه 200 passed، نستد 379 passed، drift/encoding/hygiene/hash CHECK همه سبز.
+- باقی‌مانده: ISSUE-2026-0017 (دادهٔ واقعی)، DEC-2026-030 خالی، data_audit.json مسیر ویندوزی (شاهد تاریخی).

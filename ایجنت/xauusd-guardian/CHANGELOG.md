@@ -1,6 +1,11 @@
 # CHANGELOG
 
-## [Unreleased] — 2026-12-14 — research harness relocated (D-030)
+## [Unreleased]
+
+### Changed
+- D-031: پاسخ به یافته‌های بازرسی H-01..H-06 روی ریشه (بدون تغییر رفتار موتور Guardian؛ حذف collect_ignore، شغل test-linux در CI).
+
+ — 2026-12-14 — research harness relocated (D-030)
 
 ### Removed
 - `scripts/research_edge.py`, `tests/unit/test_stageB_leakage.py`, `tests/unit/test_research_features.py`

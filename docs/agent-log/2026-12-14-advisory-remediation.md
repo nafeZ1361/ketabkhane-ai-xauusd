@@ -1,0 +1,24 @@
+# ۲۰۲۶-۱۲-۱۴ — اصلاح‌های مشورتی (H-01..H-06) گام‌به‌گام روی شاخهٔ `arena/69b433a7-ketabkhane-ai-xauusd`
+
+- ROLE: Developer · ACTOR: Arena agent (حساب nafeZ1361)
+- SCOPE: اجرای همهٔ یافته‌های High بازرسی مستقل ۲۰۲۶-۱۲-۱۴ (H-01..H-06) + چند مورد Medium (M-01..M-07) به‌صورت ۶ گام کامیت‌شده؛ بدون تغییر charter، بدون dependency جدید در کتابخانهٔ اصلی (stdlib-only)، بدون داده/CSV در گیت. `legacy/` دست‌نخورده.
+- BASE: HEAD `6cb17dd` (پس از ff-merge پریس #38) → کامیت‌های `2b4780e`، `ac92416`، `caf8d72`، `2038ab1`، `a07ec0b`، `89e2886`
+- CHANGED (گام‌های ۱–۵، کامیت‌شده):
+  - گام ۱ — `scripts/quality.py` (دقت پوشش کل بسته ۷۵۸→۲۳۳۵ statement → ۹۳٫۹۶٪؛ thread tracing): 6f30ed5ba1ecaade…
+  - گام ۲ — `src/xauusd_research/ui/server.py` (ALLOWED_HOSTS، 403 FORBIDDEN_HOST/FORBIDDEN_ORIGIN، 415 Content-Type، MAX_RUNS 200 LRU، ۴ اسلات هم‌زمان→503 BUSY، `_esc`): 9784554af102c0d6…
+  - گام ۳ — `validation/verdict.py` (PASS/FAIL/INSUFFICIENT_EVIDENCE از گیت‌های پین‌شده)، `validation/ledger.py` (provenance: seed/gates_sha256/commit/data_sha256 + Path coercion)، `config/gates.yaml` + `validation/gates.sha256` (`0f7d6e81…`): b0f442907d730df7… / fc1a688e1c7cd0c5…
+  - گام ۴ — `scripts/run_validation.py` (زنجیرهٔ walk-forward + stats + gates + ledger؛ `validation-report/v1`) و `scripts/gap_sensitivity.py` (fail-closed، TBD→PREREG_BLOCKED exit 3): 79e774f07ac22a22… / c44db60e1cc9cbfb…
+  - گام ۵ — `pyproject.toml` تنها منبع تنظیمات pytest (pytest.ini حذف)، `requirements-ci.txt` هش‌دار (pytest 9.2.0): 7094857615b80f67…؛ `scripts/hash_gates.py --check`: d8d6e2cf007e7e8a…؛ بازنویسی `scripts/check_doc_drift.py` (همهٔ ادعاها + شمارش نستد + پین گیت): 0fe9a19405cd1d91…؛ `quick_run.py` (کد خروج صادقانه): 11321a6584b1a7dc…؛ `tests/test_quick_run.py`: 0cac191e3b040963…؛ انتقال `research/` + `research/requirements.lock`: 38b137c4a67a165e…؛ `LICENSE` (MIT)، `CHANGELOG.md`، ۳ workflow، مستندات هم‌تراز.
+  - گام ۶ — `src/xauusd_research/risk.py` (سیم‌کشی `config/risk.yaml`): cd057d979c007a86…؛ `strategies.py`/`stream.py`/`backtest.py`/`cli.py`/`report.py`/`strategy_generator.py` (خانوادهٔ دوم Donchian breakout پیش‌ثبت‌شده، ۹ ترکیب)؛ `tests/test_breakout_risk.py`: 4383845682b36542…؛ `config/README.md`: ad5731bb14d691f8…؛ `docs/evidence/coverage.md`: af4cfc942678866b…
+- TESTS:
+  - `PYTHONPATH=src pytest -o addopts="" -q` (ریشه) → exit 0، **۲۰۰ passed** (۰ failed)
+  - `(cd ایجنت/xauusd-guardian && PYTHONPATH=src pytest -o addopts="" -q)` → exit 0، **۳۷۹ passed**
+  - `PYTHONPATH=src python scripts/check_doc_drift.py` → exit 0، «No document/repo drift detected»
+  - `python3 scripts/check_encoding.py` → 0 mojibake؛ `scripts/check_repo_hygiene.py` → tracked 414 / violations 0
+  - `PYTHONPATH=src python scripts/hash_gates.py --check` → `0f7d6e81… (matches pin)`
+  - `PYTHONPATH=src python scripts/quality.py` → `QUALITY_GATE: PASS`، 94.12% (2448/2601)، tests 200
+  - `research/` روی venv جدا: `pip install --require-hashes --no-deps -r research/requirements.lock` → OK؛ ۶ آزمون research → 6 passed
+- VERDICT: PASS
+- LESSON: سه شکست در حین کار: (۱) `check_doc_drift.py` نسخهٔ اول با regex لنگرنشده اعداد ۱..۱۸۳ را «ادعای شمارش» می‌گرفت → الگوها به ابتدای خط/عبارت‌های مشخص لنگر شدند و تنها ۵ ادعای واقعی شمرده می‌شود؛ (۲) تست فیلتر روند breakout انتظار «بلاک در warmup» داشت ولی قرارداد موجود MA هنگام `trend[i] is None` اجازه می‌دهد → تست با جهت‌گیری واقعی (SMA روند بالای close ورودی) بازنویسی شد؛ (۳) `bo_20_10` در `STRATEGY_BY_NAME` نبود (KeyError در CLI) → ثبت breakout specs در رجیستری اضافه شد. اقدام پیشگیرانه: تست‌های CLI باید نام استراتژی را از همان رجیستری بگیرند و قرارداد warmup در docstring هر دو خانواده صریح است.
+- EVIDENCE: `docs/evidence/coverage.md` — af4cfc942678866b…؛ `validation/gates.sha256` — ac70e458a8709c02…؛ همین فایل در `docs/agent-log/` و آینهٔ بایت‌به‌بایت `ایجنت/agent-log/`.
+- REMAINING: `ISSUE-2026-0017` (نبود دادهٔ واقعی → اجرای گرید breakout/MA و PBO/DSR واقعی BLOCKED)؛ `DEC-2026-030` عمداً خالی؛ `data_audit.json` مسیر ویندوزی (شاهد تاریخی، بازنویسی ممنوع — DEC-2026-039)؛ سیم‌کشی `ml_engine/indicators/regime` به استراتژی‌ها نیازمند پیش‌ثبت و دادهٔ واقعی؛ lock `research/` فقط لینوکس x86_64/py3.11.

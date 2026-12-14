@@ -11,6 +11,7 @@ from .backtest import run_backtest
 from .costs import BrokerProfile
 from .report import write_manifest, write_summary, write_trades
 from .schema import SchemaError, iter_candles, load_candles
+from .risk import RiskConfig, load_risk_config
 from .strategies import STRATEGY_BY_NAME
 from .stream import StreamingBacktester
 from .timezones import POLICIES
@@ -34,21 +35,27 @@ def build_parser():
                      help="JSON broker profile; enables cost-aware results")
     run.add_argument("--trend-window", type=int, default=None,
                      help="optional long-term trend filter window")
+    run.add_argument("--risk-config", default=None,
+                     help="optional risk YAML (config/risk.yaml); enables daily loss cap, "
+                          "max trades per day and max spread filters")
+    run.add_argument("--initial-equity", type=float, default=10000.0,
+                     help="account equity used for daily_loss_limit_pct (with --risk-config)")
     return parser
 
 
 def run_pipeline(csv_path, out_dir, strategy_name, server_tz="eu-dst", mode="auto", broker_profile=None,
-                 trend_window=None):
+                 trend_window=None, risk_config=None, initial_equity=10000.0):
     started = time.perf_counter()
     path = Path(csv_path)
     if not path.is_file():
         raise SchemaError(f"input file not found: {path}")
     streaming = mode == "stream" or (mode == "auto" and path.stat().st_size > STREAM_THRESHOLD_BYTES)
     profile = BrokerProfile.load(broker_profile) if broker_profile else None
+    risk = load_risk_config(risk_config) if risk_config else None
     spec = STRATEGY_BY_NAME[strategy_name]
 
     if streaming:
-        engine = StreamingBacktester(spec, profile, trend_window)
+        engine = StreamingBacktester(spec, profile, trend_window, risk, initial_equity)
         validator = StreamingValidator()
         for candle in iter_candles(path, server_tz):
             validator.feed(candle)
@@ -58,7 +65,7 @@ def run_pipeline(csv_path, out_dir, strategy_name, server_tz="eu-dst", mode="aut
     else:
         candles = load_candles(path, tz_policy=server_tz)
         report = validate(candles)
-        result = None if report.fatal else run_backtest(candles, spec, profile, trend_window)
+        result = None if report.fatal else run_backtest(candles, spec, profile, trend_window, risk, initial_equity)
 
     if report.fatal:
         return 2, {"status": "INVALID_DATA", "issues": [i.code for i in report.issues]}
@@ -77,6 +84,9 @@ def run_pipeline(csv_path, out_dir, strategy_name, server_tz="eu-dst", mode="aut
         "cost_label": result.label,
         "broker_profile": profile.profile_id if profile else None,
         "trend_window": trend_window,
+        "risk_config": (risk_config if isinstance(risk_config, str)
+                        else (str(risk_config) if risk_config else None)),
+        "initial_equity": initial_equity if risk else None,
         "metrics": result.metrics,
         "elapsed_seconds": round(time.perf_counter() - started, 3),
         "trades_csv": str(trades_path),
@@ -88,12 +98,13 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         code, payload = run_pipeline(args.csv, args.out, args.strategy, args.server_tz,
-                                     args.mode, args.broker_profile, args.trend_window)
+                                     args.mode, args.broker_profile, args.trend_window,
+                                     args.risk_config, args.initial_equity)
     except SchemaError as exc:
         print(f"schema error: {exc}", file=sys.stderr)
         return 2
     except ValueError as exc:
-        print(f"broker profile error: {exc}", file=sys.stderr)
+        print(f"invalid input: {exc}", file=sys.stderr)
         return 3
     print(payload.get("status"))
     if code == 0:

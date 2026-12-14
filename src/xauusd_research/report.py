@@ -30,6 +30,7 @@ def write_trades(result, path):
 def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=None):
     payload = {
         "strategy": result.spec.name,
+        "kind": result.spec.kind,
         "fast": result.spec.fast,
         "slow": result.spec.slow,
         "cost_label": result.label,

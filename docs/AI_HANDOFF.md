@@ -26,7 +26,7 @@
 - موتور: بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان سرور به UTC، اعتبارسنجی داده، مدل هزینه (اسپرد/اسلیپیج/سواپ)، خروجی معاملات و manifest با SHA-256.
 - استراتژی: `ma_100_400` + فیلتر روند ۵۰۰ → **نامزد تأیید**؛ تأیید نهایی منوط به دادهٔ M1 خارج از نمونه (`ISSUE-2026-0010` = DEFERRED).
 - رابط کاربری: A2.1 (`/health`, `/quality`) و A2.2 (`/`, `/datasets`, `POST /runs`, `GET /runs/{id}`) انجام شده.
-- آزمون‌ها: ۱۸۵ آزمون (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ منبع حقیقت `docs/CURRENT_STATE.md`)، پوشش ۹۳٫۹۶٪ روی کل بسته (۲۳۳۵ statement)، `scripts/quality.py` سبز.
+- آزمون‌ها: ۲۰۰ آزمون (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ منبع حقیقت `docs/CURRENT_STATE.md`)، پوشش ۹۴٫۱۲٪ روی کل بسته (۲۶۰۱ statement)، `scripts/quality.py` سبز.
 
 ## 3. دستورهای اجرا
 
@@ -51,7 +51,7 @@ python -m xauusd_research.ui --port 8765
 |---|---|
 | `src/xauusd_research/` | هستهٔ موتور: `schema`, `validation`, `timezones`, `strategies`, `backtest`, `stream`, `costs`, `report`, `cli` |
 | `src/xauusd_research/ui/` | سرور محلی و API |
-| `tests/` | ۱۸۵ آزمون + fixture مصنوعی |
+| `tests/` | ۲۰۰ آزمون + fixture مصنوعی |
 | `scripts/` | `quality`, `check_encoding`, `audit_dataset`, `check_parity`, `make_fixture`, `sweep`, `run_full` |
 | `config/` | پروفایل هزینهٔ بروکر و سناریوها (`scenario_s1/s2/s3`) |
 | `docs/` | منشور، وضعیت، تصمیم‌ها، مسائل، نقشهٔ راه، قرارداد UI |
