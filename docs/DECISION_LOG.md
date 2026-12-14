@@ -155,3 +155,15 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
   6. A3: گزارش جامع `docs/evidence/a3_grid_report.md` (جدول ۲۳ ترکیب + انحرافات + معیارهای خروج) و پیش‌ثبت قفل‌شدهٔ `validation/prereg/a3_grid_rerun.md` (۱۹ MA + ۹ breakout، انضباط walk-forward با purge/embargo ثابت)؛ **اجرای شاهد مسدود است** چون دادهٔ واقعی در workspace نیست → `ISSUE-2026-0017`.
 - شواهد: `tests/test_at_stats.py`، `docs/evidence/a3_grid_report.md`، `validation/gates.sha256`.
 - گام بعد: بازگردانی داده (ISSUE-2026-0017) → اجرای پیش‌ثبت A3 → در صورت M≥2 بازمحاسبهٔ PBO با `validation/stats.py`.
+
+## DEC-2026-034 — رفع یافته‌های بازرسی مشورتی: گیت پوشش کامل، امنیت UI، بازتولیدپذیری لجر، سیم‌کشی gates، مستندات
+- مبنا: بازرسی مشورتی ۲۰۲۶-۱۲-۱۴ روی مخزن در `6cb17dd` (یافته‌های H-01..H-06، M-01..M-08، Low)؛ درخواست مالک: «مرحله‌به‌مرحله همه را انجام بده».
+- تصمیم‌ها (هر مرحله یک commit با تست؛ جزئیات در `docs/agent-log/2026-12-14-advisory-remediation.md`):
+  1. `scripts/quality.py`: دامنهٔ سنجش = کل بسته (`src/xauusd_research/**/*.py` + `validation/*.py`، ۲۳۳۵ statement) با `threading.settrace`؛ آستانهٔ ۸۰٪ روی همین دامنه. عدد جدید 93.96% (۲۱۹۴/۲۳۳۵).
+  2. امنیت UI (A2.4-partial): بررسی `Host` (فقط localhost/127.0.0.1)، `Origin`/`Sec-Fetch-Site` برای POST، اجبار `Content-Type: application/json`، escape کردن HTML گزینه‌ها، سقف `RUNS` (LRU ۲۰۰) و سقف thread هم‌زمان (۴) با 503 صریح، پاک‌سازی `artifacts/ui_runs` در شروع.
+  3. بازتولیدپذیری لجر: `seed`/`data_sha256`/`gates_sha256`/`commit` در رکوردها؛ `verdict.evaluate` از `config/gates.yaml` (نه پیش‌فرض hardcode)؛ JSON با `allow_nan=False` و تبدیل `profit_factor=inf` به `null` + پرچم `profit_factor_infinite`.
+  4. منطق: `meta_labeling` گزینهٔ `assume_intrabar="sl_first"` (پیش‌فرض محافظه‌کارانه) و `point_size` پارامتری؛ `max_drawdown` از منحنی equity (سرمایهٔ اولیه). 
+  5. اسکریپت `scripts/run_validation.py` که `splits.walk_forward` + `stats` + `gates.yaml` + `ledger` را واقعاً اجرا و ردیف بازتولیدپذیر ثبت می‌کند؛ اسکریپت `scripts/gap_sensitivity.py` برای پیش‌ثبت قفل‌شدهٔ DEC-2026-027 (اجرا بدون داده مسدود و صریح).
+  6. CI: افزودن `check_repo_hygiene`، `hash_gates` (بررسی pin بدون نوشتن)، `check_parity` روی fixture، مجموعهٔ nested روی لینوکس؛ یکدست‌سازی pytest به ۹٫۲٫۰ در هر سه workflow؛ حذف `pytest.ini` تکراری و انتقال `-p no:libtmux` به `pyproject.toml`.
+  7. مستندات/حاکمیت: رفع کهنگی `CURRENT_STATE`/`AI_HANDOFF`/`DELIVERY`/`ADL-005`/`AI_MEMORY`؛ گسترش `check_doc_drift` به `vault/` و `.github/skills/` با معنای «همهٔ ادعاها»؛ `LICENSE` (MIT)؛ `CHANGELOG.md`؛ ثبت DEC-2026-030/035؛ رفع `quick_run.py` (کد خروج صادقانه، shebang)؛ مسیرهای ویندوزی hardcode اسکریپت‌ها به آرگومان/استدلال صریح؛ حذف `count_families` مرده؛ `research_edge.py` + دو تست research به پوشهٔ `research/` با lock و DEC (خروج از درخت Guardian).
+- محدودهٔ مجاز: نصب وابستگی جدید در ریشه ممنوع (stdlib-only حفظ می‌شود)؛ هیچ تغییر در approvals/rulesetها؛ هیچ force-push.

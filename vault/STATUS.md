@@ -8,7 +8,7 @@
 ## Delivered
 - `src/xauusd_research/` - CSV schema, validation, three MA-crossover strategies,
   long-only backtester, report/manifest writers, CLI.
-- `tests/` - 120 unittest tests plus a deterministic 500-candle fixture; A4 pipeline
+- `tests/` - 153 unittest tests plus a deterministic 500-candle fixture; A4 pipeline
   tests use a synthetic TSV and need no local market data.
 - `scripts/quality.py` - test run + line coverage gate (threshold 80%).
 - `scripts/check_doc_drift.py` - doc-claim vs reality check (run by the `gov-drift`
@@ -20,8 +20,8 @@
 - `docs/` - charter, current state, open issues, decision log, evidence, agent logs.
 
 ## Evidence
-- Tests: 120 passed (root), 379 passed (nested), 0 failed (2026-12-13).
-- Coverage: 95.78% (`docs/evidence/coverage.md`).
+- Tests: 153 passed (root), 379 passed (nested), 0 failed (2026-12-14).
+- Coverage: 93.96% over the whole package scope (`docs/evidence/coverage.md`; 2194/2335 statements).
 - Doc drift: `python scripts/check_doc_drift.py` → "No document/repo drift detected".
 - End-to-end + clean venv: `docs/evidence/e2e.md`.
 
