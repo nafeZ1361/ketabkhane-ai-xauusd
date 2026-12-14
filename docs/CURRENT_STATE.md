@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۱۷۲ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
+- آزمون‌ها: ۱۸۳ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -64,4 +64,5 @@
 - آزمون‌ها: **۱۵۳ passed** ریشه؛ `docs/evidence/coverage.md` با دامنهٔ جدید بازتولید شد.
 - **امنیت UI (H-03)**: `Host` allow-list (403 FORBIDDEN_HOST)، `Origin`/`Sec-Fetch-Site` (403 FORBIDDEN_ORIGIN)، `Content-Type: application/json` (415), `html.escape` برای گزینه‌های صفحه، جدول `RUNS` سقف‌دار (۲۰۰ ردیف + پاک‌سازی `artifacts/ui_runs/<id>`) و سقف ۴ اجرای هم‌زمان (503 BUSY). ۸ آزمون جدید در `tests/test_ui_security.py` → **۱۶۱ passed**؛ `docs/UI_CONTRACT.md` §۱۰/§۱۱ به‌روز شد.
 - **بازتولیدپذیری و گیت‌مندی (H-01/H-05)**: بلوک `verdict` (min_trades=30، pf_min=1.0، dd_max=1000) به `config/gates.yaml` اضافه و `validation/verdict.py` از همان می‌خواند؛ `config_hash` جدید = `0f7d6e817f25…`؛ ردیف‌های لجر اکنون `seed`/`data_sha256`/`gates_sha256`/`commit` دارند؛ خروجی‌های JSON با `allow_nan=False` و `profit_factor` بی‌نهایت به `null` + پرچم `profit_factor_infinite`؛ `meta_labeling` پیش‌فرض محافظه‌کارانهٔ `sl_first` و `point_size` پارامتری؛ حذف تابع مردهٔ `count_families`؛ ۶+۴+۱ آزمون جدید (`test_verdict_gates.py`، `TestBarrierConvention`، `LedgerProvenanceTests`) → **۱۷۲ passed**.
+- **اسکریپت اجرای زنجیرهٔ اعتبارسنجی (H-01)**: `scripts/run_validation.py` — بارگذاری داده، `splits.walk_forward` با purge/embargo، بک‌تست پنجرهٔ آزمون با گرم‌کردن از انتهای قطار، PSR و بوت‌استرپ PF، PBO اختیاری با ماتریس بازدهی، `gates_report` روی `config/gates.yaml`، `verdict.evaluate`، ثبت ردیف لجر با provenance و گزارش JSON اکید (`validation-report/v1`). `scripts/gap_sensitivity.py` پیاده‌سازی قفل‌شدهٔ DEC-2026-027 (fail-closed: تا `data_corrected_sha256=TBD` اجرا با exit 3 رد می‌شود). ۱۱ آزمون جدید (`test_run_validation.py` ۵، `test_gap_sensitivity.py` ۶) → **۱۸۳ passed**.
 - `vault/STATUS.md` و `.github/skills/guardian-verify/SKILL.md`: شمارش کهنهٔ «۱۲۰» به «۱۵۳» اصلاح شد (تناقض قدیمی با ۱۵۰/۱۵۳).

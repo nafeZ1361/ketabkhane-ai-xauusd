@@ -10,13 +10,14 @@ PATH = Path(__file__).resolve().parents[1] / "docs" / "evidence" / "a4_ledger.js
 
 
 def _load(path: Path) -> list[dict]:
+    path = Path(path)
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def append(record: dict, path: Path | None = None) -> dict:
-    path = path or PATH
+    path = Path(path) if path is not None else PATH
     rows = _load(path)
     prev = rows[-1]["record_hash"] if rows else "0" * 64
     body = dict(record, prev_hash=prev)
@@ -28,7 +29,7 @@ def append(record: dict, path: Path | None = None) -> dict:
 
 
 def count(path: Path | None = None) -> int:
-    return len(_load(path or PATH))
+    return len(_load(Path(path) if path is not None else PATH))
 
 
 def gates_sha256(path: Path | None = None) -> str | None:

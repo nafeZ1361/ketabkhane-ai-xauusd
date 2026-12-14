@@ -179,3 +179,11 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
   6. تابع مردهٔ `strategy_generator.count_families` حذف شد.
 - آزمون‌ها: ۱۱ آزمون جدید (`tests/test_verdict_gates.py` ۶، `TestBarrierConvention` ۴، `LedgerProvenanceTests` ۱) → مجموع ریشه **۱۷۲**.
 - گام بعد: اسکریپت اجرای زنجیرهٔ اعتبارسنجی (`run_validation.py`) + پیش‌ثبت gap_sensitivity.
+
+## DEC-2026-036 — اسکریپت اجرای زنجیرهٔ اعتبارسنجی (run_validation) و پیاده‌سازی پیش‌ثبت gap_sensitivity
+- مبنا: DEC-2026-033 (لایهٔ آماری بدون اجراکننده)، DEC-2026-027 (پیش‌ثبت قفل‌شدهٔ gap_sensitivity بدون پیاده‌سازی)، DEC-2026-034/035.
+- تصمیم:
+  1. `scripts/run_validation.py` (stdlib، قطعی با seed ثابت): داده → `splits.walk_forward` → بک‌تست پنجرهٔ آزمون با گرم‌کردن MA از انتهای قطار (فقط معاملات بازشده در پنجرهٔ آزمون، بدون نشت) → PSR و بوت‌استرپ PF → PBO اختیاری از ماتریس T×N → `gates_report` → `verdict.evaluate` → ردیف لجر با `seed/data_sha256/gates_sha256` → گزارش `validation-report/v1` با `allow_nan=False`.
+  2. `scripts/gap_sensitivity.py`: قاعدهٔ قفل‌شدهٔ DEC-2026-027 پیاده شد (هم‌پوشانی هر دو CI = دادهٔ کامل مرجع؛ ناهم‌پوشانی = INSUFFICIENT_EVIDENCE و توقف). تا وقتی `data_corrected_sha256` در فایل پیش‌ثبت `TBD` است، اجرا fail-closed با exit 3 رد می‌شود؛ تطابق هش فایل‌ها با پین‌ها الزامی است.
+  3. `validation/ledger.py`: پارامترهای `path` می‌توانند `str` یا `Path` باشند؛ `gates_sha256()` و `git_commit()` اضافه شد.
+- آزمون‌ها: ۱۱ آزمون جدید (`tests/test_run_validation.py` ۵، `tests/test_gap_sensitivity.py` ۶) → مجموع ریشه **۱۸۳**.
