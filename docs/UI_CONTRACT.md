@@ -136,7 +136,9 @@ HTML ساده و بدون فریم‌ورک با سه لیست کشویی (دا�
 در `FAILED` فیلد `result` برابر `null` و `error` برابر `{code,message}` است.
 
 ## 10) کدهای خطا
-`BAD_DATASET` (400)، `DATASET_NOT_FOUND` (404)، `BAD_STRATEGY` (400)، `BAD_PROFILE` (400)، `BAD_TREND` (400)، `BAD_BODY` (400)، `RUN_NOT_FOUND` (404)، `NOT_FOUND` (404)، `METHOD_NOT_ALLOWED` (405)، `AUDIT_MISSING` (503).
+`BAD_DATASET` (400)، `DATASET_NOT_FOUND` (404)، `BAD_STRATEGY` (400)، `BAD_PROFILE` (400)، `BAD_TREND` (400)، `BAD_BODY` (400)، `RUN_NOT_FOUND` (404)، `NOT_FOUND` (404)، `METHOD_NOT_ALLOWED` (405)، `AUDIT_MISSING` (503)، `FORBIDDEN_HOST` (403)، `FORBIDDEN_ORIGIN` (403)، `UNSUPPORTED_MEDIA_TYPE` (415)، `BUSY` (503).
 
 ## 11) امنیت
 فقط `127.0.0.1`؛ تطبیق مسیر resolved با `data/` (ضد Path Traversal)؛ پروفایل فقط `config/*.json`؛ بدنه ≤ ۸ کیلوبایت؛ بدون اجرای فرمان یا آپلود.
+
+**سخت‌سازی ۱۴۰۵/۰۹/۲۴ (A2.4-جزئی)**: هدر `Host` باید localhost/127.0.0.1/[::1] باشد (پاسخ 403 `FORBIDDEN_HOST`)؛ `POST /runs` با `Origin` غیرمحلی یا `Sec-Fetch-Site` غیر same-origin/none رد می‌شود (403 `FORBIDDEN_ORIGIN`)؛ `Content-Type` باید `application/json` باشد (415 `UNSUPPORTED_MEDIA_TYPE`)؛ برچسب‌های HTML با `html.escape` درج می‌شوند؛ جدول `RUNS` حداکثر ۲۰۰ ردیف (حذف قدیمی‌ترین‌های تمام‌شده + پاک‌سازی `artifacts/ui_runs/<id>`) و حداکثر ۴ اجرای هم‌زمان (503 `BUSY`) دارد.

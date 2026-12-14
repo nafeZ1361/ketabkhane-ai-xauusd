@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۱۵۳ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
+- آزمون‌ها: ۱۶۱ آزمون، پوشش ۹۳٫۹۶٪ روی کل بسته (به‌روزرسانی ۲۰۲۶-۱۲-۱۴؛ شمارش مطابق `scripts/quality.py`؛ دامنه از این تاریخ: `src/xauusd_research/**` + `validation/*.py`، ۲۳۳۵ statement).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -62,4 +62,5 @@
 ## به‌روزرسانی ۲۰۲۶-۱۲-۱۴ (رفع یافته‌های بازرسی مشورتی — DEC-2026-034)
 - **گیت پوشش (`scripts/quality.py`)**: دامنهٔ سنجش از فقط `src/xauusd_research/*.py` (۷۵۸ statement) به کل بسته گسترش یافت — `src/xauusd_research/**/*.py` (زیرپکیج‌های `ui/`, `indicators/`, `ml_engine/`) + `validation/*.py` = ۲۳۳۵ statement؛ ترسیم threadها با `threading.settrace` تا کد سرور UI هم دیده شود. عدد جدید: **93.96%** (۲۱۹۴/۲۳۳۵)؛ آستانهٔ ۸۰٪ روی کل دامنه. سه آزمون ابزار در `tests/test_quality_tool.py` (مجموع ۱۵۳).
 - آزمون‌ها: **۱۵۳ passed** ریشه؛ `docs/evidence/coverage.md` با دامنهٔ جدید بازتولید شد.
+- **امنیت UI (H-03)**: `Host` allow-list (403 FORBIDDEN_HOST)، `Origin`/`Sec-Fetch-Site` (403 FORBIDDEN_ORIGIN)، `Content-Type: application/json` (415), `html.escape` برای گزینه‌های صفحه، جدول `RUNS` سقف‌دار (۲۰۰ ردیف + پاک‌سازی `artifacts/ui_runs/<id>`) و سقف ۴ اجرای هم‌زمان (503 BUSY). ۸ آزمون جدید در `tests/test_ui_security.py` → **۱۶۱ passed**؛ `docs/UI_CONTRACT.md` §۱۰/§۱۱ به‌روز شد.
 - `vault/STATUS.md` و `.github/skills/guardian-verify/SKILL.md`: شمارش کهنهٔ «۱۲۰» به «۱۵۳» اصلاح شد (تناقض قدیمی با ۱۵۰/۱۵۳).

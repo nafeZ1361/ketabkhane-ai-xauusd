@@ -10,8 +10,10 @@ Security model:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
+import shutil
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -28,9 +30,16 @@ AUDIT_REL = Path("docs") / "evidence" / "data_audit.json"
 DATA_SUFFIXES = (".csv", ".tsv", ".txt")
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9._\-]+$")
 MAX_BODY_BYTES = 8192
+# Bounded in-memory run table and bounded concurrency: a local UI must not be
+# able to grow memory/threads/disk without limit (advisory finding H-03).
+MAX_RUNS = 200
+MAX_CONCURRENT_RUNS = 4
+ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
+ALLOWED_ORIGINS = re.compile(r"^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$", re.IGNORECASE)
 
 RUNS: dict[str, dict] = {}
 RUNS_LOCK = threading.Lock()
+RUN_SLOTS = threading.BoundedSemaphore(MAX_CONCURRENT_RUNS)
 
 
 class ApiError(Exception):
@@ -169,7 +178,9 @@ def _execute_run(root: Path, run_id: str, dataset: Path, strategy: str, profile,
             RUNS[run_id]["error"] = {"code": type(exc).__name__, "message": str(exc)}
     finally:
         with RUNS_LOCK:
-            RUNS[run_id]["finished_at"] = utc_now()
+            if run_id in RUNS:
+                RUNS[run_id]["finished_at"] = utc_now()
+        RUN_SLOTS.release()
 
 
 def start_run(root: Path, body: dict) -> dict:
@@ -189,19 +200,46 @@ def start_run(root: Path, body: dict) -> dict:
     dataset = resolve_dataset(root, dataset_name)
     profile = resolve_profile(root, profile_name)
 
-    run_id = uuid.uuid4().hex[:12]
-    state = {
-        "run_id": run_id, "status": "QUEUED", "created_at": utc_now(),
-        "started_at": None, "finished_at": None,
-        "params": {"dataset": dataset.name, "strategy": strategy,
-                   "profile": profile_name or "none", "trend_window": trend},
-        "result": None, "error": None,
-    }
-    with RUNS_LOCK:
-        RUNS[run_id] = state
-    threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
-                     daemon=True).start()
+    if not RUN_SLOTS.acquire(blocking=False):
+        raise ApiError(503, "BUSY", f"at most {MAX_CONCURRENT_RUNS} runs may execute concurrently")
+    try:
+        run_id = uuid.uuid4().hex[:12]
+        state = {
+            "run_id": run_id, "status": "QUEUED", "created_at": utc_now(),
+            "started_at": None, "finished_at": None,
+            "params": {"dataset": dataset.name, "strategy": strategy,
+                       "profile": profile_name or "none", "trend_window": trend},
+            "result": None, "error": None,
+        }
+        with RUNS_LOCK:
+            RUNS[run_id] = state
+            evicted = _evict_old_runs_locked()
+        for old_id in evicted:
+            shutil.rmtree(Path(root) / "artifacts" / "ui_runs" / old_id, ignore_errors=True)
+        threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
+                         daemon=True).start()
+    except Exception:
+        RUN_SLOTS.release()
+        raise
     return state
+
+
+def _evict_old_runs_locked() -> list[str]:
+    """Drop the oldest finished runs (dict order = insertion order) beyond MAX_RUNS.
+
+    Called with RUNS_LOCK held. Never evicts a QUEUED/RUNNING entry.
+    """
+    if len(RUNS) <= MAX_RUNS:
+        return []
+    evicted: list[str] = []
+    for run_id in list(RUNS):
+        if len(RUNS) <= MAX_RUNS:
+            break
+        if RUNS[run_id]["status"] in ("QUEUED", "RUNNING"):
+            continue
+        del RUNS[run_id]
+        evicted.append(run_id)
+    return evicted
 
 
 HTML_PAGE = """<!doctype html>
@@ -242,10 +280,14 @@ $('go').addEventListener('click',async()=>{
 </script></body></html>"""
 
 
+def _esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
 def render_page(root: Path) -> str:
-    datasets = "".join(f'<option value="{d["name"]}">{d["name"]}</option>' for d in list_datasets(root))
-    strategies = "".join(f'<option value="{name}">{name}</option>' for name in sorted(STRATEGY_BY_NAME))
-    profiles = "".join(f'<option value="{p["id"]}">{p["label"]}</option>' for p in list_profiles(root))
+    datasets = "".join(f'<option value="{_esc(d["name"])}">{_esc(d["name"])}</option>' for d in list_datasets(root))
+    strategies = "".join(f'<option value="{_esc(name)}">{_esc(name)}</option>' for name in sorted(STRATEGY_BY_NAME))
+    profiles = "".join(f'<option value="{_esc(p["id"])}">{_esc(p["label"])}</option>' for p in list_profiles(root))
     return (HTML_PAGE.replace("__DATASETS__", datasets)
                      .replace("__STRATEGIES__", strategies)
                      .replace("__PROFILES__", profiles))
@@ -263,6 +305,25 @@ def make_handler(root: Path):
         def log_message(self, fmt, *args):
             return
 
+        def _host_allowed(self) -> bool:
+            host = (self.headers.get("Host") or "").strip().lower()
+            if not host:
+                return False
+            if host.startswith("["):
+                name = host.split("]", 1)[0] + "]"
+            else:
+                name = host.split(":", 1)[0]
+            return name in ALLOWED_HOSTS
+
+        def _origin_allowed(self) -> bool:
+            origin = self.headers.get("Origin")
+            if origin is not None and not ALLOWED_ORIGINS.match(origin.strip()):
+                return False
+            site = self.headers.get("Sec-Fetch-Site")
+            if site is not None and site.strip().lower() not in ("same-origin", "none"):
+                return False
+            return True
+
         def _send(self, status: int, payload, content_type="application/json; charset=utf-8"):
             body = payload.encode("utf-8") if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
@@ -274,6 +335,9 @@ def make_handler(root: Path):
 
         def do_GET(self):
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
+            if not self._host_allowed():
+                self._send(403, _error(403, "FORBIDDEN_HOST", "Host must be localhost/127.0.0.1"))
+                return
             try:
                 if path == "/":
                     self._send(200, render_page(root), "text/html; charset=utf-8")
@@ -297,6 +361,12 @@ def make_handler(root: Path):
 
         def do_POST(self):
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
+            if not self._host_allowed():
+                self._send(403, _error(403, "FORBIDDEN_HOST", "Host must be localhost/127.0.0.1"))
+                return
+            if not self._origin_allowed():
+                self._send(403, _error(403, "FORBIDDEN_ORIGIN", "cross-origin requests are not allowed"))
+                return
             if path != "/runs":
                 known = path in ("/", "/health", "/quality", "/datasets") or path.startswith("/runs/")
                 if known:
@@ -305,6 +375,9 @@ def make_handler(root: Path):
                     self._send(404, _error(404, "NOT_FOUND", f"no route for POST {path}"))
                 return
             try:
+                content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                if content_type != "application/json":
+                    raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Content-Type must be application/json")
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > MAX_BODY_BYTES:
                     raise ApiError(400, "BAD_BODY", "body must be a small JSON object")
