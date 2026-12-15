@@ -1,0 +1,1874 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................FF.............. [ 30%]
+........................................................................ [ 36%]
+......................EEEEEEEFF.FFFFFFFFFFFF.FF.....F.FFFFFFFFFFFFFFFFFF [ 42%]
+FFF..................................................................... [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+.................................................................F...... [ 84%]
+........................................................................ [ 90%]
+.................FF..................................................... [ 96%]
+....................................                                     [100%]
+=================================== ERRORS ====================================
+_________________ ERROR at setup of test_bars_are_idempotent __________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_bars_are_idempotent0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+__________ ERROR at setup of test_revised_bar_keeps_the_old_version ___________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revised_bar_keeps_the_old0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+____________ ERROR at setup of test_ticks_dedupe_on_the_stated_key ____________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_ticks_dedupe_on_the_state0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+_____________ ERROR at setup of test_quota_is_enforced_per_chunk ______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_quota_is_enforced_per_chu0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+_______________ ERROR at setup of test_run_lifecycle_and_health _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_run_lifecycle_and_health0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+___________ ERROR at setup of test_gaps_and_quarantine_are_recorded ___________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_gaps_and_quarantine_are_r0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+_________________ ERROR at setup of test_last_bar_is_returned _________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_last_bar_is_returned0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    @pytest.fixture()
+    def store(tmp_path, project_root):
+        conn = connect(tmp_path / "market.sqlite3")
+        applied = apply_migrations(conn, project_root / "migrations")
+>       assert applied == [1, 2, 3], applied
+E       AssertionError: [1, 2, 3, 4]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_market_store.py:20: AssertionError
+================================== FAILURES ===================================
+_________________ test_non_step_aligned_broker_cap_is_denied __________________
+
+    def test_non_step_aligned_broker_cap_is_denied():
+        result = validate(
+            Decimal("0.50"),
+>           risk_spec=spec(max_lot=Decimal("0.505")),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests\unit\test_firewall_risk.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_firewall_risk.py:20: in spec
+    return RiskSpec(**values)
+           ^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RiskSpec(risk_fraction=Decimal('0.01'), value_per_point_lot=Decimal('1'), lot_step=Decimal('0.01'), min_lot=Decimal('0.01'), max_lot=Decimal('0.505'))
+
+    def __post_init__(self) -> None:
+        for name in ("risk_fraction", "value_per_point_lot", "lot_step", "min_lot", "max_lot"):
+            _require_decimal(name, getattr(self, name))
+    
+        if not (Decimal(0) < self.risk_fraction < Decimal(1)):
+            raise RiskError("risk_fraction must be strictly between 0 and 1")
+        if self.value_per_point_lot <= 0:
+            raise RiskError("value_per_point_lot must be positive")
+        if self.lot_step <= 0:
+            raise RiskError("lot_step must be positive")
+        if self.min_lot <= 0:
+            raise RiskError("min_lot must be positive")
+        if self.max_lot < self.min_lot:
+            raise RiskError("max_lot must be greater than or equal to min_lot")
+        if self.min_lot % self.lot_step != 0:
+            raise RiskError("min_lot must be a multiple of lot_step")
+        if self.max_lot % self.lot_step != 0:
+>           raise RiskError("max_lot must be a multiple of lot_step")
+E           guardian.domain.risk.sizing.RiskError: max_lot must be a multiple of lot_step
+
+src\guardian\domain\risk\sizing.py:70: RiskError
+__________________ test_decimal_context_failure_fails_closed __________________
+
+    def test_decimal_context_failure_fails_closed():
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+>           result = validate(
+                Decimal("10000"),  # proposed_lots
+                equity=Decimal("12345"),
+                stop=Decimal("37"),
+            )
+
+tests\unit\test_firewall_risk.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_firewall_risk.py:25: in validate
+    equity, stop, lots, spec=spec() if risk_spec is None else risk_spec
+                             ^^^^^^
+tests\unit\test_firewall_risk.py:20: in spec
+    return RiskSpec(**values)
+           ^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RiskSpec(risk_fraction=Decimal('0.01'), value_per_point_lot=Decimal('1'), lot_step=Decimal('0.01'), min_lot=Decimal('0.01'), max_lot=Decimal('100'))
+
+    def __post_init__(self) -> None:
+        for name in ("risk_fraction", "value_per_point_lot", "lot_step", "min_lot", "max_lot"):
+            _require_decimal(name, getattr(self, name))
+    
+        if not (Decimal(0) < self.risk_fraction < Decimal(1)):
+            raise RiskError("risk_fraction must be strictly between 0 and 1")
+        if self.value_per_point_lot <= 0:
+            raise RiskError("value_per_point_lot must be positive")
+        if self.lot_step <= 0:
+            raise RiskError("lot_step must be positive")
+        if self.min_lot <= 0:
+            raise RiskError("min_lot must be positive")
+        if self.max_lot < self.min_lot:
+            raise RiskError("max_lot must be greater than or equal to min_lot")
+        if self.min_lot % self.lot_step != 0:
+            raise RiskError("min_lot must be a multiple of lot_step")
+>       if self.max_lot % self.lot_step != 0:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       decimal.InvalidOperation: [<class 'decimal.DivisionImpossible'>]
+
+src\guardian\domain\risk\sizing.py:69: InvalidOperation
+__________________ test_revert_removes_only_the_0003_objects __________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_removes_only_the_00')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_removes_only_the_0003_objects(tmp_path, project_root):
+        conn = connect(tmp_path / "revert.sqlite3")
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+        before = pre_0003_snapshot(conn)
+    
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:101: AssertionError
+_________________ test_reapply_after_revert_is_deterministic __________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_reapply_after_revert_is_d0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_reapply_after_revert_is_deterministic(tmp_path, project_root):
+        conn = connect(tmp_path / "reapply.sqlite3")
+        apply_migrations(conn, legacy_dir(tmp_path, project_root))
+        seed_pre_0003(conn)
+        before = pre_0003_snapshot(conn)
+    
+        apply_migrations(conn, project_root / "migrations")
+>       revert_migration(conn, project_root / "migrations", 3)
+
+tests\unit\test_migration_reversal.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_migration_reversal.py:31: in revert_migration
+    script = emit_reverse_sql(conn, migrations_dir, version, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\guardian\storage\db.py:776: in emit_reverse_sql
+    plan = reversal_plan(conn, migrations_dir, version, rollback_dir=rollback_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC611FD30>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian/migrations')
+version = 3, rollback_dir = None
+
+    def reversal_plan(
+        conn: sqlite3.Connection,
+        migrations_dir: str | Path,
+        version: int,
+        *,
+        rollback_dir: str | Path | None = None,
+    ) -> ReversalPlan:
+        """Resolve and validate the reverse of one applied migration, without acting."""
+        migrations_dir = Path(migrations_dir)
+        down_dir = Path(rollback_dir) if rollback_dir is not None else migrations_dir / "rollback"
+    
+        history = {entry.version: entry for entry in migration_history(conn)}
+        if version not in history:
+            raise MigrationError(f"migration {version} is not applied")
+        later = sorted(applied for applied in history if applied > version)
+        if later:
+>           raise MigrationError(f"cannot revert {version} while later migrations are applied: {later}")
+E           guardian.storage.db.MigrationError: cannot revert 3 while later migrations are applied: [4]
+
+src\guardian\storage\db.py:702: MigrationError
+______________________ test_revert_refuses_out_of_order _______________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_out_of_ord0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_out_of_order(tmp_path, project_root):
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text("CREATE TABLE probe (id INTEGER PRIMARY KEY);\n", encoding="utf-8")
+        (migrations / "rollback" / "0004_probe.down.sql").write_text("DROP TABLE probe;\n", encoding="utf-8")
+    
+        conn = connect(tmp_path / "ordering.sqlite3")
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2CC70>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_out_of_ord0/mig')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+_________________ test_revert_requires_exactly_one_down_file __________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_requires_exactly_o0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_requires_exactly_one_down_file(tmp_path, project_root):
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        shutil.rmtree(migrations / "rollback")
+    
+        conn = connect(tmp_path / "nodown.sqlite3")
+        apply_migrations(conn, migrations)
+    
+>       with pytest.raises(MigrationError, match="exactly one down migration"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exactly one down migration'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:161: AssertionError
+_______________ test_revert_refuses_a_forward_file_that_changed _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_forward_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_forward_file_that_changed(tmp_path, project_root):
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        conn = connect(tmp_path / "tampered.sqlite3")
+        apply_migrations(conn, migrations)
+    
+        target = migrations / "0003_signals.sql"
+        target.write_text(target.read_text(encoding="utf-8") + "\n-- edited after apply\n", encoding="utf-8")
+    
+>       with pytest.raises(MigrationError, match="changed after being applied"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'changed after being applied'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:175: AssertionError
+________________ test_revert_is_atomic_when_a_table_is_missing ________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_is_atomic_when_a_t0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_is_atomic_when_a_table_is_missing(tmp_path, project_root):
+        """Negative control for the atomicity defect: a failed DROP must undo the rest.
+    
+        ``signals`` is dropped first inside the transaction; if ``signal_runs`` then
+        fails, the rollback must bring ``signals`` back and leave the 0003 row in the
+        ledger. A non-transactional implementation would leave the schema half gone
+        while still claiming 0003 is applied.
+        """
+        conn = connect(tmp_path / "atomic.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+    
+        conn.execute("DROP TABLE signal_runs")
+        conn.commit()
+    
+        with pytest.raises(sqlite3.OperationalError):
+>           revert_migration(conn, project_root / "migrations", 3)
+
+tests\unit\test_migration_reversal.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_migration_reversal.py:31: in revert_migration
+    script = emit_reverse_sql(conn, migrations_dir, version, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\guardian\storage\db.py:776: in emit_reverse_sql
+    plan = reversal_plan(conn, migrations_dir, version, rollback_dir=rollback_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2DC60>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian/migrations')
+version = 3, rollback_dir = None
+
+    def reversal_plan(
+        conn: sqlite3.Connection,
+        migrations_dir: str | Path,
+        version: int,
+        *,
+        rollback_dir: str | Path | None = None,
+    ) -> ReversalPlan:
+        """Resolve and validate the reverse of one applied migration, without acting."""
+        migrations_dir = Path(migrations_dir)
+        down_dir = Path(rollback_dir) if rollback_dir is not None else migrations_dir / "rollback"
+    
+        history = {entry.version: entry for entry in migration_history(conn)}
+        if version not in history:
+            raise MigrationError(f"migration {version} is not applied")
+        later = sorted(applied for applied in history if applied > version)
+        if later:
+>           raise MigrationError(f"cannot revert {version} while later migrations are applied: {later}")
+E           guardian.storage.db.MigrationError: cannot revert 3 while later migrations are applied: [4]
+
+src\guardian\storage\db.py:702: MigrationError
+__________ test_down_file_is_never_discovered_as_a_forward_migration __________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_file_is_never_discov0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_down_file_is_never_discovered_as_a_forward_migration(tmp_path, project_root):
+        forward = [p.name for p in discover_migrations(project_root / "migrations")]
+>       assert forward == ["0001_init.sql", "0002_market_data.sql", "0003_signals.sql"]
+E       AssertionError: assert ['0001_init.s...ifecycle.sql'] == ['0001_init.s..._signals.sql']
+E         
+E         Left contains one more item: '0004_signal_lifecycle.sql'
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:203: AssertionError
+_________ test_down_script_may_only_drop_objects_the_forward_created __________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_script_may_only_drop0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_down_script_may_only_drop_objects_the_forward_created(tmp_path, project_root):
+        """Mutation control: a reverse that reaches a pre-0003 table must be refused.
+    
+        Without the whitelist this script would drop ``bars`` — real pre-0003 data —
+        and still delete the ``schema_migrations`` row, recording a reversal that
+        destroyed history.
+        """
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "rollback" / "0003_signals.down.sql").write_text(
+            "DROP TABLE signals;\nDROP TABLE signal_runs;\nDROP TABLE bars;\n", encoding="utf-8"
+        )
+    
+        conn = connect(tmp_path / "foreign.sqlite3")
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, migrations) == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:234: AssertionError
+_________ test_down_script_rejects_anything_that_is_not_a_plain_drop __________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_script_rejects_anyth0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_down_script_rejects_anything_that_is_not_a_plain_drop(tmp_path, project_root):
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+    
+        conn = connect(tmp_path / "nonstd.sqlite3")
+        apply_migrations(conn, migrations)
+        seed_pre_0003(conn)
+    
+        (migrations / "rollback" / "0003_signals.down.sql").write_text("DELETE FROM bars;\n", encoding="utf-8")
+>       with pytest.raises(MigrationError, match="not a plain DROP"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'not a plain DROP'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:253: AssertionError
+_____________________ test_revert_refuses_a_drifted_table _____________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_drifted_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_drifted_table(tmp_path, project_root):
+        """If the live table is not the one 0003 declares, dropping it would lose data."""
+>       conn = prepared_db(tmp_path, project_root, "drift.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_drifted_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'drift.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+___________ test_incomplete_down_script_is_refused_and_rolled_back ____________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_incomplete_down_script_is0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_incomplete_down_script_is_refused_and_rolled_back(tmp_path, project_root):
+        """Post-condition control: dropping only half of 0003 must leave no trace."""
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+>       conn = prepared_db(tmp_path, project_root, "partial.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_incomplete_down_script_is0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'partial.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+_______________ test_reversal_plan_is_reviewable_before_acting ________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_reversal_plan_is_reviewab0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_reversal_plan_is_reviewable_before_acting(tmp_path, project_root):
+>       conn = prepared_db(tmp_path, project_root, "plan.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:298: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_reversal_plan_is_reviewab0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'plan.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+__________ test_forward_file_copied_into_rollback_is_not_a_candidate __________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_forward_file_copied_into_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_forward_file_copied_into_rollback_is_not_a_candidate(tmp_path, project_root):
+        """Only ``NNNN_name.down.sql`` counts; a stray forward copy leaves one candidate."""
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        shutil.copy(migrations / "0003_signals.sql", migrations / "rollback" / "0003_signals.sql")
+    
+        names = [p.name for p in discover_down_migrations(migrations / "rollback")]
+        assert names == ["0003_signals.down.sql"]
+    
+>       conn = prepared_db(tmp_path, project_root, "stray.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_forward_file_copied_into_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'stray.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+____________________ test_revert_removes_the_0003_indexes _____________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_removes_the_0003_i0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_removes_the_0003_indexes(tmp_path, project_root):
+>       conn = prepared_db(tmp_path, project_root, "indexes.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:329: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_removes_the_0003_i0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'indexes.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+______________ test_revert_refuses_a_table_replaced_after_apply _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_table_re0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_table_replaced_after_apply(tmp_path, project_root):
+        """Type-only drift: same column names, different declared type, must be refused."""
+>       conn = prepared_db(tmp_path, project_root, "replaced.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_table_re0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'replaced.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+_________ test_comment_in_forward_cannot_widen_the_reverse_whitelist __________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_comment_in_forward_cannot0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_comment_in_forward_cannot_widen_the_reverse_whitelist(tmp_path, project_root):
+        """A ``--`` comment must not turn a real table into a legal DROP target."""
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "-- a comment is not a drop licence: CREATE TABLE bars\n"
+            "CREATE TABLE probe (id INTEGER PRIMARY KEY);\n",
+            encoding="utf-8",
+        )
+        (migrations / "rollback" / "0004_probe.down.sql").write_text(
+            "DROP TABLE probe;\nDROP TABLE bars;\n", encoding="utf-8"
+        )
+    
+        conn = connect(tmp_path / "comment.sqlite3")
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2E980>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_comment_in_forward_cannot0/mig')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+___________________ test_revert_never_targets_a_temp_table ____________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_never_targets_a_te0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_never_targets_a_temp_table(tmp_path, project_root):
+        """An unqualified DROP resolves against temp first; the reverse must not be able to."""
+>       conn = prepared_db(tmp_path, project_root, "temp.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:502: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_never_targets_a_te0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'temp.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+___________ test_down_file_may_use_quoted_and_main_qualified_names ____________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_file_may_use_quoted_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_down_file_may_use_quoted_and_main_qualified_names(tmp_path, project_root):
+        """The parser accepts the identifier spellings SQLite accepts — on both sides."""
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            'CREATE TABLE "probe_q" (id INTEGER PRIMARY KEY);\n', encoding="utf-8"
+        )
+        (migrations / "rollback" / "0004_probe.down.sql").write_text(
+            'DROP TABLE main."probe_q";\n', encoding="utf-8"
+        )
+    
+        conn = connect(tmp_path / "qualified.sqlite3")
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:551: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC611FA60>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_file_may_use_quoted_0/mig')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+__________________ test_revert_refuses_an_index_left_behind ___________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_an_index_l0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_an_index_left_behind(tmp_path, project_root):
+        """The index half of the post-condition is load-bearing, not decoration."""
+        migrations = tmp_path / "mig"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE probe (id INTEGER PRIMARY KEY);\n"
+            "CREATE INDEX idx_probe ON bars (symbol);\n",
+            encoding="utf-8",
+        )
+        (migrations / "rollback" / "0004_probe.down.sql").write_text(
+            "DROP TABLE probe;\n", encoding="utf-8"
+        )
+    
+        conn = connect(tmp_path / "index.sqlite3")
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:571: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2EE30>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_an_index_l0/mig')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+_________________ test_apply_accepts_a_backticked_declaration _________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_apply_accepts_a_backticke0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_apply_accepts_a_backticked_declaration(tmp_path, project_root):
+        """SQLite accepts `name`; the parser must normalise it like "name"."""
+        migrations = tmp_path / "mig_bt"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "backtick.sqlite3")
+    
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:590: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2C5E0>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_apply_accepts_a_backticke0/mig_bt')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+_____________ test_backticked_declaration_still_refuses_adoption ______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_backticked_declaration_st0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_backticked_declaration_still_refuses_adoption(tmp_path, project_root):
+        migrations = tmp_path / "mig_bt_adopt"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE IF NOT EXISTS `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "backtick_adopt.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute("CREATE TABLE probe_bt (other TEXT)")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="would adopt"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'would adopt'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:e22a877ce1959401f6d3c1e21059148f7e5eec171f84a918934960dbf3f2fb89)'
+
+tests\unit\test_migration_reversal.py:605: AssertionError
+_____________ test_quoted_schema_prefix_creates_the_named_object ______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_quoted_schema_prefix_crea0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_quoted_schema_prefix_creates_the_named_object(tmp_path, project_root):
+        migrations = tmp_path / "mig_qs"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            'CREATE TABLE "main".probe_qs (id TEXT NOT NULL);\n', encoding="utf-8"
+        )
+        conn = connect(tmp_path / "quoted_schema.sqlite3")
+    
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:619: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2D030>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_quoted_schema_prefix_crea0/mig_qs')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+_____________ test_apply_refuses_a_migration_that_creates_nothing _____________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_apply_refuses_a_migration0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_apply_refuses_a_migration_that_creates_nothing(tmp_path, project_root):
+        migrations = tmp_path / "mig_noop"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text("SELECT 1;\n", encoding="utf-8")
+        conn = connect(tmp_path / "noop.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+    
+>       with pytest.raises(MigrationError, match="changed nothing"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'changed nothing'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:b4e0497804e46e0a0b0b8c31975b062152d551bac49c3c2e80932567b4085dcd)'
+
+tests\unit\test_migration_reversal.py:630: AssertionError
+_________________ test_block_comment_cannot_hide_an_adoption __________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_block_comment_cannot_hide0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_block_comment_cannot_hide_an_adoption(tmp_path, project_root):
+        migrations = tmp_path / "mig_block"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE /*c*/ IF NOT EXISTS probe_c (id TEXT NOT NULL);\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "block.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute("CREATE TABLE probe_c (other TEXT)")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="would adopt"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'would adopt'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:b667bced07b8d71e8fbfb8783deb54d37fbc947bdf22c6d57e63115e0809f324)'
+
+tests\unit\test_migration_reversal.py:647: AssertionError
+___________________ test_backticked_declaration_round_trips ___________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_backticked_declaration_ro0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_backticked_declaration_round_trips(tmp_path, project_root):
+        migrations = tmp_path / "mig_bt_round"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
+        )
+        (migrations / "rollback" / "0004_probe.down.sql").write_text(
+            "DROP TABLE probe_bt;\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "bt_round.sqlite3")
+>       assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:661: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2CC70>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_backticked_declaration_ro0/mig_bt_round')
+
+    def apply_migrations(conn: sqlite3.Connection, migrations_dir: str | Path) -> list[int]:
+        """Apply pending migrations in filename order. Returns applied versions.
+    
+        Each migration runs in one transaction together with its ledger row and its
+        measured object provenance: either the schema changed and the ledger says which
+        objects it created, or nothing happened. A migration whose declared objects
+        already exist is refused — it would create nothing and lie about it.
+        """
+        _ensure_bookkeeping(conn)
+    
+        history = {
+            row["version"]: row
+            for row in conn.execute("SELECT version, filename, sha256, applied_at FROM schema_migrations")
+        }
+    
+        applied: list[int] = []
+        for path in discover_migrations(migrations_dir):
+            version = int(path.name.split("_", 1)[0])
+            sql = path.read_text(encoding="utf-8")
+            digest = _sha256(sql)
+    
+            if version in history:
+                if history[version]["sha256"] != digest:
+                    raise MigrationError(
+                        f"migration {path.name} changed after being applied "
+                        f"(recorded {history[version]['sha256']}, now {digest})"
+                    )
+                continue
+    
+            declared = _created_objects(sql)
+            unattributed = _unattributed_create(sql, path.name)
+            if unattributed is not None:
+                raise MigrationError(
+                    f"migration {path.name} contains a CREATE this project does not support: "
+                    f"{unattributed!r}. S7 scope is CREATE TABLE and CREATE INDEX only; views, "
+                    f"triggers, TEMP objects and identifier spellings the parser cannot attribute "
+                    f"are refused rather than recorded."
+                )
+            adopted = _existing_objects(conn, tuple(declared))
+            if adopted:
+                raise MigrationError(
+                    f"migration {path.name} would adopt existing object(s) {adopted} instead of "
+                    f"creating them; refusing to record a migration that creates nothing. If these "
+                    f"objects came from an interrupted apply, resolve the database manually, then re-run."
+                )
+    
+            statements = _split_sql_statements(sql, path.name)
+            before = _object_inventory(conn, "main")
+            if conn.in_transaction:
+                conn.commit()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                for statement in statements:
+                    conn.execute(statement)
+                created = _object_inventory(conn, "main") - before
+                if not created:
+                    raise MigrationError(
+                        f"migration {path.name} created no objects in main; refusing to record a "
+                        f"migration that changed nothing. Data-only and TEMP-only migrations are "
+                        f"not supported: a migration must create what it declares."
+                    )
+                missing = sorted(set(declared) - {name for _, name in created})
+                if missing:
+                    raise MigrationError(
+                        f"migration {path.name} did not create declared object(s) {missing}; "
+                        f"refusing to record it"
+                    )
+>               conn.execute(
+                    "INSERT INTO schema_migrations (version, filename, sha256, applied_at) VALUES (?, ?, ?, ?)",
+                    (version, path.name, digest, datetime.now(timezone.utc).isoformat()),
+                )
+E               sqlite3.IntegrityError: UNIQUE constraint failed: schema_migrations.version
+
+src\guardian\storage\db.py:446: IntegrityError
+_________________ test_revert_refuses_a_cascading_child_table _________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_cascadin0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_cascading_child_table(tmp_path, project_root):
+        conn = connect(tmp_path / "cascade.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute(
+            "CREATE TABLE operator_child ("
+            "child_id TEXT PRIMARY KEY, "
+            "run_ref TEXT NOT NULL REFERENCES signal_runs(run_id) ON DELETE CASCADE)"
+        )
+        conn.execute("INSERT INTO signal_runs "
+                     "(run_id, symbol, strategy_id, timeframe, from_utc, to_utc, bars_seen, "
+                     "signals, written, identical, status, created_utc) "
+                     "VALUES ('r1','XAUUSD.','ema_cross_v1','M5','a','b',1,1,1,1,'OK','c')")
+        conn.execute("INSERT INTO operator_child (child_id, run_ref) VALUES ('c1','r1')")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="ON DELETE CASCADE"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ON DELETE CASCADE'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:683: AssertionError
+______________ test_down_script_rejects_a_quoted_non_main_schema ______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_down_script_rejects_a_quo0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_down_script_rejects_a_quoted_non_main_schema(tmp_path, project_root):
+        migrations = tmp_path / "mig_quoted_schema"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "rollback" / "0003_signals.down.sql").write_text(
+            'DROP TABLE "temp"."signals";\nDROP TABLE signal_runs;\n', encoding="utf-8"
+        )
+        conn = connect(tmp_path / "quoted_schema.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+    
+>       with pytest.raises(MigrationError, match="may only touch main"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'may only touch main'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:699: AssertionError
+______________ test_single_quoted_identifier_is_refused_by_name _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_single_quoted_identifier_0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_single_quoted_identifier_is_refused_by_name(tmp_path, project_root):
+        """The refusal must name the statement, not a phantom object `if`."""
+        migrations = tmp_path / "mig_sq"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TABLE IF NOT EXISTS 'probe_sq' (id TEXT NOT NULL);\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "single_quote.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute("CREATE TABLE probe_sq (operator_col TEXT)")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="does not support") as caught:
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'does not support'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:cfa4d0dd311288429377343cdd47ad008de3f8ea6f1a53c6d4e79d83a772d7d2)'
+
+tests\unit\test_migration_reversal.py:715: AssertionError
+_________________________ test_create_view_is_refused _________________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_create_view_is_refused0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_create_view_is_refused(tmp_path, project_root):
+        migrations = tmp_path / "mig_view"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE VIEW probe_v AS SELECT symbol FROM bars;\n", encoding="utf-8"
+        )
+        conn = connect(tmp_path / "view.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+    
+>       with pytest.raises(MigrationError, match="does not support"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'does not support'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:e4fa0309e33e4474dfb4d972d7729ec43297ead23ae3124428412a6862d6db5d)'
+
+tests\unit\test_migration_reversal.py:731: AssertionError
+_______________________ test_create_trigger_is_refused ________________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_create_trigger_is_refused0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_create_trigger_is_refused(tmp_path, project_root):
+        migrations = tmp_path / "mig_trigger"
+        shutil.copytree(project_root / "migrations", migrations)
+        (migrations / "0004_probe.sql").write_text(
+            "CREATE TRIGGER probe_tr AFTER INSERT ON bars BEGIN SELECT 1; END;\n",
+            encoding="utf-8",
+        )
+        conn = connect(tmp_path / "trigger.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+    
+>       with pytest.raises(MigrationError, match="does not support"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'does not support'
+E         Actual message: 'migration 0004_probe.sql changed after being applied (recorded sha256:106a90fef599e2af984affffac63018159eecd4c54416f93b971069d5ce58be3, now sha256:09cf030d882fea9a87a7f9670e72d232f6b8c55150a4d30c299c488492be6fa0)'
+
+tests\unit\test_migration_reversal.py:747: AssertionError
+________________ test_revert_refuses_a_set_default_child_table ________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_set_defa0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_set_default_child_table(tmp_path, project_root):
+        conn = connect(tmp_path / "set_default.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute(
+            "CREATE TABLE operator_child ("
+            "child_id TEXT PRIMARY KEY, "
+            "run_ref TEXT NOT NULL DEFAULT 'none' "
+            "REFERENCES signal_runs(run_id) ON DELETE SET DEFAULT)"
+        )
+        conn.execute("INSERT INTO signal_runs "
+                     "(run_id, symbol, strategy_id, timeframe, from_utc, to_utc, bars_seen, "
+                     "signals, written, identical, status, created_utc) "
+                     "VALUES ('r1','XAUUSD.','ema_cross_v1','M5','a','b',1,1,1,1,'OK','c')")
+        conn.execute("INSERT INTO operator_child (child_id, run_ref) VALUES ('c1','r1')")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="SET DEFAULT"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'SET DEFAULT'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:769: AssertionError
+________________ test_revert_never_touches_an_attached_schema _________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_never_touches_an_a0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_never_touches_an_attached_schema(tmp_path, project_root):
+        side = tmp_path / "attached.db"
+        other = sqlite3.connect(str(side))
+        other.execute("CREATE TABLE signals (keep TEXT)")
+        other.execute("INSERT INTO signals VALUES ('keep')")
+        other.commit()
+        other.close()
+    
+        conn = connect(tmp_path / "attach.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute("ATTACH DATABASE '%s' AS side" % str(side).replace("\\", "/"))
+    
+>       script = emit_reverse_sql(conn, project_root / "migrations", 3)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:788: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\guardian\storage\db.py:776: in emit_reverse_sql
+    plan = reversal_plan(conn, migrations_dir, version, rollback_dir=rollback_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = <sqlite3.Connection object at 0x000001ADC5E2FB50>
+migrations_dir = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian/migrations')
+version = 3, rollback_dir = None
+
+    def reversal_plan(
+        conn: sqlite3.Connection,
+        migrations_dir: str | Path,
+        version: int,
+        *,
+        rollback_dir: str | Path | None = None,
+    ) -> ReversalPlan:
+        """Resolve and validate the reverse of one applied migration, without acting."""
+        migrations_dir = Path(migrations_dir)
+        down_dir = Path(rollback_dir) if rollback_dir is not None else migrations_dir / "rollback"
+    
+        history = {entry.version: entry for entry in migration_history(conn)}
+        if version not in history:
+            raise MigrationError(f"migration {version} is not applied")
+        later = sorted(applied for applied in history if applied > version)
+        if later:
+>           raise MigrationError(f"cannot revert {version} while later migrations are applied: {later}")
+E           guardian.storage.db.MigrationError: cannot revert 3 while later migrations are applied: [4]
+
+src\guardian\storage\db.py:702: MigrationError
+________________ test_revert_refuses_a_same_shape_replacement _________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_same_sha0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_same_shape_replacement(tmp_path, project_root):
+        """F1: drop the owned table, rebuild it with the same nine columns, keep a row."""
+        conn = connect(tmp_path / "f1.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        conn.execute("DROP TABLE main.signals")
+        conn.execute(
+            "CREATE TABLE signals (symbol TEXT, timeframe TEXT, bar_time_utc TEXT, "
+            "strategy_id TEXT, direction TEXT, strength TEXT, reason_code TEXT, run_id TEXT, "
+            "created_utc TEXT)"
+        )
+        conn.execute("INSERT INTO signals VALUES ('XAUUSD.','M5','t','s','LONG','1','r','run','c')")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="Refusing to drop a replacement object"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Refusing to drop a replacement object'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:810: AssertionError
+______________ test_revert_refuses_a_byte_identical_replacement _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_revert_refuses_a_byte_ide0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_revert_refuses_a_byte_identical_replacement(tmp_path, project_root):
+        """Same DDL, same page, same rowid: only schema_version can distinguish it."""
+        conn = connect(tmp_path / "f1b.sqlite3")
+        apply_migrations(conn, project_root / "migrations")
+        ddl = (project_root / "migrations" / "0003_signals.sql").read_text(encoding="utf-8")
+        conn.execute("DROP TABLE main.signals")
+        conn.execute("DROP TABLE main.signal_runs")
+        conn.executescript(ddl)
+        conn.execute("INSERT INTO signals VALUES ('XAUUSD.','M5','t','s','LONG','1','r','run','c')")
+        conn.commit()
+    
+>       with pytest.raises(MigrationError, match="Refusing to drop a replacement object"):
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'Refusing to drop a replacement object'
+E         Actual message: 'cannot revert 3 while later migrations are applied: [4]'
+
+tests\unit\test_migration_reversal.py:828: AssertionError
+____________________ test_reapply_records_a_fresh_identity ____________________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_reapply_records_a_fresh_i0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_reapply_records_a_fresh_identity(tmp_path, project_root):
+        """apply -> revert -> reapply -> revert must keep working."""
+        conn = connect(tmp_path / "reapply.sqlite3")
+>       assert apply_migrations(conn, project_root / "migrations") == [1, 2, 3]
+E       assert [1, 2, 3, 4] == [1, 2, 3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:838: AssertionError
+_______________ test_the_library_never_executes_destructive_ddl _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_the_library_never_execute0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_the_library_never_executes_destructive_ddl(tmp_path, project_root):
+        """revert_migration is gone: calling it must refuse and change nothing."""
+        import guardian.storage.db as db_module
+    
+>       conn = prepared_db(tmp_path, project_root, "noexec.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:851: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_the_library_never_execute0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'noexec.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+_______________ test_emitted_script_is_self_contained_and_inert _______________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_emitted_script_is_self_co0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_emitted_script_is_self_contained_and_inert(tmp_path, project_root):
+>       conn = prepared_db(tmp_path, project_root, "emit.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:862: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_emitted_script_is_self_co0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'emit.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+___________ test_emitted_script_targets_main_despite_a_temp_homonym ___________
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_emitted_script_targets_ma0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_emitted_script_targets_main_despite_a_temp_homonym(tmp_path, project_root):
+        """W3: an unqualified DELETE would hit a TEMP table and leave the ledger row behind."""
+>       conn = prepared_db(tmp_path, project_root, "temp-homonym.sqlite3")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\test_migration_reversal.py:884: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_emitted_script_targets_ma0')
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+name = 'temp-homonym.sqlite3'
+
+    def prepared_db(tmp_path, project_root, name: str):
+        """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
+        conn = connect(tmp_path / name)
+        assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
+        seed_pre_0003(conn)
+>       assert apply_migrations(conn, project_root / "migrations") == [3]
+E       assert [3, 4] == [3]
+E         
+E         Left contains one more item: 4
+E         Use -v to get more diff
+
+tests\unit\test_migration_reversal.py:91: AssertionError
+_________________ test_inconsistent_spec_refused[overrides10] _________________
+
+overrides = {'max_lot': Decimal('0.15')}
+
+    @pytest.mark.parametrize(
+        "overrides",
+        [
+            {"risk_fraction": Decimal("0")},
+            {"risk_fraction": Decimal("1")},
+            {"risk_fraction": Decimal("-0.01")},
+            {"risk_fraction": Decimal("1.5")},
+            {"value_per_point_lot": Decimal("0")},
+            {"value_per_point_lot": Decimal("-1")},
+            {"lot_step": Decimal("0")},
+            {"min_lot": Decimal("0")},
+            {"max_lot": Decimal("0.001")},          # below min_lot
+            {"min_lot": Decimal("0.015")},          # not a multiple of lot_step
+            {"max_lot": Decimal("0.15")},           # cap must also respect lot_step
+        ],
+    )
+    def test_inconsistent_spec_refused(overrides: dict) -> None:
+>       with pytest.raises(RiskError):
+E       Failed: DID NOT RAISE RiskError
+
+tests\unit\test_risk_sizing.py:98: Failed
+_________________________ test_migrations_apply_once __________________________
+
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+tmp_path = WindowsPath('C:/Users/icFixer.ir/AppData/Local/Temp/pytest-of-icFixer.ir/pytest-581/test_migrations_apply_once0')
+
+    def test_migrations_apply_once(project_root, tmp_path):
+        db = connect(tmp_path / "guardian.sqlite3")
+        try:
+            applied = apply_migrations(db, project_root / "migrations")
+>           assert applied == [1, 2, 3]
+E           assert [1, 2, 3, 4] == [1, 2, 3]
+E             
+E             Left contains one more item: 4
+E             Use -v to get more diff
+
+tests\unit\test_storage.py:21: AssertionError
+_____________________ test_migration_discovery_is_sorted ______________________
+
+project_root = WindowsPath('C:/Users/icFixer.ir/Desktop/پروژه ایجنت/.work/wt-f01f06/ایجنت/xauusd-guardian')
+
+    def test_migration_discovery_is_sorted(project_root):
+        files = discover_migrations(project_root / "migrations")
+>       assert [f.name for f in files] == ["0001_init.sql", "0002_market_data.sql", "0003_signals.sql"]
+E       AssertionError: assert ['0001_init.s...ifecycle.sql'] == ['0001_init.s..._signals.sql']
+E         
+E         Left contains one more item: '0004_signal_lifecycle.sql'
+E         Use -v to get more diff
+
+tests\unit\test_storage.py:38: AssertionError
+============================ slowest 20 durations =============================
+45.49s call     tests/unit/test_session_calendar.py::test_expected_bars_rejects_oversized_spans
+16.21s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_build_is_byte_reproducible_and_check_passes
+15.40s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_non_ascii_paths_survive_ascii_console
+15.04s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_check_detects_tracked_file_change
+12.03s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_missing_tracked_file_is_blocked
+12.02s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_check_detects_manifest_tampering
+11.52s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_unexpected_tracked_file_fails_check
+9.14s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_empty_tracked_set_is_blocked
+7.09s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_missing_manifest_is_blocked
+5.55s call     tests/unit/test_monitoring.py::test_monitor_cli_writes_verified_json_markdown_and_sidecars
+4.74s call     tests/unit/test_signals_cli.py::test_cli_repeat_run_is_idempotent
+4.18s call     tests/security/test_boundaries.py::test_metatrader5_import_is_confined_to_adapters
+4.12s call     tests/unit/test_market_quality.py::test_sparse_daily_series_is_quarantined
+3.89s call     tests/unit/test_monitoring.py::test_monitor_cli_never_overwrites_existing_report
+3.88s call     tests/unit/test_signals_cli.py::test_cli_invalid_now_exits_2[not-a-timestamp]
+3.68s call     tests/unit/test_signals_cli.py::test_cli_invalid_now_exits_2[2026-11-05T18:00:00]
+3.37s call     tests/unit/test_signals_cli.py::test_cli_never_touches_the_default_database
+3.10s call     tests/unit/test_phase12_manifest.py::test_manifest_is_deterministic
+2.97s call     tests/unit/test_monitoring.py::test_monitor_cli_writes_hashed_json_and_markdown_reports
+2.85s call     tests/unit/test_signals_cli.py::test_cli_empty_database_exits_1
+=========================== short test summary info ===========================
+FAILED tests/unit/test_firewall_risk.py::test_non_step_aligned_broker_cap_is_denied
+FAILED tests/unit/test_firewall_risk.py::test_decimal_context_failure_fails_closed
+FAILED tests/unit/test_migration_reversal.py::test_revert_removes_only_the_0003_objects
+FAILED tests/unit/test_migration_reversal.py::test_reapply_after_revert_is_deterministic
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_out_of_order
+FAILED tests/unit/test_migration_reversal.py::test_revert_requires_exactly_one_down_file
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_forward_file_that_changed
+FAILED tests/unit/test_migration_reversal.py::test_revert_is_atomic_when_a_table_is_missing
+FAILED tests/unit/test_migration_reversal.py::test_down_file_is_never_discovered_as_a_forward_migration
+FAILED tests/unit/test_migration_reversal.py::test_down_script_may_only_drop_objects_the_forward_created
+FAILED tests/unit/test_migration_reversal.py::test_down_script_rejects_anything_that_is_not_a_plain_drop
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_drifted_table
+FAILED tests/unit/test_migration_reversal.py::test_incomplete_down_script_is_refused_and_rolled_back
+FAILED tests/unit/test_migration_reversal.py::test_reversal_plan_is_reviewable_before_acting
+FAILED tests/unit/test_migration_reversal.py::test_forward_file_copied_into_rollback_is_not_a_candidate
+FAILED tests/unit/test_migration_reversal.py::test_revert_removes_the_0003_indexes
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_table_replaced_after_apply
+FAILED tests/unit/test_migration_reversal.py::test_comment_in_forward_cannot_widen_the_reverse_whitelist
+FAILED tests/unit/test_migration_reversal.py::test_revert_never_targets_a_temp_table
+FAILED tests/unit/test_migration_reversal.py::test_down_file_may_use_quoted_and_main_qualified_names
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_an_index_left_behind
+FAILED tests/unit/test_migration_reversal.py::test_apply_accepts_a_backticked_declaration
+FAILED tests/unit/test_migration_reversal.py::test_backticked_declaration_still_refuses_adoption
+FAILED tests/unit/test_migration_reversal.py::test_quoted_schema_prefix_creates_the_named_object
+FAILED tests/unit/test_migration_reversal.py::test_apply_refuses_a_migration_that_creates_nothing
+FAILED tests/unit/test_migration_reversal.py::test_block_comment_cannot_hide_an_adoption
+FAILED tests/unit/test_migration_reversal.py::test_backticked_declaration_round_trips
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_cascading_child_table
+FAILED tests/unit/test_migration_reversal.py::test_down_script_rejects_a_quoted_non_main_schema
+FAILED tests/unit/test_migration_reversal.py::test_single_quoted_identifier_is_refused_by_name
+FAILED tests/unit/test_migration_reversal.py::test_create_view_is_refused - A...
+FAILED tests/unit/test_migration_reversal.py::test_create_trigger_is_refused
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_set_default_child_table
+FAILED tests/unit/test_migration_reversal.py::test_revert_never_touches_an_attached_schema
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_same_shape_replacement
+FAILED tests/unit/test_migration_reversal.py::test_revert_refuses_a_byte_identical_replacement
+FAILED tests/unit/test_migration_reversal.py::test_reapply_records_a_fresh_identity
+FAILED tests/unit/test_migration_reversal.py::test_the_library_never_executes_destructive_ddl
+FAILED tests/unit/test_migration_reversal.py::test_emitted_script_is_self_contained_and_inert
+FAILED tests/unit/test_migration_reversal.py::test_emitted_script_targets_main_despite_a_temp_homonym
+FAILED tests/unit/test_risk_sizing.py::test_inconsistent_spec_refused[overrides10]
+FAILED tests/unit/test_storage.py::test_migrations_apply_once - assert [1, 2,...
+FAILED tests/unit/test_storage.py::test_migration_discovery_is_sorted - Asser...
+ERROR tests/unit/test_market_store.py::test_bars_are_idempotent - AssertionEr...
+ERROR tests/unit/test_market_store.py::test_revised_bar_keeps_the_old_version
+ERROR tests/unit/test_market_store.py::test_ticks_dedupe_on_the_stated_key - ...
+ERROR tests/unit/test_market_store.py::test_quota_is_enforced_per_chunk - Ass...
+ERROR tests/unit/test_market_store.py::test_run_lifecycle_and_health - Assert...
+ERROR tests/unit/test_market_store.py::test_gaps_and_quarantine_are_recorded
+ERROR tests/unit/test_market_store.py::test_last_bar_is_returned - AssertionE...
