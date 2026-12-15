@@ -66,6 +66,8 @@ class RiskSpec:
             raise RiskError("max_lot must be greater than or equal to min_lot")
         if self.min_lot % self.lot_step != 0:
             raise RiskError("min_lot must be a multiple of lot_step")
+        if self.max_lot % self.lot_step != 0:
+            raise RiskError("max_lot must be a multiple of lot_step")
 
 
 def position_size(equity: Decimal, stop_points: Decimal, spec: RiskSpec) -> Decimal:
