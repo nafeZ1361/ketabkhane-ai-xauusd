@@ -271,6 +271,13 @@ def test_conflicting_stored_signal_fails_closed(conn):
     with pytest.raises(SignalError, match="conflicts"):
         service.run(now=NOW)
 
+    state = conn.execute(
+        "SELECT status, retracted_utc FROM signal_states WHERE symbol = ? AND timeframe = ? AND bar_time_utc = ? AND strategy_id = ?",
+        (target.symbol, target.timeframe, target.bar_time_utc.isoformat(), target.strategy_id),
+    ).fetchone()
+    assert state["status"] == "ACTIVE"
+    assert state["retracted_utc"] is None
+
     after = conn.execute(
         "SELECT direction FROM signals WHERE bar_time_utc = ?", (target.bar_time_utc.isoformat(),)
     ).fetchone()["direction"]
