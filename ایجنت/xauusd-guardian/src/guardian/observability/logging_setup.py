@@ -12,9 +12,9 @@ REDACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"""(?i)\b(login|account|acct|account_number)\b["']?\s*[=:]\s*(?:"[^"]*"|'[^']*'|[-\w]+)"""), r"\1=<redacted>"),
     (re.compile(r"""(?i)\b(password|passwd|pwd|token|secret|api[_-]?key|apikey)\b["']?\s*[=:]\s*(?:"[^"]*"|'[^']*'|[^\s,;}]+)"""), r"\1=<redacted>"),
     (re.compile(r"(?i)\b(account|acct|login)\s+(\d{4,})\b"), r"\1=<redacted>"),
-    (re.compile(r"(?i)\bbearer\b\s+[\"']?[^\s,;}]+"), "Bearer=<redacted>"),
-    (re.compile(r"(?i)\bauthorization\b[\"']?\s*[=:]?\s*[\"']?[^\s,;}]+"), "authorization=<redacted>"),
-    (re.compile(r"(?i)\binvestor\s*password\b\s*[=:]?\s*[\"']?[^\s,;}]+"), "investor_password=<redacted>"),
+    (re.compile(r"(?i)\bbearer\b\s+\S+"), "Bearer=<redacted>"),
+    (re.compile(r"(?i)\bauthorization\b\s*[=:]?\s*\S+"), "authorization=<redacted>"),
+    (re.compile(r"(?i)\binvestor\s*password\b\s*[=:]?\s*\S+"), "investor_password=<redacted>"),
     (re.compile(r"\b\d{9,}\b"), "<redacted-id>"),
 )
 
