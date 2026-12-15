@@ -1,4 +1,4 @@
-"""S5: migration 0003 is additive, history-preserving, and correct on a fresh DB."""
+"""S5: signal migrations are additive, history-preserving, and correct on a fresh DB."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def test_migration_is_additive_and_keeps_existing_rows(tmp_path, project_root):
     assert conn.execute("SELECT COUNT(*) AS c FROM bars").fetchone()["c"] == 1
     assert conn.execute("SELECT COUNT(*) AS c FROM feed_runs").fetchone()["c"] == 1
     assert conn.execute("SELECT close FROM bars").fetchone()["close"] == 1.5
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_applied_migration_is_hash_checked(tmp_path, project_root):
