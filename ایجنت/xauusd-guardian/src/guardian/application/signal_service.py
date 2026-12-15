@@ -159,8 +159,12 @@ class SignalService:
     # -- write --------------------------------------------------------------
     def _existing_signal(self, signal: Signal) -> sqlite3.Row | None:
         return self._conn.execute(
-            "SELECT direction, strength, reason_code FROM signals "
-            "WHERE symbol = ? AND timeframe = ? AND bar_time_utc = ? AND strategy_id = ?",
+            "SELECT s.direction, s.strength, s.reason_code, "
+            "COALESCE(st.status, 'ACTIVE') AS status "
+            "FROM signals AS s LEFT JOIN signal_states AS st "
+            "ON st.symbol = s.symbol AND st.timeframe = s.timeframe "
+            "AND st.bar_time_utc = s.bar_time_utc AND st.strategy_id = s.strategy_id "
+            "WHERE s.symbol = ? AND s.timeframe = ? AND s.bar_time_utc = ? AND s.strategy_id = ?",
             (signal.symbol, signal.timeframe, signal.bar_time_utc.isoformat(), signal.strategy_id),
         ).fetchone()
 
@@ -190,6 +194,17 @@ class SignalService:
         identical = 0
 
         with self._conn:  # commit on success, rollback on any exception
+            # Reconcile the entire evaluated window. Historical signal rows stay
+            # immutable; omitted outputs are retracted in the lifecycle sidecar.
+            self._conn.execute(
+                "UPDATE signal_states SET status = 'RETRACTED', retracted_utc = ? "
+                "WHERE symbol = ? AND timeframe = ? AND strategy_id = ? "
+                "AND bar_time_utc >= ? AND bar_time_utc < ? AND status = 'ACTIVE'",
+                (
+                    created_at, self._symbol, self._timeframe.value, self._spec.id,
+                    from_utc.isoformat(), to_utc.isoformat(),
+                ),
+            )
             if created:
                 self._conn.execute(
                     "INSERT INTO signal_runs (run_id, symbol, strategy_id, timeframe, from_utc, to_utc, "
@@ -228,12 +243,26 @@ class SignalService:
                             created_at,
                         ),
                     )
+                    self._conn.execute(
+                        "INSERT INTO signal_states "
+                        "(symbol, timeframe, bar_time_utc, strategy_id, status, retracted_utc) "
+                        "VALUES (?, ?, ?, ?, 'ACTIVE', NULL)",
+                        (signal.symbol, signal.timeframe, signal.bar_time_utc.isoformat(), signal.strategy_id),
+                    )
                     written += 1
                 elif (
                     str(existing["direction"]),
                     str(existing["reason_code"]),
                     Decimal(existing["strength"]),
                 ) == (signal.direction.value, signal.reason_code, signal.strength):
+                    self._conn.execute(
+                        "INSERT INTO signal_states "
+                        "(symbol, timeframe, bar_time_utc, strategy_id, status, retracted_utc) "
+                        "VALUES (?, ?, ?, ?, 'ACTIVE', NULL) "
+                        "ON CONFLICT(symbol, timeframe, bar_time_utc, strategy_id) "
+                        "DO UPDATE SET status = 'ACTIVE', retracted_utc = NULL",
+                        (signal.symbol, signal.timeframe, signal.bar_time_utc.isoformat(), signal.strategy_id),
+                    )
                     identical += 1
                 else:
                     # A revised bar changed an already-published signal. That is a

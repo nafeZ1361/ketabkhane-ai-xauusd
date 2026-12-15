@@ -298,6 +298,42 @@ def test_failure_rolls_back_the_run_row(conn):
     assert conn.execute("SELECT COUNT(*) AS c FROM signal_runs").fetchone()["c"] == 0
 
 
+def test_recomputation_retracts_signals_that_are_no_longer_emitted(conn, monkeypatch):
+    """A successful recomputation must not leave obsolete signals active."""
+    seed(conn)
+    service = SignalService(conn)
+    first = service.run(now=NOW)
+    assert first.signals
+    original_count = conn.execute(
+        "SELECT COUNT(*) AS c FROM signal_states WHERE status = 'ACTIVE'"
+    ).fetchone()["c"]
+    assert original_count == len(first.signals)
+
+    monkeypatch.setattr("guardian.application.signal_service.ema_cross.evaluate", lambda *a, **k: [])
+    second = service.run(now=NOW)
+    assert second.signals == ()
+    rows = conn.execute("SELECT status, retracted_utc FROM signal_states").fetchall()
+    assert len(rows) == original_count
+    assert all(row["status"] == "RETRACTED" for row in rows)
+    assert all(row["retracted_utc"] for row in rows)
+
+
+def test_reappearing_signal_is_reactivated_without_duplicate_history(conn, monkeypatch):
+    seed(conn)
+    service = SignalService(conn)
+    first = service.run(now=NOW)
+    assert first.signals
+    monkeypatch.setattr("guardian.application.signal_service.ema_cross.evaluate", lambda *a, **k: [])
+    service.run(now=NOW)
+    monkeypatch.undo()
+
+    restored = service.run(now=NOW)
+    assert restored.identical == len(first.signals)
+    assert conn.execute("SELECT COUNT(*) AS c FROM signals").fetchone()["c"] == len(first.signals)
+    assert conn.execute("SELECT COUNT(*) AS c FROM signal_states WHERE status = 'ACTIVE'").fetchone()["c"] == len(first.signals)
+    assert conn.execute("SELECT COUNT(*) AS c FROM signal_states WHERE retracted_utc IS NOT NULL").fetchone()["c"] == 0
+
+
 # -- boundary ---------------------------------------------------------------
 def test_new_s5_modules_introduce_no_trading_surface(project_root):
     banned_modules = {"MetaTrader5", "mt5"}
