@@ -79,6 +79,34 @@ def test_migration_is_additive_and_keeps_existing_rows(tmp_path, project_root):
     assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
+def test_lifecycle_migration_seeds_existing_signals_without_changing_history(tmp_path, project_root):
+    legacy = tmp_path / "legacy_migrations"
+    legacy.mkdir()
+    for name in ("0001_init.sql", "0002_market_data.sql", "0003_signals.sql"):
+        shutil.copy(project_root / "migrations" / name, legacy / name)
+
+    conn = connect(tmp_path / "legacy_signals.sqlite3")
+    assert apply_migrations(conn, legacy) == [1, 2, 3]
+    conn.execute(
+        "INSERT INTO signal_runs VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("old-run", "XAUUSD.", "ema_cross_v1", "M5", START.isoformat(),
+         START.isoformat(), 60, 1, 1, 0, "OK", START.isoformat()),
+    )
+    conn.execute(
+        "INSERT INTO signals VALUES (?,?,?,?,?,?,?,?,?)",
+        ("XAUUSD.", "M5", START.isoformat(), "ema_cross_v1", "LONG",
+         "0.5", "EMA_CROSS_UP", "old-run", START.isoformat()),
+    )
+    conn.commit()
+
+    assert apply_migrations(conn, project_root / "migrations") == [4]
+    signal = conn.execute("SELECT direction FROM signals").fetchone()
+    state = conn.execute("SELECT status, retracted_utc FROM signal_states").fetchone()
+    assert signal["direction"] == "LONG"
+    assert state["status"] == "ACTIVE"
+    assert state["retracted_utc"] is None
+
+
 def test_applied_migration_is_hash_checked(tmp_path, project_root):
     """Editing an applied migration must be refused, not silently re-applied."""
     copy = tmp_path / "migrations"
