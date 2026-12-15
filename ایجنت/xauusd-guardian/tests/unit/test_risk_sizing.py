@@ -91,6 +91,7 @@ def test_non_finite_values_refused() -> None:
         {"min_lot": Decimal("0")},
         {"max_lot": Decimal("0.001")},          # below min_lot
         {"min_lot": Decimal("0.015")},          # not a multiple of lot_step
+        {"max_lot": Decimal("0.15")},           # cap must also respect lot_step
     ],
 )
 def test_inconsistent_spec_refused(overrides: dict) -> None:
