@@ -33,14 +33,47 @@ def ema(values: Sequence[Decimal], period: int) -> list[Decimal | None]:
     return out
 
 
-def evaluate(bars: Sequence[MarketBar], strategy_id: str = SPEC.id, *, now: datetime) -> list[Signal]:
+def periods_from_spec(spec: StrategySpec) -> tuple[int, int]:
+    """Validate and return ``(fast, slow)`` from the supplied strategy spec."""
+    if not isinstance(spec, StrategySpec):
+        raise SignalError("spec must be a StrategySpec")
+    missing = [name for name in ("fast", "slow") if name not in spec.params]
+    if missing:
+        raise SignalError(f"spec is missing params: {missing}")
+    periods: list[int] = []
+    for name in ("fast", "slow"):
+        value = spec.params[name]
+        if value != value.to_integral_value():
+            raise SignalError(f"{name} period must be a whole number of bars")
+        period = int(value)
+        if period <= 0:
+            raise SignalError("period must be positive")
+        periods.append(period)
+    fast, slow = periods
+    if fast >= slow:
+        raise SignalError("fast period must be shorter than slow period")
+    return fast, slow
+
+
+def evaluate(
+    bars: Sequence[MarketBar],
+    strategy_id: str | None = None,
+    *,
+    now: datetime,
+    spec: StrategySpec = SPEC,
+) -> list[Signal]:
     """Signals for every bar where fast crosses slow. Bar i uses bars[0..i] only.
 
-    The caller must pass closed bars, in ascending time order. A non-monotonic
-    series is refused rather than silently re-sorted.
+    The periods come from ``spec.params`` (``fast``/``slow``); the caller must
+    pass closed bars, in ascending time order. A non-monotonic series is refused
+    rather than silently re-sorted.
     """
-    if len(bars) < SLOW:
-        raise SignalError(f"insufficient bars: need {SLOW}, got {len(bars)}")
+    fast_period, slow_period = periods_from_spec(spec)
+    if strategy_id is None:
+        strategy_id = spec.id
+    required = max(slow_period, spec.warmup_bars)
+    if len(bars) < required:
+        raise SignalError(f"insufficient bars: need {required}, got {len(bars)}")
     moment = now
     if moment.tzinfo is None:
         raise SignalError("now must be timezone-aware")
@@ -57,8 +90,8 @@ def evaluate(bars: Sequence[MarketBar], strategy_id: str = SPEC.id, *, now: date
     if any(bars[i].time_utc >= bars[i + 1].time_utc for i in range(len(bars) - 1)):
         raise SignalError("bars must be strictly increasing in time")
     closes = [Decimal(str(bar.close)) for bar in bars]
-    fast = ema(closes, FAST)
-    slow = ema(closes, SLOW)
+    fast = ema(closes, fast_period)
+    slow = ema(closes, slow_period)
     out: list[Signal] = []
     for i in range(1, len(bars)):
         if fast[i] is None or slow[i] is None or fast[i - 1] is None or slow[i - 1] is None:

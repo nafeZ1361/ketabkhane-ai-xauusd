@@ -76,6 +76,7 @@ class SignalService:
             raise SignalError(f"unsupported timeframe: {getattr(timeframe, 'value', timeframe)!r}")
         if spec.id != ema_cross.SPEC.id:
             raise SignalError(f"unknown strategy: {spec.id!r}")
+        ema_cross.periods_from_spec(spec)
         self._conn = conn
         self._symbol = symbol
         self._timeframe = timeframe
@@ -146,6 +147,7 @@ class SignalService:
             [
                 self._spec.id,
                 self._spec.version,
+                ",".join(f"{key}={self._spec.params[key]}" for key in sorted(self._spec.params)),
                 self._timeframe.value,
                 self._symbol,
                 from_utc.isoformat(),
@@ -179,7 +181,9 @@ class SignalService:
                 f"insufficient closed bars: need {self._spec.warmup_bars}, got {len(bars)}"
             )
 
-        signals = ema_cross.evaluate(bars, strategy_id=self._spec.id, now=moment)
+        signals = ema_cross.evaluate(
+            bars, strategy_id=self._spec.id, now=moment, spec=self._spec
+        )
         from_utc = bars[0].time_utc
         to_utc = bars[-1].time_utc + timedelta(minutes=self._timeframe.minutes)
         run_id = self._build_run_id(bars, from_utc, to_utc)
