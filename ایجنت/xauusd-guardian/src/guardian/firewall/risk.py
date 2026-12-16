@@ -61,6 +61,10 @@ def revalidate_proposed_size(
         )
         if not all(_exact_decimal(value) for value in fields):
             return _deny("INVALID_RISK_SPEC")
+        # A low-level mutation can bypass RiskSpec construction; check the cap
+        # alignment on the raw fields first so the denial reason stays precise.
+        if fields[4] % fields[2] != 0:
+            return _deny("INVALID_RISK_SPEC")
         safe_spec = RiskSpec(
             risk_fraction=fields[0],
             value_per_point_lot=fields[1],
@@ -68,11 +72,6 @@ def revalidate_proposed_size(
             min_lot=fields[3],
             max_lot=fields[4],
         )
-        # Require the broker cap itself to be step-aligned. Phase 4 permits a
-        # non-aligned max_lot; accepting that here could yield an off-step cap.
-        if safe_spec.max_lot % safe_spec.lot_step != 0:
-            return _deny("INVALID_RISK_SPEC")
-
         maximum = position_size(equity, stop_points, safe_spec)
         if not _exact_decimal(maximum):
             return _deny("RISK_RECOMPUTATION_INVALID", maximum)

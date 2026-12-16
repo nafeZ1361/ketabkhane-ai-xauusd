@@ -107,10 +107,11 @@ def test_low_level_mutation_of_frozen_spec_is_denied():
 
 
 def test_non_step_aligned_broker_cap_is_denied():
-    result = validate(
-        Decimal("0.50"),
-        risk_spec=spec(max_lot=Decimal("0.505")),
-    )
+    # RiskSpec refuses an off-step cap at construction; emulate a hostile
+    # low-level mutation to prove the firewall still denies it independently.
+    mutated = spec()
+    object.__setattr__(mutated, "max_lot", Decimal("0.505"))
+    result = validate(Decimal("0.50"), risk_spec=mutated)
     assert result.within_risk_limit is False
     assert result.reason_code == "INVALID_RISK_SPEC"
 

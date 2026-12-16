@@ -20,7 +20,7 @@ The contract is deliberately narrow: sizing is arithmetic, not advice.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_FLOOR
+from decimal import Context, Decimal, ROUND_FLOOR, localcontext
 
 
 class RiskError(ValueError):
@@ -33,6 +33,27 @@ def _require_decimal(name: str, value: object) -> Decimal:
     if not value.is_finite():
         raise RiskError(f"{name} must be finite")
     return value
+
+
+def _is_multiple_of(value: Decimal, step: Decimal) -> bool:
+    """Exact ``value % step == 0`` independent of the caller's decimal context.
+
+    ``Decimal.__mod__`` raises ``DivisionImpossible`` when the ambient precision is
+    too small for the quotient (for example prec=2 on ``100 % 0.01``). Step
+    alignment is a property of the values, not of the caller's context, so the
+    remainder runs in a local context wide enough to stay exact.
+    """
+    value_parts = value.as_tuple()
+    step_parts = step.as_tuple()
+    precision = max(
+        28,
+        len(value_parts.digits)
+        + len(step_parts.digits)
+        + abs(value_parts.exponent - step_parts.exponent)
+        + 10,
+    )
+    with localcontext(Context(prec=precision)):
+        return value % step == 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,9 +85,9 @@ class RiskSpec:
             raise RiskError("min_lot must be positive")
         if self.max_lot < self.min_lot:
             raise RiskError("max_lot must be greater than or equal to min_lot")
-        if self.min_lot % self.lot_step != 0:
+        if not _is_multiple_of(self.min_lot, self.lot_step):
             raise RiskError("min_lot must be a multiple of lot_step")
-        if self.max_lot % self.lot_step != 0:
+        if not _is_multiple_of(self.max_lot, self.lot_step):
             raise RiskError("max_lot must be a multiple of lot_step")
 
 

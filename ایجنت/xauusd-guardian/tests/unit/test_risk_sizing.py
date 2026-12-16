@@ -91,12 +91,23 @@ def test_non_finite_values_refused() -> None:
         {"min_lot": Decimal("0")},
         {"max_lot": Decimal("0.001")},          # below min_lot
         {"min_lot": Decimal("0.015")},          # not a multiple of lot_step
-        {"max_lot": Decimal("0.15")},           # cap must also respect lot_step
+        {"lot_step": Decimal("0.10"), "max_lot": Decimal("0.15")},  # F03: cap off the 0.10 step
+        {"max_lot": Decimal("0.155")},           # cap off the default 0.01 step
     ],
 )
 def test_inconsistent_spec_refused(overrides: dict) -> None:
     with pytest.raises(RiskError):
         spec(**overrides)
+
+
+def test_spec_alignment_check_survives_a_constrained_decimal_context() -> None:
+    from decimal import Inexact, localcontext
+
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = True
+        current = spec()
+    assert current.max_lot == Decimal("100")
 
 
 def test_risk_bound_holds_over_a_grid() -> None:
