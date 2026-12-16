@@ -1,4 +1,4 @@
-"""Fail-closed trust filtering for MarketStore reads and health counts."""
+"""Fail-closed trust filtering for operational MarketStore reads."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -72,7 +72,7 @@ def test_last_bar_rejects_orphaned_run(store):
     assert store.last_bar("XAUUSD.", "M1") is None
 
 
-def test_health_market_data_counts_only_ok_runs(store):
+def test_health_diagnostics_include_degraded_and_orphaned_data(store):
     store, _ = store
     add_run(store, "ok", "OK")
     add_run(store, "degraded", "DEGRADED")
@@ -81,5 +81,5 @@ def test_health_market_data_counts_only_ok_runs(store):
     store.upsert_bars("orphaned", [make_bar(2)])
 
     health = store.health()
-    assert health["bars"] == 1
+    assert health["bars"] == 3
     assert health["runs"] == 2

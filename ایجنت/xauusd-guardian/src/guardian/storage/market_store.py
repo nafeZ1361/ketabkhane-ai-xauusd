@@ -19,9 +19,12 @@ from guardian.contracts.market import FeedRun, MarketBar, MarketTick
 BYTES_PER_TICK_ESTIMATE = 130
 QUARANTINED = "QUARANTINED"
 
-# Operational reads and trusted health counts accept only completed, validated runs.
-# IN excludes RUNNING, DEGRADED, BLOCKED, FAILED, QUARANTINED, and orphaned rows.
+# Operational reads accept only completed, validated runs. Orphaned rows are excluded.
 _TRUSTED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'OK'"
+
+# Diagnostic health counts retain degraded and legacy orphaned data, excluding
+# only explicitly quarantined runs so operators can still see what was stored.
+_QUARANTINED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED'"
 
 
 class QuotaExceeded(RuntimeError):
@@ -307,15 +310,16 @@ class MarketStore:
 
     # -- health ------------------------------------------------------------
     def health(self) -> dict[str, object]:
-        """Return trusted-data counts; only completed OK runs are included.
+        """Return diagnostic storage counts, excluding explicitly quarantined runs.
 
-        ``runs`` remains the total lifecycle count for diagnostics, while market
-        data counters exclude every non-OK and orphaned run.
+        Degraded and orphaned rows remain visible here for diagnosis. This method
+        is not an authorization or operational-read gate; consumers must apply
+        the OK-only predicate when using market data.
         """
-        bars = self._conn.execute(f"SELECT COUNT(*) AS c FROM bars WHERE run_id IN ({_TRUSTED_RUNS})").fetchone()["c"]
-        ticks = self._conn.execute(f"SELECT COUNT(*) AS c FROM ticks WHERE run_id IN ({_TRUSTED_RUNS})").fetchone()["c"]
+        bars = self._conn.execute(f"SELECT COUNT(*) AS c FROM bars WHERE run_id NOT IN ({_QUARANTINED_RUNS})").fetchone()["c"]
+        ticks = self._conn.execute(f"SELECT COUNT(*) AS c FROM ticks WHERE run_id NOT IN ({_QUARANTINED_RUNS})").fetchone()["c"]
         revisions = self._conn.execute(
-            f"SELECT COUNT(*) AS c FROM bar_revisions WHERE run_id IN ({_TRUSTED_RUNS})"
+            f"SELECT COUNT(*) AS c FROM bar_revisions WHERE run_id NOT IN ({_QUARANTINED_RUNS})"
         ).fetchone()["c"]
         runs = self._conn.execute("SELECT COUNT(*) AS c FROM feed_runs").fetchone()["c"]
         quarantined = self._conn.execute(

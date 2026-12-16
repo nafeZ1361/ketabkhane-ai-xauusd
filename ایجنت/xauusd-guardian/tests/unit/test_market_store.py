@@ -99,6 +99,9 @@ def test_gaps_and_quarantine_are_recorded(store):
 
 def test_last_bar_is_returned(store):
     s, _ = store
+    run = FeedRun(run_id="r1", symbol="XAUUSD.", kind="bars", timeframe=Timeframe.M1, started_utc=START)
+    s.record_run_start(run)
+    s.finish_run("r1", status="OK")
     s.upsert_bars("r1", [bar(0), bar(5)])
     last = s.last_bar("XAUUSD.", "M1")
     assert last is not None
