@@ -1,0 +1,51 @@
+# 2026-12-16 — Python 3.11 F01–F06 remediation and full-suite validation
+
+- ROLE: Developer · ACTOR: AutoClaw agent session (worktree `.work/wt-f01f06`)
+- SCOPE: Branch `fix/guardian-f01-f06-remediation-20261215` only; Guardian project directory `ایجنت/xauusd-guardian/`; isolated Python 3.11.8 `.venv`; offline only — no MT5/account/order/DEMO/LIVE operation, no merge, no force-push, no changes to `main` or the base branch. Root research files untouched: two root evidence files dirtied by running the documented root quality gate (`docs/evidence/coverage.md`, `docs/evidence/a4_ledger.jsonl`) were restored to HEAD and are not committed.
+- BASE: base branch `work/guardian-indicator-port-phase11-accepted-20261210` = `6ff17b4c351b43f07eac8d95218d14c2e9b19092`; pre-session HEAD `bb7610db26a943edf9583708913650dc3d47fc5f` · worktree 13 M / 4 ?? · tested HEAD `1d30de0abc04555e2804642b60497ae181f01839` (17 commits ahead of base).
+- COMMITS (this session, on target branch):
+  - `297db4b21e0cc500fabbc5550da0aad0e415f2c6` fix(risk): lot-step alignment independent of decimal context (F03 follow-up)
+  - `169092a64d9fc159c01e70745d113686bbba6739` test(storage): align migration fixtures with additive 0004 migration
+  - `e9539d4fba551e40389230f4075e6e52e92e742d` fix(market): cover every candle field in content hash (F05)
+  - `b78fd70145bf2264d0f631c81b3f6139d4566f96` fix(market-data): reject duplicate and invalid candles before persistence (F02)
+  - `06203fbaab8b3ae3b7de5c400f7fa1f9b710000e` fix(strategy): execute the supplied StrategySpec periods (F06)
+  - `1d30de0abc04555e2804642b60497ae181f01839` fix(observability): redact multi-word secrets and bare eight-digit ids (F04 follow-up; restores removed propagation test)
+  - evidence commit (child of `1d30de0`): docs/validation report, final raw logs, SHA256SUMS, mirrored agent log — docs only, no src/tests/migrations changes
+- CHANGED: (SHA-256 of working-tree bytes at tested HEAD; all paths under `ایجنت/xauusd-guardian/`)
+  - `src/guardian/domain/risk/sizing.py` — `48f728ea43bfa64c7a31ba65503b1ed42ecc93450f4ab35a0f0fca718cac5d5e`
+  - `src/guardian/firewall/risk.py` — `869f70a3ad8313292c25758b652188c8a193ec5fe2322d73eb9905fa6c6eec8b`
+  - `src/guardian/contracts/market.py` — `519cd566281bab75b478de9cd62c45df3e5dbddb7bfe6d43dbee54a91b982acd`
+  - `src/guardian/application/market_data_service.py` — `286b73ea97d7f7b49ecac99ddbe3342ae0e2285e142f5ed8df17f606f210efbc`
+  - `src/guardian/storage/market_store.py` — `dde434d6c413042db7e2de2487c7707aa882df6c67960799457ff7fe08b03493`
+  - `src/guardian/domain/strategy/ema_cross.py` — `dea2fa4e565763994f19828cc3159736221525add1a51c64f83a17afb2fd22a5`
+  - `src/guardian/application/signal_service.py` — `c1b4affa53f6a7fef649389a08851ed90eb5a713220f6cff489906d95ccfc2ca`
+  - `src/guardian/observability/logging_setup.py` — `eace93412e1722c366611af45f11d3258c538d77c608a4661205a0e55ca91e4d`
+  - `tests/unit/test_risk_sizing.py` — `e20ee4f509db8e27eb97b4dabe73b7dcdd5596c58807c7bdb5c22b569b1c5a01`
+  - `tests/unit/test_firewall_risk.py` — `7d68e04a2d652abca8617dc47105787a0f9a5d30e5fcc900cb740e62a9639e0e`
+  - `tests/unit/test_storage.py` — `822cf605cd7a71e5b96ae2be8b03e3979c262f28c1e3c13ff8d5998c88ee5aba`
+  - `tests/unit/test_market_store.py` — `5b833451db68fa2c7975b319cd7d9341d2a0f4b9b9fdba7b6d4776ecc858ef7e`
+  - `tests/unit/test_migration_reversal.py` — `34c852dd0882bcb3834ae502ad02eb805bcb9462baf533021b208365133c53e9`
+  - `tests/unit/test_candle_content_hash.py` — `59d152afc03da0c259e3928063a9420b51473a4ad714685c257b460150c6006d`
+  - `tests/unit/test_duplicate_candles.py` — `789dd5a447397025a43927ae2387fa1fdd71835c0abe102a6d2696d01df2ca85`
+  - `tests/unit/test_strategy_spec_execution.py` — `fb0542a7f6aaf8c8c1131ad806e245eaf0df9617112d5424b95f80aa3051da86`
+  - `tests/unit/test_logging_redaction.py` — `e2896a2196b68d426fc94b336e5d6af8c354a892da935b1e2a297d410c4695f4`
+  - `docs/validation/PYTHON311_FULL_TEST_REPORT.md` — `2241addb1af249e458c7928e9000a1b7823f1d06044e78736361c9bd9bd68ca6`
+  - `docs/validation/SHA256SUMS.txt` — `5c12c67c12ed2f024caf5215672f92bf52f68b8d1c91237e4ebb79004336be5a`
+- TESTS: (cwd `ایجنت/xauusd-guardian/`, Python 3.11.8 `.venv`, tested HEAD `1d30de0`)
+  - `python -m pytest -q --durations=20` → exit 0, **1244 passed / 0 failed / 0 errors / 0 skipped** (182.3 s; raw log `docs/validation/logs/final_pytest_full.log`, counts derived from progress characters because `-qq` omits the summary line)
+  - `python -m compileall -q src scripts tests` → exit 0
+  - `python -m pip check` → exit 0, `No broken requirements found.`
+  - `python -m pip --version` → exit 0, pip 24.0; `python --version` → exit 0, Python 3.11.8
+  - `python scripts/build_release_manifest.py` ×2 → exit 0, exit 0, both sha256 `7e2efc709b9169a31489c617e6e0763a8a060348ad4db2f3ca3116e661e055fb`; `--check` → exit 0 (PASS)
+  - (repo root) `python scripts/check_encoding.py` → exit 0, `files with mojibake: 0`
+  - (repo root) `python scripts/quality.py` → exit 0, `QUALITY_GATE: PASS`, 120 tests, 0 failures, 0 errors, coverage 95.77% vs threshold 80%
+  - (repo root) `python scripts/check_repo_hygiene.py` → exit 0, `tracked files: 734 violations: 0`
+  - baseline (previous session of this mission, preserved in commit `bb7610d`): `python -m pytest -q --durations=20` → 1188 total: 1138 passed, 43 failed, 7 errors, 0 skipped (exit code not stored in the log; summary line omitted by `-qq`); `python -m pytest -q -x --durations=20` stopped at first failure `test_non_step_aligned_broker_cap_is_denied`
+  - NOT RUN: `scripts/preflight.py` (attaches to MT5 terminal — forbidden by mission safety boundary; excluded by offline RUNBOOK); `scripts/validate_m1.py` (requires an M1 export file; no market data in clean worktree); GitHub Actions CI for `1d30de0` (no workflow run triggered/observed offline)
+- VERDICT: PASS
+- EVIDENCE:
+  - `ایجنت/xauusd-guardian/docs/validation/PYTHON311_FULL_TEST_REPORT.md` — `2241addb1af249e458c7928e9000a1b7823f1d06044e78736361c9bd9bd68ca6`
+  - `ایجنت/xauusd-guardian/docs/validation/AUTOCLAW_PYTHON311_TEST_MISSION.md` — `c96ea43786d1ac0f8f9da3f48962ea05af1328a59d7fde97cc27b3e5c69657eb` (byte-identical to owner prompt)
+  - `ایجنت/xauusd-guardian/docs/validation/SHA256SUMS.txt` — `5c12c67c12ed2f024caf5215672f92bf52f68b8d1c91237e4ebb79004336be5a` (lists SHA-256 of mission file, report, and all 29 raw logs; report hashes verified against files programmatically)
+  - raw logs: `ایجنت/xauusd-guardian/docs/validation/logs/` (baseline_* and final_*; hashes in SHA256SUMS.txt and report §9)
+- REMAINING: independent inspection NOT ESTABLISHED (developer-run validation only, no self-approval); no CI run for `1d30de0`; `scripts/preflight.py` and `scripts/validate_m1.py` NOT RUN (reasons above); Guardian has no mandatory coverage gate (root research gate passed at 95.77%); `PROJECT_STATE.md` / `DECISIONS_LOG.md` not modified (owner may record acceptance); remote push of the branch presented as safe fast-forward only; PASS is software-test evidence only — DEMO/REAL remain disabled, no trading authorization, profitability, broker-compatibility or data-correctness claim.
