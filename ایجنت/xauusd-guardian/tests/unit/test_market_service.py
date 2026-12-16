@@ -271,4 +271,5 @@ def test_unmodelled_measured_offset_blocks_without_writing_bars(store):
     assert "does not match the modelled broker clock" in outcome.reasons[0]
     assert store.health()["bars"] == 0
     row = store._conn.execute("SELECT status, offset_ms FROM time_sync ORDER BY id DESC LIMIT 1").fetchone()
-    assert row is None or row["status"] != "HIGH"
+    assert row["status"] == "MISMATCH"
+    assert row["offset_ms"] == 3_600_000.0

@@ -93,14 +93,17 @@ class MarketDataService:
         offset, mad, samples = measured
         clock = self._adapter.broker_clock
         now = self._clock()
+        if mad > 2:
+            self._store.record_time_sync("LOW", float(offset) * 1000.0, float(mad) * 1000.0, samples)
+            return f"server clock unstable (MAD {mad}s > 2s); refusing to timestamp bars"
         if not clock.matches(offset, now):
+            # Preserve the measured value even when it contradicts the historical
+            # model. This is diagnostic evidence, never permission to convert.
+            self._store.record_time_sync("MISMATCH", float(offset) * 1000.0, float(mad) * 1000.0, samples)
             return (
                 f"server offset {offset}s does not match the modelled broker clock "
                 f"({clock.offset_for(now)}s); refusing to timestamp bars"
             )
-        if mad > 2:
-            self._store.record_time_sync("LOW", float(offset) * 1000.0, float(mad) * 1000.0, samples)
-            return f"server clock unstable (MAD {mad}s > 2s); refusing to timestamp bars"
         # The measured offset is evidence, never a conversion input: the DST
         # model stays the single authoritative clock (A6).
         self._store.record_time_sync("HIGH", float(offset) * 1000.0, float(mad) * 1000.0, samples)
