@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 
 import pytest
 
+from pathlib import Path
+
 from guardian.storage.db import (
     MigrationError,
     apply_migrations,
@@ -20,6 +22,27 @@ from guardian.storage.db import (
     emit_reverse_sql,
     reversal_plan,
 )
+
+
+@pytest.fixture()
+def project_root(tmp_path_factory):
+    """Migrations pinned to 0001-0003: the S6 reversal contract under test.
+
+    0004_signal_lifecycle.sql is a later additive migration; its presence in the
+    live tree must not change what reverting 0003 means, so these tests run
+    against a temporary copy of the pre-0004 tree.
+    """
+    root = tmp_path_factory.mktemp("reversal_project")
+    migrations = root / "migrations"
+    (migrations / "rollback").mkdir(parents=True)
+    source = Path(__file__).resolve().parents[2] / "migrations"
+    for name in ("0001_init.sql", "0002_market_data.sql", "0003_signals.sql"):
+        shutil.copy(source / name, migrations / name)
+    shutil.copy(
+        source / "rollback" / "0003_signals.down.sql",
+        migrations / "rollback" / "0003_signals.down.sql",
+    )
+    return root
 
 
 def revert_migration(conn, migrations_dir, version, **kwargs):
