@@ -19,9 +19,9 @@ from guardian.contracts.market import FeedRun, MarketBar, MarketTick
 BYTES_PER_TICK_ESTIMATE = 130
 QUARANTINED = "QUARANTINED"
 
-# Every read that returns market data must exclude runs a human quarantined.
-# NOT IN (rather than IN live) keeps legacy rows whose run row is absent visible.
-_QUARANTINED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED'"
+# Operational reads and trusted health counts accept only completed, validated runs.
+# IN excludes RUNNING, DEGRADED, BLOCKED, FAILED, QUARANTINED, and orphaned rows.
+_TRUSTED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'OK'"
 
 
 class QuotaExceeded(RuntimeError):
@@ -307,11 +307,15 @@ class MarketStore:
 
     # -- health ------------------------------------------------------------
     def health(self) -> dict[str, object]:
-        """Counts downstream code may trust: quarantined runs are excluded."""
-        bars = self._conn.execute(f"SELECT COUNT(*) AS c FROM bars WHERE run_id NOT IN ({_QUARANTINED_RUNS})").fetchone()["c"]
-        ticks = self._conn.execute(f"SELECT COUNT(*) AS c FROM ticks WHERE run_id NOT IN ({_QUARANTINED_RUNS})").fetchone()["c"]
+        """Return trusted-data counts; only completed OK runs are included.
+
+        ``runs`` remains the total lifecycle count for diagnostics, while market
+        data counters exclude every non-OK and orphaned run.
+        """
+        bars = self._conn.execute(f"SELECT COUNT(*) AS c FROM bars WHERE run_id IN ({_TRUSTED_RUNS})").fetchone()["c"]
+        ticks = self._conn.execute(f"SELECT COUNT(*) AS c FROM ticks WHERE run_id IN ({_TRUSTED_RUNS})").fetchone()["c"]
         revisions = self._conn.execute(
-            f"SELECT COUNT(*) AS c FROM bar_revisions WHERE run_id NOT IN ({_QUARANTINED_RUNS})"
+            f"SELECT COUNT(*) AS c FROM bar_revisions WHERE run_id IN ({_TRUSTED_RUNS})"
         ).fetchone()["c"]
         runs = self._conn.execute("SELECT COUNT(*) AS c FROM feed_runs").fetchone()["c"]
         quarantined = self._conn.execute(
@@ -330,7 +334,7 @@ class MarketStore:
     def last_bar(self, symbol: str, timeframe: str) -> dict[str, object] | None:
         row = self._conn.execute(
             f"SELECT time_utc, close FROM bars WHERE symbol = ? AND timeframe = ? "
-            f"AND run_id NOT IN ({_QUARANTINED_RUNS}) ORDER BY time_utc DESC LIMIT 1",
+            f"AND run_id IN ({_TRUSTED_RUNS}) ORDER BY time_utc DESC LIMIT 1",
             (symbol, timeframe),
         ).fetchone()
         return dict(row) if row else None
