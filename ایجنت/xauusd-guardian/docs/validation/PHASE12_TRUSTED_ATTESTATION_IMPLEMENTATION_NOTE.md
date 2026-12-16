@@ -1,46 +1,60 @@
 # Phase 12 Trusted Attestation: implementation boundary
 
-Status: **CONTRACT TESTS ONLY / NOT A CRYPTOGRAPHIC VERIFIER / PHASE 12 REMAINS BLOCKED**
+Status: **CONTRACT TESTS PASS / CRYPTOGRAPHIC VERIFIER NOT INTEGRATED / GATE BLOCKED**
 
-This change introduces a strict validator for claims returned by a separately
-trusted GitHub attestation verifier. It does not parse DSSE, verify Sigstore
-bundles, validate a Fulcio certificate, or query GitHub's attestation service.
-A caller-controlled JSON file is not trusted input.
+## Trusted verification design
 
-## Required trusted verification chain
+A trusted consumer must use GitHub CLI `gh attestation verify` on the exact
+evidence package, enforcing all of:
+- `--repo nafeZ1361/ketabkhane-ai-xauusd`
+- exact signer workflow path
+  `github.com/nafeZ1361/ketabkhane-ai-xauusd/.github/workflows/guardian-phase12-independent-inspector.yml`
+- predicate type `https://slsa.dev/provenance/v1`
+- successful process exit and exactly one verified attestation
+- SHA-256 subject digest equal to the downloaded evidence package
+- authenticated certificate identity and verified transparency timestamp
+- source commit, Guardian tree, run ID and attempt matched to independently
+  obtained expected values.
 
-1. Freeze the exact candidate commit and Guardian tree SHA.
-2. Run the independent inspector from its separately pinned harness.
-3. Produce an attested subject digest from the inspector evidence package.
-4. Verify the attestation cryptographically using GitHub's trusted verifier,
-   requiring repository, workflow path, predicate type, source commit, and
-   subject digest to match the frozen candidate and evidence.
-5. Extract run ID, attempt, event, conclusion, and inspector verdict from the
-   authenticated workflow/run and attested subject, not from candidate files.
-6. Pass only verifier-normalized claims to
-   `validate_verified_attestation`.
-7. Keep Phase 12 BLOCKED unless the full cryptographic verification chain is
-   configured and the approval, risk, account-data, boundary, and manifest
-   gates independently pass.
+GitHub CLI emits a JSON array with `attestation` and `verificationResult`.
+The verified certificate and transparency timestamps carry cryptographically
+authenticated values. Predicate metadata can be controlled by the originating
+workflow and must not be treated as cryptographic proof. GitHub recommends a
+trusted builder whose execution cannot be influenced by its caller.
 
-## Security properties of this contract
+## Required workflow trust boundary
 
-- Candidate-supplied verdicts cannot set `cryptographically_verified` unless
-  the trusted caller is already enforcing the verification chain above.
-- Repository and workflow identity are exact-match allowlisted.
-- Commit and Guardian tree are bound to independently expected SHAs.
-- Run ID and attempt are bound to independently expected values to prevent
-  replay across runs/attempts.
-- Only successful `workflow_dispatch` or `pull_request` inspector runs qualify.
-- A PASS only means eligible for owner review. It is not owner approval,
-  account-data authorization, DEMO execution permission, or LIVE permission.
+The current inspector workflow has a pull-request trigger and lives in the same
+repository as candidate code. It must not be allowed to attest its own
+candidate-controlled workflow definition. Before minting attestations:
+1. Remove the pull-request trigger from the attesting workflow.
+2. Permit attestation only from an owner-dispatched run using the protected
+   default-branch workflow definition.
+3. Require an exact candidate commit SHA and freeze the Guardian tree SHA.
+4. Package the final inspector reports and digest manifest into one immutable
+   subject, then attest that package.
+5. Verify the subject using the exact signer workflow identity above.
+6. Prefer moving the signing job into a protected reusable trusted-builder
+   workflow; do not infer independence from a PR-owned workflow.
+
+## Contract module and tests
+
+`scripts/phase12_attestation_contract.py` validates verifier-normalized claims
+only. It does not verify DSSE/Sigstore signatures. It must only receive data
+after the trusted GitHub CLI verification and certificate-policy checks.
+Candidate-controlled JSON must never be allowed to assert
+`cryptographically_verified=true`.
+
+Local isolated pytest execution: **21 passed** for the contract tests. This is
+not a full Guardian test run and not a GitHub Actions result.
 
 ## Explicit non-claims
 
-No signature verification is implemented by this module. No GitHub workflow
-has been changed to mint attestations. No gate has been changed to consume this
-contract. No MT5 connection, account read, order construction, order check,
-order submission, or trade has occurred.
-
-The next implementation step is the trusted GitHub workflow and verifier
-integration, followed by adversarial integration tests on GitHub Actions.
+- No cryptographic attestation has yet been minted or verified.
+- No workflow trust-boundary change has yet been merged into the protected
+  default branch.
+- `inspector_pass()` remains fail-closed and Phase 12 remains BLOCKED.
+- No owner approval, A-04 account-data authorization, risk-policy decision,
+  DEMO execution permission, or LIVE permission is created.
+- No MT5 connection, account read, order check, order construction, order
+  submission, or trade has occurred.
