@@ -63,6 +63,12 @@ def test_scrub_mapping_drops_sensitive_account_fields_recursively():
     }
 
 
+def test_logger_does_not_propagate_to_root():
+    logger = setup_logging("INFO", stream=io.StringIO())
+    assert logger.propagate is False
+    assert logging.getLogger("guardian") is logger
+
+
 def test_scrub_mapping_recurses_through_nested_lists_tuples_margin_and_credentials():
     cleaned = scrub_mapping({
         "envelope": [
@@ -135,3 +141,44 @@ def test_formatter_redacts_structured_run_id():
 def test_redact_masks_quoted_multitoken_credentials_and_short_account_ids(raw, leaked):
     cleaned = redact(raw)
     assert leaked not in cleaned
+
+
+@pytest.mark.parametrize(
+    ("raw", "leaked"),
+    [
+        ("password=correct horse battery staple", "horse battery staple"),
+        ("PassWord: Mixed Case Phrase", "Mixed Case Phrase"),
+        ("PASSWORD   =   spaced out value", "spaced out value"),
+        ("password: 'single quoted token'", "single quoted token"),
+        ("investor password=alpha beta gamma", "alpha beta gamma"),
+        ("INVESTOR PASSWORD: shouty hidden value", "shouty hidden value"),
+        ("investor password is a multi word phrase", "multi word phrase"),
+        ("login rejected for 99887766", "99887766"),
+    ],
+)
+def test_redact_masks_unquoted_multitoken_and_case_variant_credentials(raw, leaked):
+    cleaned = redact(raw)
+    assert leaked not in cleaned
+
+
+def test_logger_redacts_serialized_exception_data():
+    stream = io.StringIO()
+    logger = setup_logging("INFO", stream=stream)
+    try:
+        raise RuntimeError("connect failed password=multi word secret login=99887766")
+    except RuntimeError:
+        logger.exception("strategy run failed")
+
+    payload = json.loads(stream.getvalue().strip())
+    assert "multi word secret" not in payload["message"]
+    assert "99887766" not in payload["message"]
+    assert "Traceback" in payload["message"]
+
+
+def test_scrub_mapping_drops_investor_password_field_and_redacts_embedded_text():
+    cleaned = scrub_mapping({
+        "INVESTOR_PASSWORD": "alpha beta",
+        "Password": "hunter2",
+        "nested": {"note": "investor password=alpha beta", "symbol": "XAUUSD."},
+    })
+    assert cleaned == {"nested": {"note": "investor_password=<redacted>", "symbol": "XAUUSD."}}
