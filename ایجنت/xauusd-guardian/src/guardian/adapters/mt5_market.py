@@ -171,7 +171,9 @@ class Mt5MarketAdapter:
             return None
 
         median = statistics.median(deltas)
-        rounded = int(round(median / 60.0) * 60)
+        # Civil timezone offsets use 15-minute increments; this prevents a
+        # stale tick delayed by an exact minute from masquerading as a new zone.
+        rounded = int(round(median / 900.0) * 900)
         residuals = [abs(value - rounded) for value in deltas]
         mad = statistics.median([abs(value - median) for value in deltas])
         if max(residuals) > MAX_TICK_AGE_S or mad > 2.0:

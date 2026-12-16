@@ -307,3 +307,15 @@ def test_offset_estimator_discovers_offset_without_using_dst_model():
     assert measured is not None
     assert measured[0] == 3600
     assert measured[2] == 5
+
+
+def test_offset_estimator_rejects_a_tick_stale_by_a_whole_minute():
+    """A 60-second-old tick must not be reinterpreted as a one-minute zone shift."""
+    import time as _time
+
+    clock = BrokerClock()
+    offset = clock.offset_for(datetime.now(timezone.utc))
+    adapter = Mt5MarketAdapter(clock=clock)
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset - 60)
+
+    assert adapter.estimate_server_offset("XAUUSD.", samples=3, pause_s=0.0) is None
