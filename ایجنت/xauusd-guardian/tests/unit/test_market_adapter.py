@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+
+import pytest
 from types import SimpleNamespace
 
+from guardian.adapters.mt5_readonly import TerminalGuardError
 from guardian.adapters.mt5_market import (
     MAX_TICK_AGE_S,
     Mt5MarketAdapter,
@@ -319,3 +322,9 @@ def test_offset_estimator_rejects_a_tick_stale_by_a_whole_minute():
     adapter._mt5 = _AdvancingMt5(int(_time.time()) + offset - 60)
 
     assert adapter.estimate_server_offset("XAUUSD.", samples=3, pause_s=0.0) is None
+
+
+def test_rates_requires_attached_terminal():
+    adapter = Mt5MarketAdapter()
+    with pytest.raises(TerminalGuardError, match="adapter is not attached"):
+        adapter.rates("XAUUSD.", Timeframe.M1, 1)

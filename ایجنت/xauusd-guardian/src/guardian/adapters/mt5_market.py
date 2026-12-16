@@ -13,7 +13,7 @@ import importlib
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from guardian.adapters.mt5_readonly import Mt5ReadOnlyAdapter
+from guardian.adapters.mt5_readonly import Mt5ReadOnlyAdapter, TerminalGuardError
 from guardian.contracts.market import MarketBar, MarketTick, Timeframe
 from guardian.contracts.schemas import SymbolSpec
 from guardian.domain.market.broker_clock import BrokerClock
@@ -114,7 +114,7 @@ class Mt5MarketAdapter:
 
     def _require(self) -> Any:
         if self._mt5 is None:
-            raise MarketDataError("adapter is not attached")
+            raise TerminalGuardError("adapter is not attached")
         return self._mt5
 
     # -- broker clock ------------------------------------------------------
