@@ -42,6 +42,9 @@ def db_path(tmp_path, project_root):
         FeedRun(run_id="run-1", symbol=SYMBOL, kind="bars", timeframe=TF, started_utc=START, status="OK")
     )
     store.upsert_bars("run-1", make_bars())
+    # record_run_start deliberately persists RUNNING; CLI success fixtures must
+    # explicitly complete validation before SignalService may consume the bars.
+    store.finish_run("run-1", status="OK")
     conn.close()
     return path
 
