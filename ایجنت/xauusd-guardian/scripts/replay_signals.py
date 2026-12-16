@@ -1,11 +1,9 @@
-"""S3 replay harness: signals from stored M5 bars, twice, digest compared.
+"""S3 replay harness: signals from trusted M5 bars, twice, digest compared.
 
     python scripts/replay_signals.py [--db data/guardian.sqlite3] [--symbol XAUUSD.]
 
-Bars belonging to a quarantined feed run are excluded, matching the project rule
-that every read of market data must exclude human-quarantined runs.
+Only bars belonging to fully validated (status=OK) feed runs may be replayed.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -21,7 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from guardian.contracts.market import MarketBar, Timeframe  # noqa: E402
 from guardian.domain.strategy.ema_cross import evaluate  # noqa: E402
 
-QUARANTINED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED'"
+TRUSTED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'OK'"
 
 
 def load(path: Path, symbol: str) -> list[MarketBar]:
@@ -29,7 +27,7 @@ def load(path: Path, symbol: str) -> list[MarketBar]:
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
         "SELECT symbol,time_utc,open,high,low,close,tick_volume,spread_points,real_volume "
-        f"FROM bars WHERE timeframe='M5' AND symbol = ? AND run_id NOT IN ({QUARANTINED_RUNS}) "
+        f"FROM bars WHERE timeframe='M5' AND symbol = ? AND run_id IN ({TRUSTED_RUNS}) "
         "ORDER BY time_utc",
         (symbol,),
     ).fetchall()
@@ -58,7 +56,7 @@ def main() -> int:
     args = parser.parse_args()
     bars = load(Path(args.db), args.symbol)
     # One captured instant for both passes: a bar closing between them would flip
-    # ``replay_equal`` for a reason that has nothing to do with replay.
+    # replay_equal for a reason that has nothing to do with replay.
     moment = datetime.now(timezone.utc)
     first, n1 = digest(bars, moment)
     second, n2 = digest(bars, moment)

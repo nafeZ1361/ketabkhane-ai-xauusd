@@ -1,11 +1,9 @@
-"""S3 replay harness (``scripts/replay_signals.py``): quarantine exclusion + determinism.
+"""S3 replay harness (scripts/replay_signals.py): trusted-feed filtering + determinism.
 
-The harness must (a) never read bars from a quarantined feed run and
-(b) produce an identical digest for the same input — the whole point of the
-replay check. Uses a temporary database; the shipped ``data/guardian.sqlite3``
-is never touched.
+The harness must read bars only from fully validated feed runs and produce an
+identical digest for the same input. Uses a temporary database; the shipped
+data/guardian.sqlite3 is never touched.
 """
-
 from __future__ import annotations
 
 import importlib.util
@@ -61,8 +59,9 @@ def db_path(tmp_path: Path, project_root: Path) -> Path:
         FeedRun(run_id="run-ok", symbol=SYMBOL, kind="bars", timeframe=TF, started_utc=START)
     )
     store.upsert_bars("run-ok", _bars(START, 1000.0, 60))
+    store.finish_run("run-ok", status="OK")
     # Different timestamps on purpose: revising the same bars would reassign
-    # ``bars.run_id`` to run-bad and hide run-ok's data after quarantine.
+    # bars.run_id to run-bad and hide run-ok's data after quarantine.
     store.record_run_start(
         FeedRun(
             run_id="run-bad",
@@ -80,8 +79,28 @@ def db_path(tmp_path: Path, project_root: Path) -> Path:
 
 def test_load_excludes_quarantined_runs(replay, db_path: Path):
     bars = replay.load(db_path, SYMBOL)
-    assert len(bars) == 60, "only the non-quarantined run may be read"
+    assert len(bars) == 60, "only the trusted run may be read"
     assert all(bar.open < 2000.0 for bar in bars), "quarantined bars leaked into replay"
+
+
+@pytest.mark.parametrize("status", ["RUNNING", "DEGRADED", "BLOCKED", "FAILED"])
+def test_load_excludes_every_non_ok_run(replay, db_path: Path, status: str, tmp_path: Path):
+    # Re-open the fixture database and add a distinct, non-overlapping run.
+    conn = connect(db_path)
+    store = MarketStore(conn, quota_bytes=50_000_000)
+    run_id = f"run-{status.lower()}"
+    start = START + timedelta(days=2 + ["RUNNING", "DEGRADED", "BLOCKED", "FAILED"].index(status))
+    store.record_run_start(
+        FeedRun(run_id=run_id, symbol=SYMBOL, kind="bars", timeframe=TF, started_utc=start)
+    )
+    store.upsert_bars(run_id, _bars(start, 9000.0, 60))
+    if status != "RUNNING":
+        store.finish_run(run_id, status=status)
+    conn.close()
+
+    bars = replay.load(db_path, SYMBOL)
+    assert len(bars) == 60, f"{status} bars leaked into replay"
+    assert all(bar.open < 2000.0 for bar in bars), f"{status} bars leaked into replay"
 
 
 def test_digest_is_deterministic_for_same_input(replay, db_path: Path):
