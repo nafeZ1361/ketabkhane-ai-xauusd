@@ -73,6 +73,9 @@ def seed(conn, *, run_id="run-1", bars=None, status="OK"):
         FeedRun(run_id=run_id, symbol=SYMBOL, kind="bars", timeframe=TF, started_utc=START, status=status)
     )
     store.upsert_bars(run_id, bars if bars is not None else make_bars())
+    # record_run_start always persists RUNNING; finish the fixture run so its
+    # trust state matches the scenario under test.
+    store.finish_run(run_id, status=status)
     return store
 
 
@@ -163,6 +166,19 @@ def test_quarantined_run_cannot_reach_the_strategy(conn):
 
     with pytest.raises(SignalError, match="no closed bars"):
         SignalService(conn).run(now=NOW)
+
+
+def test_degraded_run_cannot_reach_the_strategy(conn):
+    """Clock-unverified DEGRADED bars must never be consumed by SignalService."""
+    seed(conn, status="DEGRADED")
+
+    with pytest.raises(SignalError, match="no closed bars"):
+        SignalService(conn).run(now=NOW)
+
+    assert conn.execute("SELECT COUNT(*) AS c FROM bars").fetchone()["c"] == 120
+    assert conn.execute("SELECT status FROM feed_runs WHERE run_id = 'run-1'").fetchone()["status"] == "DEGRADED"
+    assert conn.execute("SELECT COUNT(*) AS c FROM signal_runs").fetchone()["c"] == 0
+    assert conn.execute("SELECT COUNT(*) AS c FROM signals").fetchone()["c"] == 0
 
 
 def test_quarantine_only_removes_its_own_run(conn):

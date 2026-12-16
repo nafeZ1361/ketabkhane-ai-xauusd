@@ -27,10 +27,11 @@ from guardian.contracts.market import MarketBar, Timeframe
 from guardian.contracts.signals import Signal, SignalError, SignalRun, StrategySpec
 from guardian.domain.strategy import ema_cross
 
-#: Same predicate as ``guardian.storage.market_store._QUARANTINED_RUNS``.
+#: Only fully validated feed runs may enter strategy evaluation.
 #: Duplicated here on purpose: the service owns its own read and must not
-#: depend on a private constant of the storage layer.
-QUARANTINED_RUN_PREDICATE = "SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED'"
+#: depend on a private constant of the storage layer. RUNNING, DEGRADED,
+#: BLOCKED, FAILED, QUARANTINED, and orphaned runs all fail closed.
+TRUSTED_RUN_PREDICATE = "SELECT run_id FROM feed_runs WHERE status = 'OK'"
 
 DEFAULT_SYMBOL = "XAUUSD."
 SUPPORTED_TIMEFRAME = Timeframe.M5
@@ -103,14 +104,14 @@ class SignalService:
 
     # -- reads --------------------------------------------------------------
     def load_closed_bars(self, now: datetime) -> list[MarketBar]:
-        """Closed, non-quarantined bars for this symbol/timeframe, ascending."""
+        """Closed bars from fully validated (status=OK) runs, ascending."""
         moment = self._require_aware(now)
         minutes = self._timeframe.minutes
         rows = self._conn.execute(
             "SELECT symbol, time_utc, open, high, low, close, tick_volume, spread_points, real_volume "
             "FROM bars "
             "WHERE symbol = ? AND timeframe = ? "
-            f"AND run_id NOT IN ({QUARANTINED_RUN_PREDICATE}) "
+            f"AND run_id IN ({TRUSTED_RUN_PREDICATE}) "
             "ORDER BY time_utc",
             (self._symbol, self._timeframe.value),
         ).fetchall()
