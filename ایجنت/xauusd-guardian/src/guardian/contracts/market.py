@@ -71,8 +71,43 @@ class MarketBar:
     @property
     def content_sha256(self) -> str:
         import hashlib
+        import json
+        import math
+        from decimal import Decimal
 
-        raw = f"{self.open!r}|{self.high!r}|{self.low!r}|{self.close!r}|{self.tick_volume}"
+        def number(name: str, value: object) -> str:
+            if value is None or isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+                raise ValueError(f"{name} must be a finite number, got {type(value).__name__}")
+            number_value = float(value)
+            if not math.isfinite(number_value):
+                raise ValueError(f"{name} must be finite")
+            return repr(0.0 if number_value == 0 else number_value)
+
+        def whole(name: str, value: object) -> str:
+            if value is None or isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an integer, got {type(value).__name__}")
+            return str(value)
+
+        if not isinstance(self.symbol, str) or not self.symbol:
+            raise ValueError("symbol must be a non-empty string")
+        timeframe = getattr(self.timeframe, "value", None)
+        if not isinstance(timeframe, str):
+            raise ValueError(f"unknown timeframe: {self.timeframe!r}")
+
+        payload = [
+            "v2",
+            self.symbol,
+            timeframe,
+            self.time_utc.astimezone(timezone.utc).isoformat(),
+            number("open", self.open),
+            number("high", self.high),
+            number("low", self.low),
+            number("close", self.close),
+            whole("tick_volume", self.tick_volume),
+            whole("spread_points", self.spread_points),
+            number("real_volume", self.real_volume),
+        ]
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
