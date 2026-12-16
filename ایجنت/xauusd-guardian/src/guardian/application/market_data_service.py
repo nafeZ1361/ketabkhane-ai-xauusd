@@ -6,13 +6,14 @@ Every outcome is a value; the CLI decides the exit code.
 
 from __future__ import annotations
 
+import sqlite3
 import uuid
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Sequence
 
 from guardian.application.symbol_service import check_account_identity
-from guardian.contracts.market import FeedRun, QualityStatus, Timeframe
+from guardian.contracts.market import FeedRun, MarketBar, QualityStatus, Timeframe
 from guardian.domain.market.quality import check_bar, check_tick, dedupe_ticks, validate_bars
 from guardian.domain.market.session import SessionCalendar
 from guardian.domain.symbols import GoldExpectations, identify_gold_symbol
@@ -188,8 +189,26 @@ class MarketDataService:
             self._store.finish_run(run_id, status="BLOCKED", reason=reason)
             return replace(run, status="BLOCKED", reason=reason)
 
-        clean = [bar for bar in bars if check_bar(bar) is None]
-        result = self._store.upsert_bars(run_id, clean)
+        # Persist only the validated series: one bar per timestamp, in input
+        # order, excluding bars that failed check_bar. Duplicate timestamps are
+        # reported as DEGRADED by validate_bars and must never reach the
+        # primary key; a failed write must leave no partial batch behind.
+        clean: list[MarketBar] = []
+        seen_stamps: set[datetime] = set()
+        for bar in bars:
+            if bar.time_utc in seen_stamps:
+                continue
+            seen_stamps.add(bar.time_utc)
+            if check_bar(bar) is not None:
+                continue
+            clean.append(bar)
+
+        try:
+            result = self._store.upsert_bars(run_id, clean)
+        except sqlite3.IntegrityError as exc:
+            reason = f"persistence_integrity_error: {exc}"
+            self._store.finish_run(run_id, status="FAILED", reason=reason)
+            return replace(run, status="FAILED", reason=reason)
         if report.gap_details:
             self._store.record_gaps(run_id, symbol, timeframe.value, report.gap_details)
 

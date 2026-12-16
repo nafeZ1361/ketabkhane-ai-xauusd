@@ -153,31 +153,36 @@ class MarketStore:
                 )
                 revised += 1
 
-        if new_rows:
-            self._conn.executemany(
-                "INSERT INTO bars (symbol, timeframe, time_utc, open, high, low, close, tick_volume, "
-                "spread_points, real_volume, content_sha256, first_seen_utc, last_seen_utc, run_id) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                new_rows,
-            )
-        if revisions:
-            self._conn.executemany(
-                "INSERT OR IGNORE INTO bar_revisions (symbol, timeframe, time_utc, seen_utc, open, high, "
-                "low, close, tick_volume, content_sha256, run_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                revisions,
-            )
-        if revised_rows:
-            self._conn.executemany(
-                "UPDATE bars SET open=?, high=?, low=?, close=?, tick_volume=?, content_sha256=?, "
-                "last_seen_utc=?, run_id=? WHERE symbol=? AND timeframe=? AND time_utc=?",
-                revised_rows,
-            )
-        if touched:
-            self._conn.executemany(
-                "UPDATE bars SET last_seen_utc = ? WHERE symbol = ? AND timeframe = ? AND time_utc = ?",
-                touched,
-            )
-        self._conn.commit()
+        try:
+            if new_rows:
+                self._conn.executemany(
+                    "INSERT INTO bars (symbol, timeframe, time_utc, open, high, low, close, tick_volume, "
+                    "spread_points, real_volume, content_sha256, first_seen_utc, last_seen_utc, run_id) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    new_rows,
+                )
+            if revisions:
+                self._conn.executemany(
+                    "INSERT OR IGNORE INTO bar_revisions (symbol, timeframe, time_utc, seen_utc, open, high, "
+                    "low, close, tick_volume, content_sha256, run_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    revisions,
+                )
+            if revised_rows:
+                self._conn.executemany(
+                    "UPDATE bars SET open=?, high=?, low=?, close=?, tick_volume=?, content_sha256=?, "
+                    "last_seen_utc=?, run_id=? WHERE symbol=? AND timeframe=? AND time_utc=?",
+                    revised_rows,
+                )
+            if touched:
+                self._conn.executemany(
+                    "UPDATE bars SET last_seen_utc = ? WHERE symbol = ? AND timeframe = ? AND time_utc = ?",
+                    touched,
+                )
+            self._conn.commit()
+        except Exception:
+            # Never leave a partially executed batch in an open transaction.
+            self._conn.rollback()
+            raise
         return UpsertResult(inserted=inserted, revised=revised, unchanged=unchanged)
 
     # -- ticks -------------------------------------------------------------
