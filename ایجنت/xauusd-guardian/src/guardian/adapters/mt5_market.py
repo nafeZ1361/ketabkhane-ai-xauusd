@@ -139,33 +139,44 @@ class Mt5MarketAdapter:
     def estimate_server_offset(
         self, symbol: str, samples: int = 10, pause_s: float = 0.05
     ) -> tuple[int, int, int] | None:
-        """Measure the broker clock offset from live tick timestamps.
+        """Discover broker-vs-host offset from live ticks, without assuming DST.
 
-        Returns ``(offset_seconds, mad_seconds, sample_count)``. MT5 reports bar
-        and tick times in **server** time, not UTC; the median is rounded to whole
-        minutes so bar boundaries stay aligned.
+        The candidate offset is derived from tick.time - time.time(). The
+        configured BrokerClock is deliberately NOT used to decide freshness:
+        otherwise a wrong DST model could hide the offset this probe must detect.
+
+        This measurement validates the current clock only. Historical conversion
+        still requires a separately verified broker DST rule and remains
+        model-driven.
         """
         import statistics
         import time as _time
 
         mt5 = self._require()
-        from datetime import datetime as _dt
-
-        model = self._clock.offset_for(_dt.now(timezone.utc))
-        deltas: list[int] = []
-        for _ in range(max(3, samples)):
+        deltas: list[float] = []
+        requested = max(3, samples)
+        for _ in range(requested):
             tick = mt5.symbol_info_tick(symbol)
-            now = int(_time.time())
-            if tick is not None and is_fresh_tick(int(tick.time), now, model):
-                # tick.time is server time; compare it with server-local now
-                deltas.append(int(tick.time) - now)
+            now = _time.time()
+            if tick is not None:
+                stamp = int(tick.time)
+                candidate = float(stamp) - now
+                # Plausible civil-time offsets only. A stale/future tick leaves
+                # a residual larger than the transport-latency tolerance.
+                if stamp > 0 and -12 * 3600 <= candidate <= 14 * 3600:
+                    deltas.append(candidate)
             _time.sleep(pause_s)
-        if len(deltas) < 3:
+        required = max(3, min(samples, 10))
+        if len(deltas) < required:
             return None
+
         median = statistics.median(deltas)
-        mad = statistics.median([abs(value - median) for value in deltas])
         rounded = int(round(median / 60.0) * 60)
-        return rounded, int(mad), len(deltas)
+        residuals = [abs(value - rounded) for value in deltas]
+        mad = statistics.median([abs(value - median) for value in deltas])
+        if max(residuals) > MAX_TICK_AGE_S or mad > 2.0:
+            return None
+        return rounded, int(round(mad)), len(deltas)
 
     def rates(self, symbol: str, timeframe: Timeframe, count: int) -> list[MarketBar] | None:
         """Return the most recent ``count`` bars, or ``None`` on API failure."""

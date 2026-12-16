@@ -122,14 +122,17 @@ def test_unstable_clock_blocks(store):
     assert "MAD" in outcome.reasons[0]
 
 
-def test_unknown_clock_degrades_but_does_not_lose_data(store):
-    """No fresh ticks (daily halt) → timestamps use the model, run is flagged."""
+def test_unknown_clock_blocks_bar_collection_without_writes(store):
+    """No live offset evidence must never fall back to a guessed timestamp model."""
     adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, offset=None)
     outcome = service(adapter, store).collect_bars([Timeframe.M1], 60)
 
-    assert outcome.status == "DEGRADED"
-    assert "clock_unverified" in outcome.runs[0].reason
-    assert store.health()["bars"] == 60
+    assert outcome.status == "BLOCKED"
+    assert "clock_unverified" in outcome.reasons[0]
+    assert outcome.runs == ()
+    assert store.health()["bars"] == 0
+    row = store._conn.execute("SELECT status FROM time_sync ORDER BY id DESC LIMIT 1").fetchone()
+    assert row["status"] == "UNKNOWN"
 
 
 def test_clean_collection_is_ok(store):
@@ -258,3 +261,14 @@ def test_crossed_quotes_degrade_ticks(store):
 
     assert outcome.status == "DEGRADED"
     assert "crossed_quotes:1" in outcome.runs[0].reason
+
+def test_unmodelled_measured_offset_blocks_without_writing_bars(store):
+    """Auto-detection reports the offset, but an unverified DST rule cannot timestamp history."""
+    adapter = FakeMarketAdapter(bars={Timeframe.M1: series()}, offset=3600)
+    outcome = service(adapter, store).collect_bars([Timeframe.M1], 60)
+
+    assert outcome.status == "BLOCKED"
+    assert "does not match the modelled broker clock" in outcome.reasons[0]
+    assert store.health()["bars"] == 0
+    row = store._conn.execute("SELECT status, offset_ms FROM time_sync ORDER BY id DESC LIMIT 1").fetchone()
+    assert row is None or row["status"] != "HIGH"

@@ -80,17 +80,16 @@ class MarketDataService:
 
     # -- shared guard ------------------------------------------------------
     def _apply_clock(self, symbol: str) -> str | None:
-        """Pin and cross-check the broker clock before any timestamp is trusted.
+        """Verify live broker-vs-host offset before trusting market timestamps.
 
-        With no fresh ticks (quiet market or daily halt) the deterministic model
-        is still used — timestamps stay correct — but the run is marked
-        DEGRADED via ``self._clock_note``, never silently accepted.
+        No fresh measurement is a hard block. Falling back to a seasonal model
+        while storing new bars would turn an unverified clock into usable data.
         """
         self._clock_note = None
         measured = self._adapter.estimate_server_offset(symbol)
         if measured is None:
-            self._clock_note = "clock_unverified:no_fresh_ticks"
-            return None
+            self._store.record_time_sync("UNKNOWN", None, None, 0)
+            return "clock_unverified:no_fresh_ticks_or_unstable_offset"
         offset, mad, samples = measured
         clock = self._adapter.broker_clock
         now = self._clock()
@@ -176,10 +175,6 @@ class MarketDataService:
 
         reasons = list(report.reasons)
         status = report.status
-        if self._clock_note:
-            reasons.append(self._clock_note)
-            if status is QualityStatus.OK:
-                status = QualityStatus.DEGRADED
         report = replace(report, status=status, reasons=tuple(reasons))
 
         if report.status is QualityStatus.BLOCKED:

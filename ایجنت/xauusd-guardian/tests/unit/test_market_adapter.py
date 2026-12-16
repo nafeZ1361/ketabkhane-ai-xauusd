@@ -296,3 +296,14 @@ def test_broker_clock_rejects_a_offset_the_model_does_not_explain():
     winter = datetime(2026, 11, 4, 12, 0, tzinfo=timezone.utc)
     assert clock.matches(7200, winter) is True
     assert clock.matches(10800, winter) is False
+
+def test_offset_estimator_discovers_offset_without_using_dst_model():
+    """A wrong DST model must not prevent the live probe from measuring reality."""
+    import time as _time
+
+    adapter = Mt5MarketAdapter(clock=BrokerClock())
+    adapter._mt5 = _AdvancingMt5(int(_time.time()) + 3600)
+    measured = adapter.estimate_server_offset("XAUUSD.", samples=5, pause_s=0.0)
+    assert measured is not None
+    assert measured[0] == 3600
+    assert measured[2] == 5
