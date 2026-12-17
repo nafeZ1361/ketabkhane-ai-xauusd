@@ -178,6 +178,8 @@ def test_sidecar_creation_failure_uses_direct_active_fallback_from_clear(
     assert cleared.active is False
 
     marker_path = path.with_name(f".{path.name}.active")
+    # Simulate a legacy CLEAR record with no sidecar yet.
+    marker_path.unlink()
     real_open = __import__("os").open
 
     def fail_marker_open(file, flags, *args, **kwargs):
