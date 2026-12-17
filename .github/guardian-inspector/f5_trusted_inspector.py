@@ -129,6 +129,7 @@ def inspect(args):
             active = store.activate()
             store.recover(expected_generation=active.generation)
             marker = path.with_name(f".{path.name}.active")
+            marker.unlink()
             original_open = module.os.open
 
             def fail_marker(file, flags, *a, **kw):
