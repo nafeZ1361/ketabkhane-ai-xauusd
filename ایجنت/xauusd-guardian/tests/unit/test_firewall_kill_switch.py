@@ -239,3 +239,54 @@ def test_clear_marker_mismatch_with_canonical_record_fails_closed(tmp_path: Path
         encoding="utf-8",
     )
     assert KillSwitchStore(path).is_active()
+
+
+def test_recovery_marker_commit_failure_keeps_effective_state_active(
+    tmp_path: Path, monkeypatch
+):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    marker_path = path.with_name(f".{path.name}.active")
+    original_replace = __import__("os").replace
+
+    def fail_marker_replace(source, destination, *args, **kwargs):
+        if Path(destination) == marker_path:
+            raise OSError("simulated CLEAR marker commit failure")
+        return original_replace(source, destination, *args, **kwargs)
+
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_marker_replace)
+    with pytest.raises(KillSwitchError):
+        store.recover(expected_generation=active.generation)
+
+    assert store.is_active()
+    assert KillSwitchStore(path).is_active()
+
+
+def test_total_activation_storage_failure_latches_current_store_active(
+    tmp_path: Path, monkeypatch
+):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    store.recover(expected_generation=active.generation)
+
+    marker_path = path.with_name(f".{path.name}.active")
+    marker_path.unlink()
+
+    def fail_marker_open(file, flags, *args, **kwargs):
+        if Path(file) == marker_path:
+            raise OSError("simulated marker storage failure")
+        return real_open(file, flags, *args, **kwargs)
+
+    real_open = __import__("os").open
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.open", fail_marker_open)
+    monkeypatch.setattr(
+        store,
+        "_persist_active_fallback",
+        lambda state: (_ for _ in ()).throw(KillSwitchError("simulated fallback failure")),
+    )
+
+    with pytest.raises(KillSwitchError, match="both failed"):
+        store.activate()
+    assert store.is_active()
