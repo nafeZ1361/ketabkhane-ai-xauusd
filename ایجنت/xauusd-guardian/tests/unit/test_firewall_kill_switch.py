@@ -202,9 +202,8 @@ def test_recovery_rejects_marker_older_than_canonical_active_generation(tmp_path
 
     canonical = json.loads(path.read_text(encoding="utf-8"))
     canonical["generation"] = active.generation + 1
-    path.write_text(
-        json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\n",
-        encoding="utf-8",
+    path.write_bytes(
+        (json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     )
 
     with pytest.raises(KillSwitchError, match="canonical ACTIVE generation is newer"):
@@ -234,9 +233,8 @@ def test_clear_marker_mismatch_with_canonical_record_fails_closed(tmp_path: Path
 
     canonical = json.loads(path.read_text(encoding="utf-8"))
     canonical["generation"] += 1
-    path.write_text(
-        json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\n",
-        encoding="utf-8",
+    path.write_bytes(
+        (json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     )
     assert KillSwitchStore(path).is_active()
 
