@@ -1,29 +1,51 @@
-# F5 fail-closed regression remediation — implementation note
+# F5 fail-closed regression remediation
 
-Status: IMPLEMENTATION CANDIDATE · NOT TESTED HERE · NOT INDEPENDENTLY ACCEPTED
+Status: IMPLEMENTATION CANDIDATE · CI PENDING ON CURRENT HEAD · NOT INDEPENDENTLY ACCEPTED
 
 Base commit: c43d2c74cb630fdbc9c96112959f0fcde7d629b5
-Branch: fix/guardian-f5-clear-state-failclosed-20261217
+Candidate branch: fix/guardian-f5-clear-state-failclosed-20261217
 
 ## Confirmed defect
 
-The accepted historical implementation was byte-identical to the implementation on the current F01–F06 branch. Its persistence-failure test started from a missing state file. It did not test activation after a valid persisted CLEAR. If os.replace failed in that case, the previous CLEAR record remained readable.
+The previous implementation's persistence-failure test began from a missing state file. It did not cover activation after a valid persisted CLEAR. If canonical `os.replace()` failed after that valid CLEAR, a separate reader could continue to observe the old CLEAR state.
 
 ## Candidate remediation
 
-- Introduces a persistent ACTIVE sidecar marker before canonical state transitions.
-- Treats any marker presence, malformed marker, or unreadable marker as ACTIVE.
-- Keeps the marker in place after activation and only removes it after a verified CLEAR record is durably written.
-- Serializes activate/recover transitions with an OS-level process lock (fcntl on POSIX, msvcrt on Windows).
-- Fsyncs the containing directory on POSIX after directory-entry changes; Windows uses file fsync and does not claim portable directory fsync.
-- Adds regression coverage for activation failure from a valid CLEAR, marker corruption, recovery persistence failure, and concurrent process activations.
+- Establish an ACTIVE sidecar before canonical activation.
+- Treat malformed or unreadable marker data as ACTIVE.
+- If sidecar creation/open fails, attempt a direct canonical ACTIVE fallback. If both storage paths fail, raise `KillSwitchError` and require the caller to stop; no software can promise durable state when all writes fail.
+- Serialize transitions with an OS process lock: POSIX `flock`, Windows `msvcrt.locking`.
+- Flush file contents and, on POSIX, the containing directory where supported.
+- Recovery writes canonical CLEAR first, then a matching CLEAR marker. The marker is retained as a durable decision record rather than unlinked.
+- Accept a CLEAR marker only when it exactly matches the canonical CLEAR record.
+- Reject recovery when a valid canonical ACTIVE generation is newer than its marker.
+- Keep generation-zero explicit recovery compatible with the existing integration contract.
 
-## Required verification before acceptance
+## Regression coverage added
 
-1. Run focused kill-switch tests on Linux and Windows/Python 3.11.8.
-2. Run the full Guardian suite, compileall, static forbidden-surface scan, and mutation controls.
-3. Exercise crash points around marker creation, canonical replace, recovery replace, marker unlink, and directory fsync.
-4. Review lock behavior, ACL/symlink assumptions, partial writes, and process termination.
-5. Freeze exact source/tree hashes and run the separately pinned independent Inspector.
+- Activation persistence failure from a valid CLEAR.
+- Missing-marker creation failure and direct ACTIVE fallback.
+- Total storage failure latches the current store ACTIVE and raises.
+- Recovery canonical-write failure.
+- Recovery marker-commit failure after canonical CLEAR.
+- Corrupt and mismatched marker/canonical records.
+- Stale recovery generation and stale marker against a newer canonical ACTIVE generation.
+- Concurrent activation from four independent processes.
 
-No test result, independent PASS, Phase 5 re-acceptance, DEMO readiness, or execution authority is claimed by this note. No MT5 connection, account read, order construction, order submission, or LIVE capability is added.
+## Verification still required
+
+1. Current-head CI on Windows/Python 3.11.8 and the configured compatibility matrix.
+2. Current-head focused and full Guardian suite results.
+3. Trusted, isolated independent inspection on the exact frozen candidate.
+4. Crash-point testing around marker creation, file fsync, atomic replace, directory fsync, and marker commit.
+5. Review symlink/ACL assumptions and lock behavior on supported Windows and POSIX filesystems.
+6. Verify mirrored agent logs byte-for-byte if any agent-log records are later added.
+
+## Important limits
+
+- Windows standard-library directory fsync is not implemented here; file fsync is used. Do not claim absolute power-loss durability across all Windows filesystems.
+- If both marker and canonical fallback writes fail, the operation raises and callers must stop. A separate process cannot infer an in-memory latch after total storage failure.
+- The current trusted-inspector workflow bootstrap is not yet a fully isolated sandbox and does not produce cryptographic attestation.
+- No test result or independent PASS is claimed until evidence is collected against the exact final commit.
+
+No MT5 connection, account financial read, order construction, order submission, DEMO execution, LIVE capability, or execution authority is added. No Phase 5 re-acceptance or DEMO readiness is claimed by this implementation note.
