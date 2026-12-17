@@ -258,7 +258,7 @@ class KillSwitchStore:
             candidate = KillSwitchState(_VERSION, _ACTIVE, generation, _now_utc())
             try:
                 self._create_active_marker(candidate)
-            except KillSwitchError as marker_error:
+            except KillSwitchError:
                 # The sidecar could not be established. Attempt a direct write
                 # of canonical ACTIVE so a separate reader does not continue
                 # observing a previously valid CLEAR record.
@@ -269,6 +269,7 @@ class KillSwitchStore:
                     raise KillSwitchError(
                         "sidecar and direct ACTIVE fallback both failed; stop required"
                     ) from fallback_error
+                self._latched_active = False
                 return candidate
 
             # If this write fails after a valid CLEAR existed, the marker still
