@@ -270,7 +270,7 @@ class KillSwitchStore:
 
             self._ensure_active_marker(current)
             candidate = KillSwitchState(
-                _VERSION, _CLEAR, current.generation + 1, _now_utc()
+                _VERSION, _CLEAR, expected_generation + 1, _now_utc()
             )
             self._persist(self.path, candidate)
             try:
