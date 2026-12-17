@@ -187,3 +187,21 @@ def test_sidecar_creation_failure_uses_direct_active_fallback_from_clear(
     assert activated.active is True
     assert KillSwitchStore(path).is_active() is True
     assert KillSwitchStore(path).read().generation == activated.generation
+
+
+def test_recovery_rejects_marker_older_than_canonical_active_generation(tmp_path: Path):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+
+    canonical = json.loads(path.read_text(encoding="utf-8"))
+    canonical["generation"] = active.generation + 1
+    path.write_text(
+        json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(KillSwitchError, match="canonical ACTIVE generation is newer"):
+        store.recover(expected_generation=active.generation)
+    assert store.is_active() is True
+    assert KillSwitchStore(path).is_active() is True
