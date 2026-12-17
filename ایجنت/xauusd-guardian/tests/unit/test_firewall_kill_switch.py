@@ -205,3 +205,31 @@ def test_recovery_rejects_marker_older_than_canonical_active_generation(tmp_path
         store.recover(expected_generation=active.generation)
     assert store.is_active() is True
     assert KillSwitchStore(path).is_active() is True
+
+
+def test_recovery_retains_matching_clear_marker(tmp_path: Path):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    cleared = store.recover(expected_generation=active.generation)
+    marker = path.with_name(f".{path.name}.active")
+
+    assert marker.exists()
+    assert json.loads(marker.read_text(encoding="utf-8"))["state"] == "CLEAR"
+    assert KillSwitchStore(path).read() == cleared
+    assert not KillSwitchStore(path).is_active()
+
+
+def test_clear_marker_mismatch_with_canonical_record_fails_closed(tmp_path: Path):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    store.recover(expected_generation=active.generation)
+
+    canonical = json.loads(path.read_text(encoding="utf-8"))
+    canonical["generation"] += 1
+    path.write_text(
+        json.dumps(canonical, sort_keys=True, separators=(",", ":")) + "\\n",
+        encoding="utf-8",
+    )
+    assert KillSwitchStore(path).is_active()
