@@ -162,3 +162,28 @@ def test_canonical_record_is_rejected_if_rewritten_noncanonically(tmp_path: Path
     value = json.loads(path.read_text())
     path.write_text(json.dumps(value, indent=2) + "\n")
     assert store.is_active() is True
+
+
+def test_sidecar_creation_failure_uses_direct_active_fallback_from_clear(
+    tmp_path: Path, monkeypatch
+):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    cleared = store.recover(expected_generation=active.generation)
+    assert cleared.active is False
+
+    marker_path = path.with_name(f".{path.name}.active")
+    real_open = __import__("os").open
+
+    def fail_marker_open(file, flags, *args, **kwargs):
+        if Path(file) == marker_path:
+            raise OSError("simulated sidecar creation failure")
+        return real_open(file, flags, *args, **kwargs)
+
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.open", fail_marker_open)
+    activated = store.activate()
+
+    assert activated.active is True
+    assert KillSwitchStore(path).is_active() is True
+    assert KillSwitchStore(path).read().generation == activated.generation
