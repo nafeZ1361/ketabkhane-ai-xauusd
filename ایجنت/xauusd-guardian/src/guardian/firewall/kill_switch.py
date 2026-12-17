@@ -247,9 +247,24 @@ class KillSwitchStore:
             raise KillSwitchError("cannot verify ACTIVE marker") from exc
         else:
             marker_state = _safe_read(self._marker_path)
-            if not marker_state.active:
+            if not marker_state.active or marker_state != state:
                 self._latched_active = True
-                raise KillSwitchError("existing ACTIVE marker is invalid")
+                raise KillSwitchError("existing ACTIVE marker is invalid or stale")
+
+            # A marker may legitimately be ahead of the canonical record after
+            # an interrupted activation, or behind a CLEAR record after an
+            # interrupted recovery. It must never authorize clearing a newer
+            # canonical ACTIVE generation.
+            canonical = _safe_read(self.path)
+            if canonical.active and canonical.generation > marker_state.generation:
+                self._latched_active = True
+                raise KillSwitchError("canonical ACTIVE generation is newer than marker")
+            if (
+                canonical.state == _CLEAR
+                and canonical.generation > marker_state.generation + 1
+            ):
+                self._latched_active = True
+                raise KillSwitchError("canonical CLEAR generation is inconsistent with marker")
 
     def activate(self) -> KillSwitchState:
         with _transition_lock(self.path):
