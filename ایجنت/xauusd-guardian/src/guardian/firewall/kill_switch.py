@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Iterator
 
 
 _VERSION = 1
@@ -72,8 +74,6 @@ def _parse(raw: bytes) -> KillSwitchState:
             return _invalid()
         if type(updated) is not str or not updated.endswith("Z"):
             return _invalid()
-        # Canonical encoding is part of the integrity contract. Non-canonical
-        # records are ambiguous and therefore fail closed.
         candidate = KillSwitchState(version, state, generation, updated)
         if _canonical_bytes(candidate) != raw:
             return _invalid()
@@ -89,26 +89,84 @@ def _safe_read(path: Path) -> KillSwitchState:
         return _invalid()
 
 
+def _fsync_parent(path: Path) -> None:
+    """Persist directory-entry changes where directory fsync is supported."""
+    if os.name == "nt":
+        # The standard Windows API exposed by Python does not provide a portable
+        # directory-fsync operation. File contents are still flushed with fsync.
+        return
+    descriptor = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+@contextmanager
+def _transition_lock(path: Path) -> Iterator[None]:
+    """Serialize state transitions across processes without third-party packages."""
+    lock_path = path.with_name(f".{path.name}.lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+
+            handle.seek(0, os.SEEK_END)
+            if handle.tell() == 0:
+                handle.write(b"\0")
+                handle.flush()
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
 class KillSwitchStore:
-    """Persistent kill switch with fail-safe reads and compare-and-swap recovery."""
+    """Persistent kill switch with fail-safe activation and CAS recovery."""
 
     def __init__(self, path: str | os.PathLike[str]) -> None:
         self.path = Path(path)
         if not self.path.name or self.path.name in {".", ".."}:
             raise ValueError("invalid kill-switch path")
+        self._marker_path = self.path.with_name(f".{self.path.name}.active")
+        self._latched_active = False
 
     def read(self) -> KillSwitchState:
-        return _safe_read(self.path)
+        if self._latched_active:
+            return _invalid()
+        try:
+            marker = self._marker_path.read_bytes()
+        except FileNotFoundError:
+            return _safe_read(self.path)
+        except Exception:
+            return _invalid()
+        marker_state = _parse(marker)
+        # Any marker presence is a deny signal. A malformed or CLEAR marker is
+        # never interpreted as permission to use the main record.
+        if not marker_state.active:
+            return _invalid()
+        return marker_state
 
     def is_active(self) -> bool:
         return self.read().active
 
-    def _persist(self, state: KillSwitchState) -> None:
-        parent = self.path.parent
+    def _persist(self, path: Path, state: KillSwitchState) -> None:
+        parent = path.parent
         try:
             parent.mkdir(parents=True, exist_ok=True)
             fd, temp_name = tempfile.mkstemp(
-                prefix=f".{self.path.name}.", suffix=".tmp", dir=str(parent)
+                prefix=f".{path.name}.", suffix=".tmp", dir=str(parent)
             )
             try:
                 data = _canonical_bytes(state)
@@ -116,9 +174,9 @@ class KillSwitchStore:
                     handle.write(data)
                     handle.flush()
                     os.fsync(handle.fileno())
-                os.replace(temp_name, self.path)
-                # Verify the committed bytes before reporting success.
-                if _safe_read(self.path) != state:
+                os.replace(temp_name, path)
+                _fsync_parent(path)
+                if _safe_read(path) != state:
                     raise KillSwitchError("kill-switch persistence verification failed")
             finally:
                 try:
@@ -130,23 +188,80 @@ class KillSwitchStore:
         except Exception as exc:
             raise KillSwitchError("kill-switch persistence failed") from exc
 
+    def _create_active_marker(self, state: KillSwitchState) -> None:
+        """Create the deny marker before changing the canonical state record."""
+        try:
+            self._marker_path.parent.mkdir(parents=True, exist_ok=True)
+            descriptor = os.open(
+                self._marker_path,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+                0o600,
+            )
+            try:
+                with os.fdopen(descriptor, "wb") as handle:
+                    handle.write(_canonical_bytes(state))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                _fsync_parent(self._marker_path)
+            except Exception:
+                # The marker may already exist, possibly partially written. Its
+                # mere presence is fail-closed for every subsequent reader.
+                raise
+        except FileExistsError:
+            # An earlier interrupted transition left a deny marker. Updating it
+            # atomically is safe: the previous marker remains ACTIVE on failure.
+            self._persist(self._marker_path, state)
+        except Exception as exc:
+            self._latched_active = True
+            raise KillSwitchError("cannot establish durable ACTIVE marker") from exc
+
+    def _ensure_active_marker(self, state: KillSwitchState) -> None:
+        try:
+            self._marker_path.read_bytes()
+        except FileNotFoundError:
+            self._create_active_marker(state)
+        except Exception as exc:
+            self._latched_active = True
+            raise KillSwitchError("cannot verify ACTIVE marker") from exc
+        else:
+            marker_state = _safe_read(self._marker_path)
+            if not marker_state.active:
+                self._latched_active = True
+                raise KillSwitchError("existing ACTIVE marker is invalid")
+
     def activate(self) -> KillSwitchState:
-        current = self.read()
-        generation = max(0, current.generation) + 1
-        candidate = KillSwitchState(_VERSION, _ACTIVE, generation, _now_utc())
-        # If persistence fails, the effective state remains ACTIVE because reads
-        # fail closed regardless of the caller's in-memory state.
-        self._persist(candidate)
-        return candidate
+        with _transition_lock(self.path):
+            current = self.read()
+            generation = max(0, current.generation) + 1
+            candidate = KillSwitchState(_VERSION, _ACTIVE, generation, _now_utc())
+            self._create_active_marker(candidate)
+            # If this write fails after a valid CLEAR existed, the marker still
+            # forces every reader to ACTIVE rather than exposing the old CLEAR.
+            self._persist(self.path, candidate)
+            return candidate
 
     def recover(self, *, expected_generation: int) -> KillSwitchState:
-        current = self.read()
-        if current.active is False:
-            return current
-        if type(expected_generation) is not int:
-            raise KillSwitchError("invalid recovery generation")
-        if current.generation != expected_generation:
-            raise KillSwitchError("stale recovery generation")
-        candidate = KillSwitchState(_VERSION, _CLEAR, current.generation + 1, _now_utc())
-        self._persist(candidate)
-        return candidate
+        with _transition_lock(self.path):
+            current = self.read()
+            if current.active is False:
+                return current
+            if type(expected_generation) is not int:
+                raise KillSwitchError("invalid recovery generation")
+            if current.generation < 1:
+                raise KillSwitchError("invalid ACTIVE generation; manual review required")
+            if current.generation != expected_generation:
+                raise KillSwitchError("stale recovery generation")
+
+            self._ensure_active_marker(current)
+            candidate = KillSwitchState(
+                _VERSION, _CLEAR, current.generation + 1, _now_utc()
+            )
+            self._persist(self.path, candidate)
+            try:
+                self._marker_path.unlink()
+                _fsync_parent(self._marker_path)
+            except Exception as exc:
+                self._latched_active = True
+                raise KillSwitchError("cannot durably complete kill-switch recovery") from exc
+            self._latched_active = False
+            return candidate

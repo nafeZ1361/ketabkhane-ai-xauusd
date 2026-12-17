@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 from pathlib import Path
 
 import pytest
 
 from guardian.firewall.kill_switch import KillSwitchError, KillSwitchStore
+
+
+def _activate_in_process(path: str, start, results) -> None:
+    start.wait()
+    state = KillSwitchStore(path).activate()
+    results.put(state.generation)
 
 
 def test_missing_state_fails_closed(tmp_path: Path):
@@ -68,14 +75,84 @@ def test_recovery_never_auto_clears(tmp_path: Path):
     assert KillSwitchStore(path).is_active() is True
 
 
-def test_persistence_failure_fails_safe(tmp_path: Path, monkeypatch):
+def test_persistence_failure_from_missing_state_fails_closed(tmp_path: Path, monkeypatch):
     store = KillSwitchStore(tmp_path / "kill-switch.json")
+
     def fail_replace(*args, **kwargs):
         raise OSError("simulated replace failure")
+
     monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_replace)
     with pytest.raises(KillSwitchError):
         store.activate()
     assert store.is_active() is True
+    assert KillSwitchStore(store.path).is_active() is True
+
+
+def test_activation_failure_from_valid_clear_never_exposes_old_clear(
+    tmp_path: Path, monkeypatch
+):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    cleared = store.recover(expected_generation=active.generation)
+    assert cleared.active is False
+    assert KillSwitchStore(path).is_active() is False
+
+    def fail_replace(*args, **kwargs):
+        raise OSError("simulated replace failure after a valid CLEAR")
+
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_replace)
+    with pytest.raises(KillSwitchError):
+        store.activate()
+
+    assert store.is_active() is True
+    assert KillSwitchStore(path).is_active() is True
+
+
+def test_corrupt_active_marker_fails_closed_even_if_main_record_is_clear(tmp_path: Path):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    store.recover(expected_generation=active.generation)
+    marker = path.with_name(f".{path.name}.active")
+    marker.write_bytes(b"corrupt")
+    assert KillSwitchStore(path).is_active() is True
+
+
+def test_recovery_keeps_marker_when_clear_persistence_fails(tmp_path: Path, monkeypatch):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+
+    def fail_replace(*args, **kwargs):
+        raise OSError("simulated recovery replace failure")
+
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_replace)
+    with pytest.raises(KillSwitchError):
+        store.recover(expected_generation=active.generation)
+
+    assert store.is_active() is True
+    assert KillSwitchStore(path).is_active() is True
+
+
+def test_concurrent_process_activations_are_serialized(tmp_path: Path):
+    path = str(tmp_path / "kill-switch.json")
+    context = multiprocessing.get_context("spawn")
+    start = context.Event()
+    results = context.Queue()
+    workers = [
+        context.Process(target=_activate_in_process, args=(path, start, results))
+        for _ in range(4)
+    ]
+    for worker in workers:
+        worker.start()
+    start.set()
+    generations = sorted(results.get(timeout=15) for _ in workers)
+    for worker in workers:
+        worker.join(timeout=15)
+        assert worker.exitcode == 0
+    assert generations == [1, 2, 3, 4]
+    assert KillSwitchStore(path).is_active() is True
 
 
 def test_canonical_record_is_rejected_if_rewritten_noncanonically(tmp_path: Path):
