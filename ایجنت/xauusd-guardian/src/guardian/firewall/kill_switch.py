@@ -152,11 +152,19 @@ class KillSwitchStore:
         except Exception:
             return _invalid()
         marker_state = _parse(marker)
-        # Any marker presence is a deny signal. A malformed or CLEAR marker is
-        # never interpreted as permission to use the main record.
-        if not marker_state.active:
-            return _invalid()
-        return marker_state
+        if marker_state.active:
+            # ACTIVE marker always denies, including malformed marker bytes
+            # represented by the synthetic ACTIVE invalid state.
+            return marker_state
+
+        # A durable CLEAR marker is accepted only when the canonical record is
+        # byte-semantically identical. A missing, corrupt, stale, or mismatched
+        # canonical record turns the combined state back to ACTIVE.
+        if marker_state.state == _CLEAR:
+            canonical = _safe_read(self.path)
+            if canonical == marker_state:
+                return marker_state
+        return _invalid()
 
     def is_active(self) -> bool:
         return self.read().active
@@ -324,12 +332,10 @@ class KillSwitchStore:
             candidate = KillSwitchState(
                 _VERSION, _CLEAR, expected_generation + 1, _now_utc()
             )
+            # Persist canonical CLEAR first, then commit a matching CLEAR
+            # marker. The marker is retained permanently as the durable
+            # decision record; no unlink window can expose stale CLEAR state.
             self._persist(self.path, candidate)
-            try:
-                self._marker_path.unlink()
-                _fsync_parent(self._marker_path)
-            except Exception as exc:
-                self._latched_active = True
-                raise KillSwitchError("cannot durably complete kill-switch recovery") from exc
+            self._persist(self._marker_path, candidate)
             self._latched_active = False
             return candidate
