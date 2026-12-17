@@ -98,10 +98,12 @@ def test_activation_failure_from_valid_clear_never_exposes_old_clear(
     assert cleared.active is False
     assert KillSwitchStore(path).is_active() is False
 
+    original_replace = __import__("os").replace
+
     def fail_replace(source, destination, *args, **kwargs):
         if Path(destination) == path:
             raise OSError("simulated canonical replace failure after a valid CLEAR")
-        return __import__("os").replace(source, destination, *args, **kwargs)
+        return original_replace(source, destination, *args, **kwargs)
 
     monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_replace)
     with pytest.raises(KillSwitchError):
