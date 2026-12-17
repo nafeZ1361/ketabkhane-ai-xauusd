@@ -215,6 +215,28 @@ class KillSwitchStore:
             self._latched_active = True
             raise KillSwitchError("cannot establish durable ACTIVE marker") from exc
 
+    def _persist_active_fallback(self, state: KillSwitchState) -> None:
+        """Best-effort direct ACTIVE write if the sidecar cannot be established.
+
+        A direct write is intentionally non-atomic: interruption can leave a
+        malformed record, which readers interpret as ACTIVE. This fallback is
+        only used after sidecar creation fails; total storage failure remains
+        an operational stop condition.
+        """
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("wb") as handle:
+                handle.write(_canonical_bytes(state))
+                handle.flush()
+                os.fsync(handle.fileno())
+            _fsync_parent(self.path)
+            if _safe_read(self.path) != state:
+                raise KillSwitchError("direct ACTIVE fallback verification failed")
+        except KillSwitchError:
+            raise
+        except Exception as exc:
+            raise KillSwitchError("direct ACTIVE fallback persistence failed") from exc
+
     def _ensure_active_marker(self, state: KillSwitchState) -> None:
         try:
             self._marker_path.read_bytes()
@@ -234,7 +256,21 @@ class KillSwitchStore:
             current = self.read()
             generation = max(0, current.generation) + 1
             candidate = KillSwitchState(_VERSION, _ACTIVE, generation, _now_utc())
-            self._create_active_marker(candidate)
+            try:
+                self._create_active_marker(candidate)
+            except KillSwitchError as marker_error:
+                # The sidecar could not be established. Attempt a direct write
+                # of canonical ACTIVE so a separate reader does not continue
+                # observing a previously valid CLEAR record.
+                try:
+                    self._persist_active_fallback(candidate)
+                except KillSwitchError as fallback_error:
+                    self._latched_active = True
+                    raise KillSwitchError(
+                        "sidecar and direct ACTIVE fallback both failed; stop required"
+                    ) from fallback_error
+                return candidate
+
             # If this write fails after a valid CLEAR existed, the marker still
             # forces every reader to ACTIVE rather than exposing the old CLEAR.
             self._persist(self.path, candidate)
