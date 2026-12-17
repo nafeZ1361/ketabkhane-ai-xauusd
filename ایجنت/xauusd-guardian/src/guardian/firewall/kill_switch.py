@@ -247,10 +247,26 @@ class KillSwitchStore:
                 return current
             if type(expected_generation) is not int:
                 raise KillSwitchError("invalid recovery generation")
-            if current.generation < 1:
-                raise KillSwitchError("invalid ACTIVE generation; manual review required")
             if current.generation != expected_generation:
                 raise KillSwitchError("stale recovery generation")
+
+            if current.generation == 0:
+                # Preserve the explicit generation-zero recovery contract for a
+                # missing/corrupt main record, but never clear an ambiguous
+                # pre-existing marker. First establish a valid ACTIVE marker;
+                # a crash from this point onward therefore remains fail-closed.
+                try:
+                    self._marker_path.read_bytes()
+                except FileNotFoundError:
+                    marker_state = KillSwitchState(_VERSION, _ACTIVE, 1, _now_utc())
+                    self._create_active_marker(marker_state)
+                    current = marker_state
+                except Exception as exc:
+                    self._latched_active = True
+                    raise KillSwitchError("cannot inspect invalid ACTIVE marker") from exc
+                else:
+                    self._latched_active = True
+                    raise KillSwitchError("invalid ACTIVE marker; manual review required")
 
             self._ensure_active_marker(current)
             candidate = KillSwitchState(
