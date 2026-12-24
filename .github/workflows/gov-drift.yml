@@ -12,7 +12,7 @@ on:
             'AI_MEMORY/01_STATE.md', '.github/workflows/gov-drift.yml']
   pull_request:
     paths: ['docs/CURRENT_STATE.md', 'docs/OPEN_ISSUES.md', 'vault/STATUS.md',
-            'AI_MEMORY/01_STATE.md']
+            'AI_MEMORY/01_STATE.md', '.github/workflows/gov-drift.yml']
   schedule:
     - cron: '0 6 * * *'   # daily re-verification (re-verify what you rely on)
   workflow_dispatch:
@@ -35,7 +35,8 @@ jobs:
           PYTHONPATH: src
         run: |
           python - <<'EOF'
-          import os, re, subprocess, sys
+          import os, re, sys
+          import pytest
 
           problems = []
 
@@ -55,17 +56,31 @@ jobs:
                   problems.append(f"{cols[0]}: unknown/unparsable status '{cols[5]}'")
           print(f"OPEN_ISSUES.md: {len(ids)} unique issue ids parsed")
 
-          # 2) Claimed test counts must include what pytest actually collects.
-          fa2en = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
+          # 2) Compare pytest's actual collection count with explicitly marked
+          # current-state values. Historical counts elsewhere remain historical.
           docs = (open("docs/CURRENT_STATE.md", encoding="utf-8").read() + "\n"
                   + open("AI_MEMORY/01_STATE.md", encoding="utf-8").read())
-          claimed = {m.translate(fa2en) for m in re.findall(r"([\d\u0660-\u0669]+)\s*(?:آزمون|tests)", docs)}
-          out = subprocess.run([sys.executable, "-m", "pytest", "--co", "-q"],
-                               capture_output=True, text=True).stdout
-          actual = sum(int(m) for m in re.findall(r":\s*(\d+)", out))
+          claimed = {int(m) for m in re.findall(
+              r"(?m)^Current pytest collection count:\s*(\d+)\s*$", docs
+          )}
+
+          class CollectionCounter:
+              count = None
+              def pytest_collection_finish(self, session):
+                  self.count = len(session.items)
+
+          counter = CollectionCounter()
+          collection_exit = int(pytest.main(["--collect-only", "-q"], plugins=[counter]))
+          if collection_exit != 0 or counter.count is None:
+              problems.append(f"pytest collection failed: exit={collection_exit}, count={counter.count}")
+              actual = -1
+          else:
+              actual = counter.count
           print(f"actual collected tests : {actual}")
-          print(f"doc-claimed test counts: {sorted(claimed, key=int)}")
-          if str(actual) not in claimed:
+          print(f"explicit current counts: {sorted(claimed)}")
+          if not claimed:
+              problems.append("no explicit current pytest collection count found in authoritative docs")
+          elif actual not in claimed:
               problems.append(f"test-count drift: docs claim {sorted(claimed)}, pytest collects {actual}")
 
           # 3) vault/STATUS.md must point at an existing authoritative doc.

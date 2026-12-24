@@ -132,6 +132,8 @@ class MarketDataService:
 
     # -- bars --------------------------------------------------------------
     def collect_bars(self, timeframes: Sequence[Timeframe], count: int) -> CollectionOutcome:
+        if not timeframes:
+            raise ValueError("at least one timeframe is required")
         if count <= 0:
             raise ValueError("count must be positive")
         try:

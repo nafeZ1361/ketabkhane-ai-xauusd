@@ -8,6 +8,7 @@ Fail-closed rules:
 
 from __future__ import annotations
 
+import math
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -158,9 +159,15 @@ def _optional_number(table: Mapping[str, Any], key: str, where: str) -> float | 
     value = table[key]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ConfigError(f"{where}.{key} must be a number")
-    if value < 0:
+    try:
+        numeric = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ConfigError(f"{where}.{key} must be a finite number") from exc
+    if not math.isfinite(numeric):
+        raise ConfigError(f"{where}.{key} must be finite")
+    if numeric < 0:
         raise ConfigError(f"{where}.{key} must be >= 0")
-    return float(value)
+    return numeric
 
 
 def _parse_expectations(data: Mapping[str, Any], policy: str) -> SymbolExpectationsSettings | None:

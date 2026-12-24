@@ -7,6 +7,7 @@ than silently overwritten. Ticks dedupe on ``(symbol, time_msc, bid, ask)``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -22,6 +23,12 @@ QUARANTINED = "QUARANTINED"
 # Every read that returns market data must exclude runs a human quarantined.
 # NOT IN (rather than IN live) keeps legacy rows whose run row is absent visible.
 _QUARANTINED_RUNS = "SELECT run_id FROM feed_runs WHERE status = 'QUARANTINED'"
+
+
+def _legacy_bar_digest(bar: MarketBar) -> str:
+    """Digest used before spread_points and real_volume joined bar identity."""
+    raw = f"{bar.open!r}|{bar.high!r}|{bar.low!r}|{bar.close!r}|{bar.tick_volume}"
+    return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 class QuotaExceeded(RuntimeError):
@@ -111,23 +118,28 @@ class MarketStore:
             return UpsertResult(inserted=0, revised=0, unchanged=0)
 
         # Stage 3: one range read per (symbol, timeframe) replaces one SELECT per bar.
-        known: dict[tuple[str, str, str], str] = {}
+        known: dict[tuple[str, str, str], tuple] = {}
         windows: dict[tuple[str, str], list[datetime]] = {}
         for bar in bars:
             windows.setdefault((bar.symbol, bar.timeframe.value), []).append(bar.time_utc)
         for (symbol, timeframe), times in windows.items():
             rows = self._conn.execute(
-                "SELECT time_utc, content_sha256 FROM bars "
+                "SELECT time_utc, content_sha256, open, high, low, close, tick_volume, "
+                "spread_points, real_volume FROM bars "
                 "WHERE symbol = ? AND timeframe = ? AND time_utc BETWEEN ? AND ?",
                 (symbol, timeframe, _iso(min(times)), _iso(max(times))),
             ).fetchall()
             for row in rows:
-                known[(symbol, timeframe, row["time_utc"])] = row["content_sha256"]
+                known[(symbol, timeframe, row["time_utc"])] = (
+                    row["content_sha256"], row["open"], row["high"], row["low"], row["close"],
+                    row["tick_volume"], row["spread_points"], row["real_volume"],
+                )
 
         new_rows: list[tuple] = []
         revisions: list[tuple] = []
         revised_rows: list[tuple] = []
         touched: list[tuple] = []
+        rehashed: list[tuple] = []
         for bar in bars:
             stamp = _iso(bar.time_utc)
             key = (bar.symbol, bar.timeframe.value, stamp)
@@ -135,22 +147,37 @@ class MarketStore:
             revision = (bar.symbol, bar.timeframe.value, stamp, now, bar.open, bar.high, bar.low,
                         bar.close, bar.tick_volume, digest, run_id)
             seen = known.get(key)
+            payload = (
+                bar.open, bar.high, bar.low, bar.close, bar.tick_volume,
+                bar.spread_points, bar.real_volume,
+            )
             if seen is None:
                 new_rows.append(
                     (bar.symbol, bar.timeframe.value, stamp, bar.open, bar.high, bar.low, bar.close,
                      bar.tick_volume, bar.spread_points, bar.real_volume, digest, now, now, run_id)
                 )
                 revisions.append(revision)
+                # Include pending inserts in the batch-local identity map.
+                # A repeated key then becomes unchanged/revised, never a second INSERT.
+                known[key] = (digest, *payload)
                 inserted += 1
-            elif seen == digest:
+            elif seen[0] == digest:
                 touched.append((now, bar.symbol, bar.timeframe.value, stamp))
+                unchanged += 1
+            elif seen[1:] == payload and seen[0] == _legacy_bar_digest(bar):
+                # One-time in-place hash-format upgrade only when the stored
+                # payload exactly matches; a real spread/volume revision still
+                # takes the revision path below.
+                rehashed.append((digest, now, bar.symbol, bar.timeframe.value, stamp))
+                known[key] = (digest, *payload)
                 unchanged += 1
             else:
                 revisions.append(revision)
                 revised_rows.append(
-                    (bar.open, bar.high, bar.low, bar.close, bar.tick_volume, digest, now, run_id,
-                     bar.symbol, bar.timeframe.value, stamp)
+                    (bar.open, bar.high, bar.low, bar.close, bar.tick_volume, bar.spread_points,
+                     bar.real_volume, digest, now, run_id, bar.symbol, bar.timeframe.value, stamp)
                 )
+                known[key] = (digest, *payload)
                 revised += 1
 
         if new_rows:
@@ -168,9 +195,16 @@ class MarketStore:
             )
         if revised_rows:
             self._conn.executemany(
-                "UPDATE bars SET open=?, high=?, low=?, close=?, tick_volume=?, content_sha256=?, "
-                "last_seen_utc=?, run_id=? WHERE symbol=? AND timeframe=? AND time_utc=?",
+                "UPDATE bars SET open=?, high=?, low=?, close=?, tick_volume=?, spread_points=?, "
+                "real_volume=?, content_sha256=?, last_seen_utc=?, run_id=? "
+                "WHERE symbol=? AND timeframe=? AND time_utc=?",
                 revised_rows,
+            )
+        if rehashed:
+            self._conn.executemany(
+                "UPDATE bars SET content_sha256 = ?, last_seen_utc = ? "
+                "WHERE symbol = ? AND timeframe = ? AND time_utc = ?",
+                rehashed,
             )
         if touched:
             self._conn.executemany(

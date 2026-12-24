@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - "ایجنت/xauusd-guardian/**"
+      - ".github/workflows/guardian-ci.yml"
 
 jobs:
   test:

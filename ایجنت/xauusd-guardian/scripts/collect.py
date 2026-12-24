@@ -30,6 +30,17 @@ from guardian.storage.market_store import MarketStore  # noqa: E402
 EXIT = {"OK": 0, "DEGRADED": 0, "BLOCKED": 2, "FAILED": 1, "CONNECTION_FAILED": 1}
 
 
+def parse_timeframes(value: str) -> list[Timeframe]:
+    """Parse a non-empty comma-separated timeframe list without side effects."""
+    names = [item.strip() for item in value.split(",") if item.strip()]
+    if not names:
+        raise ValueError("--bars must contain at least one timeframe")
+    try:
+        return [Timeframe(name) for name in names]
+    except ValueError as exc:
+        raise ValueError(f"unsupported timeframe in --bars: {exc}") from exc
+
+
 def parse_utc(value: str) -> datetime:
     """Parse an ISO-8601 timestamp that must carry a zone; return UTC."""
     text = value.strip().replace("Z", "+00:00")
@@ -138,6 +149,15 @@ def main() -> int:
     parser.add_argument("--db", default="")
     args = parser.parse_args()
 
+    # Parse all user-supplied selectors before settings, database creation or
+    # adapter construction. Empty/comma-only input is never an empty success.
+    timeframes = None
+    if args.bars:
+        try:
+            timeframes = parse_timeframes(args.bars)
+        except ValueError as exc:
+            parser.error(str(exc))
+
     settings = load_settings(ROOT / "configs" / "config.toml")
     md = settings.market_data
     db_path = Path(args.db) if args.db else ROOT / (md.data_root if md else "data") / "guardian.sqlite3"
@@ -160,7 +180,7 @@ def main() -> int:
     service, _store = build_service(settings, db_path)
 
     if args.bars:
-        timeframes = [Timeframe(name.strip()) for name in args.bars.split(",") if name.strip()]
+        assert timeframes is not None
         outcome: CollectionOutcome = service.collect_bars(timeframes, args.count)
     else:
         assert window is not None

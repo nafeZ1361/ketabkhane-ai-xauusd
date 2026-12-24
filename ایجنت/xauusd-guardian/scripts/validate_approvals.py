@@ -30,6 +30,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,6 +72,16 @@ _DATETIME = re.compile(
 )
 
 
+def _is_valid_datetime(value: str) -> bool:
+    if _DATETIME.fullmatch(value) is None:
+        return False
+    try:
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+        return parsed.tzinfo is not None and parsed.utcoffset() is not None
+    except (ValueError, OverflowError):
+        return False
+
+
 def _check_node(value: object, node: dict, path: str, errors: list[str]) -> None:
     """Validate one JSON value against one schema node (supported subset only)."""
 
@@ -94,8 +105,8 @@ def _check_node(value: object, node: dict, path: str, errors: list[str]) -> None
         pattern = node.get("pattern")
         if pattern is not None and re.search(pattern, value) is None:
             errors.append(f"{path}: does not match pattern {pattern}")
-        if node.get("format") == "date-time" and _DATETIME.match(value) is None:
-            errors.append(f"{path}: not an RFC 3339 date-time")
+        if node.get("format") == "date-time" and not _is_valid_datetime(value):
+            errors.append(f"{path}: not a valid RFC 3339 date-time")
 
     if isinstance(value, dict):
         for field in node.get("required", []):
@@ -129,7 +140,11 @@ def recompute_record_hash(body: dict) -> str:
 def validate_directory(records_dir: Path, schema: dict) -> dict:
     """Return a deterministic report. Pure function; touches nothing on disk."""
 
-    files = sorted(records_dir.glob("A-*.json"))
+    def approval_order(path: Path) -> tuple[int, str]:
+        match = re.fullmatch(r"A-(\d{2})", path.stem)
+        return (int(match.group(1)), path.name) if match else (2**63 - 1, path.name)
+
+    files = sorted(records_dir.glob("A-*.json"), key=approval_order)
     authorization_required = list(schema.get("x-authorization-required", []))
     reports: list[dict] = []
     expected_prev = "GENESIS"

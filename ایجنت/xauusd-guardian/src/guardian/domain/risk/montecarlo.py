@@ -245,6 +245,18 @@ def compare_strategies(
     return {name: simulate(trades, spec) for name, trades in strategies.items()}
 
 
+def _sensitivity_payoff(
+    draw: Decimal, probability: Decimal, breakeven_share: Decimal,
+    payoff_win: Decimal, avg_loss: Decimal,
+) -> Decimal:
+    """Map one uniform draw to win, break-even, or loss without collapsing zero-R."""
+    if draw < probability:
+        return payoff_win
+    if draw < probability + (ONE - probability) * breakeven_share:
+        return ZERO
+    return avg_loss
+
+
 def sensitivity(
     r_multiples: Sequence[Decimal],
     spec: MonteCarloSpec,
@@ -265,11 +277,14 @@ def sensitivity(
         raise MonteCarloError("r_multiples must not be empty")
     wins = [r for r in trades if r > 0]
     losses = [r for r in trades if r < 0]
+    breakevens = [r for r in trades if r == 0]
     if not wins or not losses:
         raise MonteCarloError("sensitivity needs both winning and losing trades")
     base_p = Decimal(len(wins)) / Decimal(len(trades))
     avg_win = sum(wins) / Decimal(len(wins))
     avg_loss = sum(losses) / Decimal(len(losses))
+    non_win_count = len(losses) + len(breakevens)
+    breakeven_share = Decimal(len(breakevens)) / Decimal(non_win_count)
     steps = horizon or len(trades)
 
     out: list[dict[str, object]] = []
@@ -283,10 +298,12 @@ def sensitivity(
                 raise MonteCarloError("rr multipliers must be positive")
             rng = random.Random(spec.seed + cell)
             payoff_win = avg_win * Decimal(rr)
-            synthetic = [
-                payoff_win if rng.random() < float(probability) else avg_loss
-                for _ in range(steps)
-            ]
+            synthetic = []
+            for _ in range(steps):
+                draw = Decimal(str(rng.random()))
+                synthetic.append(_sensitivity_payoff(
+                    draw, probability, breakeven_share, payoff_win, avg_loss
+                ))
             summary = simulate(synthetic, spec)
             out.append(
                 {

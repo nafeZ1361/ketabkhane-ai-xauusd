@@ -156,11 +156,39 @@ class SignalService:
         )
         return "run_" + hashlib.sha256(material.encode()).hexdigest()[:24]
 
-    # -- write --------------------------------------------------------------
+    # -- read/write ---------------------------------------------------------
+    def load_active_signals(self) -> list[sqlite3.Row]:
+        """Return only signals whose producing run is still accepted as current.
+
+        A recomputation that no longer supports or changes a previously emitted
+        signal invalidates its whole producing run. Consumers must use this method
+        (or the equivalent join on signal_runs.status='OK'), never read signals raw.
+        """
+        return self._conn.execute(
+            "SELECT s.* FROM signals AS s JOIN signal_runs AS r ON r.run_id = s.run_id "
+            "WHERE s.symbol = ? AND s.timeframe = ? AND s.strategy_id = ? AND r.status = 'OK' "
+            "ORDER BY s.bar_time_utc",
+            (self._symbol, self._timeframe.value, self._spec.id),
+        ).fetchall()
+
+    def _invalidate_active_runs(self) -> int:
+        """Fail closed by making all previously emitted signals non-consumable."""
+        with self._conn:
+            cursor = self._conn.execute(
+                "UPDATE signal_runs SET status = 'INVALIDATED' "
+                "WHERE symbol = ? AND timeframe = ? AND strategy_id = ? AND status = 'OK' "
+                "AND run_id IN (SELECT run_id FROM signals WHERE symbol = ? AND timeframe = ? "
+                "AND strategy_id = ?)",
+                (self._symbol, self._timeframe.value, self._spec.id,
+                 self._symbol, self._timeframe.value, self._spec.id),
+            )
+        return cursor.rowcount
+
     def _existing_signal(self, signal: Signal) -> sqlite3.Row | None:
         return self._conn.execute(
-            "SELECT direction, strength, reason_code FROM signals "
-            "WHERE symbol = ? AND timeframe = ? AND bar_time_utc = ? AND strategy_id = ?",
+            "SELECT s.direction, s.strength, s.reason_code, r.status AS run_status "
+            "FROM signals AS s JOIN signal_runs AS r ON r.run_id = s.run_id "
+            "WHERE s.symbol = ? AND s.timeframe = ? AND s.bar_time_utc = ? AND s.strategy_id = ?",
             (signal.symbol, signal.timeframe, signal.bar_time_utc.isoformat(), signal.strategy_id),
         ).fetchone()
 
@@ -169,10 +197,14 @@ class SignalService:
         moment = self._require_aware(now)
         bars = self.load_closed_bars(moment)
         if not bars:
-            raise SignalError("no closed bars available")
+            invalidated = self._invalidate_active_runs()
+            suffix = f"; invalidated {invalidated} prior signal run(s)" if invalidated else ""
+            raise SignalError("no closed bars available" + suffix)
         if len(bars) < self._spec.warmup_bars:
+            invalidated = self._invalidate_active_runs()
+            suffix = f"; invalidated {invalidated} prior signal run(s)" if invalidated else ""
             raise SignalError(
-                f"insufficient closed bars: need {self._spec.warmup_bars}, got {len(bars)}"
+                f"insufficient closed bars: need {self._spec.warmup_bars}, got {len(bars)}" + suffix
             )
 
         signals = ema_cross.evaluate(bars, strategy_id=self._spec.id, now=moment)
@@ -181,6 +213,39 @@ class SignalService:
         run_id = self._build_run_id(bars, from_utc, to_utc)
         digest = _bars_digest(bars)
         created_at = datetime.now(timezone.utc).isoformat()
+
+        stored_rows = self._conn.execute(
+            "SELECT s.symbol, s.timeframe, s.bar_time_utc, s.strategy_id, s.run_id, "
+            "s.direction, s.strength, s.reason_code "
+            "FROM signals AS s JOIN signal_runs AS r ON r.run_id = s.run_id "
+            "WHERE s.symbol = ? AND s.timeframe = ? AND s.strategy_id = ? AND r.status = 'OK'",
+            (self._symbol, self._timeframe.value, self._spec.id),
+        ).fetchall()
+        computed_by_key = {
+            (signal.symbol, signal.timeframe, signal.bar_time_utc.isoformat(), signal.strategy_id): signal
+            for signal in signals
+        }
+        stale_run_ids = set()
+        for row in stored_rows:
+            key = (row["symbol"], row["timeframe"], row["bar_time_utc"], row["strategy_id"])
+            computed = computed_by_key.get(key)
+            if computed is None or (
+                str(row["direction"]), str(row["reason_code"]), Decimal(row["strength"])
+            ) != (computed.direction.value, computed.reason_code, computed.strength):
+                stale_run_ids.add(row["run_id"])
+        if stale_run_ids:
+            # Invalidate the producing runs as a whole. This is deliberately
+            # conservative: no subset of a run remains consumable after its
+            # source snapshot contradicts a previously published signal.
+            with self._conn:
+                self._conn.executemany(
+                    "UPDATE signal_runs SET status = 'INVALIDATED' WHERE run_id = ? AND status = 'OK'",
+                    [(run_id,) for run_id in sorted(stale_run_ids)],
+                )
+            raise SignalError(
+                "recomputation no longer supports previously stored signal(s); "
+                f"invalidated {len(stale_run_ids)} producing run(s), manual review required"
+            )
 
         already = self._conn.execute(
             "SELECT run_id FROM signal_runs WHERE run_id = ?", (run_id,)
@@ -229,6 +294,11 @@ class SignalService:
                         ),
                     )
                     written += 1
+                elif existing["run_status"] != "OK":
+                    raise SignalError(
+                        f"stored signal was previously invalidated at {signal.bar_time_utc.isoformat()}; "
+                        "manual review required before re-publication"
+                    )
                 elif (
                     str(existing["direction"]),
                     str(existing["reason_code"]),

@@ -72,7 +72,10 @@ class MarketBar:
     def content_sha256(self) -> str:
         import hashlib
 
-        raw = f"{self.open!r}|{self.high!r}|{self.low!r}|{self.close!r}|{self.tick_volume}"
+        raw = (
+            f"{self.open!r}|{self.high!r}|{self.low!r}|{self.close!r}|"
+            f"{self.tick_volume}|{self.spread_points}|{self.real_volume!r}"
+        )
         return "sha256:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
