@@ -2,7 +2,7 @@
 
 - Stage: A-1 (MVP-1 core)
 - Status: PASS (software gate), with open blockers for Phase B
-- Updated: 2026-12-07
+- Updated: 2026-12-10
 - Authoritative state: `docs/CURRENT_STATE.md`
 - Latest work: `docs/evidence/2026-12-07-dataset-and-backtest.md`, `docs/OPTIMIZATION_2026-12-07.md`
 
@@ -39,6 +39,17 @@
 - G-01/G-02 (independent inspection, merge to main), G-04 (DST provenance),
   G-05/G-06 (pre-registered grid, frozen OOS) remain open - see
   `docs/OPTIMIZATION_2026-12-07.md`.
+
+## DEMO readiness (Guardian)
+- Checklist written; **nothing in it was executed**:
+  `ایجنت/xauusd-guardian/reports/DEMO_READINESS_CHECKLIST_20261210.md`.
+- Status: BLOCK. The five live checks (connection, symbol map, server-time probe, data
+  freshness, spread) each need an attach to the DEMO terminal; no MT5 connection was made and
+  no order path was opened.
+- Not satisfiable today: `A-05` (DEMO execution) absent, no `wheelhouse/` in the tree, no dated
+  broker timezone/DST evidence (`G4`), `[risk].max_spread_points` parsed but never enforced, no
+  approved risk value.
+- Guardian gates unchanged: `Gates ACCEPTED: 0 / 10`.
 
 ## Boundaries
 - Research/backtest only. No live orders, no MT5 connection.

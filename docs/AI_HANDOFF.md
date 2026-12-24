@@ -78,6 +78,9 @@ python -m xauusd_research.ui --port 8765
 - **برچسب‌ها:** `NO_TRADING_COSTS` / `PROVISIONAL_COST_SCENARIO` / `VERIFIED_COSTS` و `pnl_unit` در `summary.json`.
 - **هم‌ارزی موتورها:** هر تغییر در محاسبات باید با `scripts/check_parity.py` تأیید شود (ترتیب جمع ممیز شناور مهم است).
 - **کدگذاری اسناد:** فایل‌های فارسی فقط با UTF-8 صریح (Python یا ویرایشگر) نوشته شوند؛ هرگز با `Get-Content` در PowerShell 5.1 بازنویسی نشوند (باعث mojibake می‌شود). `scripts/check_encoding.py` باید صفر بدهد.
+- **گراف کد (Graphify):** اگر `graphify-out/graph.json` موجود است و پرسش ساختاری است (معماری، فراخوانی، رابطهٔ فایل‌ها)، ابتدا `graphify query "<سؤال>" --depth 2 --budget 600`؛ سپس هر ادعا را در فایل منبع راستی‌آزمایی کن. گراف هیچ فایل `.md` را ایندکس نمی‌کند (۰ نود از ۱۸۳۷)؛ `docs/`، `vault/` و `AI_MEMORY/` را مستقیم جست‌وجو کن. برای یک نماد تنها، `rg` سریع‌تر است.
+- **تازگی گراف:** `built_at_commit` داخل `graphify-out/graph.json` را با `git rev-parse HEAD` مقایسه کن؛ نابرابر ⇒ گراف کهنه است: یا `graphify update .` (فقط با مجوز) یا بازگشت به جست‌وجوی منبع.
+- **مرزهای گراف:** نودهای `legacy/` و `ایجنت/` فقط سرنخ‌اند؛ import/execute/ویرایش ممنوع (قاعدهٔ ۳). بازسازی فقط AST است و فقط داخل `graphify-out/` می‌نویسد؛ نصب بسته، MCP و استخراج معنایی/LLM ممنوع. در محیط تازه، Skill با `graphify install --project --platform agents` نصب می‌شود (فایل‌های شخص ثالث کامیت نمی‌شوند).
 
 ## 7. مسائل باز و گام بعد
 
