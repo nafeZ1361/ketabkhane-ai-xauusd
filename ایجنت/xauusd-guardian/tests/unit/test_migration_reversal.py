@@ -238,7 +238,7 @@ def test_down_script_may_only_drop_objects_the_forward_created(tmp_path, project
     destroyed history.
     """
     migrations = tmp_path / "mig"
-    shutil.copytree(project_root / "migrations", migrations)
+    migrations = migrations_through_0003(tmp_path, project_root)
     (migrations / "rollback" / "0003_signals.down.sql").write_text(
         "DROP TABLE signals;\nDROP TABLE signal_runs;\nDROP TABLE bars;\n", encoding="utf-8"
     )
