@@ -6,8 +6,8 @@
   "entries": [
     {
       "path": "ایجنت/xauusd-guardian/PROJECT_STATE.md",
-      "sha256": "3f5ad60d2500ffef5a3d192ca81fc652dd11242b5ce12f5f957d2c4fb22e275f",
-      "bytes": 29720
+      "sha256": "81f9c9f1a0009cbf4c8e66905f4ece8835be6e20a0995a1339b3081c9c503d38",
+      "bytes": 29816
     },
     {
       "path": "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
@@ -66,13 +66,13 @@
     },
     {
       "path": "ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md",
-      "sha256": "0614e2dde98d237b74f995e00a32323c1fc8b0110e9b26ce2e5595a355b093d7",
-      "bytes": 7643
+      "sha256": "effcce99de7de6b5302d6f71b98146bfe9d95c9c54cffcac09895da11668716d",
+      "bytes": 7870
     },
     {
       "path": "ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json",
-      "sha256": "9a05982b9e2c5c1c958e0bbe7c4d5fb3ebf3c6e47ae6a7f119a55b36fb816a0d",
-      "bytes": 3603
+      "sha256": "78573768100685706320a010a92f9ea6b4ab776ee07813e0330746831eb3e59d",
+      "bytes": 3642
     }
   ]
 }

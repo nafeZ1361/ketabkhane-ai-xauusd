@@ -99,7 +99,7 @@
     "mirror_git_blob_shas_identical": true
   },
   "independent_acceptance": "INDEPENDENCE_NOT_ESTABLISHED",
-  "external_codex_review": "RUNNING_AT_REPORT_TIME",
+  "external_codex_review": "COMPLETED_NO_MAJOR_ISSUES_ON_SHA_5cce127; R43-01_REMAINS_OPEN",
   "approval_count": 0,
   "main_changed": false,
   "reference_backtest": "BLOCKED",
