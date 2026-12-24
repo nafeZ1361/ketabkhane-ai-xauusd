@@ -515,3 +515,24 @@ order or account surface was touched.
 - **Safety:** no new dependency, no account reads, no MT5 connection, no order API, no merge, and
   no DEMO/LIVE execution. `EXECUTION_AUTHORITY=NONE`, `DEMO_EXECUTION_AUTHORITY=NONE`,
   `REAL_EXECUTION_AUTHORITY=NONE`.
+ 
+## D-064 — R43-02 revision-payload audit schema (2026-12-25)
+
+- **Status:** PRE-REGISTERED implementation decision for the R43-02 remediation. This entry does not declare implementation, CI, independent acceptance, or PR approval complete.
+- **Scope:** preserve the complete payload identity for each bar_revisions content identity without changing any applied migration (0001–0003) or fabricating unavailable historical values.
+- **Decision:** add migration 0004_bar_revision_payloads.sql creating a companion table keyed by (symbol, timeframe, time_utc, content_sha256) and referencing the corresponding bar_revisions unique key. The companion payload contains spread_points, real_volume, and payload_status.
+  - New revision identities written after migration must store both values and payload_status=CAPTURED in the same SQLite transaction as the revision row.
+  - Existing revision identities must be backfilled as LEGACY_UNKNOWN with both payload fields NULL. The old digest omitted these fields, and historical values cannot be reconstructed reliably from the old revision row. No zero/default value may be presented as historical fact.
+  - The companion table is additive; its reverse is a plain DROP TABLE emitted for human review by the existing reversal system. No reverse SQL is executed automatically.
+- **Pre-registered acceptance criteria:**
+  1. Forward migration applies after 0001–0003, creates exactly the companion table, records migration provenance, and is idempotent on a second apply.
+  2. Existing bar_revisions rows receive exactly one LEGACY_UNKNOWN payload row with NULL spread/real-volume; existing bars and revisions remain byte/value unchanged.
+  3. New initial and revised bars create CAPTURED payload rows containing exact spread_points and real_volume; a broker revision creates a distinct payload identity.
+  4. Same-batch duplicate keys and repeated historical digests do not create conflicting or fabricated payload rows.
+  5. Foreign-key integrity holds; failed migration or failed upsert leaves no partial payload/revision state.
+  6. The reversal plan identifies only the new companion table; emitted reverse SQL is inert until a human runs it; the reversal regression preserves bars, bar_revisions, and all pre-existing rows.
+  7. No applied migration, dependency, existing evidence file, account field, MT5 connection, or order path is changed.
+  8. Guardian unit suite, migration/reversal tests, compile check, and the repository's same-layer CI run on the exact resulting SHA; record actual environments and results.
+- **Residual accepted as explicit unknown:** values omitted by the old bar_revisions schema cannot be recovered for legacy historical revisions. Their status remains LEGACY_UNKNOWN until an independently sourced reconstruction is possible; no historical values are inferred.
+- **R43-01 remains separate:** D-021 still governs the research harness and its pandas/scikit-learn dependency boundary. This decision does not approve dependencies or relocation.
+- **Acceptance boundary:** even if all engineering checks pass, independent inspection remains INDEPENDENCE_NOT_ESTABLISHED until the protocol's separate-identity, read-only snapshot conditions are demonstrably met. No merge or execution authority is granted.
