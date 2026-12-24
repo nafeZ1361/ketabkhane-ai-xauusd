@@ -20,7 +20,7 @@
 
 - `ایجنت/xauusd-guardian/DECISIONS_LOG.md` — `b713ac622332f71a1a8b5a8c380863f9001e314a701a775774a2f57afe634953`
 - `ایجنت/xauusd-guardian/PROJECT_STATE.md` — `3f5ad60d2500ffef5a3d192ca81fc652dd11242b5ce12f5f957d2c4fb22e275f`
-- `ایجنت/xauusd-guardian/MISTAKE_REGISTER.md` — `2cdac26083592ef6c5fbf7b8491a344a884a009c7f18f78b216664d6bc822c44`
+- `ایجنت/xauusd-guardian/MISTAKE_REGISTER.md` — `d06e708ba6e164fc48158fdec9ca28d371579f4a3babfac18735a4bd4534b4aa`
 - `ایجент/xauusd-guardian/ACCEPTANCE_GATES.md` — `457d3e37756739508d37094a5a11403dba7fb869108698046c3c8f013ed17822`
 - `ایجنت/xauusd-guardian/migrations/0004_bar_revision_payloads.sql` — `530f1105a3ac1f407433336fa1138ded2ea01db7bf780af2b6c6009449e421fd`
 - `ایجنت/xauusd-guardian/migrations/rollback/0004_bar_revision_payloads.down.sql` — `e46cd1c916734e4ec8483abcbffca8623d6df528b401727a22518c9313dff931`
@@ -30,9 +30,9 @@
 - `ایجنت/xauusd-guardian/tests/unit/test_bar_revision_payloads.py` — `ff99c3ab738630fbbf51498b1bbcfb5def17a3d0f40ef352b7fa3a1d7445c997`
 - `ایجنت/xauusd-guardian/tests/unit/test_signal_migration.py` — `579a9d51825076eeabf6973ff9bb51852242ea5ba65c3a81c7b5f87c7f4c02b4`
 - `ایجنت/xauusd-guardian/tests/unit/test_storage.py` — `69a906ef9f1c214710dcffd3586b7e3c209b4b54696a6427113c30b7fdf56c89`
-- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md` — `43fee71d18be786fad0b476a693175697fb0ce8cc4771b8ba8270ddf557e8032`
-- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json` — `76b7a0a65484ae69f875d6287d8cef322350398714106a27725a85abfa04ce31`
-- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `b1ec1bf4fbaf0f95ad86b9875a175e47a0f4a2d667234641a4aa989e53d499a0`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md` — `effcce99de7de6b5302d6f71b98146bfe9d95c9c54cffcac09895da11668716d`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json` — `78573768100685706320a010a92f9ea6b4ab776ee07813e0330746831eb3e59d`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `7eb7f743a08552835c7b62adf5a7c4de161b85c51a269aaeb91febfd3caaabd9`
 
 ## Validation evidence and exit status
 
