@@ -35,3 +35,15 @@ States: `NOT_STARTED | IN_PROGRESS | BLOCKED | ACCEPTED | REJECTED`. Evaluated 2
 A green CI on another branch is not validation of this candidate. Unit tests are not Pine parity.
 Self-review is not independent inspection. An unverified broker assumption cannot produce a valid
 backtest. A reproducible artefact is not an accepted result. Trading authorization remains `NONE`.
+
+## Addendum — PR #43 candidate review (2026-12-25)
+
+This addendum records the current PR #43 branch review and does not change any G1–G10 state above.
+
+- PR #43 exact code snapshot 5cce12770bfc7e04e170e83ff79214e04f9c1e5f has green Guardian CI, root Python 3.10/3.12 CI, and Drift Sentinel. This is engineering evidence only.
+- R43-02 is technically remediated with migration 0004 and regression/reversal tests; R43-01 remains blocked by D-021 owner approval.
+- The PR mixes Guardian changes with the separate root research system, contains local Windows profile-path disclosures requiring owner review, and still lacks eligible independent inspection and required human approval.
+- G9 remains BLOCKED; **Gates ACCEPTED remains 0 / 10**. A green CI or a resolved inline thread does not close G9 or authorize merge.
+- PR #42 live-data readiness remains BLOCKED: its two CI jobs fail the A4 fixture tests because data/sample_300k.tsv is absent; no actual Windows/MT5 diagnostic run was performed.
+- REFERENCE_BACKTEST remains BLOCKED. Trading authorization remains NONE.
+

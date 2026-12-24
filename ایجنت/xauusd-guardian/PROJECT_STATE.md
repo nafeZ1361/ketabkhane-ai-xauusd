@@ -1,7 +1,30 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-09 (T-014 reconciliation, D-062). The phase table further down is the
-pre-2026-11-22 record and is retained as history only.
+Last updated: 2026-12-25 (PR #43 branch reconciliation; D-064/D-065). The phase table below is historical and branch-specific; it is not acceptance of PR #43 or main.
+
+## Current branch and PR #43 reconciliation — 2026-12-25
+
+- Repository: nafeZ1361/ketabkhane-ai-xauusd.
+- Main baseline at this review: c667cdb5ed3ad2707a6205bb2c672c93f409c00e.
+- PR #43 source branch: codex/guardian-ledger-integrity-20261211.
+- Reviewed code-validation SHA: 5cce12770bfc7e04e170e83ff79214e04f9c1e5f. Follow-up commits for this review package are documentation/evidence/log updates only; no application-code change is included after this code-validation SHA.
+- PR #43 at the reviewed snapshot: OPEN, unmerged, mergeable_state=BLOCKED; 888 files changed, 54 commits, +129,341 / -74; 0 approving reviews. main was not changed.
+- Exact-SHA CI: Guardian Windows CI run 51670937417 PASS (Python 3.11.9, 402 tests and compileall); root CI run 51670937392 PASS (Python 3.10.22 and 3.12.16, 133 tests each, 94.95% coverage); Drift Sentinel run 51670937423 PASS.
+- R43-02 is technically remediated and its review thread is resolved. Migration 0004 creates bar_revision_payloads; new revision payloads store spread_points and real_volume as CAPTURED. Existing legacy revision values that were never stored remain explicitly LEGACY_UNKNOWN with NULL values; they are not reconstructed or guessed.
+- R43-01 remains OPEN / OWNER DECISION REQUIRED under D-021. No pandas/scikit-learn dependency was added and the research harness was not relocated.
+- Scope boundary: PR #43 is not a Guardian-only change set. It includes root research files (src/xauusd_research, root scripts/tests/validation) and root audit/docs. Guardian AGENTS.md says the root research system is a separate project and Guardian changes must not alter it. No root research code was changed in this review. Treat the current PR as BLOCKED for merge until the owner decides whether to split/re-scope it.
+- Public disclosure review: local Windows user-profile paths occur in 52 diff hunks across 25 files. Existing historical evidence was not rewritten. Owner review is required before public merge.
+- Diff review: all 888 file paths were inventoried and all available diff hunks received automated safety/privacy pattern scans. Targeted manual review covered the Guardian remediation, migration system, MT5 adapter boundaries, and selected historical audit verdicts. The 390 historical docs/audit files were not individually semantically re-reviewed. Therefore full independent acceptance remains INDEPENDENCE_NOT_ESTABLISHED.
+- Review threads: 10 RESOLVED, 1 OPEN (R43-01). A separate Codex review was requested on SHA 5cce127; it was still RUNNING at the time of this update and is not an acceptance verdict.
+- Historical phase rows below refer to the branch/ref recorded in D-062 (including work/guardian-dataset-aromarkets-20261204 at d80e2a2), not this PR #43 branch. Do not inherit their PASS/ACCEPTED labels onto this candidate.
+- Project-level gates remain unchanged: ACCEPTANCE_GATES.md records 0/10 ACCEPTED; G9 independent inspection remains BLOCKED. REFERENCE_BACKTEST=BLOCKED; EXECUTION_AUTHORITY=NONE; DEMO_EXECUTION_AUTHORITY=NONE; REAL_EXECUTION_AUTHORITY=NONE.
+
+## Adjacent live-data readiness — PR #42
+
+- PR #42 remains OPEN / BLOCKED at 86d7f021acb01b5de13e04f616a0d23b7eedc7d8 and contains only broker-diagnostics-windows.zip.
+- Its Python 3.10 and 3.12 CI jobs each report 118 passed / 2 failed. Both failures are the A4 tests requiring data/sample_300k.tsv, which is absent from that PR snapshot. This is a synthetic fixture/CI setup failure, not evidence about live market data.
+- No Windows 10 / user Python 3.11.8 diagnostic execution or actual MT5 session was performed. Broker server/timezone/DST, latest tick, symbol availability, and market-data freshness remain NOT_VERIFIED. LIVE_DATA_READINESS=BLOCKED; REFERENCE_BACKTEST=BLOCKED.
+
 
 ## Phase status — verified 2026-12-09 (D-062)
 

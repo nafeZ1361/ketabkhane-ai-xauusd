@@ -66,3 +66,12 @@ Never rewrite an entry; add a new one that references it.
   holds it for every phase (D-062); the old table is retained as history.
 - **Prevention (applied):** no status row may state a phase state without naming the decision ID and
   the ref where that decision exists. "NOT STARTED" is only admissible with a search that shows it.
+
+## M-005 — Incomplete source-shape validation during R43-02 scripted edits
+
+- **When:** 2026-12-24, R43-02 migration implementation on PR #43.
+- **What happened:** an automated text edit added revision-payload writes but initially failed to add the corresponding revision_payloads list declaration because the replacement pattern assumed a different source line shape. The new regression test also initially omitted the required MarketStore quota_bytes argument. Follow-up migration-suite updates also missed existing assertions that expected only three migrations after migration 0004 was added.
+- **Root cause:** source edits were generated from string-pattern assumptions without validating every resulting source block, constructor signature, and migration-version expectation before the first push.
+- **Impact:** intermediate CI runs failed and remediation required additional correction commits. No PASS or acceptance claim was made from those intermediate runs; the final exact-SHA checks passed.
+- **Correction:** re-fetched and inspected the affected source, added the missing list initialization and test argument, updated migration discovery/reversal/storage expectations, then reran Guardian CI and the root matrix on exact SHA 5cce127.
+- **Prevention:** after scripted edits, re-read each complete modified function/test block, verify constructor signatures and migration inventory assertions, and require exact-SHA CI before replying to or resolving a review thread.

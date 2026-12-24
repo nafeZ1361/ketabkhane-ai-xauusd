@@ -536,3 +536,14 @@ order or account surface was touched.
 - **Residual accepted as explicit unknown:** values omitted by the old bar_revisions schema cannot be recovered for legacy historical revisions. Their status remains LEGACY_UNKNOWN until an independently sourced reconstruction is possible; no historical values are inferred.
 - **R43-01 remains separate:** D-021 still governs the research harness and its pandas/scikit-learn dependency boundary. This decision does not approve dependencies or relocation.
 - **Acceptance boundary:** even if all engineering checks pass, independent inspection remains INDEPENDENCE_NOT_ESTABLISHED until the protocol's separate-identity, read-only snapshot conditions are demonstrably met. No merge or execution authority is granted.
+
+## D-065 — R43-02 implementation result and PR #43 disposition (2026-12-25)
+
+- **Status:** R43-02 implementation and exact-SHA engineering validation PASS; PR-level acceptance BLOCKED.
+- **Implemented under D-064:** additive migration 0004_bar_revision_payloads.sql and inert reverse script. MarketStore persists spread_points and real_volume in the companion payload table for new revision identities. Existing revision identities are backfilled as LEGACY_UNKNOWN with NULL values because the previous schema did not retain those fields and the old digest cannot safely reconstruct them.
+- **Exact code-validation SHA:** 5cce12770bfc7e04e170e83ff79214e04f9c1e5f.
+- **Exact-SHA checks:** Guardian CI run 51670937417 PASS on Windows/Python 3.11.9 (402 tests, compileall PASS); root CI run 51670937392 PASS on Python 3.10.22 and 3.12.16 (133 tests each, 94.95% coverage); Drift Sentinel run 51670937423 PASS.
+- **Review threads:** R43-02 resolved after migration/reversal tests and exact-SHA CI; R43-03..R43-11 remain resolved; R43-01 remains OPEN pending explicit owner decision under D-021. No pandas/scikit-learn dependency was added; no research harness relocation occurred.
+- **PR #43 remains BLOCKED:** mixed Guardian/root-research scope conflicts with Guardian AGENTS.md; local Windows profile paths occur in 52 diff hunks across 25 files and require owner public-disclosure review; full semantic review of all historical audit files is incomplete; independent acceptance is INDEPENDENCE_NOT_ESTABLISHED; no approving review is recorded.
+- **Adjacent PR #42 remains BLOCKED:** both Python matrix jobs fail 2 A4 tests because data/sample_300k.tsv is absent. No Windows user diagnostic or actual MT5 session was performed.
+- **No main change, merge, dependency addition, MT5 connection, account financial read, order operation, DEMO/REAL execution, or authority change occurred. REFERENCE_BACKTEST remains BLOCKED and all execution authorities remain NONE.**
