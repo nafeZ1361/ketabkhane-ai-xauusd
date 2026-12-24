@@ -84,3 +84,12 @@ Never rewrite an entry; add a new one that references it.
 - **Impact:** the manifest refresh was invalid. The mismatch was detected before any claim of manifest PASS; the earlier verified manifest was not represented as the result of this refresh.
 - **Correction:** replaced the helper with the full standard SHA-256 constant table, verified SHA-256("abc") against the published known digest, and recalculated every manifest entry from the current GitHub file contents.
 - **Prevention:** never use an untested hash helper for evidence; validate a known vector first, then verify every manifest entry's digest and byte length after commit.
+
+## M-007 — Second manifest refresh still used an incomplete SHA-256 constant table
+
+- **When:** 2026-12-25, after the M-006 correction attempt.
+- **What happened:** the first replacement of the SHA-256 helper still omitted two round constants. The known-vector check failed again and the manifest verification showed mismatches; no manifest PASS claim was made.
+- **Root cause:** the helper was manually recopied rather than imported from a trusted standard-library implementation, allowing the same omission to recur.
+- **Impact:** a second evidence-manifest refresh was invalid and required another correction cycle. No code or project acceptance status was affected.
+- **Correction:** used a 64-entry constant table, asserted its length, verified SHA-256("abc") against the published digest, then recalculated and re-verified every manifest entry against GitHub file contents and byte lengths.
+- **Prevention:** prefer a standard cryptographic library for SHA-256. If unavailable, validate both the full constant count and a published known vector before generating or verifying manifests.

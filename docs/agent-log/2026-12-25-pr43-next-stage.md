@@ -20,7 +20,7 @@
 
 - `ایجنت/xauusd-guardian/DECISIONS_LOG.md` — `b713ac622332f71a1a8b5a8c380863f9001e314a701a775774a2f57afe634953`
 - `ایجنت/xauusd-guardian/PROJECT_STATE.md` — `3f5ad60d2500ffef5a3d192ca81fc652dd11242b5ce12f5f957d2c4fb22e275f`
-- `ایجنت/xauusd-guardian/MISTAKE_REGISTER.md` — `d06e708ba6e164fc48158fdec9ca28d371579f4a3babfac18735a4bd4534b4aa`
+- `ایجنت/xauusd-guardian/MISTAKE_REGISTER.md` — `fb9ebe05eebc641ef1e7ce8646d6f00327522e0587180daa669b8c541b390410`
 - `ایجент/xauusd-guardian/ACCEPTANCE_GATES.md` — `457d3e37756739508d37094a5a11403dba7fb869108698046c3c8f013ed17822`
 - `ایجنت/xauusd-guardian/migrations/0004_bar_revision_payloads.sql` — `530f1105a3ac1f407433336fa1138ded2ea01db7bf780af2b6c6009449e421fd`
 - `ایجنت/xauusd-guardian/migrations/rollback/0004_bar_revision_payloads.down.sql` — `e46cd1c916734e4ec8483abcbffca8623d6df528b401727a22518c9313dff931`
@@ -32,7 +32,7 @@
 - `ایجنت/xauusd-guardian/tests/unit/test_storage.py` — `69a906ef9f1c214710dcffd3586b7e3c209b4b54696a6427113c30b7fdf56c89`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md` — `effcce99de7de6b5302d6f71b98146bfe9d95c9c54cffcac09895da11668716d`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json` — `78573768100685706320a010a92f9ea6b4ab776ee07813e0330746831eb3e59d`
-- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `7eb7f743a08552835c7b62adf5a7c4de161b85c51a269aaeb91febfd3caaabd9`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `85103099db38a6ed9fa1634da5ec04f4b8e2c98241f8b700c86ec757289dd59d`
 
 ## Validation evidence and exit status
 
@@ -52,7 +52,7 @@
 - 390 historical audit files were inventoried but not individually semantically reviewed; independent acceptance remains blocked.
 - PR #42 remains blocked: both Python matrix jobs have 118 passed / 2 failed due missing data/sample_300k.tsv; actual Windows/MT5 diagnostics not run.
 
-- M-006 records a manifest-helper defect caught by the SHA-256 known-vector check; the corrected 14-entry manifest was verified after commit.
+- M-006 and M-007 record two incomplete hash-helper attempts; the final 14-entry manifest was regenerated with a 64-entry table and known-vector check, then verified against all stored files.
 
 ## Remaining work
 
