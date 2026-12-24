@@ -90,7 +90,7 @@ def test_0004_marks_unrecoverable_legacy_payloads_unknown_and_reverses_safely(tm
 def test_market_store_captures_new_and_revised_payloads_in_one_identity(tmp_path, project_root):
     conn = connect(tmp_path / "current.sqlite3")
     assert apply_migrations(conn, project_root / "migrations") == [1, 2, 3, 4]
-    store = MarketStore(conn)
+    store = MarketStore(conn, quota_bytes=50_000_000)
 
     def bar(spread, real_volume):
         return MarketBar(

@@ -137,6 +137,7 @@ class MarketStore:
 
         new_rows: list[tuple] = []
         revisions: list[tuple] = []
+        revision_payloads: list[tuple] = []
         revised_rows: list[tuple] = []
         touched: list[tuple] = []
         rehashed: list[tuple] = []
