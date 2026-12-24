@@ -1,0 +1,43 @@
+{
+  "pristine_sha256": "7f504289796e8f2d14dca4804f4d3db1fd7b990d48a0337ad835f10f4d1ed3b7",
+  "restored_all": true,
+  "final_focused_exit": 0,
+  "results": [
+    {
+      "mutation": "M4_stop_first_collision",
+      "target_test": "test_same_bar_stop_target_collision_is_stop_first",
+      "single_test_exit": 1,
+      "single_test_failed": [
+        "tests/unit/test_backtest.py::test_same_bar_stop_target_collision_is_stop_first"
+      ],
+      "killed_by_target_test": true,
+      "focused_exit": 1,
+      "focused_failed_count": 1,
+      "restored": true
+    },
+    {
+      "mutation": "M5_gap_stop_fills_at_open",
+      "target_test": "test_long_stop_gap_fills_at_adverse_bar_open",
+      "single_test_exit": 1,
+      "single_test_failed": [
+        "tests/unit/test_backtest.py::test_long_stop_gap_fills_at_adverse_bar_open"
+      ],
+      "killed_by_target_test": true,
+      "focused_exit": 1,
+      "focused_failed_count": 1,
+      "restored": true
+    },
+    {
+      "mutation": "M9_opposite_signal_exit",
+      "target_test": "test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar",
+      "single_test_exit": 1,
+      "single_test_failed": [
+        "tests/unit/test_backtest.py::test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar"
+      ],
+      "killed_by_target_test": true,
+      "focused_exit": 1,
+      "focused_failed_count": 1,
+      "restored": true
+    }
+  ]
+}

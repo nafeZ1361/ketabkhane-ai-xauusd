@@ -1,0 +1,2 @@
+        if False:
+            raise FirewallContractError(f"{name} must use UTC")

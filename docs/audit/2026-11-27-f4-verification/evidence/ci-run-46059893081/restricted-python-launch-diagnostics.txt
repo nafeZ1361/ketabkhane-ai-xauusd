@@ -1,0 +1,213 @@
+Target commit: c2bf2d455dc8ea7351260f3fdb88778404f2d274
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv runnervmop6rv\GuardianF4Inspector:(M)
+                                            NT AUTHORITY\SYSTEM:(F)
+                                            BUILTIN\Administrators:(F)
+                                            runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Scripts =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Scripts runnervmop6rv\GuardianF4Inspector:(M)
+                                                    NT AUTHORITY\SYSTEM:(F)
+                                                    BUILTIN\Administrators:(F)
+                                                    runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Scripts\python.exe =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Scripts\python.exe runnervmop6rv\GuardianF4Inspector:(M)
+                                                               NT AUTHORITY\SYSTEM:(F)
+                                                               BUILTIN\Administrators:(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+Algorithm : SHA256
+Hash      : 00FFBDD1B15D5D0979910D44B7AA8F9739B1C4CBA187781A2A89A82BCEB02541
+Path      : D:\a\_temp\guardian-f4-inspector-work\.venv\Scripts\python.exe
+
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Lib =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Lib runnervmop6rv\GuardianF4Inspector:(M)
+                                                NT AUTHORITY\SYSTEM:(F)
+                                                BUILTIN\Administrators:(F)
+                                                runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages runnervmop6rv\GuardianF4Inspector:(M)
+                                                              NT AUTHORITY\SYSTEM:(F)
+                                                              BUILTIN\Administrators:(F)
+                                                              runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest runnervmop6rv\GuardianF4Inspector:(M)
+                                                                     NT AUTHORITY\SYSTEM:(F)
+                                                                     BUILTIN\Administrators:(F)
+                                                                     runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest\__init__.py =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest\__init__.py runnervmop6rv\GuardianF4Inspector:(M)
+                                                                                 NT AUTHORITY\SYSTEM:(F)
+                                                                                 BUILTIN\Administrators:(F)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+Algorithm : SHA256
+Hash      : DF9445A69F8FA85F8F0569C3B166FCD681117CF23EA0924752B1BB314C5D7326
+Path      : D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest\__init__.py
+
+
+
+===== PATH: C:\hostedtoolcache\windows\Python\3.11.8\x64 =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:AI(A;OICI;0x1200a9;;;S-1-5-21-2315611937-1800655502-2561009274-1003)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;0x1200a9;;;BU)
+C:\hostedtoolcache\windows\Python\3.11.8\x64 runnervmop6rv\GuardianF4Inspector:(OI)(CI)(RX)
+                                             NT AUTHORITY\Authenticated Users:(I)(M)
+                                             NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                             NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                                             BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                             BUILTIN\Users:(I)(OI)(CI)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: C:\hostedtoolcache\windows\Python\3.11.8\x64\python.exe =====
+O:SYG:SYD:AI(A;ID;0x1200a9;;;S-1-5-21-2315611937-1800655502-2561009274-1003)(A;ID;0x1301bf;;;AU)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)
+C:\hostedtoolcache\windows\Python\3.11.8\x64\python.exe runnervmop6rv\GuardianF4Inspector:(I)(OI)(CI)(RX)
+                                                        NT AUTHORITY\Authenticated Users:(I)(M)
+                                                        NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+                                                        NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                                                        BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                                        BUILTIN\Users:(I)(OI)(CI)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+Algorithm : SHA256
+Hash      : 01FD1819096D112696BD2152068C1195C9BD4F57B6AB776EDDD98D66D44B8259
+Path      : C:\hostedtoolcache\windows\Python\3.11.8\x64\python.exe
+
+
+
+===== PATH: C:\hostedtoolcache\windows\Python\3.11.8\x64\python311.dll =====
+O:SYG:SYD:AI(A;ID;0x1200a9;;;S-1-5-21-2315611937-1800655502-2561009274-1003)(A;ID;0x1301bf;;;AU)(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)
+C:\hostedtoolcache\windows\Python\3.11.8\x64\python311.dll runnervmop6rv\GuardianF4Inspector:(I)(RX)
+                                                           NT AUTHORITY\Authenticated Users:(I)(M)
+                                                           NT AUTHORITY\SYSTEM:(I)(F)
+                                                           BUILTIN\Administrators:(I)(F)
+                                                           BUILTIN\Users:(I)(RX)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+Algorithm : SHA256
+Hash      : 2835E0F24FB13EF019608B13817F3ACF8735FBC5F786D00501C4A151226BDFF1
+Path      : C:\hostedtoolcache\windows\Python\3.11.8\x64\python311.dll
+
+
+
+===== PATH: D:\a\_temp\guardian-f4-inspector-work =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:PAI(A;;FA;;;SY)(A;;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-21-2315611937-1800655502-2561009274-1003)
+D:\a\_temp\guardian-f4-inspector-work runnervmop6rv\GuardianF4Inspector:(M)
+                                      NT AUTHORITY\SYSTEM:(F)
+                                      BUILTIN\Administrators:(F)
+                                      runnervmop6rv\GuardianF4Inspector:(OI)(CI)(M)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp\guardian-f4-evidence =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:(A;;FA;;;BA)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIIOID;GA;;;CO)(A;OICIID;0x1200a9;;;BU)(A;CIID;LC;;;BU)(A;CIID;DC;;;BU)
+D:\a\_temp\guardian-f4-evidence BUILTIN\Administrators:(F)
+                                BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+                                CREATOR OWNER:(I)(OI)(CI)(IO)(F)
+                                BUILTIN\Users:(I)(OI)(CI)(RX)
+                                BUILTIN\Users:(I)(CI)(AD)
+                                BUILTIN\Users:(I)(CI)(WD)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== PATH: D:\a\_temp =====
+O:BAG:S-1-5-21-2315611937-1800655502-2561009274-513D:(A;;FA;;;BA)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIIOID;GA;;;CO)(A;OICIID;0x1200a9;;;BU)(A;CIID;LC;;;BU)(A;CIID;DC;;;BU)
+D:\a\_temp BUILTIN\Administrators:(F)
+           BUILTIN\Administrators:(I)(OI)(CI)(F)
+           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+           CREATOR OWNER:(I)(OI)(CI)(IO)(F)
+           BUILTIN\Users:(I)(OI)(CI)(RX)
+           BUILTIN\Users:(I)(CI)(AD)
+           BUILTIN\Users:(I)(CI)(WD)
+
+Successfully processed 1 files; Failed processing 0 files
+
+
+===== HARDLINK LIST: D:\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest\__init__.py =====
+\a\_temp\guardian-f4-inspector-work\.venv\Lib\site-packages\pytest\__init__.py
+
+Owner: BUILTIN\Administrators
+
+===== EVENT LOG: Microsoft-Windows-AppLocker/EXE and DLL =====
+Event log unavailable or no matching events: No events were found that match the specified selection criteria.
+
+===== EVENT LOG: Microsoft-Windows-CodeIntegrity/Operational =====
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3116
+LevelDisplayName : Information
+Message          : Signature information for Code Integrity policy ID {d2bda982-ccf6-4344-ac5b-0b44427b6816}.
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3099
+LevelDisplayName : Information
+Message          : Refreshed and activated Code Integrity policy {d2bda982-ccf6-4344-ac5b-0b44427b6816} Microsoft Windows Driver Policy. id 10.0.29520.0. Status 0x0
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3116
+LevelDisplayName : Information
+Message          : Signature information for Code Integrity policy ID {a072029f-588b-4b5e-b7f9-05aad67df687}.
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3099
+LevelDisplayName : Information
+Message          : Refreshed and activated Code Integrity policy {a072029f-588b-4b5e-b7f9-05aad67df687} Microsoft Windows Virtualization Based Security Policy. id 10.0.29663.0. Status 0x0
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3116
+LevelDisplayName : Information
+Message          : Signature information for Code Integrity policy ID {784c4414-79f4-4c32-a6a5-f0fb42a51d0d}.
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3099
+LevelDisplayName : Information
+Message          : Refreshed and activated Code Integrity policy {784c4414-79f4-4c32-a6a5-f0fb42a51d0d} Microsoft Windows Cross Certificates for Code Integrity Exceptions Policy. id 10.29480.0.0. Status 0x0
+
+TimeCreated      : 11/27/2026 7:50:21 PM
+Id               : 3085
+LevelDisplayName : Information
+Message          : Code Integrity will disable WHQL driver enforcement for this boot session.  Settings 0x0.
+
+
+Diagnostic probe exit: 0
+Probe output is in restricted-python-launch-probe.log and its stderr sidecar.

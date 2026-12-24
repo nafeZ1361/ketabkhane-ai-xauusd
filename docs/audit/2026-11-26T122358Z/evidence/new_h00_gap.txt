@@ -1,0 +1,4 @@
+>   2026-11-26 audit the local checkout was `fix/w1-timezone-validation` @ `a121855` (dirty,
+>   21 commits behind its own upstream `origin/fix/w1-timezone-validation`) and the Phase-5
+>   entry branch `work/guardian-phase5-entry-20261123` @ `58878fd` existed **only on the
+>   remote**, 85 commits ahead of this checkout. Always

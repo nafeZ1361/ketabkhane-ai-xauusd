@@ -1,0 +1,39 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F190A29ED0>
+
+    def test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar(monkeypatch):
+        bars = make_bars()
+        bars[60] = replace(
+            bars[60], open=4000.0, high=4001.0, low=3999.0, close=4000.0
+        )
+        bars[61] = replace(
+            bars[61], open=4001.0, high=4002.0, low=4000.0, close=4001.0
+        )
+        signals = [
+            _forced_signal(bars[59], Direction.LONG),
+            _forced_signal(bars[60], Direction.SHORT),
+        ]
+        monkeypatch.setattr(
+            "guardian.domain.backtest.ema_cross.evaluate",
+            lambda *_args, **_kwargs: signals,
+        )
+    
+        result = run_backtest(bars, make_spec())
+    
+        assert result.trades
+        trade = result.trades[0]
+>       assert trade.exit_reason == "OPPOSITE_SIGNAL"
+E       AssertionError: assert 'TAKE_PROFIT' == 'OPPOSITE_SIGNAL'
+E         
+E         - OPPOSITE_SIGNAL
+E         + TAKE_PROFIT
+
+tests\unit\test_backtest.py:349: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar - AssertionError: assert 'TAKE_PROFIT' == 'OPPOSITE_SIGNAL'
+  
+  - OPPOSITE_SIGNAL
+  + TAKE_PROFIT

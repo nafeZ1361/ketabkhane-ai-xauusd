@@ -1,0 +1,28 @@
+{
+  "archive_sha256_after": "a165d43985712b360f9a975434d6c492f65a6814fdcd70511545ec74b2aa180c",
+  "archive_sha256_before": "a165d43985712b360f9a975434d6c492f65a6814fdcd70511545ec74b2aa180c",
+  "archive_stable": true,
+  "blackbox": {
+    "errors": 0,
+    "failures": 0,
+    "output": "test_forgery_is_rejected (__main__.blackbox.<locals>.F4Probes.test_forgery_is_rejected) ... ok\ntest_malformed_envelope_is_rejected (__main__.blackbox.<locals>.F4Probes.test_malformed_envelope_is_rejected) ... ok\ntest_non_windows_launcher_fails_closed (__main__.blackbox.<locals>.F4Probes.test_non_windows_launcher_fails_closed) ... skipped 'Windows-only negative control'\ntest_replay_is_rejected (__main__.blackbox.<locals>.F4Probes.test_replay_is_rejected) ... ok\ntest_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle) ... ok\ntest_wrong_nonce_is_rejected (__main__.blackbox.<locals>.F4Probes.test_wrong_nonce_is_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.091s\n\nOK (skipped=1)\n",
+    "success": true,
+    "tests": 6
+  },
+  "frozen_manifest_files": 266,
+  "frozen_manifest_stable": true,
+  "mutation_control": {
+    "mutant_detected": true,
+    "mutant_errors": 0,
+    "mutant_failures": 1,
+    "mutant_tests": 6,
+    "output_tail": "test_forgery_is_rejected (__main__.blackbox.<locals>.F4Probes.test_forgery_is_rejected) ... FAIL\ntest_malformed_envelope_is_rejected (__main__.blackbox.<locals>.F4Probes.test_malformed_envelope_is_rejected) ... ok\ntest_non_windows_launcher_fails_closed (__main__.blackbox.<locals>.F4Probes.test_non_windows_launcher_fails_closed) ... skipped 'Windows-only negative control'\ntest_replay_is_rejected (__main__.blackbox.<locals>.F4Probes.test_replay_is_rejected) ... ok\ntest_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle) ... ok\ntest_wrong_nonce_is_rejected (__main__.blackbox.<locals>.F4Probes.test_wrong_nonce_is_rejected) ... ok\n\n======================================================================\nFAIL: test_forgery_is_rejected (__main__.blackbox.<locals>.F4Probes.test_forgery_is_rejected)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"D:\\a\\ketabkhane-ai-xauusd\\ketabkhane-ai-xauusd\\.guardian-inspector\\.github\\guardian-inspector\\f4_inspector.py\", line 62, in test_forgery_is_rejected\n    with self.assertRaisesRegex(IPCError, \"authentication\"):\nAssertionError: IPCError not raised\n\n----------------------------------------------------------------------\nRan 6 tests in 0.054s\n\nFAILED (failures=1, skipped=1)\n",
+    "status": "PASS"
+  },
+  "python": "3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]",
+  "runner_os": "Windows",
+  "schema": "guardian-f4-independent-inspector/v1",
+  "static_boundary_findings": [],
+  "target_commit": "4e43e360351b5886720825234941cb454d6374ff",
+  "verdict": "PASS"
+}

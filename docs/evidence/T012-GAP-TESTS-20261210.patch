@@ -1,0 +1,129 @@
+diff --git a/tests/unit/test_backtest.py b/tests/unit/test_backtest.py
+index d29d763..b4e7253 100644
+--- a/tests/unit/test_backtest.py
++++ b/tests/unit/test_backtest.py
+@@ -312,6 +312,124 @@ def test_opposite_signal_bars_held_uses_actual_exit_bar(monkeypatch) -> None:
+     assert result.trades[0].bars_held == 3
+ 
+ 
++def test_short_stop_records_exit_time_and_bars_held_of_exit_bar(monkeypatch) -> None:
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=101.0, low=99.5,
++        close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++
++    trade = result.trades[0]
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.exit_time_utc == bars[52].time_utc
++    assert trade.bars_held == 1
++
++
++def test_long_stop_triggers_on_bid_low_not_ask_low(monkeypatch) -> None:
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=0)
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=100.5, low=98.99,
++        close=100.0, spread_points=2)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.0, high=100.4, low=99.6,
++            close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.LONG, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_LONG")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++
++    trade = result.trades[0]
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.stop_price == Decimal("99.00")
++    # BID low 98.99 is through the stop; the ASK low (98.99 + 0.02) is not.
++    assert trade.exit_price == Decimal("98.99")
++    assert trade.exit_time_utc == bars[52].time_utc
++
++
++def test_short_target_triggers_at_exact_ask_low_boundary(monkeypatch) -> None:
++    from guardian.contracts.signals import Signal
++
++    def build(trigger_low: float) -> list[MarketBar]:
++        bars = make_bars([100.0] * 55)
++        bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++            close=100.0, spread_points=0)
++        bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[52].time_utc, open=100.0, high=100.5, low=trigger_low,
++            close=100.0, spread_points=2)
++        for index in (53, 54):
++            bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++                time_utc=bars[index].time_utc, open=100.0, high=100.4, low=99.6,
++                close=100.0, spread_points=2)
++        return bars
++
++    bars = build(98.98)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    spec = make_spec(stop_atr_period=14, stop_atr_multiple=Decimal("0.5"),
++        take_profit_atr_multiple=Decimal("0.5"), commission_per_round_trip=Decimal("0"))
++
++    # ASK low is exactly the target: 98.98 + 0.02 = 99.00.
++    at_boundary = run_backtest(bars, spec)
++    assert at_boundary.trades[0].take_profit_price == Decimal("99.00")
++    assert at_boundary.trades[0].exit_reason == "TAKE_PROFIT"
++    assert at_boundary.trades[0].exit_price == Decimal("99.01")
++
++    # One point above the target must not trigger.
++    above = run_backtest(build(98.99), spec)
++    assert above.trades[0].exit_reason == "END_OF_DATA"
++
++
++def test_short_stop_uses_trigger_bar_spread_not_signal_bar_spread(monkeypatch) -> None:
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=0)
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.9, high=100.96, low=100.5,
++        close=100.9, spread_points=5)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.5, high=100.8, low=100.2,
++            close=100.5, spread_points=5)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++
++    trade = result.trades[0]
++    assert trade.stop_price == Decimal("101.00")
++    # Trigger bar spread is 5 points: 100.96 + 0.05 = 101.01 >= 101.00.
++    # With the signal bar's spread (0) the high would be 100.96 and miss.
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.exit_price == Decimal("101.01")
++    assert trade.exit_time_utc == bars[52].time_utc
++
++
+ def test_backtest_domain_has_no_broker_or_network_surface() -> None:
+     from guardian.domain import backtest
+ 

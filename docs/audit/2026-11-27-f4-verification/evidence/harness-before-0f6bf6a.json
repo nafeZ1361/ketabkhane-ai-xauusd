@@ -1,0 +1,28 @@
+{
+  "archive_sha256_after": "5c2ba3829db20c5bc658c31be3c0e87c3204d66cea70827eb7a390bb200611e5",
+  "archive_sha256_before": "5c2ba3829db20c5bc658c31be3c0e87c3204d66cea70827eb7a390bb200611e5",
+  "archive_stable": true,
+  "blackbox": {
+    "errors": 1,
+    "failures": 0,
+    "output": "test_forgery_is_rejected (__main__.blackbox.<locals>.F4Probes.test_forgery_is_rejected) ... ok\ntest_malformed_envelope_is_rejected (__main__.blackbox.<locals>.F4Probes.test_malformed_envelope_is_rejected) ... ok\ntest_non_windows_launcher_fails_closed (__main__.blackbox.<locals>.F4Probes.test_non_windows_launcher_fails_closed) ... skipped 'Windows-only negative control'\ntest_replay_is_rejected (__main__.blackbox.<locals>.F4Probes.test_replay_is_rejected) ... ok\ntest_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle) ... ERROR\ntest_wrong_nonce_is_rejected (__main__.blackbox.<locals>.F4Probes.test_wrong_nonce_is_rejected) ... ok\n\n======================================================================\nERROR: test_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\GuardianF4\\frozen\\\u256a\u00ba\u2588\u00ee\u256a\u00bc\u2518\u00e5\u256a\u00ac\\xauusd-guardian\\src\\guardian\\firewall\\launcher.py\", line 91, in start\n    conn, _ = server.accept()\n              ^^^^^^^^^^^^^^^\n  File \"C:\\Python311\\Lib\\socket.py\", line 294, in accept\n    fd, addr = self._accept()\n               ^^^^^^^^^^^^^^\nTimeoutError: timed out\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"C:\\GuardianF4\\cand-0f6bf6a\\.github\\guardian-inspector\\f4_inspector.py\", line 69, in test_restricted_worker_lifecycle\n    handle = Launcher().start(timeout=10)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\GuardianF4\\frozen\\\u256a\u00ba\u2588\u00ee\u256a\u00bc\u2518\u00e5\u256a\u00ac\\xauusd-guardian\\src\\guardian\\firewall\\launcher.py\", line 131, in start\n    raise WorkerLaunchError(\"restricted worker launch failed\") from exc\nguardian.firewall.launcher.WorkerLaunchError: restricted worker launch failed\n\n----------------------------------------------------------------------\nRan 6 tests in 10.346s\n\nFAILED (errors=1, skipped=1)\n",
+    "success": false,
+    "tests": 6
+  },
+  "frozen_manifest_files": 266,
+  "frozen_manifest_stable": true,
+  "mutation_control": {
+    "mutant_detected": true,
+    "mutant_errors": 1,
+    "mutant_failures": 0,
+    "mutant_tests": 6,
+    "output_tail": "test_forgery_is_rejected (__main__.blackbox.<locals>.F4Probes.test_forgery_is_rejected) ... ok\ntest_malformed_envelope_is_rejected (__main__.blackbox.<locals>.F4Probes.test_malformed_envelope_is_rejected) ... ok\ntest_non_windows_launcher_fails_closed (__main__.blackbox.<locals>.F4Probes.test_non_windows_launcher_fails_closed) ... skipped 'Windows-only negative control'\ntest_replay_is_rejected (__main__.blackbox.<locals>.F4Probes.test_replay_is_rejected) ... ok\ntest_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle) ... ERROR\ntest_wrong_nonce_is_rejected (__main__.blackbox.<locals>.F4Probes.test_wrong_nonce_is_rejected) ... ok\n\n======================================================================\nERROR: test_restricted_worker_lifecycle (__main__.blackbox.<locals>.F4Probes.test_restricted_worker_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\GuardianF4\\frozen\\\u256a\u00ba\u2588\u00ee\u256a\u00bc\u2518\u00e5\u256a\u00ac\\xauusd-guardian\\src\\guardian\\firewall\\launcher.py\", line 91, in start\n    conn, _ = server.accept()\n              ^^^^^^^^^^^^^^^\n  File \"C:\\Python311\\Lib\\socket.py\", line 294, in accept\n    fd, addr = self._accept()\n               ^^^^^^^^^^^^^^\nTimeoutError: timed out\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"C:\\GuardianF4\\cand-0f6bf6a\\.github\\guardian-inspector\\f4_inspector.py\", line 69, in test_restricted_worker_lifecycle\n    handle = Launcher().start(timeout=10)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\GuardianF4\\frozen\\\u256a\u00ba\u2588\u00ee\u256a\u00bc\u2518\u00e5\u256a\u00ac\\xauusd-guardian\\src\\guardian\\firewall\\launcher.py\", line 131, in start\n    raise WorkerLaunchError(\"restricted worker launch failed\") from exc\nguardian.firewall.launcher.WorkerLaunchError: restricted worker launch failed\n\n----------------------------------------------------------------------\nRan 6 tests in 10.025s\n\nFAILED (errors=1, skipped=1)\n",
+    "status": "PASS"
+  },
+  "python": "3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]",
+  "runner_os": "Windows",
+  "schema": "guardian-f4-independent-inspector/v1",
+  "static_boundary_findings": [],
+  "target_commit": "0f6bf6ad6ee5e760eab44995df40891f5c866213",
+  "verdict": "BLOCK"
+}

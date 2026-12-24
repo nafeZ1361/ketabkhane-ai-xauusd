@@ -1,0 +1,5 @@
+.....F.........F..                                                       [100%]
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_duplicate_and_reversed_timestamps_are_rejected
+FAILED tests/unit/test_backtest.py::test_sqlite_adapter_preserves_ingestion_order_and_rejects_reversed_rows
+2 failed, 16 passed in 0.89s

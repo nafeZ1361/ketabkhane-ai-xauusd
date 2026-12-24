@@ -1,0 +1,2 @@
+        if offset != timedelta(0):
+            raise FirewallContractError(f"{name} must use UTC")

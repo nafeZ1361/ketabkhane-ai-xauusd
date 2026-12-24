@@ -1,0 +1,10 @@
+..................F..                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'TAKE_PROFIT' == 'STOP_LOSS'
+      
+      - STOP_LOSS
+      + TAKE_PROFIT
+C:\GuardianP6\mut-targeted\tests\unit\test_backtest.py:301: AssertionError: assert 'TAKE_PROFIT' == 'STOP_LOSS'
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_same_bar_stop_target_collision_is_stop_first
+1 failed, 20 passed in 0.90s

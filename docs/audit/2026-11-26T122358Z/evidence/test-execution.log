@@ -1,0 +1,454 @@
+OFFLINE TEST EXECUTION - RAW LOG
+audit id      : 2026-11-26T122358Z
+repo root     : C:\Users\icFixer.ir\Desktop\پروژه ایجنت
+HEAD          : a12185544473a57e565a0efde513f7be1d92d3f9 (branch fix/w1-timezone-validation)
+shell         : Windows PowerShell 5.1.19041.6456
+env for all   : PYTHONDONTWRITEBYTECODE=1 ; pytest -p no:cacheprovider
+interpretation: every block below is verbatim command output; exit codes are the exit code of the
+                command in that block. Counts quoted in the report come from the JUnit XML, not here.
+
+==============================================================================
+ENV 1 - interpreter inventory (system + launcher + C:\Python311)
+==============================================================================
+PS> (Get-Command python).Source
+C:\Users\icFixer.ir\AppData\Local\Programs\AutoClaw2\resources\vendor\python\python.exe
+
+PS> python -c "import sys; print(sys.executable); print(sys.version)"
+C:\Users\icFixer.ir\AppData\Local\Programs\AutoClaw2\resources\vendor\python\python.exe
+3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)]
+
+PS> py -0
+ -V:3.11 *        Python 3.11 (64-bit)
+
+PS> py -3.13 -c "import sys; print(sys.executable, sys.version)"
+py : No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+exit 1
+
+PS> Test-Path 'C:\Python311\python.exe'
+True
+
+PS> & 'C:\Python311\python.exe' -c "import sys; print(sys.version)"
+3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]
+
+PS> python -m pip --version
+pip 25.3 from C:\Users\icFixer.ir\AppData\Local\Programs\AutoClaw2\resources\vendor\python\Lib\site-packages\pip (python 3.13)
+
+PS> python -c "import site,sys; print(sys.prefix); print(site.getsitepackages())"
+C:\Users\icFixer.ir\AppData\Local\Programs\AutoClaw2\resources\vendor\python
+['C:\\Users\\icFixer.ir\\AppData\\Local\\Programs\\AutoClaw2\\resources\\vendor\\python', 'C:\\Users\\icFixer.ir\\AppData\\Local\\Programs\\AutoClaw2\\resources\\vendor\\python\\Lib\\site-packages']
+
+==============================================================================
+ENV 2 - Guardian venv
+==============================================================================
+PS> Test-Path 'ایجنت\xauusd-guardian\.venv\Scripts\python.exe'
+True
+
+PS> & 'ایجنت\xauusd-guardian\.venv\Scripts\python.exe' -c "import sys; print(sys.executable); print(sys.version)"
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\ایجنت\xauusd-guardian\.venv\Scripts\python.exe
+3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]
+
+PS> & venv-python -c "import importlib.util as u, importlib.metadata as m; ..."
+MT5_spec C:\Users\icFixer.ir\Desktop\پروژه ایجنت\ایجنت\xauusd-guardian\.venv\Lib\site-packages\MetaTrader5\__init__.py
+pytest_origin C:\Users\icFixer.ir\Desktop\پروژه ایجنت\ایجنت\xauusd-guardian\.venv\Lib\site-packages\pytest\__init__.py
+MT5_ver 5.0.6231
+numpy_ver 2.4.6
+pytest_ver 9.2.0
+
+PS> & venv-python -c "import importlib.util as u; print({m: bool(u.find_spec(m)) for m in ('pandas','sklearn','numpy')})"
+{'pandas': False, 'sklearn': False, 'numpy': True}
+
+PS> Get-Content 'ایجنت\xauusd-guardian\.venv\pyvenv.cfg'
+home = C:\Python311
+include-system-site-packages = false
+version = 3.11.8
+executable = C:\Python311\python.exe
+command = C:\Python311\python.exe -m venv C:\Users\icFixer.ir\Desktop\Ù¾Ø±ÙˆÚ˜Ù‡ Ø§ÛŒØ¬Ù†Øª\Ø§ÛŒØ¬Ù†Øª\xauusd-guardian\.venv
+
+==============================================================================
+A-1  COMMAND: .venv\Scripts\python.exe -m pytest -p no:cacheprovider -q --junitxml=<evidence>\junit-guardian.xml   (cwd=ایجنت\xauusd-guardian)
+==============================================================================
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+
+EXITCODE=0
+
+==============================================================================
+A-2  JUnit parse of junit-guardian.xml
+==============================================================================
+file= docs\audit\2026-11-26T122358Z\evidence\junit-guardian.xml
+suites= 1 ['pytest']
+collected/tests= 361
+failures= 0
+errors= 0
+skipped= 0
+passed= 361
+time_s= 38.68
+testcase_elements= 361
+
+==============================================================================
+A-3  ast.parse sweep, pass 1 (read_text utf-8)
+==============================================================================
+root= C:\Users\icFixer.ir\Desktop\پروژه ایجنت\ایجنت\xauusd-guardian
+dirs_scanned= ['src', 'scripts', 'tests', 'migrations']
+py_files_found= 67
+parsed_ok= 66
+syntax_errors= 1
+  SYNTAX_ERROR tests/unit/test_ema_cross.py:1 :: SyntaxError: invalid non-printable character U+FEFF (offset 1)
+VERDICT= FAIL
+
+==============================================================================
+A-4  ast.parse sweep, pass 2 (read_bytes, CPython tokenizer semantics)
+==============================================================================
+py_files_found= 67
+parsed_ok_bytes= 67
+files_with_utf8_bom= 1 ['tests/unit/test_ema_cross.py']
+syntax_errors= 0
+VERDICT= PASS
+
+==============================================================================
+A-5  import-boundary probe (Select-String, read-only)
+==============================================================================
+## MetaTrader5 references (executable code)
+src\guardian\adapters\mt5_market.py:77: self._mt5 = importlib.import_module("MetaTrader5")
+src\guardian\adapters\mt5_readonly.py:3: This is the ONLY module allowed to import ``MetaTrader5`` (see
+src\guardian\adapters\mt5_readonly.py:29: """Return the MetaTrader5 package version.
+src\guardian\adapters\mt5_readonly.py:32: ``MetaTrader5`` itself (enforced by tests/security/test_boundaries.py).
+src\guardian\adapters\mt5_readonly.py:34: return str(importlib.import_module("MetaTrader5").__version__)
+src\guardian\adapters\mt5_readonly.py:59: mt5 = importlib.import_module("MetaTrader5")
+scripts\build_wheelhouse.py:27: "MetaTrader5==5.0.6231",
+scripts\preflight.py:81: record("metatrader5", "PASS", package_version())
+scripts\preflight.py:83: record("metatrader5", "FAIL", "not importable", repr(exc))
+
+## direct import statements
+(no matches)
+
+## order APIs / trade request
+src\guardian\adapters\mt5_market.py:7: Never imports or calls ``order_send``/``order_check``.
+tests\security\test_boundaries.py:14: FORBIDDEN_CALLS = {"order_send", "order_check", "order_calc_margin", "order_calc_profit"}
+tests\unit\test_montecarlo.py:216: forbidden = {"order_send", "order_check", "account_info", "positions_get", "initialize"}
+tests\unit\test_risk_sizing.py:147: "order_send",
+tests\unit\test_risk_sizing.py:148: "order_check",
+tests\unit\test_signal_service.py:304: banned_calls = {"order_send", "order_check", "positions_get", "account_info", "symbol_info_tick"}
+
+## account_info
+src\guardian\adapters\mt5_readonly.py:138: info = mt5.account_info()
+src\guardian\adapters\mt5_readonly.py:140: raise TerminalGuardError("account_info() returned None; account identity unavailable")
+
+## initialize/attach in tests
+(no matches)
+
+==============================================================================
+B-1  COMMAND: python -m pytest -p no:cacheprovider -q --junitxml=<evidence>\junit-root.xml  (cwd=repo root, CPython 3.13.15)
+==============================================================================
+python : C:\Users\icFixer.ir\AppData\Local\Programs\AutoClaw2\resources\vendor\python\python.exe: No module named 
+pytest
+At line:1 char:305
++ ... er -q ==="; python -m pytest -p no:cacheprovider -q --junitxml="$ev\j ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\icFixe...le named pytest:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+EXITCODE=1
+
+==============================================================================
+B-2  python -c "import pytest"  (CPython 3.13.15)
+==============================================================================
+python : Traceback (most recent call last):
+At line:1 char:346
++ ... r 3.13 (clean traceback) ==='; python -c "import pytest" *>&1 | Tee-O ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 1, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+EXITCODE=1
+
+==============================================================================
+B-3  COMMAND: C:\Python311\python.exe -m pytest -p no:cacheprovider -q --junitxml=<evidence>\junit-root-py311.xml  (cwd=repo root, CPython 3.11.8)
+==============================================================================
+FF...................................................................... [ 60%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_________________ A4PipelineTests.test_at_a4_03_ten_recorded __________________
+
+self = <tests.test_a4_pipeline.A4PipelineTests testMethod=test_at_a4_03_ten_recorded>
+
+    def test_at_a4_03_ten_recorded(self):
+>       candles = list(islice(iter_candles(DATA), 20000))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_a4_pipeline.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('data/sample_300k.tsv'), tz_policy = 'eu-dst'
+allow_ambiguous = False
+
+    def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
+        """Yield candles one by one, converting server wall-clock time to UTC."""
+        path = Path(path)
+        if not path.is_file():
+>           raise SchemaError(f"input file not found: {path}")
+E           xauusd_research.schema.SchemaError: input file not found: data\sample_300k.tsv
+
+src\xauusd_research\schema.py:109: SchemaError
+______________ A4PipelineTests.test_at_a4_04_verdict_never_none _______________
+
+self = <tests.test_a4_pipeline.A4PipelineTests testMethod=test_at_a4_04_verdict_never_none>
+
+    def test_at_a4_04_verdict_never_none(self):
+>       candles = list(islice(iter_candles(DATA), 20000))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_a4_pipeline.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('data/sample_300k.tsv'), tz_policy = 'eu-dst'
+allow_ambiguous = False
+
+    def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
+        """Yield candles one by one, converting server wall-clock time to UTC."""
+        path = Path(path)
+        if not path.is_file():
+>           raise SchemaError(f"input file not found: {path}")
+E           xauusd_research.schema.SchemaError: input file not found: data\sample_300k.tsv
+
+src\xauusd_research\schema.py:109: SchemaError
+=========================== short test summary info ===========================
+FAILED tests/test_a4_pipeline.py::A4PipelineTests::test_at_a4_03_ten_recorded
+FAILED tests/test_a4_pipeline.py::A4PipelineTests::test_at_a4_04_verdict_never_none
+
+EXITCODE=1
+
+==============================================================================
+B-4  JUnit parse of junit-root-py311.xml
+==============================================================================
+file= docs\audit\2026-11-26T122358Z\evidence\junit-root-py311.xml
+suites= 1 ['pytest']
+collected/tests= 120
+failures= 2
+errors= 0
+skipped= 0
+passed= 118
+time_s= 10.05
+testcase_elements= 120
+NONPASS failure tests.test_a4_pipeline.A4PipelineTests test_at_a4_03_ten_recorded :: xauusd_research.schema.SchemaError: input file not found: data\sample_300k.tsv
+NONPASS failure tests.test_a4_pipeline.A4PipelineTests test_at_a4_04_verdict_never_none :: xauusd_research.schema.SchemaError: input file not found: data\sample_300k.tsv
+
+==============================================================================
+B-5  COMMAND: C:\Python311\python.exe -m pytest --collect-only -q -p no:cacheprovider
+==============================================================================
+tests/test_a4_pipeline.py: 2
+tests/test_backtest.py: 5
+tests/test_cli.py: 6
+tests/test_costs.py: 15
+tests/test_institutional.py: 3
+tests/test_ml_feedback.py: 5
+tests/test_ml_integration.py: 4
+tests/test_schema.py: 10
+tests/test_splits.py: 6
+tests/test_strategies.py: 5
+tests/test_strategy_generator.py: 5
+tests/test_stream.py: 4
+tests/test_timezones.py: 11
+tests/test_trend_filter.py: 3
+tests/test_tsv.py: 4
+tests/test_tv_indicators.py: 9
+tests/test_ui.py: 5
+tests/test_ui_runs.py: 10
+tests/test_validation.py: 8
+
+EXITCODE=0
+
+==============================================================================
+B-6  COMMAND: python scripts\check_encoding.py  (read-only; source inspected first)
+==============================================================================
+files with mojibake: 0
+
+EXITCODE=0
+
+==============================================================================
+B-7  git evidence used for the 34/86 reconciliation (read-only)
+==============================================================================
+PS> git log --format='%h|%ad|%s' --date=short -- tests/ | per-commit count of 'def test_' under tests/
+1dad958 2026-10-29 tests=120  feat(a4): unified gates, expanded generator, ledger+verdict pipeline
+217facf 2026-10-29 tests=117  feat(a4): strategy generator + ML integration test; fix M=1 and PBO status
+5481b07 2026-10-26 tests=109  feat(indicators): add TradingView creator catalog, non-repainting indicators, and ML feedback loop (DEC-2026-029)
+8a9cdd8 2026-10-26 tests=95   feat(quant): add Meta-Labeling, Fractional Differencing and Volatility Regimes (DEC-2026-028)
+11745bd 2026-10-25 tests=92   feat(a2.5): statistical gates labels, deterministic splits and A3 scope
+81cdae6 2026-10-25 tests=86   feat(ui): run form with in-memory queue and traversal protection
+475ed53 2026-10-25 tests=76   feat(ui): read-only health and quality endpoints with contract and tests
+ec63d2b 2026-10-25 tests=71   feat(costs): model slippage and swap, winner stays a candidate
+ce47498 2026-10-25 tests=68   test(strategy): attempts 2 and 3, cost hurdle solved by MA100/400 with trend filter
+3959b89 2026-10-25 tests=65   feat(costs): broker profile model with explicit unknown-spec rejection
+71f6155 2026-10-25 tests=53   feat(stream): constant-memory engine with verified batch parity
+8daf0ac 2026-10-25 tests=49   feat(loader): accept MT5 TSV exports and convert server time to UTC
+dac1991 2026-10-25 tests=34   feat(mvp1): implement validation, MA strategies, backtest and end-to-end pipeline
+7b54cdf 2026-10-25 tests=0    chore(legacy): import complete original library source archive
+
+PS> git grep -h -E "def test_" HEAD -- tests | Measure-Object -Line
+120
+
+PS> git log --before=2026-10-26 -1 --format='%H %ad %s' --date=short
+67605491dfdcbf84ccf0b9d942040626fc432867 2026-10-25 docs(validation): lock gap-sensitivity pre-registration with real hashes
+
+PS> (git grep -h -E "def test_" 67605491 -- tests | Measure-Object -Line).Lines
+92
+
+==============================================================================
+INTEGRITY 1 - pre-run manifest (before any test command)
+==============================================================================
+PS> python docs\audit\2026-11-26T122358Z\evidence\manifest.py --root . --exclude docs/audit/2026-11-26T122358Z
+root=C:\Users\icFixer.ir\Desktop\پروژه ایجنت
+entries=5112
+bytes_file_capacity=117269602
+excluded_prefixes=['docs/audit/2026-11-26T122358Z']
+manifest_sha256=dfa2ddd7cb7cdd43f0f0767438bfb4c48418e915fe039fac7027759badb0258f
+unreadable=0
+symlinks=0
+EXIT=0
+
+==============================================================================
+INTEGRITY 2 - post-run manifest (after all runs)
+==============================================================================
+root=C:\Users\icFixer.ir\Desktop\پروژه ایجنت
+entries=5113
+bytes_file_capacity=117548362
+excluded_prefixes=['docs/audit/2026-11-26T122358Z']
+manifest_sha256=47929a26580fa093fb22a4a7e2a30d0f288b48c3ce58cabfa676aacde4671a87
+unreadable=0
+symlinks=0
+
+EXITCODE=0
+
+==============================================================================
+INTEGRITY 3 - line-by-line delta vs S1_manifest.txt + restricted re-hash
+==============================================================================
+s1_entries= 5112 current_entries= 5113
+added= 1 ['.zwork/runs/edf1057c/fetch_content-call_00_Mtx3xpH3.md']
+removed= 0 []
+modified= 0 []
+rehash_of_s1_entries_only= dfa2ddd7cb7cdd43f0f0767438bfb4c48418e915fe039fac7027759badb0258f
+matches_S1= True
+
+==============================================================================
+INTEGRITY 4 - files under .zwork/runs/ and their provenance
+==============================================================================
+PS> Get-Item '.zwork\runs\edf1057c\fetch_content-call_00_Mtx3xpH3.md' | Select-Object FullName,Length,CreationTime,LastWriteTime | Format-List
+
+
+FullName      : C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\edf1057c\fetch_content-call_00_Mtx3xpH3.md
+Length        : 278760
+CreationTime  : 11/26/2026 4:08:15 PM
+LastWriteTime : 11/26/2026 4:08:15 PM
+
+
+
+PS> Get-Content '.zwork\runs\edf1057c\fetch_content-call_00_Mtx3xpH3.md' -TotalCount 5
+# https://docs.pytest.org/en/stable/reference/reference.html#confval-python_classes
+
+https://docs.pytest.org/en/stable/reference/reference.html#confval-python_classes
+
+API Reference - pytest documentation
+PS> Get-ChildItem '.zwork\runs' -Recurse -File | Select-Object FullName,Length,CreationTime
+
+FullName                                                                                       Length CreationTime     
+--------                                                                                       ------ ------------     
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\1b221937\0-git-provenance-auditor.md         1192 11/22/2026 11:...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\1b221937\1-evidence-auditor.md               1187 11/22/2026 11:...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\416a6cd7\0-بازرسی.md                         2186 11/19/2026 11:...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\416a6cd7\1-بازرسی.md                         1566 11/19/2026 11:...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\c28135ab\0-审阅者.md                            2022 11/19/2026 9:1...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\c28135ab\1-审阅者.md                            1492 11/19/2026 9:2...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\edf1057c\1-研究员.md                            1837 11/26/2026 4:1...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\edf1057c\3-研究员.md                            1809 11/26/2026 4:1...
+C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.zwork\runs\edf1057c\fetch_content-call_00_Mtx3xpH3.md 278760 11/26/2026 4:0...
+==============================================================================
+INTEGRITY 5 - manifest run 3 (16:19:09) and diff vs S1_manifest.txt
+==============================================================================
+PS> Get-Date
+
+Thursday, November 26, 2026 4:19:09 PM
+PS> Get-ChildItem '.zwork\runs\edf1057c' -File | Select-Object Name,Length,CreationTime,LastWriteTime
+
+
+
+Name                              Length CreationTime          LastWriteTime        
+----                              ------ ------------          -------------        
+1-研究员.md                            1837 11/26/2026 4:16:49 PM 11/26/2026 4:16:49 PM
+3-研究员.md                            1809 11/26/2026 4:14:54 PM 11/26/2026 4:14:54 PM
+fetch_content-call_00_Mtx3xpH3.md 278760 11/26/2026 4:08:15 PM 11/26/2026 4:08:15 PM
+
+
+PS> python docs\audit\2026-11-26T122358Z\evidence\manifest.py --root . --exclude docs/audit/2026-11-26T122358Z
+root=C:\Users\icFixer.ir\Desktop\پروژه ایجنت
+entries=5124
+bytes_file_capacity=117848554
+excluded_prefixes=['docs/audit/2026-11-26T122358Z']
+manifest_sha256=a3af89f2e006dd7878a344a22017cc859ad6671d5f658cebba303ebdf2e85b2f
+unreadable=0
+symlinks=0
+EXITCODE=0
+
+s1_entries= 5112 current_entries= 5124
+added= 12 ['.zwork/artifacts/02cd5bce-50d7-43c7-b672-b1d6ea292b4f/guardian-architecture.md', '.zwork/artifacts/1b562800-52b4-4ea2-9922-575ee52d1830/guardian-architecture.md', '.zwork/artifacts/281472d3-c95a-4cd9-8b9d-8039000e7fa2/guardian-architecture.md', '.zwork/artifacts/34721837-e583-497c-a89a-52e2a9284326/test-execution.md', '.zwork/artifacts/89475cbc-0661-4490-a653-491f3af64edb/guardian-architecture.md', '.zwork/artifacts/97167313-d9e2-4fab-b883-415927dad1f7/test-execution.md', '.zwork/artifacts/a9e9c007-541c-4cb2-aef5-e51ec6531b55/guardian-architecture.md', '.zwork/artifacts/ace0689c-c34f-4b0c-9148-db221b114bd1/guardian-architecture.md', '.zwork/artifacts/c7736d51-4729-4c73-b2ec-4c41ea10785f/guardian-architecture.md', '.zwork/runs/edf1057c/1-研究员.md', '.zwork/runs/edf1057c/3-研究员.md', '.zwork/runs/edf1057c/fetch_content-call_00_Mtx3xpH3.md']
+removed= 0 []
+modified= 0 []
+rehash_of_s1_entries_only= dfa2ddd7cb7cdd43f0f0767438bfb4c48418e915fe039fac7027759badb0258f
+matches_S1= True
+==============================================================================
+INTEGRITY 6 - artifact-mirror check, git ignore rule, git status
+==============================================================================
+PS> Get-FileHash 'docs\audit\2026-11-26T122358Z\evidence\test-execution.md' -Algorithm SHA256
+
+
+Algorithm : SHA256
+Hash      : 2A5733C3DEC0D95E80CBCE05B7C771914C317364256FD73BC2464B7C1E7EEAA8
+Path      : C:\Users\icFixer.ir\Desktop\پروژه ایجنت\docs\audit\2026-11-26T122358Z\evidence\test-execution.md
+
+
+
+PS> Get-FileHash '.zwork\artifacts\97167313-d9e2-4fab-b883-415927dad1f7\test-execution.md'
+
+
+Algorithm : SHA256
+Hash      : D03EA6359B033DACC7E02338290CE5CCD8E4899C5B86BA3E88A4CA73CB3195E1
+Path      : C:\Users\icFixer.ir\Desktop\پروژه 
+            ایجنت\.zwork\artifacts\97167313-d9e2-4fab-b883-415927dad1f7\test-execution.md
+
+
+
+PS> git check-ignore -v '.zwork/runs/edf1057c/1-研究员.md'
+.zwork/.gitignore:1:*	.zwork/runs/edf1057c/1-研究员.md
+PS> git status --porcelain | Measure-Object -Line
+46
+==============================================================================
+INTEGRITY 7 - manifest run 4 (16:23:49) and diff vs S1_manifest.txt
+==============================================================================
+PS> Get-Date
+
+Thursday, November 26, 2026 4:23:49 PM
+PS> python docs\audit\2026-11-26T122358Z\evidence\manifest.py --root . --exclude docs/audit/2026-11-26T122358Z --out <temp>\current_manifest4.txt
+root=C:\Users\icFixer.ir\Desktop\پروژه ایجنت
+entries=5129
+bytes_file_capacity=117964396
+excluded_prefixes=['docs/audit/2026-11-26T122358Z']
+manifest_sha256=07fe48d8e927c7cc07777a560690b31b49dd472058a2255c0c50d75cf36743df
+unreadable=0
+symlinks=0
+EXITCODE=0
+
+s1_entries= 5112 current_entries= 5129
+added= 17 ['.zwork/artifacts/02cd5bce-50d7-43c7-b672-b1d6ea292b4f/guardian-architecture.md', '.zwork/artifacts/1b562800-52b4-4ea2-9922-575ee52d1830/guardian-architecture.md', '.zwork/artifacts/281472d3-c95a-4cd9-8b9d-8039000e7fa2/guardian-architecture.md', '.zwork/artifacts/34721837-e583-497c-a89a-52e2a9284326/test-execution.md', '.zwork/artifacts/7fb90f5b-04b1-4550-808c-30dfa1eb95ba/guardian-architecture.md', '.zwork/artifacts/89475cbc-0661-4490-a653-491f3af64edb/guardian-architecture.md', '.zwork/artifacts/97167313-d9e2-4fab-b883-415927dad1f7/test-execution.md', '.zwork/artifacts/a9e9c007-541c-4cb2-aef5-e51ec6531b55/guardian-architecture.md', '.zwork/artifacts/ace0689c-c34f-4b0c-9148-db221b114bd1/guardian-architecture.md', '.zwork/artifacts/c7736d51-4729-4c73-b2ec-4c41ea10785f/guardian-architecture.md', '.zwork/artifacts/db56ca02-d052-406d-9154-a705faefdd9f/test-execution.md', '.zwork/artifacts/dcc52af5-e2a2-4a9b-9929-995a2c2e468c/test-execution.md', '.zwork/artifacts/f12d342c-720b-4b09-abb7-c586eb77a604/test-execution.md', '.zwork/runs/edf1057c/0-研究员.md', '.zwork/runs/edf1057c/1-研究员.md', '.zwork/runs/edf1057c/3-研究员.md', '.zwork/runs/edf1057c/fetch_content-call_00_Mtx3xpH3.md']
+removed= 0 []
+modified= 0 []
+rehash_of_s1_entries_only= dfa2ddd7cb7cdd43f0f0767438bfb4c48418e915fe039fac7027759badb0258f
+matches_S1= True

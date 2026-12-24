@@ -1,0 +1,7 @@
+0a8a283180f3a80385b2920071e419d9d89325c54310dbe227fd9a58c5c325df  docs/agent-log/2026-12-01-ruleset-restore.md
+7c88c3539f75abc790f0c9f32c29e2492389eeaf6a0b13faa1c189d555f09c99  docs/audit/2026-12-02-phase6-ruleset-restore/REPORT.md
+975868ba8fd874c677c4248fa8582e0de60b2b81da2fcd6d592afbc1bc5f1d09  docs/audit/2026-12-02-phase6-ruleset-restore/evidence/ruleset-28492416-post-restore.json
+b8796827475ff771c92b03e68a30bc73638f64e895b75a69fb0bb655b9dc89dd  docs/audit/2026-12-02-phase6-ruleset-restore/evidence/ruleset-28492416-pre-restore.json
+589228195198dece66233700002bd1f9e7ee62f5aea7f9a6279853efeadf4a3a  docs/audit/2026-12-02-phase6-ruleset-restore/evidence/ruleset-28492416-restore-request.json
+b931b7faf68d68a1140559c5a5e33dd71a53399e03b06ebc886f34222515ec6a  docs/audit/2026-12-02-phase6-ruleset-restore/harness/restore_ruleset.py
+0a8a283180f3a80385b2920071e419d9d89325c54310dbe227fd9a58c5c325df  ایجنت/agent-log/2026-12-01-ruleset-restore.md

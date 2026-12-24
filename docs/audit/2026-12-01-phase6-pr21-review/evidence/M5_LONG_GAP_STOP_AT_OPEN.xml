@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.255" timestamp="2026-12-01T17:13:35.521734+00:00" hostname="runnervmop6rv"><testcase classname="tests.unit.test_backtest" name="test_long_stop_gap_fills_at_adverse_bar_open" time="0.007"><failure message="AssertionError: assert '3997.11' == '3990.0'&#10;  &#10;  - 3990.0&#10;  + 3997.11">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023F1A233790&gt;
+
+    def test_long_stop_gap_fills_at_adverse_bar_open(monkeypatch):
+        bars = make_bars()
+        bars[60] = replace(
+            bars[60], open=4000.0, high=4001.0, low=3999.0, close=4000.0
+        )
+        bars[61] = replace(
+            bars[61], open=3990.0, high=3991.0, low=3989.0, close=3990.0
+        )
+        signal = _forced_signal(bars[59], Direction.LONG)
+        monkeypatch.setattr(
+            "guardian.domain.backtest.ema_cross.evaluate",
+            lambda *_args, **_kwargs: [signal],
+        )
+    
+        result = run_backtest(bars, make_spec())
+    
+        assert result.trades
+        trade = result.trades[0]
+        assert trade.exit_reason == "STOP_GAP"
+&gt;       assert trade.exit_mid_price == "3990.0"
+E       AssertionError: assert '3997.11' == '3990.0'
+E         
+E         - 3990.0
+E         + 3997.11
+
+tests\unit\test_backtest.py:324: AssertionError</failure></testcase></testsuite></testsuites>

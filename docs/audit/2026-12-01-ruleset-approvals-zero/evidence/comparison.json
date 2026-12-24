@@ -1,0 +1,24 @@
+{
+  "ruleset": "28492416",
+  "approvals_before": 1,
+  "approvals_after": 0,
+  "all_other_fields_identical": true,
+  "enforcement_before": "active",
+  "enforcement_after": "active",
+  "bypass_before": [],
+  "bypass_after": [],
+  "rule_types_before": [
+    "deletion",
+    "non_fast_forward",
+    "pull_request"
+  ],
+  "rule_types_after": [
+    "deletion",
+    "non_fast_forward",
+    "pull_request"
+  ],
+  "updated_at_before": "2026-12-01T20:57:12.865+03:30",
+  "updated_at_after": "2026-12-01T22:45:36.407+03:30",
+  "current_user_can_bypass": "never",
+  "note": "first scripted comparison used the post-change value on both sides; corrected comparison normalises the before value on both sides"
+}

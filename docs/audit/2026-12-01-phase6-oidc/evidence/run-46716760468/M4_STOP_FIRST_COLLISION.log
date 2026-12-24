@@ -1,0 +1,33 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_same_bar_stop_target_collision_is_stop_first ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F0F8CE3790>
+
+    def test_same_bar_stop_target_collision_is_stop_first(monkeypatch):
+        bars = make_bars()
+        bars[60] = replace(
+            bars[60], open=4000.0, high=4010.0, low=3990.0, close=4000.0
+        )
+        signal = _forced_signal(bars[59], Direction.LONG)
+        monkeypatch.setattr(
+            "guardian.domain.backtest.ema_cross.evaluate",
+            lambda *_args, **_kwargs: [signal],
+        )
+    
+        result = run_backtest(bars, make_spec())
+    
+        assert result.trades
+        trade = result.trades[0]
+>       assert trade.exit_reason == "STOP_LOSS"
+E       AssertionError: assert 'TAKE_PROFIT' == 'STOP_LOSS'
+E         
+E         - STOP_LOSS
+E         + TAKE_PROFIT
+
+tests\unit\test_backtest.py:301: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_same_bar_stop_target_collision_is_stop_first - AssertionError: assert 'TAKE_PROFIT' == 'STOP_LOSS'
+  
+  - STOP_LOSS
+  + TAKE_PROFIT

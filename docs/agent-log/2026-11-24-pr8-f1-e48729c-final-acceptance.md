@@ -1,0 +1,28 @@
+# 2026-11-24 — PR #8 F1 `e48729c` final independent acceptance inspection
+
+- ROLE: Inspector · ACTOR: `DESKTOP-2NLF7CP\GuardianInspector` (SID `S-1-5-21-1658039738-1563145307-1783916748-1004`, logon ID `S-1-5-5-0-1400877506`, session 24, Medium integrity, not administrator, no critical privileges)
+- SCOPE: Read-only F1 inspection at exact HEAD `e48729cbd92df86b63d3941d67fdcb8635210bf9`; previous inspected HEAD `40250a6de884d5e490b2223996de1dac27e440f5`; code commit `b546d402b3768ce7901723e4c2238ac21506e802`. Out of scope: edits, acceptance-record updates, merge, F2–F8, ACL changes, MT5 attach, orders/trading, DEMO/LIVE activation.
+- BASE: target `e48729c…` · parent/code commit `b546d40…` · PR #8 ref = target · snapshot `C:\GuardianVerify\f1-e48729c-snapshot` (409 tracked files; clean before/after) · clone `C:\GuardianVerify\inspect-95e1f056\repo` (HEAD `95e1f056…`, clean)
+- CHANGED: none by the inspector. Diff `40250a6…e48729c…`: 9 files — F1 source `+114/−57` (310 lines), F1 test `+176/−1` (408 lines), `PROJECT_STATE.md` `+2/−2`, two remediation reports, two evidence text files + two `.sha256` sidecars. Code/test unchanged between `b546d40` and `e48729c`.
+- ENVIRONMENT: hermetic D-008 venv `C:\GuardianVerify\preflight-20261123T194012Z\venv\Scripts\python.exe` — Python 3.11.8, pytest 9.2.0. CI at exact HEAD used the project workflows and was green.
+- TESTS: under the actual GI token:
+  - focused F1 → exit 0, **66 passed**
+  - full suite → exit 0, **443 passed**
+  - `compileall -q src scripts tests` → exit 0
+  - GI harness → exit 0 (PASS), **102 checks, 102 PASS / 0 FAIL**
+- VERDICT: **PASS**
+- FINDINGS: none. Prior F1 defects are closed: exact schema/protocol types in constructors and `from_dict`; deeply immutable payload + detached serialization; all-field `to_dict()` revalidation; stateful/hostile `tzinfo` frozen or rejected; hostile `Mapping` wrapped as `FirewallContractError`; mixed/invalid keys rejected before sorting; invalid/naive/non-UTC timestamps rejected; max depth 64/cyclic payloads fail closed; no MT5/order/account/network/authorization/scope expansion.
+- EVIDENCE:
+  - Formal report `docs/PHASE5-F1-INSPECTION-REPORT-e48729c.md` — `f8b8ae53f70b1112fa36d5b2c822ffcd433ad0d86ee105891b3485e2d2d29854`; detached digest `….md.sha256` — `693bf8ece8275a923e154137f836f2f1d679d655fdfcd8497508d1cd679bd853`
+  - GI report `C:\GuardianVerify\f1-e48729c-final\review\REVIEW-REPORT.md` — `bf102191d796b2c6afee6d096ac330dffa0731e4474018797275f4f4c6e4fd0a`
+  - GI result `…\review\review-result.json` — `183b1d892044e843d1c3f858efff73cdea402ff8070dd3104d70032d4a0433d9`
+  - Focused log `…\review\pytest-f1.log` — `9b8957d73b4c32e8ec75471167f7a6ea2e672d4804631238352845efe0b182b7`
+  - Full log `…\review\pytest-full.log` — `feeac86c8c84a7668b0bfb12d4acf46858ed1f0f8cc9daeb4e9c3d05b66606a9`
+  - Compileall log `…\review\compileall.log` — `7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6`
+  - Manifest before/after — `95f0f354e0e77c166f2cf351a597581a2708b66d93e97c8cb5f65e5601f16e95` (409 files, identical)
+  - CI snapshot `…\inputs\ci.json` — `8b3e94a90f1786a427c6d1013dc6602f0e07d8f278d09766e7ccb5887acc158b`
+  - Harness `…\inputs\inspect_f1_e48729c.py` — `3893f6ddf9fdb272d4e7d8fb5083a764c14ccf90a315f07924262ee33fbb2ceb`
+- CI: `45452649612` guardian-ci PR success; `45452649554` root CI success; `45452630790` guardian-ci push success; 4/4 check-runs success; Tests/Compile steps success.
+- STATE: `PROJECT_STATE.md` remains `INDEPENDENT ACCEPTANCE PENDING` / **0/10 accepted points**; F2–F8 NOT STARTED. The inspector did not update acceptance records.
+- NOTES: `-00:00` is treated as zero offset/UTC (instant UTC, no shift); reduced-precision ISO `12:00Z` is rejected by the 20-char floor (fail-closed). Git-blob vs worktree-CRLF hashes are both recorded; D-4 remains the known representation residual.
+- REMAINING: none for F1 code acceptance. Acceptance, merge, F2–F8, DEMO/LIVE and orders remain outside this inspection and were not performed.

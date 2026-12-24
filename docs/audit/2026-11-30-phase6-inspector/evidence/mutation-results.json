@@ -1,0 +1,111 @@
+[
+  {
+    "mutation": "BASELINE",
+    "exit": 0,
+    "summary": "18 passed in 0.86s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  },
+  {
+    "mutation": "M1_reversed_or_duplicate_timestamp",
+    "exit": 1,
+    "summary": "2 failed, 16 passed in 0.89s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_duplicate_and_reversed_timestamps_are_rejected",
+      "tests/unit/test_backtest.py::test_sqlite_adapter_preserves_ingestion_order_and_rejects_reversed_rows"
+    ],
+    "count": 2,
+    "restored": true
+  },
+  {
+    "mutation": "M2_forming_bar_cutoff",
+    "exit": 1,
+    "summary": "1 failed, 17 passed in 0.76s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_forming_bar_is_rejected"
+    ],
+    "count": 1,
+    "restored": true
+  },
+  {
+    "mutation": "M3_ohlc_validation",
+    "exit": 1,
+    "summary": "1 failed, 17 passed in 0.79s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_invalid_ohlc_fails_closed"
+    ],
+    "count": 1,
+    "restored": true
+  },
+  {
+    "mutation": "M4_stop_first_collision",
+    "exit": 0,
+    "summary": "18 passed in 0.93s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  },
+  {
+    "mutation": "M5_gap_stop_fills_at_open",
+    "exit": 0,
+    "summary": "18 passed in 0.95s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  },
+  {
+    "mutation": "M6_source_revision_validation",
+    "exit": 1,
+    "summary": "1 failed, 17 passed in 0.98s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_abbreviated_source_revision_is_rejected"
+    ],
+    "count": 1,
+    "restored": true
+  },
+  {
+    "mutation": "M7_quarantine_filter",
+    "exit": 1,
+    "summary": "1 failed, 17 passed in 0.82s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_quarantined_feed_runs_are_excluded_by_read_only_service"
+    ],
+    "count": 1,
+    "restored": true
+  },
+  {
+    "mutation": "M9_opposite_signal_exit",
+    "exit": 0,
+    "summary": "18 passed in 0.84s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  },
+  {
+    "mutation": "M8_rowid_ordering",
+    "exit": 0,
+    "summary": "18 passed in 0.80s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  },
+  {
+    "mutation": "M10_lookahead_signal_index",
+    "exit": 1,
+    "summary": "1 failed, 17 passed in 0.75s",
+    "killed": [
+      "tests/unit/test_backtest.py::test_signal_entry_occurs_at_next_bar_open"
+    ],
+    "count": 1,
+    "restored": true
+  },
+  {
+    "mutation": "FINAL_RESTORED",
+    "exit": 0,
+    "summary": "18 passed in 0.84s",
+    "killed": [],
+    "count": 0,
+    "restored": true
+  }
+]
