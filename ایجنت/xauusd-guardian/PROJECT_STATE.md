@@ -1,8 +1,43 @@
 # PROJECT_STATE
 
-Last updated: 2026-11-21 (Phase 4 closure — ACCEPTED, D-024)
+Last updated: 2026-12-09 (T-014 reconciliation, D-062). The phase table further down is the
+pre-2026-11-22 record and is retained as history only.
 
-## Phase status
+## Phase status — verified 2026-12-09 (D-062)
+
+Every row cites a decision ID and states **where that decision actually exists**. The decision is
+authoritative, but most of them live on an **unmerged branch**, not in the checked-out tree and not
+on `main`. A phase is not "accepted in this checkout" merely because its decision exists.
+
+| Phase | Status | Decision | Present in the checked-out tree? |
+|---|---|---|---|
+| 0 Reconnaissance | DONE (2026-11-03) | — | yes |
+| 0.5 Reconciliation | DONE | `PHASE_0_5_RESOLUTION.md` | yes |
+| 1 Foundation | **ACCEPTED** (owner, 2026-12-02) | D-055 | **no** — remote only |
+| 2 Market data | **ACCEPTED** (2026-11-05) | A-08 | yes |
+| 3 Analysis / strategy | **ACCEPTED** (2026-11-20) | D-022 | yes |
+| 4 Risk sizing | **ACCEPTED** (2026-11-21) | D-024 | yes |
+| 4b Monte Carlo | IMPLEMENTED, S11 not obtained | D-026 | yes |
+| 5 Firewall F1–F8 | **ACCEPTED** (2026-11-26 → 11-29) | D-034, D-037, D-039, D-041, D-042, D-043, D-044, D-045 | **no** — remote only |
+| 6 Backtest | **ACCEPTED** (2026-11-29) | D-046 → D-047 | **no** — remote only |
+| 7 Monitoring | **ACCEPTED** (2026-11-29) | D-048 → D-049 | **no** — remote only |
+| 8 Integration | **ACCEPTED** (2026-12-02) | D-050 → D-051 → D-052 | **no** — remote only |
+| 9 Independent audit | audit performed (2026-12-02) | D-053 | **no** — remote only |
+| 10 Remediation | **ACCEPTED** (2026-12-02) | D-054 | **no** — remote only |
+| 11 DEMO readiness | **engineering readiness ACCEPTED** (2026-12-02); execution remains disabled | D-056 | **no** — remote only |
+| 12 Boundary / gate hardening | designed and hardened (2026-12-02) | D-057 | **no** — remote only |
+| Research infrastructure | research-only; approves no strategy, cost or execution policy | D-058, D-059, D-060 | **no** — remote only |
+
+**Where those decisions live:** `origin/work/guardian-dataset-aromarkets-20261204` (tip `d80e2a2`)
+and its descendants. The local `DECISIONS_LOG.md` ends at **D-026**; the remote log ends at **D-060**.
+Merging any of it requires owner approval and has not happened: `origin/main` is still `c667cdb`
+(2026-11-22) and red.
+
+**What this means for a fresh agent:** the checked-out tree is a Phase-4-era snapshot with 30 open PRs
+layered on top. Do not read this file's older table as current, and do not read "NOT STARTED" as
+"not done anywhere".
+
+## Phase status (historical record — superseded 2026-12-09)
 
 | Phase | Status | Note |
 |---|---|---|
@@ -247,3 +282,29 @@ Suite `198 passed`, exit 0. Full record: `reports/PHASE2-REMEDIATION-REPORT.md`.
 | D-019 | remains **DEFERRED** (untouched by this decision) |
 | R1/R2 | disclosed: harness provenance + two first-run scan false positives corrected and re-run; both evidence sets preserved |
 | Git | no commit/push by the inspector; HEAD is the accepted commit; registration docs are uncommitted worktree changes |
+
+---
+
+## T-012 canonical reference — 2026-12-09 (D-061)
+
+> The phase table above is **known-stale** (tracked as T-014): it reports Phase 5–11 as NOT STARTED
+> while 30 open PRs and 73 remote heads carry that work. Read this section as the current T-012 state.
+
+| Item | Value |
+|---|---|
+| Canonical reference | `5afffc2` — `fix/atr-short-ask-current-base-20261204`, PR #33 |
+| Superseded | `d8cda47` — `fix/backtest-short-exit-spread-20261204`, PR #30 (provenance preserved, not closed) |
+| Engine code | byte-identical in both candidates (`git diff --stat` empty) |
+| Only difference | one test: `test_short_stop_gap_uses_ask_open_and_adverse_slippage` |
+| Defects addressed | short SL/TP evaluated on BID instead of ASK; exit recorded at `entry_index` |
+| Engine state | **TESTED** — 57 passed (backtest trio) / 1224 passed (unit) on Python 3.11.8, pytest 9.2.0 |
+| Inspection | **NOT_RUN** — no eligible independent inspector |
+| Accepted / merged | **no** / **no** |
+| Owner decision | recorded `2026-12-09T17:30:57Z` · chat provenance, not a signed approval |
+
+Additional refinement from this session: a second discriminating test
+(`test_short_intrabar_ambiguity_resolves_to_stop_before_target`) was written and proven by mutation —
+reordering the engine's target/stop checks makes it fail (`assert 'TAKE_PROFIT' == 'STOP_LOSS'`).
+Patch: `reports/patches/T012-intrabar-ambiguity-test.patch`
+(`sha256 cd50b2daa9db404de0d0e80477cca8d02a52984d27f38e0fbab860441f23543f`). It is **not** applied to any
+branch; it exists as a reviewable patch only.

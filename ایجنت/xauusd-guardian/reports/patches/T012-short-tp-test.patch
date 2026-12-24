@@ -1,0 +1,43 @@
+﻿diff --git "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012\\orig_test_backtest.py" "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+index 9fe82d4..cac8a74 100644
+--- "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012\\orig_test_backtest.py"
++++ "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+@@ -358,3 +358,38 @@ def test_cli_query_is_read_only_and_excludes_quarantined_runs() -> None:
+         with pytest.raises(sqlite3.OperationalError):
+             readonly.execute("UPDATE bars SET close = 101")
+         readonly.close()
++
++
++def test_short_target_triggers_on_ask_low_including_spread(monkeypatch) -> None:
++    """Positive counterpart of the BID-only negative case: the short target must
++    fire once the ASK low (BID low + spread) reaches it, and the exit must be
++    attributed to the bar that actually closed the position."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=0)
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=100.5, low=98.5,
++        close=100.0, spread_points=2)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5,
++            close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++    trade = result.trades[0]
++    assert trade.exit_reason == "TAKE_PROFIT"
++    assert trade.take_profit_price is not None
++    # A buy-to-close never fills better than the target it triggered.
++    assert trade.exit_price >= trade.take_profit_price
++    # Defect B regression: exit time and holding period belong to bar 52, not to entry.
++    assert trade.exit_time_utc == bars[52].time_utc
++    assert trade.entry_time_utc == bars[51].time_utc
++    assert trade.bars_held == 1

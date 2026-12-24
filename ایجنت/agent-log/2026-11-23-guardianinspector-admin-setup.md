@@ -1,0 +1,42 @@
+# 2026-11-23 — GuardianInspector admin setup executed (AP-1..AP-6 / A1-A9); AP-7 NOT performed
+
+- ROLE: Setup/Execution · ACTOR: AutoClaw orchestration; elevated child process `DESKTOP-2NLF7CP\icFixer.ir` (UAC-approved), non-elevated verification under the same account.
+- SCOPE: اجرای AP-1..AP-6 طبق `GuardianInspector-Setup-Plan.md` (`a53ca6ed…ce8ea`) و A1–A9. خارج از دامنه: AP-7، بازرسی PR #8، صدور PASS/BLOCK، commit/push/merge، Phase 5، تغییر ACL موجود، حذف شواهد قبلی، فعال‌سازی حساب.
+- BASE: workspace HEAD `a12185544473a57e565a0efde513f7be1d92d3f9` · target PR #8 `177cf62d2cce6b69fd7ecbe92d2bfde9a789c59d` (remote rechecked `177cf62…`) · tree `ec607842883e25832e08478210ff55fa69e24166` · before account `Enabled=True` · before `C:\GuardianCustody`/`C:\GuardianInspectorWork` absent · old snapshot 243 files / `34ac2f22…da9f`.
+- CHANGED (new objects only; no existing ACL/file edited):
+  - `C:\GuardianCustody` — owner `DESKTOP-2NLF7CP\icFixer.ir`, Protected=True, 5 ACEs (owner F, Administrators F for recovery, SYSTEM F, GuardianInspector RX, GuardianInspector deny W/D/WDAC/WO/DC), **no Users/Authenticated Users/Everyone/INTERACTIVE ACE**.
+  - `C:\GuardianCustody\snapshots\snap-pr8-177cf62` — 243 files, Protected=True, 5 ACEs, owner icFixer.ir; full manifest `34ac2f22…da9f`; D-1 files `ReadOnly, Archive`; committed lock `ed42dbdc…1970`.
+  - `C:\GuardianCustody\baseline` — `snap-pr8-177cf62.files.sha256` 24,730 bytes / `34ac2f22…da9f`; `snap-pr8-177cf62.manifest.sha256` 176 bytes / `852a4b82…4bb1`.
+  - `C:\GuardianCustody\wheelhouse` — 8/8 wheel hashes match; Protected=True, 5 ACEs.
+  - `C:\GuardianCustody\toolchain\python311` — Python 3.11.8, 478.7 MB source copy, 5 ACEs, read-only for GuardianInspector.
+  - `C:\GuardianInspectorWork` (5 ACEs, GI RX) + `...\pr8-177cf62` (4 ACEs, GI Modify), owner icFixer.ir.
+  - Account `GuardianInspector`: `Enabled True → False`; **no password reset**, no enable.
+  - Old snapshot `C:\GuardianInspect\snap-pr8-177cf62`: status `UNUSED`, **not deleted**; manifest 243/`34ac…` and ACL hash `32db610b…c513` unchanged before=after.
+  - Existing ACLs: 12/12 hashes unchanged before=after=current (project, .git, profile, Desktop, GuardianInspect, GuardianD008, D008 wheelhouse, GuardianVerify, Python311, python.exe, old snapshot, C:\).
+  - New evidence files in `artifacts/guardianinspector-setup-20261123T173045Z/` (list + hashes below).
+- COMMANDS / RESULTS:
+  - Elevated setup: `powershell -File guardian-setup-exec.ps1 -Repo C:\Users\icFixer.ir\Desktop\60AD~1` → **exit 0**; result `ADMIN_SETUP_READY_FOR_AP7`.
+  - `git archive --format=tar -o <tmp> ec607842…` → 0; `tar -xf` → 0; snapshot 243 files.
+  - `robocopy C:\GuardianD008\wheelhouse …` → 1 (success); 8 wheels; 8/8 hashes.
+  - `icacls "<snap>\*" /reset /T /C` → 0; **270 objects, 0 failed**.
+  - `robocopy C:\Python311 …\toolchain\python311` → 1 (success); `python.exe -c "import sys; print(sys.version)"` → 0; `3.11.8`.
+  - `icacls "C:\GuardianCustody" /setowner "*…-1001" /T /C` (post-A9 ownership normalization; new tree only) → 0; **24,360 files, 0 failed**.
+  - `git ls-remote origin refs/pull/8/head` → `177cf62…`; no checkout/commit/push.
+  - Tests / inspection: **NOT_RUN** (AP-7 intentionally not performed). `PASS`/`BLOCK`: not issued.
+- POST-A9 NORMALIZATION (disclosed deviation): elevated extraction created child files owned by `BUILTIN\Administrators`; the whole new custody tree was re-owned to `icFixer.ir` with `icacls /setowner /T /C` (24,360 files, 0 failed). Sample owners now `icFixer.ir`; snapshot manifest `34ac…` unchanged; access-SDDL hashes of snapshot/baseline/wheelhouse unchanged; **no existing ACL touched**. Repo addressed via short path `C:\Users\icFixer.ir\Desktop\60AD~1` to avoid PowerShell 5.1 Persian-path encoding issues; same worktree/HEAD.
+- BEFORE/AFTER (account): before `Enabled=True, PasswordRequired=False, UserMayChangePassword=True, LastLogon=2026-11-23T19:18:38`; after `Enabled=False, PasswordRequired=False, UserMayChangePassword=True, LastLogon` unchanged.
+- EFFECTIVE ACCESS (structural, no live GI token): snapshot/baseline/wheelhouse/toolchain sample → allow mask `1179817`, deny mask `852310`, effective `1179817` (read/execute bits present; **all write/delete/ACL/owner bits absent**); work → allow `1245631`, deny `0`, effective `1245631` (Modify; ChangePermissions/TakeOwnership absent); **no Users/Authenticated Users/Everyone/INTERACTIVE ACE** on any custody/work path. A medium-IL owner create/write/delete probe in the work dir succeeded; the live GuardianInspector write-denial probe remains an **AP-7** requirement.
+- VERDICT: **`ADMIN_SETUP_READY_FOR_AP7`** (setup only) · INSPECTION: **`NOT_RUN`** · no `PASS` or independent-inspection claim. The prior owner-run `INDEPENDENCE_NOT_ESTABLISHED` remains unchanged.
+- EVIDENCE (SHA-256):
+  - `guardian-setup.log` `78e3be7d7d45af1e792a1294b2eb958757991e8fcc101bc57a2e578a622184a4`
+  - `guardian-setup-result.json` `eb74da42cb442ad012dc7e1c4ae0b6f7e2249028c9322f5acdfbf036f794c517`
+  - `guardian-ownership.log` `fb3c94c98c1467d18e62b9bd129fed4425aa2d3e3a809d157257603f78b5f66c`
+  - `guardian-ownership-result.json` `b75f6b2857fcfcdeae8df74799b7fd339c6d4376cdd9e0f4f42b0f2ba140bd98`
+  - `guardian-ownership-icacls.txt` `66155c25a6a303a3ee048695910fed86e4f10ac2193ca4492e874dd2481caa91`
+  - `post-setup-verify.txt` `5cc16b649bb81e62fa3db35940c3a14431aa0ec479eaf8161b1291e3a15b9ef7`
+  - `post-setup-verify.json` `cbb43f51604eaf65c69538d3cc3628b594a4239b1bfa599b498322465ece1bca`
+  - `existing-acl-recheck.txt` `a755d17f0518894d3adfd0a36a993e20d371c183da040076f50142d23d8642fd`
+  - `acl-icacls.txt` `87847f3f761c0f1e2554dbbb96626fe0eea39f1579e1ee3dbd0e26ca9805a92a`
+  - `guardian-setup-exec.ps1` `b60af06d5bbb204a8d4444e7a28fabbe7113bd6a6acb826bca381f9b46b69c49`
+  - `guardian-ownership-fix.ps1` `ca42cfb330a8c4eb32ba4332be61627f6fbca96ae334024f90051348747aff06`
+- REMAINING (AP-7 only): set a strong one-time password, `net user GuardianInspector /passwordreq:yes /passwordchg:no`, enable; run the inspection under the real `GuardianInspector` token; live read/list + write/delete/ACL/owner denial probes; offline install / pip check / builder verify / full suite / compileall; manifest before/after against baseline `34ac…`; issue independent `PASS`/`BLOCK`; then disable, reset, `/passwordchg:yes`. Do not commit/push from this setup; old snapshot stays `UNUSED`.

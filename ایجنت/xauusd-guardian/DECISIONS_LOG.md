@@ -428,3 +428,51 @@ order or account surface was touched.
   implemented and tested, not accepted. One pre-existing test (`test_risk_sizing`
   allow-list) was corrected to admit the new stdlib imports; its `MetaTrader5` ban is intact.
   `data/guardian.sqlite3` (gitignored, never committed).
+
+## D-061 — T-012 canonical reference: `5afffc2` (PR #33); PR #30 superseded (2026-12-09)
+
+- **Status:** OWNER DECISION RECORDED (selection only). Engineering acceptance, independent
+  inspection and merge are **not** granted by this entry.
+- **Decision.** The owner named `5afffc2` (`fix/atr-short-ask-current-base-20261204`, PR #33) as the
+  canonical T-012 reference. `d8cda47` (`fix/backtest-short-exit-spread-20261204`, PR #30) is the
+  **superseded duplicate**. Provenance is preserved: nothing is closed, merged, rebased or deleted.
+- **Recorded at:** `2026-12-09T17:30:57Z` / `2026-12-09T21:00:57+03:00` (Asia/Tehran).
+- **Provenance of the approval.** Owner instruction in the AutoClaw session of 2026-12-09. This is a
+  chat-recorded decision, **not** a signed approval record; it authorises *selection* only and does
+  not satisfy the protected-action approval schema (see `PROJECT_STATE.md` §F.6 of the recovery audit).
+- **Evidence supporting the selection.**
+  1. The engine file is **byte-identical** in both candidates:
+     `git diff --stat d8cda47 5afffc2 -- ایجنت/xauusd-guardian/src/guardian/domain/backtest.py`
+     → empty, exit 0.
+  2. The two candidates differ by exactly **one test** (26 diff lines incl. blanks):
+     `test_short_stop_gap_uses_ask_open_and_adverse_slippage`.
+  3. That test **fails on the unfixed engine** `d80e2a2` (RED run, 2026-12-09, exit 1) — it is
+     genuinely discriminating, not decorative.
+  4. Canonical snapshot `5afffc2` on Python 3.11.8 / pytest 9.2.0: `57 passed` (three backtest
+     files, 2.25 s) and `1224 passed` (full unit suite, 73.01 s), zero failures, zero skips.
+- **Numbering.** Local `DECISIONS_LOG.md` ends at D-026; the most advanced remote ref
+  (`origin/work/guardian-dataset-aromarkets-20261204`) ends at D-060. The next free identifier
+  across all refs is therefore **D-061**, used here to avoid the collision that D-027 would create.
+- **Not decided here:** whether a fourth ref (local `c603c9e` on `021aff5`) should be folded into the
+  canonical line, how the fix reaches `main`, and who inspects it.
+
+## D-062 — Phase-status baseline reconciled to the real branch topology (2026-12-09)
+
+- **Context.** `PROJECT_STATE.md` claimed Phase 5–11 "NOT STARTED" while the remote repository
+  carried independent-acceptance decisions D-034 … D-057 for exactly those phases. Both statements
+  were true of different trees: the checked-out tree is a Phase-4-era snapshot; the acceptances live
+  on `work/guardian-dataset-aromarkets-20261204` and its descendants, none of which is merged.
+- **Decision.** The phase table in `PROJECT_STATE.md` is replaced by a table that cites, for every
+  phase, (a) the decision ID and (b) whether that decision exists in the checked-out tree. The
+  previous table is retained verbatim below it as a historical record.
+- **What "ACCEPTED" means here.** A phase marked ACCEPTED was accepted on its branch under its
+  decision ID. It does **not** mean the checked-out tree contains it, and it does **not** mean
+  `main` contains it. `origin/main` remains `c667cdb` (2026-11-22) and red.
+- **Numbering.** Local log ended at D-026; the most advanced ref ends at D-060. This entry is D-061
+  for the T-012 selection and D-062 for this reconciliation.
+- **Verified basis.** Decision titles extracted read-only from
+  `origin/work/guardian-dataset-aromarkets-20261204:ایجنت/xauusd-guardian/DECISIONS_LOG.md`
+  (63 entries, last D-060) and cross-checked against `git ls-remote` (73 remote heads) and the
+  30 open PRs.
+- **Recorded at:** 2026-12-09 (Asia/Tehran), same session as D-061.
+- **Not decided:** whether or how any of it reaches `main`. That needs a separate owner approval.

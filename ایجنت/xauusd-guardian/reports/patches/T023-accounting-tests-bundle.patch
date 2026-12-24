@@ -1,0 +1,145 @@
+﻿diff --git "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\orig3.py" "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+index 9fe82d4..f33e122 100644
+--- "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\orig3.py"
++++ "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+@@ -358,3 +358,140 @@ def test_cli_query_is_read_only_and_excludes_quarantined_runs() -> None:
+         with pytest.raises(sqlite3.OperationalError):
+             readonly.execute("UPDATE bars SET close = 101")
+         readonly.close()
++
++
++def test_short_intrabar_ambiguity_resolves_to_stop_before_target(monkeypatch) -> None:
++    """When a single bar's range covers BOTH the short stop and the short target,
++    the engine must resolve conservatively to the stop. Any implementation that
++    checks the target first would book a profit the bar never earned."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=0)
++    # One bar wide enough to contain both levels on the ASK series.
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=105.0, low=95.0,
++        close=100.0, spread_points=2)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5,
++            close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++    trade = result.trades[0]
++    assert trade.take_profit_price is not None and trade.stop_price is not None
++    # Both levels sit inside this bar's ASK range, so the resolution order decides the outcome.
++    assert trade.stop_price < Decimal("105.00")
++    assert trade.take_profit_price > Decimal("95.00")
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.exit_time_utc == bars[52].time_utc
++
++def test_long_stop_triggers_on_bid_low_not_ask_low(monkeypatch) -> None:
++    """Mirror of the short ASK test. A long exits by SELLING at BID, so its stop
++    must trigger on the BID low even when the ASK low is still above the level.
++    An engine that applied the spread to the long side would miss this stop."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    # Stop sits at 99.00 (entry 100.00 minus 0.5 * ATR). The BID low pierces it;
++    # the ASK low (BID + 2 points = 99.01) does not.
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=100.5, low=Decimal("98.99"),
++        close=100.0, spread_points=2)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=Decimal("99.50"),
++            close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.LONG, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_LONG")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++    trade = result.trades[0]
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.stop_price == Decimal("99.00")
++    # Sell-to-close fills at the stop minus one point of slippage.
++    assert trade.exit_price == Decimal("98.99")
++    assert trade.exit_time_utc == bars[52].time_utc
++    assert trade.bars_held == 1
++
++
++def test_final_candle_signal_never_opens_a_position(monkeypatch) -> None:
++    """A signal that only exists on the last available bar must not open a trade:
++    there is no next bar to fill it, and inventing one would fabricate a fill."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[-1].time_utc,
++        direction=Direction.LONG, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_LAST_BAR")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec())
++    assert result.trades == ()
++    assert result.gross_pnl_price_units == Decimal("0")
++    assert result.net_pnl_price_units == Decimal("0")
++
++
++def test_reversal_with_gap_closes_before_opening_and_fills_at_the_gap_open(monkeypatch) -> None:
++    """On a reversal the engine must close the old position first, then open the
++    new one, both at the *next* bar's executable open - even when that open gaps
++    far away from the signal bar. A close at the signal close, or an open before
++    the close, would both be wrong."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[53] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[53].time_utc, open=105.0, high=105.5, low=104.5,
++        close=105.0, spread_points=2)
++    bars[54] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[54].time_utc, open=105.0, high=105.5, low=104.5,
++        close=105.0, spread_points=2)
++    long_signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.LONG, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_LONG")
++    short_signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[52].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema",
++        lambda *_args, **_kwargs: [long_signal, short_signal])
++    result = run_backtest(bars, make_spec(commission_per_round_trip=Decimal("0.03")))
++    assert len(result.trades) == 2
++    closed, opened = result.trades
++    assert closed.side is Direction.LONG and closed.exit_reason == "OPPOSITE_SIGNAL"
++    assert closed.entry_time_utc == bars[51].time_utc
++    assert closed.exit_time_utc == bars[53].time_utc
++    assert closed.bars_held == 2
++    # Sell-to-close at the gapped BID open minus one point of slippage.
++    assert closed.exit_price == Decimal("104.99")
++    assert closed.gross_pnl_price_units == Decimal("104.99") - closed.entry_price
++    assert closed.commission_price_units == Decimal("0.03")
++    assert closed.net_pnl_price_units == closed.gross_pnl_price_units - Decimal("0.03")
++    assert opened.side is Direction.SHORT
++    assert opened.entry_time_utc == bars[53].time_utc
++    assert opened.entry_price == Decimal("104.99")
++    assert opened.entry_time_utc == closed.exit_time_utc
++
++def test_commission_reconciles_per_trade_and_in_the_result_totals(monkeypatch) -> None:
++    """Commission must be charged exactly once per completed trade and must be
++    reflected in the aggregate totals - not omitted and not counted twice."""
++    # The default fixture is the one that actually produces crossings.
++    bars = make_bars()
++    result = run_backtest(bars, make_spec(commission_per_round_trip=Decimal("0.03")))
++    assert result.trades
++    gross_sum = sum((trade.gross_pnl_price_units for trade in result.trades), Decimal("0"))
++    net_sum = sum((trade.net_pnl_price_units for trade in result.trades), Decimal("0"))
++    for trade in result.trades:
++        assert trade.commission_price_units == Decimal("0.03")
++        assert trade.net_pnl_price_units == trade.gross_pnl_price_units - Decimal("0.03")
++    assert result.gross_pnl_price_units == gross_sum
++    assert result.net_pnl_price_units == net_sum
++    assert net_sum == gross_sum - Decimal("0.03") * len(result.trades)

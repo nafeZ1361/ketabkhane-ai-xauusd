@@ -1,0 +1,85 @@
+diff --git a/ایجنت/xauusd-guardian/tests/unit/test_firewall_risk_defence_in_depth.py b/ایجنت/xauusd-guardian/tests/unit/test_firewall_risk_defence_in_depth.py
+new file mode 100644
+--- /dev/null
++++ b/ایجنت/xauusd-guardian/tests/unit/test_firewall_risk_defence_in_depth.py
+@@ -0,0 +1,80 @@
++"""A7 — the two properties the risk boundary claims in prose but no test pinned.
++
++1. The final `proposed_risk > risk_budget` check is a defence-in-depth backstop.
++   It is unreachable while `position_size` rounds down correctly, so the normal
++   suite never exercises it. A mutation sweep proved it: deleting the check left
++   all 13 existing tests green. It is exercised here by replacing the recomputation
++   with an oversized maximum - exactly the regression the backstop exists to catch.
++
++2. A `within_risk_limit=True` decision is arithmetic evidence, never permission.
++   The dataclass must not grow a field or method that could be read as an
++   authorization, and the module must never touch an order API.
++"""
++
++from __future__ import annotations
++
++import ast
++import inspect
++from decimal import Decimal
++
++import pytest
++
++import guardian.firewall.risk as firewall_risk
++from guardian.domain.risk import RiskSpec
++from guardian.firewall.risk import RiskBoundaryDecision, revalidate_proposed_size
++
++
++def spec() -> RiskSpec:
++    return RiskSpec(
++        risk_fraction=Decimal("0.01"),
++        value_per_point_lot=Decimal("1"),
++        lot_step=Decimal("0.01"),
++        min_lot=Decimal("0.01"),
++        max_lot=Decimal("100"),
++    )
++
++
++def test_budget_backstop_denies_a_recomputation_that_returns_too_much(monkeypatch) -> None:
++    """equity 10,000 x 1 % = 100 budget; stop 100 x 1 per point = 100 risk per lot.
++    A correct recomputation returns 1.00 lots. Here it is replaced with 1.50, which
++    is step-aligned, above min_lot and below max_lot, so every earlier check passes
++    and only the budget backstop can stop it."""
++    monkeypatch.setattr(firewall_risk, "position_size", lambda *_a, **_k: Decimal("1.50"))
++
++    decision = revalidate_proposed_size(
++        Decimal("10000"), Decimal("100"), Decimal("1.50"), spec=spec()
++    )
++
++    assert decision.within_risk_limit is False
++    assert decision.reason_code == "PROPOSED_RISK_EXCEEDS_BUDGET"
++    assert decision.recomputed_max_lots == Decimal("1.50")
++
++
++def test_a_passing_decision_cannot_be_read_as_an_authorization() -> None:
++    fields = set(RiskBoundaryDecision.__dataclass_fields__)
++    assert fields == {"within_risk_limit", "reason_code", "recomputed_max_lots"}
++    for forbidden in ("authorized", "permission", "execute", "order", "volume", "price"):
++        assert not any(forbidden in name for name in fields), forbidden
++        assert not hasattr(RiskBoundaryDecision, forbidden), forbidden
++
++    source = inspect.getsource(firewall_risk)
++    tree = ast.parse(source)
++    imported = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            imported.update(alias.name.split(".")[0] for alias in node.names)
++        elif isinstance(node, ast.ImportFrom) and node.module:
++            imported.add(node.module.split(".")[0])
++    assert "MetaTrader5" not in imported
++    for marker in ("order_send", "order_check", "positions_get", "account_info"):
++        assert marker not in source, marker
++
++
++def test_the_backstop_is_reachable_only_through_an_oversized_recomputation() -> None:
++    """Guard against the test above becoming vacuous: with the real engine the same
++    inputs stay inside the budget, so the backstop must not fire."""
++    decision = revalidate_proposed_size(
++        Decimal("10000"), Decimal("100"), Decimal("1.00"), spec=spec()
++    )
++    assert decision.within_risk_limit is True
++    assert decision.reason_code == "RISK_WITHIN_LIMIT"
