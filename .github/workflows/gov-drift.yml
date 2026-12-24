@@ -61,7 +61,7 @@ jobs:
           docs = (open("docs/CURRENT_STATE.md", encoding="utf-8").read() + "\n"
                   + open("AI_MEMORY/01_STATE.md", encoding="utf-8").read())
           claimed = {int(m) for m in re.findall(
-              r"(?m)^Current pytest collection count:\s*(\d+)\s*$", docs
+              r"(?m)^\s*(?:-\s*)?Current pytest collection count:\s*(\d+)\s*$", docs
           )}
 
           class CollectionCounter:

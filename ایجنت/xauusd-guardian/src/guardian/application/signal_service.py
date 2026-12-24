@@ -243,7 +243,7 @@ class SignalService:
                     [(run_id,) for run_id in sorted(stale_run_ids)],
                 )
             raise SignalError(
-                "recomputation no longer supports previously stored signal(s); "
+                "recomputation conflicts with or no longer supports previously stored signal(s); "
                 f"invalidated {len(stale_run_ids)} producing run(s), manual review required"
             )
 
