@@ -149,3 +149,63 @@ This report is being updated on the PR source branch only. It does not alter the
 - Merge performed: **NO**
 
 **Final disposition:** preserve the PR branch and all local work. The next engineering work is a controlled, isolated patch series against the exact PR head, with tests and evidence for each finding. Do not merge until CI is green, all review threads are addressed, the complete diff has been reviewed, and independent acceptance is recorded. No DEMO/LIVE or backtest authorization is implied.
+
+
+## 9. Checkpoint 2 remediation outcome — 2026-12-25
+
+> This section is the current-state update. Sections 5–8 above preserve the historical Checkpoint 2 findings and are superseded where their status statements conflict with this section.
+
+### PR and branch state
+
+- PR #43: `OPEN / REVIEW_REQUIRED / BLOCKED`.
+- Base: `main` at `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`.
+- Source branch: `codex/guardian-ledger-integrity-20261211`.
+- Current evidence/documentation head: `cd6b3b74d5365a43f08c17b82358099910444a13`.
+- Code-validation SHA: `5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b`. Subsequent commits update evidence and reports; no application-code changes were made after this validated code SHA.
+- PR size at this checkpoint: 885 files changed, +129,051 / -74, 46 commits.
+- PR remains unmerged. `mergeable_state=blocked`. No approving review has been recorded.
+
+### CI evidence
+
+All required checks on the final evidence head completed successfully:
+
+| Check | Result | Run / job |
+|---|---|---|
+| Root tests — Python 3.10 | PASS | run `51667648604`, job `159711932120` |
+| Root tests — Python 3.12 | PASS | run `51667648604`, job `159711931622` |
+| Drift Sentinel | PASS | run `51667648586`, job `159711931479` |
+| Guardian Windows CI | PASS | run `51667640351`, job `159711904803` |
+| Guardian Windows CI (evidence-head rerun) | PASS | run `51667648588`, job `159711931819` |
+
+The CI checks establish test/workflow success for the recorded commit. They do not constitute scientific validation, independent acceptance, or trading authorization. The user's local Windows 10 / Python 3.11.8 environment was not separately exercised.
+
+### Review-thread disposition
+
+- **9 threads resolved:** R43-03 through R43-11. Each received a response describing the code change and regression evidence; they were resolved only after exact-SHA CI passed.
+- **R43-01 remains OPEN:** the `research_edge.py` dependency boundary is blocked by D-021 and `AGENTS.md`. No pandas/scikit-learn dependency was added and no harness relocation was performed without owner approval.
+- **R43-02 remains OPEN / PARTIAL:** the candle digest and current-row revision path now include `spread_points` and `real_volume`, and tests verify both one-field revisions. The applied `bar_revisions` schema still does not preserve those two values as historical revision payload columns. A decision is still required on whether that additional historical payload is a release requirement; no unsupported closure is claimed.
+
+### Evidence and audit files
+
+- Remediation report: `ایجنت/xauusd-guardian/evidence/pr43-remediation-20261225/REMEDIATION_REPORT.md`.
+- Machine-readable status: `ایجنت/xauusd-guardian/evidence/pr43-remediation-20261225/REMEDIATION_STATUS.json`.
+- SHA manifest: `ایجنت/xauusd-guardian/evidence/pr43-remediation-20261225/SHA256_MANIFEST.json`.
+- The manifest contains 30 entries and was checked against the retrieved files with zero hash/size mismatches.
+- The new log at `docs/agent-log/2026-12-25-pr43-remediation.md` and its mirror at `ایجنت/agent-log/2026-12-25-pr43-remediation.md` have identical SHA-256 and byte length.
+
+### Remaining acceptance gates
+
+1. Obtain the owner decision required by D-021 for R43-01.
+2. Decide whether R43-02 requires a new additive historical revision-payload schema; if yes, design and test a migration plus reversal before resolving it.
+3. Complete independent review of the full 885-file PR diff; this has not been completed.
+4. Obtain the required human approval. Do not self-approve or merge on CI success alone.
+
+### Safety disposition
+
+- `main` was not modified; PR #43 was not merged.
+- No dependency installation or lockfile expansion was performed.
+- No MT5/broker connection, account read, order API, DEMO or LIVE execution occurred.
+- `REFERENCE_BACKTEST=BLOCKED`.
+- `EXECUTION_AUTHORITY=NONE`, `DEMO_EXECUTION_AUTHORITY=NONE`, `REAL_EXECUTION_AUTHORITY=NONE`.
+
+**Current final disposition:** engineering remediation and CI are successful for the addressed findings; PR #43 is **not merge-ready** because two review blockers, full-diff independent review, and required human approval remain outstanding.
