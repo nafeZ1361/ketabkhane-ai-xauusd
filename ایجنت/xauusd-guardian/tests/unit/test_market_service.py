@@ -258,3 +258,13 @@ def test_crossed_quotes_degrade_ticks(store):
 
     assert outcome.status == "DEGRADED"
     assert "crossed_quotes:1" in outcome.runs[0].reason
+
+
+def test_empty_timeframe_list_is_rejected_before_adapter_attach():
+    class NeverAttach:
+        def attach(self):
+            raise AssertionError("adapter must not be touched for empty timeframe input")
+
+    service = MarketDataService(NeverAttach(), None, None)
+    with pytest.raises(ValueError, match="at least one timeframe"):
+        service.collect_bars([], 500)

@@ -161,8 +161,11 @@ def test_quarantined_run_cannot_reach_the_strategy(conn):
 
     store.quarantine_run("run-1", "synthetic test quarantine")
 
+    service = SignalService(conn)
     with pytest.raises(SignalError, match="no closed bars"):
-        SignalService(conn).run(now=NOW)
+        service.run(now=NOW)
+    assert service.load_active_signals() == []
+    assert conn.execute("SELECT status FROM signal_runs").fetchone()["status"] == "INVALIDATED"
 
 
 def test_quarantine_only_removes_its_own_run(conn):
@@ -173,9 +176,12 @@ def test_quarantine_only_removes_its_own_run(conn):
 
     MarketStore(conn, quota_bytes=QUOTA).quarantine_run("run-b", "synthetic test quarantine")
 
-    remaining = SignalService(conn).run(now=NOW)
-    assert remaining.run.bars_seen == 60
-    assert remaining.run.signals == 0  # the rising half alone has no cross
+    service = SignalService(conn)
+    with pytest.raises(SignalError, match="no longer supports previously stored"):
+        service.run(now=NOW)
+    assert service.load_active_signals() == []
+    statuses = [row["status"] for row in conn.execute("SELECT status FROM signal_runs")]
+    assert "INVALIDATED" in statuses
 
 
 # -- fail closed ------------------------------------------------------------
@@ -275,6 +281,7 @@ def test_conflicting_stored_signal_fails_closed(conn):
         "SELECT direction FROM signals WHERE bar_time_utc = ?", (target.bar_time_utc.isoformat(),)
     ).fetchone()["direction"]
     assert after == flipped, "the stored row must be left untouched"
+    assert service.load_active_signals() == []
 
 
 def test_failure_rolls_back_the_run_row(conn):
@@ -319,3 +326,17 @@ def test_new_s5_modules_introduce_no_trading_surface(project_root):
             elif isinstance(node, ast.Call):
                 called = getattr(node.func, "attr", getattr(node.func, "id", ""))
                 assert called not in banned_calls, (path, called)
+
+
+def test_recomputed_signal_disappearance_invalidates_prior_run(conn):
+    store = seed(conn)
+    service = SignalService(conn)
+    first = service.run(now=NOW)
+    assert service.load_active_signals()
+    store.quarantine_run("run-1", "regression: source no longer trusted")
+    with pytest.raises(SignalError):
+        service.run(now=NOW)
+    assert service.load_active_signals() == []
+    assert conn.execute(
+        "SELECT status FROM signal_runs WHERE run_id = ?", (first.run.run_id,)
+    ).fetchone()["status"] == "INVALIDATED"

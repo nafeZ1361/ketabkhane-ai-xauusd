@@ -16,6 +16,7 @@ from guardian.domain.risk.montecarlo import (
     canonical_digest,
     compare_strategies,
     sensitivity,
+    _sensitivity_payoff,
     simulate,
 )
 
@@ -225,3 +226,9 @@ def test_no_trading_surface() -> None:
                 func = node.func
                 name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
                 assert name not in forbidden, (path.name, name)
+
+
+def test_sensitivity_payoff_keeps_zero_r_as_break_even():
+    assert _sensitivity_payoff(D("0.40"), D("0.25"), D("0.50"), D("1.5"), D("-1")) == D("0")
+    assert _sensitivity_payoff(D("0.10"), D("0.25"), D("0.50"), D("1.5"), D("-1")) == D("1.5")
+    assert _sensitivity_payoff(D("0.90"), D("0.25"), D("0.50"), D("1.5"), D("-1")) == D("-1")

@@ -177,3 +177,8 @@ def test_module_has_no_trading_surface() -> None:
                 assert node.attr not in {"MetaTrader5", "mt5"}, (path.name, node.attr)
         text = path.read_text(encoding="utf-8-sig")
         assert "guardian.adapters" not in text
+
+
+def test_off_grid_max_lot_is_rejected():
+    with pytest.raises(RiskError, match="max_lot must be a multiple"):
+        spec(max_lot=Decimal("0.505"))

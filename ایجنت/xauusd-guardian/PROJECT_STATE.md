@@ -308,3 +308,18 @@ reordering the engine's target/stop checks makes it fail (`assert 'TAKE_PROFIT' 
 Patch: `reports/patches/T012-intrabar-ambiguity-test.patch`
 (`sha256 cd50b2daa9db404de0d0e80477cca8d02a52984d27f38e0fbab860441f23543f`). It is **not** applied to any
 branch; it exists as a reviewable patch only.
+
+## PR #43 remediation candidate — 2026-12-25
+
+Candidate changes are being prepared against the exact PR #43 source branch, not `main`. The
+workstream addresses the reproduced A4 fixture failure, Drift Sentinel test-count parsing, Guardian
+CI workflow path filtering, and code findings R43-03..R43-11. R43-01 remains blocked by D-021 /
+AGENTS.md owner-approval requirements. R43-02 is only partially addressed because the immutable
+applied `bar_revisions` schema does not persist spread/real-volume values; do not resolve that thread
+until an additive audit-schema design and migration/reversal tests are complete.
+
+The code changes are implementation candidates only. Python 3.13.5 syntax compilation is not
+Guardian acceptance; the required Python 3.11.8 / Windows and exact-SHA GitHub CI evidence remain
+pending. All review threads remain open until evidence is independently verified. PR #43 must not be
+merged while checks or required reviews are blocked. Reference backtest remains BLOCKED and
+execution authority remains NONE.

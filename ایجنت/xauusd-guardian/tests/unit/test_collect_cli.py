@@ -105,3 +105,25 @@ def test_zero_insert_for_bars_is_not_a_failure():
 def test_blocked_outcome_is_never_upgraded_or_downgraded():
     status, reasons = collect.effective_status(outcome("BLOCKED", ticks_run(0)))
     assert status == "BLOCKED" and reasons == []
+
+
+@pytest.mark.parametrize("value", [",,,", " , , ", ""])
+def test_empty_bar_timeframe_list_is_rejected_before_side_effects(value):
+    with pytest.raises(ValueError, match="at least one timeframe"):
+        collect.parse_timeframes(value)
+
+
+def test_bar_timeframes_are_parsed_in_input_order():
+    from guardian.contracts.market import Timeframe
+    assert collect.parse_timeframes("M1, M5") == [Timeframe.M1, Timeframe.M5]
+
+
+def test_empty_bar_cli_exits_before_settings_or_database_creation(tmp_path, monkeypatch):
+    import sys
+
+    db = tmp_path / "must-not-exist.sqlite3"
+    monkeypatch.setattr(sys, "argv", ["collect.py", "--bars=,,,", "--db", str(db)])
+    with pytest.raises(SystemExit) as caught:
+        collect.main()
+    assert caught.value.code == 2
+    assert not db.exists()

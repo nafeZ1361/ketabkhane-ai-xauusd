@@ -21,7 +21,7 @@ def store(tmp_path, project_root):
     return MarketStore(conn, quota_bytes=50_000_000), conn
 
 
-def bar(i=0, close=None, tf=Timeframe.M1):
+def bar(i=0, close=None, tf=Timeframe.M1, spread=0, real_volume=0.0):
     return MarketBar(
         symbol="XAUUSD.",
         timeframe=tf,
@@ -31,6 +31,8 @@ def bar(i=0, close=None, tf=Timeframe.M1):
         low=3999.0,
         close=close if close is not None else 4000.0,
         tick_volume=5,
+        spread_points=spread,
+        real_volume=real_volume,
     )
 
 
@@ -103,3 +105,46 @@ def test_last_bar_is_returned(store):
     last = s.last_bar("XAUUSD.", "M1")
     assert last is not None
     assert last["time_utc"].startswith("2026-11-04T14:05")
+
+
+def test_spread_only_revision_updates_persisted_bar(store):
+    s, conn = store
+    s.upsert_bars("run-1", [bar(0, spread=10)])
+    result = s.upsert_bars("run-2", [bar(0, spread=12)])
+    assert result.revised == 1
+    row = conn.execute("SELECT spread_points, content_sha256 FROM bars").fetchone()
+    assert row["spread_points"] == 12
+    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 2
+
+
+def test_real_volume_only_revision_updates_persisted_bar(store):
+    s, conn = store
+    s.upsert_bars("run-1", [bar(0, real_volume=3.0)])
+    result = s.upsert_bars("run-2", [bar(0, real_volume=7.0)])
+    assert result.revised == 1
+    row = conn.execute("SELECT real_volume FROM bars").fetchone()
+    assert row["real_volume"] == 7.0
+
+
+def test_duplicate_timestamp_in_same_batch_is_not_inserted_twice(store):
+    s, conn = store
+    result = s.upsert_bars("run-1", [bar(0), bar(0)])
+    assert (result.inserted, result.revised, result.unchanged) == (1, 0, 1)
+    assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 1
+
+
+def test_legacy_digest_is_upgraded_without_false_revision(store):
+    import hashlib
+
+    s, conn = store
+    current = bar(0, spread=10, real_volume=3.0)
+    s.upsert_bars("run-1", [current])
+    legacy_raw = f"{current.open!r}|{current.high!r}|{current.low!r}|{current.close!r}|{current.tick_volume}"
+    legacy = "sha256:" + hashlib.sha256(legacy_raw.encode("utf-8")).hexdigest()
+    conn.execute("UPDATE bars SET content_sha256 = ?", (legacy,))
+    conn.commit()
+
+    result = s.upsert_bars("run-2", [current])
+    assert (result.inserted, result.revised, result.unchanged) == (0, 0, 1)
+    assert conn.execute("SELECT content_sha256 FROM bars").fetchone()[0] == current.content_sha256
+    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 1

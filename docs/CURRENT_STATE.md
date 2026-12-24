@@ -25,6 +25,7 @@
 - `validation/ledger.py` اکنون زنجیرهٔ `prev_hash`/`record_hash` را پیش از append یا مصرف با `verify()` کنترل می‌کند. anchor بیرونیِ `expected_count` یا `expected_tail_hash` برای آشکارسازی حذف tail لازم است؛ بدون آن، حذف tail از خود زنجیره قابل استنتاج نیست.
 - `tests/test_ledger.py` چهار مورد مصنوعی را پوشش می‌دهد: زنجیره معتبر، دست‌کاری payload، حذف tail با count anchor و منع append روی chain خراب.
 - شاهد اجرای محلی Windows/Python 3.11.8: `python -m unittest discover -s tests -v` → ۱۳۳ passed، exit 0؛ `scripts/check_encoding.py` → ۰ mojibake؛ `compileall validation tests` → exit 0. این فقط بخشی از A2.5 است؛ metrics/PSR/DSR/PBO/bootstrap و پذیرش مستقل همچنان انجام نشده‌اند.
+- Current pytest collection count: 133
 
 ## محدودیت‌ها
 - هیچ ادعای سودآوری مجاز نیست (بدون تأیید خارج از نمونه).

@@ -160,3 +160,23 @@ def test_strict_authorization_flips_the_exit_code_on_real_records() -> None:
 
 def test_missing_directory_is_a_usage_error(tmp_path: Path) -> None:
     assert run(tmp_path / "does-not-exist").returncode == 2
+
+
+@pytest.mark.parametrize(
+    "timestamp",
+    ["2026-02-31T00:00:00Z", "2026-13-01T00:00:00Z", "2026-01-01T25:00:00Z", "2026-01-01T00:00:00+99:99"],
+)
+def test_calendar_invalid_datetime_is_rejected(tmp_path: Path, schema: dict, timestamp: str) -> None:
+    write_records(tmp_path, make_record(granted_utc=timestamp))
+    report = validator.validate_directory(tmp_path, schema)
+    errors = report["records"][0]["schema_errors"]
+    assert any("valid RFC 3339 date-time" in error for error in errors)
+    assert report["structurally_invalid"] == 1
+
+
+def test_natural_approval_order_is_used_for_chain_validation(tmp_path: Path, schema: dict) -> None:
+    first = make_record(approval_id="A-09", prev_sha256="GENESIS")
+    second = make_record(approval_id="A-10", prev_sha256=first["record_sha256"])
+    write_records(tmp_path, second, first)
+    report = validator.validate_directory(tmp_path, schema)
+    assert report["chain_intact"] is True

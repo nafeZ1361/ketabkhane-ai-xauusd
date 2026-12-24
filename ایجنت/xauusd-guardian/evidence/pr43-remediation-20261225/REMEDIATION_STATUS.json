@@ -1,0 +1,34 @@
+{
+  "mission": "PR43-REMEDIATION-20261225",
+  "base_sha": "b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e",
+  "code_patch_commit": "0ec5e3caa564f523b437ca58d339e2d25e1f6aeb",
+  "target_branch": "codex/guardian-ledger-integrity-20261211",
+  "status": "REMEDIATION_CANDIDATE_CI_PENDING_NOT_ACCEPTED",
+  "review_threads": {
+    "R43-01": "OPEN_OWNER_DECISION_REQUIRED_D021",
+    "R43-02": "PARTIAL_OPEN_REVISION_AUDIT_SCHEMA_INCOMPLETE",
+    "R43-03": "FIX_PREPARED_CI_PENDING",
+    "R43-04": "FIX_PREPARED_CI_PENDING",
+    "R43-05": "FIX_PREPARED_CI_PENDING",
+    "R43-06": "FIX_PREPARED_CI_PENDING",
+    "R43-07": "FIX_PREPARED_CI_PENDING",
+    "R43-08": "FIX_PREPARED_CI_PENDING",
+    "R43-09": "FIX_PREPARED_CI_PENDING",
+    "R43-10": "FIX_PREPARED_CI_PENDING",
+    "R43-11": "FIX_PREPARED_CI_PENDING"
+  },
+  "verification": {
+    "py_compile": "PASS_PYTHON_3_13_5_SYNTAX_ONLY",
+    "targeted_pytest": "NOT_RUN",
+    "root_ci_py310": "PENDING",
+    "root_ci_py312": "PENDING",
+    "guardian_windows_ci": "PENDING",
+    "drift_sentinel": "PENDING",
+    "independent_acceptance": "NOT_RUN"
+  },
+  "execution_authority": "NONE",
+  "demo_execution_authority": "NONE",
+  "real_execution_authority": "NONE",
+  "reference_backtest": "BLOCKED",
+  "merge_performed": false
+}

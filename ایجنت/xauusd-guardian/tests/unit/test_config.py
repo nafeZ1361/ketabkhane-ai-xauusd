@@ -178,3 +178,12 @@ def test_optional_expectation_checks_may_be_omitted():
     assert profile.tick_size is None
     assert profile.digits is None
     assert profile.require_full_trade_mode is True
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("field", ["contract_size", "tick_size"])
+def test_non_finite_symbol_expectations_are_rejected(value, field):
+    data = _mutate(["execution", "symbol_policy"], "xauusd_identity_v3")
+    data["symbol_expectations"] = {"schema_version": 1, field: value}
+    with pytest.raises(ConfigError, match="finite"):
+        parse_settings(data)

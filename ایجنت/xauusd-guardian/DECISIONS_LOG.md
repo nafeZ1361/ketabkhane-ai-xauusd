@@ -476,3 +476,40 @@ order or account surface was touched.
   30 open PRs.
 - **Recorded at:** 2026-12-09 (Asia/Tehran), same session as D-061.
 - **Not decided:** whether or how any of it reaches `main`. That needs a separate owner approval.
+
+## D-063 — PR #43 review-remediation candidate prepared (2026-12-25)
+
+- **Status:** engineering changes prepared on the PR #43 source branch; CI and independent
+  acceptance pending. This record is not a phase acceptance, owner approval, merge approval,
+  DEMO authorization, or LIVE authorization.
+- **Scope:** address reproducible CI failures and review findings R43-03 through R43-11 where
+  the existing contracts permit a fail-closed change without new dependencies or destructive
+  schema changes.
+- **CI changes:** A4 tests generate a deterministic synthetic 300,000-row fixture in a temporary
+  directory; no market dataset is fabricated or committed. Drift Sentinel reads pytest's actual
+  collection count through `pytest_collection_finish` and compares it only with explicitly marked
+  current-state counts, preserving historical counts. Guardian CI now runs when its workflow file
+  itself changes.
+- **Guardian changes:** market-bar identity now includes OHLC, tick volume, spread points and real
+  volume; persisted current rows update all these fields, same-batch duplicate keys are tracked,
+  and the previous digest format receives a payload-verified one-time hash upgrade. Optional symbol
+  expectations reject non-finite numbers. Lot caps must be on the lot-step grid. Empty timeframe
+  input fails before database or adapter access. Approval IDs are append-only and naturally ordered;
+  timestamp validation checks real calendar/clock/offset values. Monte Carlo sensitivity preserves
+  zero-R outcomes. Signal recomputation invalidates the entire producing signal run if an old signal
+  disappears or changes; active reads must join through `signal_runs.status='OK'`.
+- **R43-01 remains OPEN:** D-021 and AGENTS.md prohibit adding pandas/scikit-learn dependencies or
+  relocating the research harness without owner approval. No dependency was added and the harness
+  was not moved.
+- **R43-02 remains PARTIAL / OPEN:** digest and current-row update now include spread/real volume,
+  but the applied `bar_revisions` schema has no dedicated columns for those values. A migration or
+  companion audit schema and its full migration/reversal test matrix are still required before this
+  thread can be marked resolved.
+- **R43-03..R43-11:** code and regression tests are present in the candidate diff; no thread is
+  resolved until exact-SHA CI passes and the review evidence is independently checked.
+- **Verification boundary:** local syntax compilation was performed with Python 3.13.5 only. This
+  is not the project's required Guardian Python 3.11.8 validation and is not a test-suite PASS.
+  GitHub Actions on the pushed SHA is the next verification gate.
+- **Safety:** no new dependency, no account reads, no MT5 connection, no order API, no merge, and
+  no DEMO/LIVE execution. `EXECUTION_AUTHORITY=NONE`, `DEMO_EXECUTION_AUTHORITY=NONE`,
+  `REAL_EXECUTION_AUTHORITY=NONE`.
