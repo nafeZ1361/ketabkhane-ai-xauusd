@@ -83,12 +83,27 @@ def legacy_dir(tmp_path, project_root):
     return legacy
 
 
+def migrations_through_0003(tmp_path, project_root):
+    """A migration directory frozen at the pre-0004 schema generation."""
+    migrations = tmp_path / "migrations-through-0003"
+    migrations.mkdir(exist_ok=True)
+    for name in ("0001_init.sql", "0002_market_data.sql", "0003_signals.sql"):
+        shutil.copy(project_root / "migrations" / name, migrations / name)
+    rollback = migrations / "rollback"
+    rollback.mkdir(exist_ok=True)
+    shutil.copy(
+        project_root / "migrations" / "rollback" / "0003_signals.down.sql",
+        rollback / "0003_signals.down.sql",
+    )
+    return migrations
+
+
 def prepared_db(tmp_path, project_root, name: str):
     """A database at 0001+0002 with pre-0003 rows, then 0003 applied."""
     conn = connect(tmp_path / name)
     assert apply_migrations(conn, legacy_dir(tmp_path, project_root)) == [1, 2]
     seed_pre_0003(conn)
-    assert apply_migrations(conn, project_root / "migrations") == [3]
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [3]
     return conn
 
 
@@ -98,7 +113,7 @@ def test_revert_removes_only_the_0003_objects(tmp_path, project_root):
     seed_pre_0003(conn)
     before = pre_0003_snapshot(conn)
 
-    assert apply_migrations(conn, project_root / "migrations") == [3]
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [3]
     assert {"signals", "signal_runs"} <= table_names(conn)
 
     assert revert_migration(conn, project_root / "migrations", 3) == 3
@@ -117,15 +132,15 @@ def test_reapply_after_revert_is_deterministic(tmp_path, project_root):
     seed_pre_0003(conn)
     before = pre_0003_snapshot(conn)
 
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     revert_migration(conn, project_root / "migrations", 3)
 
-    assert apply_migrations(conn, project_root / "migrations") == [3]
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [3]
     assert {"signals", "signal_runs"} <= table_names(conn)
     assert pre_0003_snapshot(conn) == before
     assert [m.version for m in migration_history(conn)] == [1, 2, 3]
     # a second apply is a no-op, not a re-run
-    assert apply_migrations(conn, project_root / "migrations") == []
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == []
 
 
 def test_revert_refuses_an_unapplied_version(tmp_path, project_root):
@@ -139,11 +154,11 @@ def test_revert_refuses_an_unapplied_version(tmp_path, project_root):
 def test_revert_refuses_out_of_order(tmp_path, project_root):
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text("CREATE TABLE probe (id INTEGER PRIMARY KEY);\n", encoding="utf-8")
-    (migrations / "rollback" / "0004_probe.down.sql").write_text("DROP TABLE probe;\n", encoding="utf-8")
+    (migrations / "0005_probe.sql").write_text("CREATE TABLE probe (id INTEGER PRIMARY KEY);\n", encoding="utf-8")
+    (migrations / "rollback" / "0005_probe.down.sql").write_text("DROP TABLE probe;\n", encoding="utf-8")
 
     conn = connect(tmp_path / "ordering.sqlite3")
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
 
     with pytest.raises(MigrationError, match="later migrations"):
         revert_migration(conn, migrations, 3)
@@ -152,7 +167,7 @@ def test_revert_refuses_out_of_order(tmp_path, project_root):
 
 def test_revert_requires_exactly_one_down_file(tmp_path, project_root):
     migrations = tmp_path / "mig"
-    shutil.copytree(project_root / "migrations", migrations)
+    migrations = migrations_through_0003(tmp_path, project_root)
     shutil.rmtree(migrations / "rollback")
 
     conn = connect(tmp_path / "nodown.sqlite3")
@@ -165,7 +180,7 @@ def test_revert_requires_exactly_one_down_file(tmp_path, project_root):
 
 def test_revert_refuses_a_forward_file_that_changed(tmp_path, project_root):
     migrations = tmp_path / "mig"
-    shutil.copytree(project_root / "migrations", migrations)
+    migrations = migrations_through_0003(tmp_path, project_root)
     conn = connect(tmp_path / "tampered.sqlite3")
     apply_migrations(conn, migrations)
 
@@ -186,7 +201,7 @@ def test_revert_is_atomic_when_a_table_is_missing(tmp_path, project_root):
     while still claiming 0003 is applied.
     """
     conn = connect(tmp_path / "atomic.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     conn.execute("DROP TABLE signal_runs")
     conn.commit()
@@ -200,14 +215,14 @@ def test_revert_is_atomic_when_a_table_is_missing(tmp_path, project_root):
 
 def test_down_file_is_never_discovered_as_a_forward_migration(tmp_path, project_root):
     forward = [p.name for p in discover_migrations(project_root / "migrations")]
-    assert forward == ["0001_init.sql", "0002_market_data.sql", "0003_signals.sql"]
+    assert forward == ["0001_init.sql", "0002_market_data.sql", "0003_signals.sql", "0004_bar_revision_payloads.sql"]
     assert all(".down." not in name for name in forward)
 
     down = [p.name for p in discover_down_migrations(project_root / "migrations" / "rollback")]
-    assert down == ["0003_signals.down.sql"]
+    assert down == ["0003_signals.down.sql", "0004_bar_revision_payloads.down.sql"]
 
     conn = connect(tmp_path / "discovery.sqlite3")
-    assert apply_migrations(conn, project_root / "migrations") == [1, 2, 3]
+    assert apply_migrations(conn, project_root / "migrations") == [1, 2, 3, 4]
 
 
 # --------------------------------------------------------------------------- #
@@ -243,7 +258,7 @@ def test_down_script_may_only_drop_objects_the_forward_created(tmp_path, project
 
 def test_down_script_rejects_anything_that_is_not_a_plain_drop(tmp_path, project_root):
     migrations = tmp_path / "mig"
-    shutil.copytree(project_root / "migrations", migrations)
+    migrations = migrations_through_0003(tmp_path, project_root)
 
     conn = connect(tmp_path / "nonstd.sqlite3")
     apply_migrations(conn, migrations)
@@ -360,7 +375,7 @@ def test_apply_refuses_to_adopt_a_preexisting_table(tmp_path, project_root):
     conn.commit()
 
     with pytest.raises(MigrationError, match="would adopt"):
-        apply_migrations(conn, project_root / "migrations")
+        apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     assert [m.version for m in migration_history(conn)] == [1, 2], "an adoption must not be recorded"
     assert conn.execute("SELECT COUNT(*) AS c FROM signals").fetchone()["c"] == 1
@@ -392,25 +407,25 @@ def test_comment_in_forward_cannot_widen_the_reverse_whitelist(tmp_path, project
     """A ``--`` comment must not turn a real table into a legal DROP target."""
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "-- a comment is not a drop licence: CREATE TABLE bars\n"
         "CREATE TABLE probe (id INTEGER PRIMARY KEY);\n",
         encoding="utf-8",
     )
-    (migrations / "rollback" / "0004_probe.down.sql").write_text(
+    (migrations / "rollback" / "0005_probe.down.sql").write_text(
         "DROP TABLE probe;\nDROP TABLE bars;\n", encoding="utf-8"
     )
 
     conn = connect(tmp_path / "comment.sqlite3")
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
     seed_pre_0003(conn)
 
     with pytest.raises(MigrationError, match="did not create"):
-        revert_migration(conn, migrations, 4)
+        revert_migration(conn, migrations, 5)
 
     assert "bars" in table_names(conn)
     assert pre_0003_snapshot(conn) == (1, 1, 1.5)
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4, 5]
 
 
 # --------------------------------------------------------------------------- #
@@ -433,7 +448,7 @@ def test_adoption_is_refused_regardless_of_identifier_case(tmp_path, project_roo
     conn.commit()
 
     with pytest.raises(MigrationError, match="would adopt"):
-        apply_migrations(conn, project_root / "migrations")
+        apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     assert [m.version for m in migration_history(conn)] == [1, 2]
     assert conn.execute(f"SELECT COUNT(*) AS c FROM {variant}").fetchone()["c"] == 1
@@ -443,7 +458,7 @@ def test_failed_migration_leaves_no_partial_schema(tmp_path, project_root):
     """DDL and the ledger row are one transaction: a failure must leave neither."""
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE probe (id INTEGER PRIMARY KEY, tag TEXT UNIQUE);\n"
         "INSERT INTO probe (id, tag) VALUES (1, 'a');\n"
         "INSERT INTO probe (id, tag) VALUES (2, 'a');\n",
@@ -455,7 +470,7 @@ def test_failed_migration_leaves_no_partial_schema(tmp_path, project_root):
         apply_migrations(conn, migrations)
 
     assert "probe" not in table_names(conn), "a failed migration must not leave its objects behind"
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 # --------------------------------------------------------------------------- #
@@ -516,10 +531,10 @@ def test_apply_refuses_adoption_of_a_quoted_declaration(tmp_path, project_root):
     """``CREATE TABLE IF NOT EXISTS "probe_q"`` must be parsed, not ignored."""
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         'CREATE TABLE IF NOT EXISTS "probe_q" (id INTEGER PRIMARY KEY);\n', encoding="utf-8"
     )
-    (migrations / "rollback" / "0004_probe.down.sql").write_text(
+    (migrations / "rollback" / "0005_probe.down.sql").write_text(
         'DROP TABLE "probe_q";\n', encoding="utf-8"
     )
 
@@ -531,7 +546,7 @@ def test_apply_refuses_adoption_of_a_quoted_declaration(tmp_path, project_root):
     with pytest.raises(MigrationError, match="would adopt"):
         apply_migrations(conn, migrations)
 
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
     columns = {row["name"] for row in conn.execute('PRAGMA main.table_info("PROBE_Q")')}
     assert "legacy" in columns, "the pre-existing table must be left exactly as it was"
 
@@ -540,107 +555,107 @@ def test_down_file_may_use_quoted_and_main_qualified_names(tmp_path, project_roo
     """The parser accepts the identifier spellings SQLite accepts — on both sides."""
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         'CREATE TABLE "probe_q" (id INTEGER PRIMARY KEY);\n', encoding="utf-8"
     )
-    (migrations / "rollback" / "0004_probe.down.sql").write_text(
+    (migrations / "rollback" / "0005_probe.down.sql").write_text(
         'DROP TABLE main."probe_q";\n', encoding="utf-8"
     )
 
     conn = connect(tmp_path / "qualified.sqlite3")
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
-    assert revert_migration(conn, migrations, 4) == 4
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
+    assert revert_migration(conn, migrations, 5) == 5
     assert "probe_q" not in table_names(conn)
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_revert_refuses_an_index_left_behind(tmp_path, project_root):
     """The index half of the post-condition is load-bearing, not decoration."""
     migrations = tmp_path / "mig"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE probe (id INTEGER PRIMARY KEY);\n"
         "CREATE INDEX idx_probe ON bars (symbol);\n",
         encoding="utf-8",
     )
-    (migrations / "rollback" / "0004_probe.down.sql").write_text(
+    (migrations / "rollback" / "0005_probe.down.sql").write_text(
         "DROP TABLE probe;\n", encoding="utf-8"
     )
 
     conn = connect(tmp_path / "index.sqlite3")
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
 
     with pytest.raises(MigrationError, match="leaves objects behind"):
-        revert_migration(conn, migrations, 4)
+        revert_migration(conn, migrations, 5)
 
     assert "idx_probe" in index_names(conn)
     assert "probe" in table_names(conn)
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4, 5]
 
 
 def test_apply_accepts_a_backticked_declaration(tmp_path, project_root):
     """SQLite accepts `name`; the parser must normalise it like "name"."""
     migrations = tmp_path / "mig_bt"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "backtick.sqlite3")
 
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
-    assert migration_provenance(conn, 4) == (("table", "probe_bt"),)
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
+    assert migration_provenance(conn, 5) == (("table", "probe_bt"),)
 
 
 def test_backticked_declaration_still_refuses_adoption(tmp_path, project_root):
     migrations = tmp_path / "mig_bt_adopt"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE IF NOT EXISTS `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "backtick_adopt.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute("CREATE TABLE probe_bt (other TEXT)")
     conn.commit()
 
     with pytest.raises(MigrationError, match="would adopt"):
         apply_migrations(conn, migrations)
 
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_quoted_schema_prefix_creates_the_named_object(tmp_path, project_root):
     migrations = tmp_path / "mig_qs"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         'CREATE TABLE "main".probe_qs (id TEXT NOT NULL);\n', encoding="utf-8"
     )
     conn = connect(tmp_path / "quoted_schema.sqlite3")
 
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
-    assert migration_provenance(conn, 4) == (("table", "probe_qs"),)
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
+    assert migration_provenance(conn, 5) == (("table", "probe_qs"),)
 
 
 def test_apply_refuses_a_migration_that_creates_nothing(tmp_path, project_root):
     migrations = tmp_path / "mig_noop"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text("SELECT 1;\n", encoding="utf-8")
+    (migrations / "0005_probe.sql").write_text("SELECT 1;\n", encoding="utf-8")
     conn = connect(tmp_path / "noop.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     with pytest.raises(MigrationError, match="changed nothing"):
         apply_migrations(conn, migrations)
 
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_block_comment_cannot_hide_an_adoption(tmp_path, project_root):
     migrations = tmp_path / "mig_block"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE /*c*/ IF NOT EXISTS probe_c (id TEXT NOT NULL);\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "block.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute("CREATE TABLE probe_c (other TEXT)")
     conn.commit()
 
@@ -651,23 +666,23 @@ def test_block_comment_cannot_hide_an_adoption(tmp_path, project_root):
 def test_backticked_declaration_round_trips(tmp_path, project_root):
     migrations = tmp_path / "mig_bt_round"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE `probe_bt` (id TEXT NOT NULL);\n", encoding="utf-8"
     )
-    (migrations / "rollback" / "0004_probe.down.sql").write_text(
+    (migrations / "rollback" / "0005_probe.down.sql").write_text(
         "DROP TABLE probe_bt;\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "bt_round.sqlite3")
-    assert apply_migrations(conn, migrations) == [1, 2, 3, 4]
+    assert apply_migrations(conn, migrations) == [1, 2, 3, 4, 5]
 
-    assert revert_migration(conn, migrations, 4) == 4
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert revert_migration(conn, migrations, 5) == 5
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
     assert table_names(conn).isdisjoint({"probe_bt"})
 
 
 def test_revert_refuses_a_cascading_child_table(tmp_path, project_root):
     conn = connect(tmp_path / "cascade.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute(
         "CREATE TABLE operator_child ("
         "child_id TEXT PRIMARY KEY, "
@@ -694,7 +709,7 @@ def test_down_script_rejects_a_quoted_non_main_schema(tmp_path, project_root):
         'DROP TABLE "temp"."signals";\nDROP TABLE signal_runs;\n', encoding="utf-8"
     )
     conn = connect(tmp_path / "quoted_schema.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     with pytest.raises(MigrationError, match="may only touch main"):
         revert_migration(conn, migrations, 3)
@@ -704,11 +719,11 @@ def test_single_quoted_identifier_is_refused_by_name(tmp_path, project_root):
     """The refusal must name the statement, not a phantom object `if`."""
     migrations = tmp_path / "mig_sq"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TABLE IF NOT EXISTS 'probe_sq' (id TEXT NOT NULL);\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "single_quote.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute("CREATE TABLE probe_sq (operator_col TEXT)")
     conn.commit()
 
@@ -716,43 +731,43 @@ def test_single_quoted_identifier_is_refused_by_name(tmp_path, project_root):
         apply_migrations(conn, migrations)
 
     assert "'if'" not in str(caught.value)
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_create_view_is_refused(tmp_path, project_root):
     migrations = tmp_path / "mig_view"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE VIEW probe_v AS SELECT symbol FROM bars;\n", encoding="utf-8"
     )
     conn = connect(tmp_path / "view.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     with pytest.raises(MigrationError, match="does not support"):
         apply_migrations(conn, migrations)
 
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_create_trigger_is_refused(tmp_path, project_root):
     migrations = tmp_path / "mig_trigger"
     shutil.copytree(project_root / "migrations", migrations)
-    (migrations / "0004_probe.sql").write_text(
+    (migrations / "0005_probe.sql").write_text(
         "CREATE TRIGGER probe_tr AFTER INSERT ON bars BEGIN SELECT 1; END;\n",
         encoding="utf-8",
     )
     conn = connect(tmp_path / "trigger.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
 
     with pytest.raises(MigrationError, match="does not support"):
         apply_migrations(conn, migrations)
 
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_revert_refuses_a_set_default_child_table(tmp_path, project_root):
     conn = connect(tmp_path / "set_default.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute(
         "CREATE TABLE operator_child ("
         "child_id TEXT PRIMARY KEY, "
@@ -782,7 +797,7 @@ def test_revert_never_touches_an_attached_schema(tmp_path, project_root):
     other.close()
 
     conn = connect(tmp_path / "attach.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute("ATTACH DATABASE '%s' AS side" % str(side).replace("\\", "/"))
 
     script = emit_reverse_sql(conn, project_root / "migrations", 3)
@@ -797,7 +812,7 @@ def test_revert_never_touches_an_attached_schema(tmp_path, project_root):
 def test_revert_refuses_a_same_shape_replacement(tmp_path, project_root):
     """F1: drop the owned table, rebuild it with the same nine columns, keep a row."""
     conn = connect(tmp_path / "f1.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     conn.execute("DROP TABLE main.signals")
     conn.execute(
         "CREATE TABLE signals (symbol TEXT, timeframe TEXT, bar_time_utc TEXT, "
@@ -817,7 +832,7 @@ def test_revert_refuses_a_same_shape_replacement(tmp_path, project_root):
 def test_revert_refuses_a_byte_identical_replacement(tmp_path, project_root):
     """Same DDL, same page, same rowid: only schema_version can distinguish it."""
     conn = connect(tmp_path / "f1b.sqlite3")
-    apply_migrations(conn, project_root / "migrations")
+    apply_migrations(conn, migrations_through_0003(tmp_path, project_root))
     ddl = (project_root / "migrations" / "0003_signals.sql").read_text(encoding="utf-8")
     conn.execute("DROP TABLE main.signals")
     conn.execute("DROP TABLE main.signal_runs")
@@ -835,10 +850,10 @@ def test_revert_refuses_a_byte_identical_replacement(tmp_path, project_root):
 def test_reapply_records_a_fresh_identity(tmp_path, project_root):
     """apply -> revert -> reapply -> revert must keep working."""
     conn = connect(tmp_path / "reapply.sqlite3")
-    assert apply_migrations(conn, project_root / "migrations") == [1, 2, 3]
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [1, 2, 3]
 
     assert revert_migration(conn, project_root / "migrations", 3) == 3
-    assert apply_migrations(conn, project_root / "migrations") == [3]
+    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [3]
     assert revert_migration(conn, project_root / "migrations", 3) == 3
 
     assert [m.version for m in migration_history(conn)] == [1, 2]

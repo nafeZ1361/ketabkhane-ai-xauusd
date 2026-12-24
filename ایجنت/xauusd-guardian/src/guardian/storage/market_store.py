@@ -157,6 +157,12 @@ class MarketStore:
                      bar.tick_volume, bar.spread_points, bar.real_volume, digest, now, now, run_id)
                 )
                 revisions.append(revision)
+                revision_payloads.append(
+                    (
+                        bar.symbol, bar.timeframe.value, stamp, digest,
+                        bar.spread_points, bar.real_volume, "CAPTURED",
+                    )
+                )
                 # Include pending inserts in the batch-local identity map.
                 # A repeated key then becomes unchanged/revised, never a second INSERT.
                 known[key] = (digest, *payload)
@@ -173,6 +179,12 @@ class MarketStore:
                 unchanged += 1
             else:
                 revisions.append(revision)
+                revision_payloads.append(
+                    (
+                        bar.symbol, bar.timeframe.value, stamp, digest,
+                        bar.spread_points, bar.real_volume, "CAPTURED",
+                    )
+                )
                 revised_rows.append(
                     (bar.open, bar.high, bar.low, bar.close, bar.tick_volume, bar.spread_points,
                      bar.real_volume, digest, now, run_id, bar.symbol, bar.timeframe.value, stamp)
@@ -192,6 +204,13 @@ class MarketStore:
                 "INSERT OR IGNORE INTO bar_revisions (symbol, timeframe, time_utc, seen_utc, open, high, "
                 "low, close, tick_volume, content_sha256, run_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 revisions,
+            )
+        if revision_payloads:
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO bar_revision_payloads "
+                "(symbol, timeframe, time_utc, content_sha256, spread_points, real_volume, payload_status) "
+                "VALUES (?,?,?,?,?,?,?)",
+                revision_payloads,
             )
         if revised_rows:
             self._conn.executemany(

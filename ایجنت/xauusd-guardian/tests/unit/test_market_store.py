@@ -17,7 +17,7 @@ START = datetime(2026, 11, 4, 14, 0, tzinfo=timezone.utc)
 def store(tmp_path, project_root):
     conn = connect(tmp_path / "market.sqlite3")
     applied = apply_migrations(conn, project_root / "migrations")
-    assert applied == [1, 2, 3], applied
+    assert applied == [1, 2, 3, 4], applied
     return MarketStore(conn, quota_bytes=50_000_000), conn
 
 
@@ -115,6 +115,14 @@ def test_spread_only_revision_updates_persisted_bar(store):
     row = conn.execute("SELECT spread_points, content_sha256 FROM bars").fetchone()
     assert row["spread_points"] == 12
     assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 2
+    payloads = conn.execute(
+        "SELECT spread_points, real_volume, payload_status FROM bar_revision_payloads "
+        "ORDER BY spread_points"
+    ).fetchall()
+    assert [(r["spread_points"], r["real_volume"], r["payload_status"]) for r in payloads] == [
+        (10, 0.0, "CAPTURED"),
+        (12, 0.0, "CAPTURED"),
+    ]
 
 
 def test_real_volume_only_revision_updates_persisted_bar(store):
@@ -124,6 +132,14 @@ def test_real_volume_only_revision_updates_persisted_bar(store):
     assert result.revised == 1
     row = conn.execute("SELECT real_volume FROM bars").fetchone()
     assert row["real_volume"] == 7.0
+    payloads = conn.execute(
+        "SELECT spread_points, real_volume, payload_status FROM bar_revision_payloads "
+        "ORDER BY real_volume"
+    ).fetchall()
+    assert [(r["spread_points"], r["real_volume"], r["payload_status"]) for r in payloads] == [
+        (0, 3.0, "CAPTURED"),
+        (0, 7.0, "CAPTURED"),
+    ]
 
 
 def test_duplicate_timestamp_in_same_batch_is_not_inserted_twice(store):
@@ -131,6 +147,8 @@ def test_duplicate_timestamp_in_same_batch_is_not_inserted_twice(store):
     result = s.upsert_bars("run-1", [bar(0), bar(0)])
     assert (result.inserted, result.revised, result.unchanged) == (1, 0, 1)
     assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM bar_revision_payloads").fetchone()[0] == 1
 
 
 def test_legacy_digest_is_upgraded_without_false_revision(store):
