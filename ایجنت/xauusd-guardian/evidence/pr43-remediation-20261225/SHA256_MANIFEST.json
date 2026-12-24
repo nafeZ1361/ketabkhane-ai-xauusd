@@ -30,6 +30,7 @@
     {"path": "ایجنت/xauusd-guardian/evidence/pr43-remediation-20261225/REMEDIATION_REPORT.md", "sha256": "d03bf87fe0740b5b311e4c4e3a126ce14bb3563514b116949ffa9d093c5a3f8e", "bytes": 6343},
     {"path": "ایجنت/xauusd-guardian/evidence/pr43-remediation-20261225/REMEDIATION_STATUS.json", "sha256": "e26b981a60524c078bd705e95b5f11b60e438fc82a4a8d01e0b470af6c8142cc", "bytes": 1995},
     {"path": "docs/agent-log/2026-12-25-pr43-remediation.md", "sha256": "e47655f7dbffa73e06c0de96460186bcaa51f36a30017062bc1c2cd542618a17", "bytes": 2583},
-    {"path": "ایجنت/agent-log/2026-12-25-pr43-remediation.md", "sha256": "e47655f7dbffa73e06c0de96460186bcaa51f36a30017062bc1c2cd542618a17", "bytes": 2583}
+    {"path": "ایجنت/agent-log/2026-12-25-pr43-remediation.md", "sha256": "e47655f7dbffa73e06c0de96460186bcaa51f36a30017062bc1c2cd542618a17", "bytes": 2583},
+    {"path": "ایجنت/xauusd-guardian/evidence/branch-reconciliation/BRANCH_RECONCILIATION_20261224.md", "sha256": "6bb7f9d2b399a7a60d67194aa17e982e539e92b61f26b850f5457f2d52a74e0d", "bytes": 16240}
   ]
 }
