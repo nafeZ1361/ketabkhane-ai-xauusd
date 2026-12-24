@@ -16,12 +16,13 @@ def test_fresh_database_applies_all_migrations(tmp_path, project_root):
     conn = connect(tmp_path / "fresh.sqlite3")
     applied = apply_migrations(conn, project_root / "migrations")
 
-    assert applied == [1, 2, 3], applied
+    assert applied == [1, 2, 3, 4], applied
     tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"signal_runs", "signals"} <= tables
     history = migration_history(conn)
-    assert [m.version for m in history] == [1, 2, 3]
-    assert history[-1].filename == "0003_signals.sql"
+    assert [m.version for m in history] == [1, 2, 3, 4]
+    assert history[-2].filename == "0003_signals.sql"
+    assert history[-1].filename == "0004_bar_revision_payloads.sql"
     assert history[-1].sha256.startswith("sha256:")
 
 
@@ -72,11 +73,11 @@ def test_migration_is_additive_and_keeps_existing_rows(tmp_path, project_root):
     )
     conn.commit()
 
-    assert apply_migrations(conn, project_root / "migrations") == [3]
+    assert apply_migrations(conn, project_root / "migrations") == [3, 4]
     assert conn.execute("SELECT COUNT(*) AS c FROM bars").fetchone()["c"] == 1
     assert conn.execute("SELECT COUNT(*) AS c FROM feed_runs").fetchone()["c"] == 1
     assert conn.execute("SELECT close FROM bars").fetchone()["close"] == 1.5
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
 
 
 def test_applied_migration_is_hash_checked(tmp_path, project_root):

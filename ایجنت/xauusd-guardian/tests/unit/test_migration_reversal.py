@@ -333,7 +333,7 @@ def test_forward_file_copied_into_rollback_is_not_a_candidate(tmp_path, project_
     shutil.copy(migrations / "0003_signals.sql", migrations / "rollback" / "0003_signals.sql")
 
     names = [p.name for p in discover_down_migrations(migrations / "rollback")]
-    assert names == ["0003_signals.down.sql"]
+    assert names == ["0003_signals.down.sql", "0004_bar_revision_payloads.down.sql"]
 
     conn = prepared_db(tmp_path, project_root, "stray.sqlite3")
     assert revert_migration(conn, migrations, 3) == 3
