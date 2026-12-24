@@ -128,7 +128,7 @@
   },
   "final_verdict": "R43_02_ENGINEERING_PASS; PR43_MERGE_BLOCKED; LIVE_DATA_READINESS_BLOCKED",
   "current_pr_snapshot": {
-    "head_sha": "e478052b01439a7576006a78c1742e497ca9f70c",
+    "head_sha": "c9a532851a813990a3549bb41da1bce070a66dd4",
     "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
     "branch": "codex/guardian-ledger-integrity-20261211",
     "state": "OPEN",
@@ -138,17 +138,17 @@
     "checks": {
       "guardian_ci": {
         "status": "PASS",
-        "run_id": 51673175517
+        "run_id": 51675861368
       },
       "root_test_evidence_gate": {
         "status": "PASS",
-        "run_id": 51673175433,
+        "run_id": 51675861392,
         "python310": "PASS",
         "python312": "PASS"
       },
       "governance_drift_sentinel": {
         "status": "PASS",
-        "run_id": 51673175408
+        "run_id": 51675861339
       },
       "all_individual_checks": "PASS"
     },
@@ -162,7 +162,10 @@
       "status": "OPEN_OWNER_DECISION_REQUIRED",
       "reason": "D-021 and AGENTS.md; no dependency added and no relocation performed",
       "tests": "NOT_RUN_OUT_OF_SCOPE"
-    }
+    },
+    "code_validation_sha": "e478052b01439a7576006a78c1742e497ca9f70c",
+    "evidence_only_commit": "c9a532851a813990a3549bb41da1bce070a66dd4",
+    "note": "All checks passed on code-validation SHA e478052b and on evidence-only head c9a5328."
   },
   "current_merge_blockers": [
     "R43-01 owner decision",

@@ -351,7 +351,7 @@ BLOCKED and execution authority remains NONE.
 
 ## PR #43 current metadata recheck — 2026-12-25
 
-- Current live PR head: `e478052b01439a7576006a78c1742e497ca9f70c` on `codex/guardian-ledger-integrity-20261211`; base `main` at `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`.
+- Latest PR head after evidence-only commit: `c9a532851a813990a3549bb41da1bce070a66dd4`; code-validation SHA: `e478052b01439a7576006a78c1742e497ca9f70c` on `codex/guardian-ledger-integrity-20261211`; base `main` at `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`.
 - GitHub PR metadata: OPEN, not merged, 893 changed files, 61 commits. All five current individual PR checks are successful: Guardian CI run 51673175517; root test/evidence run 51673175433 (Python 3.10 and 3.12); Drift Sentinel run 51673175408.
 - Review threads: 10 resolved; R43-01 remains the only open, non-outdated thread. D-021/AGENTS.md still require an explicit owner decision on the research harness boundary. No pandas/scikit-learn dependency was added; no relocation was performed; research tests remain NOT_RUN/out_of_scope.
 - Green CI is not merge acceptance. Mixed Guardian/root-research scope, local-path disclosure, historical-doc semantic review, eligible independent inspection, and required human approval remain open. main unchanged; PR not merged; REFERENCE_BACKTEST=BLOCKED; all execution authorities NONE.

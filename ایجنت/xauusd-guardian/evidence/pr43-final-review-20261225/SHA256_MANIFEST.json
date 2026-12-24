@@ -16,13 +16,13 @@
     },
     {
       "path": "ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json",
-      "sha256": "b135aaa67cf1c9daf7f0d27e0feb9da8d53eeef202f06704b91ba57617ccbb1f",
-      "bytes": 5231
+      "sha256": "23594f397517fb27cf57e10cc2aef3e26993d6ba4d8034a65261e8aa47eed481",
+      "bytes": 5474
     },
     {
       "path": "ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md",
-      "sha256": "c678934f652c7b6b3085756ce64d679997c9f0927c517aa9c307a194632c52d8",
-      "bytes": 9565
+      "sha256": "a013347ba049f29c67803da7c1f351a019d035407376d6d42448242eb2459bbd",
+      "bytes": 9836
     },
     {
       "path": "ایجنت/xauusd-guardian/migrations/0004_bar_revision_payloads.sql",
@@ -41,8 +41,8 @@
     },
     {
       "path": "ایجنت/xauusd-guardian/PROJECT_STATE.md",
-      "sha256": "c97dbaf6de7acd9d6079cfda50732eec8caa7bf691172caca7a35f39e795a10b",
-      "bytes": 30870
+      "sha256": "604e3d29b69bc8bd5000cefb6cee41d5234ec0b666329ef60abfc0bcc68ac741",
+      "bytes": 30956
     },
     {
       "path": "ایجنت/xauusd-guardian/src/guardian/storage/market_store.py",
@@ -75,5 +75,6 @@
       "bytes": 2556
     }
   ],
-  "current_pr_head": "e478052b01439a7576006a78c1742e497ca9f70c"
+  "current_pr_head": "c9a532851a813990a3549bb41da1bce070a66dd4",
+  "code_validation_sha": "e478052b01439a7576006a78c1742e497ca9f70c"
 }
