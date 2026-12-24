@@ -32,7 +32,7 @@
 - `ایجنت/xauusd-guardian/tests/unit/test_storage.py` — `69a906ef9f1c214710dcffd3586b7e3c209b4b54696a6427113c30b7fdf56c89`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md` — `0614e2dde98d237b74f995e00a32323c1fc8b0110e9b26ce2e5595a355b093d7`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json` — `9a05982b9e2c5c1c958e0bbe7c4d5fb3ebf3c6e47ae6a7f119a55b36fb816a0d`
-- `ایجانت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `2296bd882e7406b4a395353abce717b5890a4ba0377bbe524ef41ceba45af600`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `2296bd882e7406b4a395353abce717b5890a4ba0377bbe524ef41ceba45af600`
 
 ## Validation evidence and exit status
 
