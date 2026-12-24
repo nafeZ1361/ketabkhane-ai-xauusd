@@ -5,8 +5,9 @@
 **Target branch:** `codex/guardian-ledger-integrity-20261211`  
 **Base SHA before remediation:** `b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e`  
 **Code patch commit:** `0ec5e3caa564f523b437ca58d339e2d25e1f6aeb`  
+**Validated code SHA:** `5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b`  
 **Main:** `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`  
-**Disposition:** `REMEDIATION_CANDIDATE / CI_PENDING / NOT_ACCEPTED`
+**Disposition:** `CI_PASS / 2_REVIEW_BLOCKERS_OPEN / NOT_ACCEPTED`
 
 ## Executive summary
 
@@ -34,7 +35,7 @@ This candidate applies targeted fixes for the known PR #43 CI defects and nine r
 
 - **R43-01 — OPEN / OWNER DECISION REQUIRED.** D-021 and `AGENTS.md` prohibit adding pandas/scikit-learn dependencies or relocating the research harness without owner approval. No dependency was added and no file was moved.
 - **R43-02 — PARTIAL / OPEN.** Bar digest and current-row update now include `spread_points` and `real_volume`; same-batch deduplication and legacy digest upgrade are handled. However, the applied `bar_revisions` table does not have dedicated columns for spread/real-volume. Historical revision metadata therefore remains incomplete. Do not resolve this thread until an additive audit-schema design and full migration/reversal tests are completed.
-- **Full 877-file PR review:** still not complete. These changes do not constitute approval of the entire transfer branch.
+- **Full 885-file PR review:** still not complete. These changes do not constitute approval of the entire transfer branch.
 
 ## Test and verification status
 
@@ -42,10 +43,11 @@ This candidate applies targeted fixes for the known PR #43 CI defects and nine r
 |---|---|---|
 | Python syntax compilation | PASS on local Python 3.13.5 | Syntax-only; not the supported Guardian runtime |
 | Targeted pytest tests | NOT_RUN locally | Full Guardian source tree and required Python 3.11.8 runtime were not available in this environment |
-| Root CI Python 3.10 / 3.12 | PENDING on remediation SHA | Must be read from GitHub Actions |
-| Guardian Windows CI | PENDING on remediation SHA | Must pass on exact candidate SHA |
-| Drift Sentinel | PENDING on remediation SHA | Must pass on exact candidate SHA |
-| Independent review | NOT_RUN | Required before acceptance |
+| Root CI Python 3.10 | PASS | Run 51666894574, job 159709440850 |
+| Root CI Python 3.12 | PASS | Run 51666894574, job 159709440503 |
+| Guardian Windows CI | PASS | Run 51666894540, job 159709440672 |
+| Drift Sentinel | PASS | Run 51666894548, job 159709440173 |
+| Independent acceptance | NOT_RUN | Still required before merge |
 
 The Python 3.13.5 syntax check is not evidence of full tests, platform compatibility, or acceptance. No PASS claim is made for pytest or GitHub Actions until the exact-SHA runs complete.
 
@@ -65,7 +67,7 @@ The Python 3.13.5 syntax check is not evidence of full tests, platform compatibi
 | R43-10 | Three-outcome sensitivity model + tests prepared | Only after CI |
 | R43-11 | Fail-closed signal-run invalidation + tests prepared | Only after CI and consumer query review |
 
-All 11 review threads remain unresolved until their exact-SHA evidence is checked.
+Nine of the 11 review threads have been replied to and resolved after the exact-SHA CI passed. R43-01 and R43-02 remain open for the explicit blockers above. The PR still has no approving review.
 
 ## Safety and authorization
 
@@ -79,4 +81,4 @@ All 11 review threads remain unresolved until their exact-SHA evidence is checke
 
 ## Next gate
 
-Wait for exact-SHA GitHub Actions. If any check fails, inspect the complete failing log, fix only the evidenced cause, add/adjust a discriminating regression test, and rerun. After green CI, review the full diff and all 11 threads. R43-01 and R43-02 require their stated blockers to be closed before their threads can be resolved. Independent acceptance and human review remain mandatory; do not merge on the basis of CI alone.
+CI passed on validated code SHA `5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b`. The remaining work is owner disposition for R43-01, a decision on the historical revision-payload limitation in R43-02, full review of the 885-file transfer, and the required human approval. The PR must not be merged until those gates are satisfied; CI success is not independent acceptance.

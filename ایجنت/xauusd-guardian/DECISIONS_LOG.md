@@ -479,8 +479,9 @@ order or account surface was touched.
 
 ## D-063 — PR #43 review-remediation candidate prepared (2026-12-25)
 
-- **Status:** engineering changes prepared on the PR #43 source branch; CI and independent
-  acceptance pending. This record is not a phase acceptance, owner approval, merge approval,
+- **Status:** engineering changes pushed to PR #43; exact-SHA CI passed on code SHA
+  `5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b`; independent acceptance and required human approval
+  remain pending. This record is not a phase acceptance, owner approval, merge approval,
   DEMO authorization, or LIVE authorization.
 - **Scope:** address reproducible CI failures and review findings R43-03 through R43-11 where
   the existing contracts permit a fail-closed change without new dependencies or destructive
@@ -505,8 +506,9 @@ order or account surface was touched.
   but the applied `bar_revisions` schema has no dedicated columns for those values. A migration or
   companion audit schema and its full migration/reversal test matrix are still required before this
   thread can be marked resolved.
-- **R43-03..R43-11:** code and regression tests are present in the candidate diff; no thread is
-  resolved until exact-SHA CI passes and the review evidence is independently checked.
+- **R43-03..R43-11:** exact-SHA CI passed; these nine review threads received evidence replies and
+  were resolved. R43-01 and R43-02 remain open for the blockers above. Resolution is not a PR
+  approval or independent acceptance.
 - **Verification boundary:** local syntax compilation was performed with Python 3.13.5 only. This
   is not the project's required Guardian Python 3.11.8 validation and is not a test-suite PASS.
   GitHub Actions on the pushed SHA is the next verification gate.

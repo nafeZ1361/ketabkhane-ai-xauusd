@@ -3,7 +3,7 @@
   "base_sha": "b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e",
   "code_patch_commit": "0ec5e3caa564f523b437ca58d339e2d25e1f6aeb",
   "target_branch": "codex/guardian-ledger-integrity-20261211",
-  "status": "REMEDIATION_CANDIDATE_CI_PENDING_NOT_ACCEPTED",
+  "status": "CI_PASS_TWO_REVIEW_BLOCKERS_OPEN_NOT_ACCEPTED",
   "review_threads": {
     "R43-01": "OPEN_OWNER_DECISION_REQUIRED_D021",
     "R43-02": "PARTIAL_OPEN_REVISION_AUDIT_SCHEMA_INCOMPLETE",
@@ -19,16 +19,52 @@
   },
   "verification": {
     "py_compile": "PASS_PYTHON_3_13_5_SYNTAX_ONLY",
-    "targeted_pytest": "NOT_RUN",
-    "root_ci_py310": "PENDING",
-    "root_ci_py312": "PENDING",
-    "guardian_windows_ci": "PENDING",
-    "drift_sentinel": "PENDING",
+    "targeted_pytest_local": "NOT_RUN",
+    "root_ci_py310": {
+      "status": "PASS",
+      "run_id": 51666894574,
+      "job_id": 159709440850
+    },
+    "root_ci_py312": {
+      "status": "PASS",
+      "run_id": 51666894574,
+      "job_id": 159709440503
+    },
+    "guardian_windows_ci": {
+      "status": "PASS",
+      "run_id": 51666894540,
+      "job_id": 159709440672
+    },
+    "drift_sentinel": {
+      "status": "PASS",
+      "run_id": 51666894548,
+      "job_id": 159709440173
+    },
     "independent_acceptance": "NOT_RUN"
   },
   "execution_authority": "NONE",
   "demo_execution_authority": "NONE",
   "real_execution_authority": "NONE",
   "reference_backtest": "BLOCKED",
-  "merge_performed": false
+  "merge_performed": false,
+  "validated_code_sha": "5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b",
+  "pr_state": "OPEN",
+  "pr_mergeable_state": "BLOCKED",
+  "pr_changed_files": 885,
+  "resolved_review_threads": [
+    "R43-03",
+    "R43-04",
+    "R43-05",
+    "R43-06",
+    "R43-07",
+    "R43-08",
+    "R43-09",
+    "R43-10",
+    "R43-11"
+  ],
+  "open_review_threads": [
+    "R43-01",
+    "R43-02"
+  ],
+  "review_approval_required": true
 }

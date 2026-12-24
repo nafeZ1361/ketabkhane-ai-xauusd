@@ -318,8 +318,9 @@ AGENTS.md owner-approval requirements. R43-02 is only partially addressed becaus
 applied `bar_revisions` schema does not persist spread/real-volume values; do not resolve that thread
 until an additive audit-schema design and migration/reversal tests are complete.
 
-The code changes are implementation candidates only. Python 3.13.5 syntax compilation is not
-Guardian acceptance; the required Python 3.11.8 / Windows and exact-SHA GitHub CI evidence remain
-pending. All review threads remain open until evidence is independently verified. PR #43 must not be
-merged while checks or required reviews are blocked. Reference backtest remains BLOCKED and
-execution authority remains NONE.
+The remediation code passed exact-SHA GitHub Actions: root Python 3.10 and 3.12, Guardian Windows CI,
+and Drift Sentinel. Nine review threads (R43-03..R43-11) were resolved with evidence replies. R43-01
+remains blocked by D-021 owner approval; R43-02 remains partial because historical revision rows do
+not retain spread/real-volume payload columns. PR #43 remains OPEN / REVIEW_REQUIRED / BLOCKED;
+independent acceptance and a required human approval are still missing. Reference backtest remains
+BLOCKED and execution authority remains NONE.

@@ -31,3 +31,16 @@
 ## Safety
 
 No MT5/broker connection, account reads, order APIs, merge, main edits, dependency installation, force-push, reset, clean, stash or history rewrite. Execution authority remains NONE.
+
+
+## Final checkpoint — CI and review disposition
+
+Validated code SHA: `5f6eff0b32ff8c7b86ce48a1b430ff79f6fc3c8b`.
+
+- Root Python 3.10: PASS (run 51666894574 / job 159709440850).
+- Root Python 3.12: PASS (run 51666894574 / job 159709440503).
+- Guardian Windows CI: PASS (run 51666894540 / job 159709440672).
+- Drift Sentinel: PASS (run 51666894548 / job 159709440173).
+- R43-03 through R43-11 were replied to and resolved after CI passed.
+- R43-01 remains open pending owner approval under D-021. R43-02 remains open pending the decision on historical revision payload retention.
+- PR #43 remains OPEN / REVIEW_REQUIRED / BLOCKED; no approval or merge was performed.
