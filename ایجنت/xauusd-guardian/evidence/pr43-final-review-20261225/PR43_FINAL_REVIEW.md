@@ -94,3 +94,14 @@ No Windows 10 / user Python 3.11.8 diagnostic run or actual MT5 session was perf
 - Project acceptance gates remain 0/10 ACCEPTED; G9 remains BLOCKED.
 
 **Final status:** R43-02 engineering remediation delivered. PR #43 and live-data readiness remain BLOCKED by the items above.
+
+
+## Current PR snapshot recheck — 2026-12-25 (evidence refresh)
+
+- Live PR #43 head: `e478052b01439a7576006a78c1742e497ca9f70c`; base: `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`; branch: `codex/guardian-ledger-integrity-20261211`.
+- PR state: OPEN, not merged; 893 changed files and 61 commits at this recheck. This count is the current GitHub PR metadata, not a claim that the historical 888-file semantic review has been repeated for every newly added evidence file.
+- Current PR-head check runs are all green: Guardian CI run `51673175517`; root Test & Evidence Gate run `51673175433` (Python 3.10 and 3.12 checks); Governance Drift Sentinel run `51673175408`. The PR check list reports all five individual checks completed successfully.
+- Review threads: 10 RESOLVED, 1 OPEN / non-outdated. The sole open thread is R43-01 at `ایجنت/xauusd-guardian/scripts/research_edge.py`, anchored to this head.
+- R43-01 remains an owner decision, not a test failure: D-021 excludes the research harness from Guardian Phase 3 acceptance; AGENTS.md forbids adding pandas/numpy without written human approval. No dependency was added and no relocation was made. Research tests remain NOT_RUN/out_of_scope. This report does not silently treat the finding as fixed.
+- The current green CI does not remove the remaining merge blockers: mixed Guardian/root-research PR scope, local Windows path disclosures, incomplete semantic review of historical audit documents, independent-inspector requirement, and required human approval.
+- Safety remains unchanged: main untouched; PR unmerged; REFERENCE_BACKTEST=BLOCKED; EXECUTION_AUTHORITY=NONE; DEMO_EXECUTION_AUTHORITY=NONE; REAL_EXECUTION_AUTHORITY=NONE.

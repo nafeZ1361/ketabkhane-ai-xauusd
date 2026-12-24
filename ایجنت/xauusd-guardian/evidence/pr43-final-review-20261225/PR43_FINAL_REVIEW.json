@@ -126,5 +126,58 @@
     "mt5_session": "NOT_RUN",
     "broker_timezone_dst": "NOT_VERIFIED"
   },
-  "final_verdict": "R43_02_ENGINEERING_PASS; PR43_MERGE_BLOCKED; LIVE_DATA_READINESS_BLOCKED"
+  "final_verdict": "R43_02_ENGINEERING_PASS; PR43_MERGE_BLOCKED; LIVE_DATA_READINESS_BLOCKED",
+  "current_pr_snapshot": {
+    "head_sha": "e478052b01439a7576006a78c1742e497ca9f70c",
+    "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+    "branch": "codex/guardian-ledger-integrity-20261211",
+    "state": "OPEN",
+    "merged": false,
+    "changed_files": 893,
+    "commits": 61,
+    "checks": {
+      "guardian_ci": {
+        "status": "PASS",
+        "run_id": 51673175517
+      },
+      "root_test_evidence_gate": {
+        "status": "PASS",
+        "run_id": 51673175433,
+        "python310": "PASS",
+        "python312": "PASS"
+      },
+      "governance_drift_sentinel": {
+        "status": "PASS",
+        "run_id": 51673175408
+      },
+      "all_individual_checks": "PASS"
+    },
+    "review_threads": {
+      "total": 11,
+      "resolved": 10,
+      "open": 1,
+      "open_thread": "R43-01"
+    },
+    "r43_01": {
+      "status": "OPEN_OWNER_DECISION_REQUIRED",
+      "reason": "D-021 and AGENTS.md; no dependency added and no relocation performed",
+      "tests": "NOT_RUN_OUT_OF_SCOPE"
+    }
+  },
+  "current_merge_blockers": [
+    "R43-01 owner decision",
+    "mixed Guardian/root-research scope",
+    "local Windows profile-path disclosure review",
+    "390 historical audit files not individually semantically reviewed",
+    "eligible independent inspector under AI_WORK_PROTOCOL.md §9",
+    "required human approval"
+  ],
+  "current_execution_safety": {
+    "reference_backtest": "BLOCKED",
+    "execution_authority": "NONE",
+    "demo_execution_authority": "NONE",
+    "real_execution_authority": "NONE",
+    "main_changed": false,
+    "pr_merged": false
+  }
 }

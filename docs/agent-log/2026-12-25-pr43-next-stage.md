@@ -32,7 +32,7 @@
 - `ایجنت/xauusd-guardian/tests/unit/test_storage.py` — `69a906ef9f1c214710dcffd3586b7e3c209b4b54696a6427113c30b7fdf56c89`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.md` — `effcce99de7de6b5302d6f71b98146bfe9d95c9c54cffcac09895da11668716d`
 - `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/PR43_FINAL_REVIEW.json` — `78573768100685706320a010a92f9ea6b4ab776ee07813e0330746831eb3e59d`
-- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `85103099db38a6ed9fa1634da5ec04f4b8e2c98241f8b700c86ec757289dd59d`
+- `ایجنت/xauusd-guardian/evidence/pr43-final-review-20261225/SHA256_MANIFEST.json` — `c5457f29dfaadd3305369a2e4909ee95f047f00a8229cbfff50a6f2e3b2f18b1`
 
 ## Validation evidence and exit status
 
@@ -65,3 +65,13 @@
 ## Scope note
 
 The root vault/STATUS.md and root research code were not changed because Guardian AGENTS.md keeps the root research system outside Guardian scope. The required shared docs/agent-log mirror is updated; no other root-project files were edited.
+
+
+## Current PR recheck — 2026-12-25
+
+- Live PR #43 head: `e478052b01439a7576006a78c1742e497ca9f70c`; base `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`; OPEN, not merged; 893 changed files; 61 commits.
+- Current exact-PR-head checks all PASS: Guardian CI run 51673175517; root Test & Evidence Gate run 51673175433 (Python 3.10 + 3.12); Drift Sentinel run 51673175408. All five individual checks reported success.
+- Review threads: 10 resolved, R43-01 only open/non-outdated. It remains OWNER DECISION REQUIRED under D-021/AGENTS.md. No dependency was installed; no research harness relocation was made; research tests remain NOT_RUN/out_of_scope.
+- Current PR is still not merge-ready: mixed Guardian/root research scope, local path disclosures, 390 historical audit files not individually semantically reviewed, independent-inspector requirement and human approval remain blockers.
+- Evidence updated: PR43_FINAL_REVIEW.md/.json, PROJECT_STATE.md, and 14-entry SHA256_MANIFEST.json. SHA-256 helper checked against the standard `abc` vector before hashing. The mirrored agent-log files are written identically.
+- No changes to main, no merge, no dependency installation, no MT5 access, no account financial reads, and no order/DEMO/REAL execution.
