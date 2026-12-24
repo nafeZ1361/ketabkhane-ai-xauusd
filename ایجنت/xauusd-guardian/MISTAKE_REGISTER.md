@@ -75,3 +75,12 @@ Never rewrite an entry; add a new one that references it.
 - **Impact:** intermediate CI runs failed and remediation required additional correction commits. No PASS or acceptance claim was made from those intermediate runs; the final exact-SHA checks passed.
 - **Correction:** re-fetched and inspected the affected source, added the missing list initialization and test argument, updated migration discovery/reversal/storage expectations, then reran Guardian CI and the root matrix on exact SHA 5cce127.
 - **Prevention:** after scripted edits, re-read each complete modified function/test block, verify constructor signatures and migration inventory assertions, and require exact-SHA CI before replying to or resolving a review thread.
+
+## M-006 — SHA-256 manifest helper used an incomplete round-constant table
+
+- **When:** 2026-12-25, final PR #43 evidence-package refresh.
+- **What happened:** a shortened in-tool SHA-256 implementation used to refresh the manifest omitted several SHA-256 round constants. Re-verification against the standard SHA-256("abc") known vector failed and showed the refreshed manifest hashes did not match the stored files.
+- **Root cause:** the helper implementation was copied in abbreviated form and was not checked against a known vector before being used to produce evidence hashes.
+- **Impact:** the manifest refresh was invalid. The mismatch was detected before any claim of manifest PASS; the earlier verified manifest was not represented as the result of this refresh.
+- **Correction:** replaced the helper with the full standard SHA-256 constant table, verified SHA-256("abc") against the published known digest, and recalculated every manifest entry from the current GitHub file contents.
+- **Prevention:** never use an untested hash helper for evidence; validate a known vector first, then verify every manifest entry's digest and byte length after commit.
