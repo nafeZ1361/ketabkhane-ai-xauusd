@@ -28,7 +28,7 @@ def test_migrations_apply_once(project_root, tmp_path):
             for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
         }
         assert {"symbol_snapshots", "risk_decisions", "audit_events", "schema_migrations"} <= tables
-        assert len(migration_history(db)) == 3
+        assert len(migration_history(db)) == 4
     finally:
         db.close()
 
