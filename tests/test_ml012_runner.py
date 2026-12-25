@@ -183,23 +183,25 @@ class RunnerEndToEndTests(unittest.TestCase):
                 with self.subTest(rows=rows), self.assertRaises(RunnerError):
                     predict_model(model, rows)
 
-    def test_publication_failure_rolls_back_partial_final_files(self):
+    def test_publication_failure_leaves_no_partial_output_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "run"
-            real_link = __import__("os").link
-            calls = {"n": 0}
-            def fail_on_second_link(src, dst):
-                calls["n"] += 1
-                if calls["n"] == 2:
-                    raise OSError("injected publication failure")
-                return real_link(src, dst)
-            with mock.patch("xauusd_research.ml_engine.runner.os.link", side_effect=fail_on_second_link):
-                with self.assertRaisesRegex(OSError, "injected publication failure"):
+            with mock.patch("xauusd_research.ml_engine.runner.os.rename",
+                            side_effect=OSError("injected directory publication failure")):
+                with self.assertRaisesRegex(OSError, "injected directory publication failure"):
                     run_experiment_file(FIXTURE, out, SMALL_CFG)
-            self.assertFalse((out / "ml012_result.json").exists())
-            self.assertFalse((out / "ml012_model.json").exists())
-            self.assertFalse((out / "ml012_manifest.json").exists())
-            self.assertFalse((out / ".ml012-publication.lock").exists())
+            self.assertFalse(out.exists())
+            self.assertFalse((Path(tmp) / ".run.ml012-publication.lock").exists())
+
+    def test_existing_nonempty_output_directory_is_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            out.mkdir()
+            sentinel = out / "keep.txt"
+            sentinel.write_text("owner data", encoding="utf-8")
+            with self.assertRaises(RunnerError):
+                run_experiment_file(FIXTURE, out, SMALL_CFG)
+            self.assertEqual(sentinel.read_text(encoding="utf-8"), "owner data")
 
     def test_fixture_loads_and_validates(self):
         candles = load_candles(FIXTURE)

@@ -554,32 +554,28 @@ def predict_model(model, feature_rows) -> list[float]:
 
 
 def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
-    """Run the experiment and publish a complete, hash-verified evidence set.
+    """Run the experiment and atomically publish a complete evidence directory.
 
-    Files are staged and validated before publication. An exclusive per-output
-    lock serializes cooperating writers; the manifest is published last as the
-    completion marker. Existing evidence is never overwritten.
+    Result, model and manifest are staged together. A single same-filesystem
+    directory rename publishes the complete set; a crash before that rename
+    leaves no final output directory. Existing non-empty output is never changed.
     """
     csv_path = Path(csv_path)
     if not csv_path.is_file():
         raise RunnerError(f"input file not found: {csv_path}")
     out_dir = Path(out_dir)
-    result_path = out_dir / "ml012_result.json"
-    model_path = out_dir / "ml012_model.json"
-    manifest_path = out_dir / "ml012_manifest.json"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    lock_path = out_dir / ".ml012-publication.lock"
+    parent = out_dir.parent
+    parent.mkdir(parents=True, exist_ok=True)
+    lock_path = parent / f".{out_dir.name}.ml012-publication.lock"
     try:
         lock_fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     except FileExistsError as exc:
         raise RunnerError(f"another ML-012 publication is in progress (lock exists): {lock_path}") from exc
 
-    published = []
     try:
-        for existing in (result_path, model_path, manifest_path):
-            if existing.exists():
-                raise RunnerError(f"refusing to overwrite existing evidence: {existing}")
+        if out_dir.exists():
+            if not out_dir.is_dir() or any(out_dir.iterdir()):
+                raise RunnerError(f"refusing to overwrite non-empty output directory: {out_dir}")
 
         candles = load_candles(csv_path)
         outcome = run_experiment(candles, raw_config)
@@ -587,64 +583,61 @@ def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
         result["dataset"]["path"] = csv_path.name
         result["dataset"]["sha256"] = sha256_file(csv_path)
 
-        result_text = dumps_strict(result, indent=2) + "\n"
-        model_text = dumps_strict(outcome["model"], indent=2) + "\n"
         strict_json = lambda value: json.loads(
             value, parse_constant=lambda token: (_ for _ in ()).throw(ValueError(token)))
+        result_text = dumps_strict(result, indent=2) + "\n"
+        model_text = dumps_strict(outcome["model"], indent=2) + "\n"
         strict_json(result_text)
         validate_model_payload(strict_json(model_text))
 
-        with tempfile.TemporaryDirectory(prefix=".ml012-stage-", dir=out_dir) as stage_name:
+        with tempfile.TemporaryDirectory(prefix=f".{out_dir.name}.ml012-stage-", dir=parent) as stage_name:
             stage = Path(stage_name)
-            staged_result = stage / result_path.name
-            staged_model = stage / model_path.name
-            staged_manifest = stage / manifest_path.name
-            staged_result.write_text(result_text, encoding="utf-8", newline="\n")
-            staged_model.write_text(model_text, encoding="utf-8", newline="\n")
+            result_path = stage / "ml012_result.json"
+            model_path = stage / "ml012_model.json"
+            manifest_path = stage / "ml012_manifest.json"
+            result_path.write_text(result_text, encoding="utf-8", newline="\n")
+            model_path.write_text(model_text, encoding="utf-8", newline="\n")
             manifest = {
                 "schema": "ml012-manifest/v1",
                 "task": "ML-012",
                 "execution_authority": EXECUTION_AUTHORITY,
                 "input": {"path": csv_path.name, "sha256": result["dataset"]["sha256"]},
                 "outputs": {
-                    "result": {"path": result_path.name, "sha256": sha256_file(staged_result)},
-                    "model": {"path": model_path.name, "sha256": sha256_file(staged_model)},
+                    "result": {"path": result_path.name, "sha256": sha256_file(result_path)},
+                    "model": {"path": model_path.name, "sha256": sha256_file(model_path)},
                 },
                 "model_version": result["model_version"],
                 "config_sha256": hashlib.sha256(
                     json.dumps(result["config"], sort_keys=True, allow_nan=False).encode("utf-8")).hexdigest(),
             }
             manifest_text = dumps_strict(manifest, indent=2) + "\n"
-            staged_manifest.write_text(manifest_text, encoding="utf-8", newline="\n")
-            if sha256_file(staged_result) != manifest["outputs"]["result"]["sha256"]:
+            manifest_path.write_text(manifest_text, encoding="utf-8", newline="\n")
+            if sha256_file(result_path) != manifest["outputs"]["result"]["sha256"]:
                 raise RunnerError("staged result hash verification failed")
-            if sha256_file(staged_model) != manifest["outputs"]["model"]["sha256"]:
+            if sha256_file(model_path) != manifest["outputs"]["model"]["sha256"]:
                 raise RunnerError("staged model hash verification failed")
             strict_json(manifest_text)
 
-            # Same-filesystem hard links publish each file atomically and fail
-            # rather than replacing an existing path. Publish manifest last.
-            for staged, final in (
-                (staged_result, result_path),
-                (staged_model, model_path),
-                (staged_manifest, manifest_path),
-            ):
-                try:
-                    os.link(staged, final)
-                except FileExistsError as exc:
-                    raise RunnerError(f"refusing to overwrite existing evidence: {final}") from exc
-                published.append(final)
-
-        return {"result_path": result_path, "model_path": model_path,
-                "manifest_path": manifest_path, "result": result,
-                "model": outcome["model"], "manifest": manifest}
-    except Exception:
-        for path in reversed(published):
+            # Remove only a pre-existing empty directory, then atomically publish
+            # the fully populated staging directory in one filesystem operation.
+            if out_dir.exists():
+                out_dir.rmdir()
             try:
-                path.unlink()
+                os.rename(stage, out_dir)
             except OSError:
-                pass
-        raise
+                # Restore the prior empty directory when publication did not occur.
+                if not out_dir.exists():
+                    out_dir.mkdir()
+                raise
+
+        return {
+            "result_path": out_dir / "ml012_result.json",
+            "model_path": out_dir / "ml012_model.json",
+            "manifest_path": out_dir / "ml012_manifest.json",
+            "result": result,
+            "model": outcome["model"],
+            "manifest": manifest,
+        }
     finally:
         os.close(lock_fd)
         try:
