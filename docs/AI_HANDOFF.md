@@ -37,8 +37,8 @@ python scripts\quality.py
 # بررسی سالم‌بودن کدگذاری اسناد (باید صفر باشد)
 python scripts\check_encoding.py
 
-# اجرای یک آزمایش روی داده (نمونه)
-python run_mvp.py run --csv data\sample_300k.tsv --out artifacts\demo --mode stream --strategy ma_100_400 --trend-window 500 --broker-profile config\scenario_s3.json
+# اجرای یک آزمایش روی داده (نمونهٔ داخل مخزن؛ sample_300k در مخزن نیست)
+python run_mvp.py run --csv tests/fixtures/synthetic_500.csv --out artifacts\demo --strategy ma_100_400 --trend-window 500 --broker-profile config\scenario_s3.json
 
 # رابط کاربری محلی (خواندن + اجرا)
 python -m xauusd_research.ui --port 8765

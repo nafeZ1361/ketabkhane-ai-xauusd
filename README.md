@@ -18,7 +18,31 @@ python run_mvp.py run --csv tests/fixtures/synthetic_500.csv --out artifacts\tes
 ```
 
 Outputs: `trades.csv` (UTC timestamps), `summary.json`, `manifest.json` (SHA-256).
-Every result carries `NO_TRADING_COSTS` until a documented broker cost model exists.
+Results carry `NO_TRADING_COSTS` (price units) unless `--broker-profile` is given;
+see "Broker costs" below.
+
+## Requirements and installation
+
+- Python `>=3.11,<3.12` (official contract; local target `C:\Python311\python.exe`). The library is stdlib-only: no runtime dependencies. Running the tests additionally needs `pytest` (pinned `pytest==8.3.4` in CI).
+- Optional install (enables the `xauusd-research` console command and `python -m xauusd_research.cli`):
+
+```powershell
+pip install .
+xauusd-research run --csv tests/fixtures/synthetic_500.csv --out artifacts\test
+```
+
+- ML-012 experiment runner (research only, strict JSON config, writes result/model/manifest with SHA-256):
+
+```powershell
+python -m xauusd_research.ml_engine.runner --csv tests/fixtures/synthetic_500.csv --out artifacts\ml012
+```
+
+## Limitations (read before trusting any number)
+
+- **No execution authority.** This project is research/backtesting only. There is no broker/terminal connection, no order path, and no DEMO/LIVE capability anywhere in the tree. ML output carries `execution_authority: NONE`.
+- **Timezone `UNVERIFIED`.** Server-time conversion uses the `eu-dst` policy by default, but broker timezone/DST has no authoritative evidence yet; the corrected real-data database is not in this repo.
+- **Reference backtest BLOCKED; statistical acceptance BLOCKED.** The A3 grid result was exploratory (preregistration written after execution), DSR fails its gate, and no new grid may run without a new preregistration (owner decisions O1-O6 in docs/evidence/).
+- **No real market data in the repo.** `data/` is gitignored and empty except `.gitkeep`; tests run on the committed synthetic fixture (`tests/fixtures/synthetic_500.csv`, deterministic plumbing only — not evidence about markets). Commands below that reference `data\sample_300k.tsv` require your own local, provenance-tracked export.
 
 ### Real MT5 export (TSV, `<DATE>` headers, Kyiv server time)
 
@@ -65,9 +89,11 @@ Runs the full test suite and measures line coverage of `src/xauusd_research` (th
 ### Broker costs (optional)
 
 ```powershell
-python run_mvp.py run --csv data\sample_300k.tsv --out artifacts\cost_demo ^
-  --mode stream --broker-profile config\broker_profile.json
+python run_mvp.py run --csv tests/fixtures/synthetic_500.csv --out artifacts\cost_demo ^
+  --broker-profile config\broker_profile.json
 ```
+
+(Larger local exports such as `data\sample_300k.tsv` are not in this repo; add `--mode stream` for big files.)
 
 - Copy `config/broker_profile.example.json` to `config/broker_profile.json` and fill every
   value from the MT5 symbol specification and your account commission schedule.
