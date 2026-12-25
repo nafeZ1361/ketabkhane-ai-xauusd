@@ -63,15 +63,15 @@ class RegimeDecisionEngine:
     def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures:
         if isinstance(index, bool) or not isinstance(index, int) or index < 0 or index >= len(candles):
             raise ValueError(f"index must identify an existing candle, got {index!r}")
-        if index < 50:
-            # A 51-bar long-volatility window is required. Unknown warmup state
-            # is represented as non-finite so classify() enforces CASH_LOCKOUT.
-            return RegimeFeatures(math.nan, math.nan, math.nan, math.nan)
-        for _c in candles[index - 50: index + 1]:
+        for _c in candles[max(0, index - 50): index + 1]:
             if not all(math.isfinite(v) for v in (_c.open, _c.high, _c.low, _c.close)):
                 raise ValueError("non-finite candle values in regime feature window")
             if _c.high < _c.low or _c.open <= 0 or _c.close <= 0:
                 raise ValueError("invalid OHLC geometry in regime feature window")
+        if index < 50:
+            # A 51-bar long-volatility window is required. Unknown warmup state
+            # is represented as non-finite so classify() enforces CASH_LOCKOUT.
+            return RegimeFeatures(math.nan, math.nan, math.nan, math.nan)
 
         # 1. True-range ratio (15-bar ATR / 51-bar ATR), including gaps.
         def mean_true_range(start: int, end: int) -> float:
