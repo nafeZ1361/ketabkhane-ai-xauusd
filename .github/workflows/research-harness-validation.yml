@@ -70,7 +70,7 @@ jobs:
           & (Join-Path (Join-Path $env:RUNNER_TEMP 'research-lock-venv') 'Scripts\python.exe') -m pytest -o addopts= -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile research harness and tests from committed hash lock
-        run: (Join-Path (Join-Path $env:RUNNER_TEMP 'research-lock-venv') 'Scripts\python.exe') -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py
+        run: '& (Join-Path (Join-Path $env:RUNNER_TEMP ''research-lock-venv'') ''Scripts\python.exe'') -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py'
       - name: Upload research validation evidence
         if: always()
         uses: actions/upload-artifact@v4
