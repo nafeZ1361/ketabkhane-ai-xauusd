@@ -2,10 +2,10 @@
 
 این بخش مرجع جاری است و پاسخ‌های تاریخی پایین‌تر را در موارد SHA، تعداد تست، coverage، ML-012 و CI supersede می‌کند.
 
-- آخرین تغییر کد: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c`؛ مسیر `/quality` برای audit JSON خراب/غیرشیء اکنون با `503 AUDIT_INVALID` fail-closed می‌شود و دو تست رگرسیون دارد.
-- CI روی همین SHA: `test (3.11)` run `51837303869` PASS؛ pytest: **243 passed, 1 skipped, 0 failed**.
-- Quality gate: **244 tests, 0 failures, 0 errors**؛ coverage **85.43%** (آستانه 80%).
-- `drift-check` run `51837303860` به‌علت اختلاف ادعای 242 در اسناد با 244 تست واقعی شکست خورد؛ اسناد وضعیت در این به‌روزرسانی هم‌تراز می‌شوند و اجرای مجدد لازم است.
+- آخرین کد: `49f257e5775182727c2525daefd1229b461a5341`؛ شش آزمون helper/error مسیرهای UI اضافه شد.
+- CI Python 3.11.18: run `51837838453` PASS؛ pytest: **249 passed, 1 skipped, 0 failed**.
+- Quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%** (آستانه 80%). پوشش `ui/server.py` از **58/260 (22.31%)** به **127/260 (48.85%)** رسید؛ ERR-0016 هنوز باز است.
+- `drift-check` run `51837838439` به‌علت اختلاف اسناد (244) با جمع‌آوری واقعی pytest (250) شکست خورد؛ اسناد در این commit به 250 هم‌تراز می‌شوند و اجرای مجدد لازم است.
 - Hash pin gate فقط known-state را پاس می‌کند: **3 BLOCKED, 2 mismatches, 0 VERIFIED**؛ ERR-0011/0012/0013 همچنان OPEN.
 - ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
 - Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.

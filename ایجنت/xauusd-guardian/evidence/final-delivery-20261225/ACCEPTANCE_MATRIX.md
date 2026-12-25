@@ -6,7 +6,7 @@
 |---|---|---|---|
 | A1 Repository Integrity | درخت/تاریخچه سالم؛ پین‌ها دست‌نخورده؛ بدون rewrite | PASS فقط برای integrity-known-state | `check_hash_pins` known-state را PASS می‌کند، اما ۳ entry BLOCKED، دو pin mismatch و صفر VERIFIED است؛ `main` بدون تغییر |
 | A2 Engineering | نقص‌های کد یافت‌شده اصلاح‌شده؛ معماری بدون سطح اجرا | PASS | MF-01..MF-15, MF-19..MF-22 در `FINDINGS_REGISTER.md`؛ grep سطح اجرا خالی |
-| A3 Tests | سوئیت واقعی سبز، بدون سبزشدن صوری | PASS | ۲۴۳ passed، ۱ skipped؛ quality ۲۴۴ tests، coverage ۸۵٫۴۳٪ (`TEST_RESULTS.md`) |
+| A3 Tests | سوئیت واقعی سبز، بدون سبزشدن صوری | PASS | ۲۴۹ passed، ۱ skipped؛ quality ۲۵۰ tests، coverage ۸۷٫۹۹٪ (`TEST_RESULTS.md`) |
 | A4 Regression | تست رگرسیون برای هر نقص + منفی‌ها | PASS | فایل‌های hardening/ML-012/UI؛ فازی ۲۰۰ جهش |
 | A5 ML | پایپ‌لاین کامل و قابل بازتولید؛ بدون ادعای جعلی | PASS (plumbing) | `ML_COMPLETION_REPORT.md`؛ دادهٔ واقعی: MF-16 |
 | A6 Data Integrity | رد دادهٔ فاسد در مرز؛ provenance صادقانه | PASS مکانیزم؛ دادهٔ واقعی BLOCKED بیرونی (MF-16) | `DATA_INTEGRITY_REPORT.md` |

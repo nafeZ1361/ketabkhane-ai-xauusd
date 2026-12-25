@@ -1,9 +1,10 @@
 ## وضعیت جاری CI پس از hardening (2026-12-25)
 
-مرجع جاری روی SHA `8d87637da85862f23f3f002782e4c8ce4693bbad`:
-- GitHub Actions `test (3.11)`: run `51837303869`، **PASS**؛ pytest: 243 passed، 1 skipped، 0 failed.
-- Quality gate: 244 tests، 0 failures، 0 errors؛ coverage 85.43% (حداقل 80%).
-- GitHub Actions `drift-check`: run `51837303860`، **FAIL** به‌علت docs claim=242 و pytest collected=244؛ پس از این اصلاح اسناد، run جدید باید آن را دوباره بررسی کند.
+مرجع جاری روی SHA کد `49f257e5775182727c2525daefd1229b461a5341`:
+- GitHub Actions `test (3.11)`: run `51837838453`، **PASS**؛ pytest: 249 passed، 1 skipped، 0 failed.
+- Quality gate: 250 tests، 0 failures، 0 errors؛ coverage 87.99% (حداقل 80%).
+- UI server coverage: 127/260 (48.85%)؛ ERR-0016 هنوز OPEN است.
+- GitHub Actions `drift-check`: run `51837838439`، **FAIL** به‌علت docs claim=244 و pytest collected=250؛ پس از این اصلاح اسناد، run جدید باید آن را دوباره بررسی کند.
 - Encoding، repo hygiene، legacy transfer، batch/stream parity، error ledger و hash pins همگی PASS.
 - Python CI روی 3.11.18 لینوکس اجرا شد. اجرای Windows/Python311 واقعی همچنان NOT_RUN است.
 - Hash pin gate PASS به معنی رفع mismatchهای شناخته‌شده یا تأیید مالکانهٔ pinها نیست؛ هشدار ERR-0011 و تصمیم‌های O1/O2 همچنان بازند.

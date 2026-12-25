@@ -2,10 +2,10 @@
 
 این بخش مرجع جاری است و اعداد/SHA تاریخی پایین‌تر را برای HEAD فعلی supersede می‌کند.
 
-- آخرین کد در PR #45: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c`؛ اصلاح UI quality audit در این SHA افزوده شد.
+- آخرین کد در PR #45: `49f257e5775182727c2525daefd1229b461a5341`؛ شش آزمون helper/error UI اضافه شد.
 - ML-012 و regime در SHA کد قبلی `8d87637da85862f23f3f002782e4c8ce4693bbad` باقی‌اند؛ این تغییر UI به آن‌ها دست نزده است.
-- CI Python 3.11.18: **243 passed, 1 skipped, 0 failed**؛ quality gate: **244 tests, 0 failures, 0 errors**؛ coverage **85.43%**.
-- test run `51837303869` PASS. drift run `51837303860` به‌علت اختلاف docs=242 و actual=244 شکست خورد؛ پس از اصلاح اسناد اجرای مجدد لازم است.
+- CI Python 3.11.18: **249 passed, 1 skipped, 0 failed**؛ quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%**. UI server coverage به 127/260 (48.85%) رسید؛ ERR-0016 هنوز OPEN است.
+- test run `51837838453` PASS. drift run `51837838439` به‌علت اختلاف docs=244 و actual=250 شکست خورد؛ پس از اصلاح اسناد اجرای مجدد لازم است.
 - Hash pins: PASS در برابر known-state فقط؛ 3 BLOCKED، دو mismatch و صفر VERIFIED.
 - PR #45 همچنان OPEN و base آن شاخهٔ PR #44 است، نه main. main تغییر نکرده و merge انجام نشده است.
 - این وضعیت، Engineering CI را سبز می‌کند؛ گیت A12 بازرسی شخص ثالث همچنان باز است. Research acceptance همچنان BLOCKED و Operational Authorization برابر NONE است.

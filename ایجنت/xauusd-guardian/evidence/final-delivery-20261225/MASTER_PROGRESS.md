@@ -1,11 +1,11 @@
 ## به‌روزرسانی وضعیت جاری (2026-12-25، پس از CI نهایی)
 
-- آخرین کد: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c` روی شاخه PR #45.
+- آخرین کد: `49f257e5775182727c2525daefd1229b461a5341` روی شاخه PR #45.
 - R4 / ML-012: TESTED؛ `test_ml012_runner.py` دارای ۲۲ تست است. کد ML در آخرین اصلاح UI تغییر نکرد.
-- UI: audit JSON خراب یا غیرشیء با `503 AUDIT_INVALID` رد می‌شود؛ دو regression test افزوده شد.
+- UI: audit JSON خراب/غیرشیء با `503 AUDIT_INVALID` رد می‌شود؛ شش آزمون helper/error مسیرهای dataset/profile/run اضافه شد. UI server coverage: 127/260 (48.85%)؛ ERR-0016 هنوز OPEN است.
 - Regime: warmup ناکافی به CASH_LOCKOUT؛ True Range gap-aware؛ طبقه‌بند rule-based است و ادعای ML آموزش‌دیده ندارد.
-- R6/R7: 244 تست جمع‌آوری‌شده؛ pytest برابر 243 passed و 1 skipped؛ coverage 85.43%.
-- CI: test run `51837303869` PASS؛ drift run `51837303860` به‌علت docs=242 در برابر actual=244 شکست خورد؛ اجرای مجدد پس از هم‌ترازی اسناد لازم است.
+- R6/R7: 250 تست جمع‌آوری‌شده؛ pytest برابر 249 passed و 1 skipped؛ coverage 87.99%.
+- CI: test run `51837838453` PASS؛ drift run `51837838439` به‌علت docs=244 در برابر actual=250 شکست خورد؛ اجرای مجدد پس از هم‌ترازی اسناد لازم است.
 - Hash pins: 3 BLOCKED، دو mismatch، صفر VERIFIED.
 - R8/A12: بازرسی مستقل شخص ثالث هنوز pending است؛ self-audit جایگزین آن نیست.
 - MF-16 / Research: دادهٔ واقعی provenance‌دار غایب؛ پذیرش علمی BLOCKED.
