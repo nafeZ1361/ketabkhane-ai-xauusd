@@ -636,7 +636,7 @@ def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
                 published.append(final)
 
         return {"result_path": result_path, "model_path": model_path,
-                "manifest_path": manifest_path, "result": result["result"] if "result" in result else result,
+                "manifest_path": manifest_path, "result": result,
                 "model": outcome["model"], "manifest": manifest}
     except Exception:
         for path in reversed(published):
