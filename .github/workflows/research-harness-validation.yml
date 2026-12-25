@@ -38,7 +38,7 @@ jobs:
       - name: Verify direct pins are represented in the committed lock
         run: python scripts/verify_research_lock.py
       - name: Download exact hash-locked Windows wheels
-        run: python -m pip download --disable-pip-version-check --only-binary=:all: --require-hashes --dest research-wheelhouse -r requirements-research.lock
+        run: "python -m pip download --disable-pip-version-check --only-binary=:all: --require-hashes --dest research-wheelhouse -r requirements-research.lock"
       - name: Install committed lock offline in a clean venv
         shell: pwsh
         run: |
