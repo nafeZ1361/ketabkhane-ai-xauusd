@@ -1,19 +1,21 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-25 (R43-01 research lock remediation).
+Last updated: 2026-12-25 (committed research hash lock; exact-lock CI revalidation pending).
 
 ## Current remediation workstream — 2026-12-25
 
 - Active branch: `fix/pr43-review-remediation-20261225`.
-- PR #43 remains a separate branch, `codex/guardian-ledger-integrity-20261211`, at last observed head `958bd3ed7a09c064b2d54f51b7a2481e532319e7`. Its source branch was not changed by this workstream.
-- Owner approval for `pandas` and `scikit-learn` is recorded in D-066. They remain restricted to the isolated research harness.
-- First research workflow run `51818266402` failed before test collection: CPython 3.11.8 x64 and the selected Windows wheels installed; `pip check` passed; the test command failed because `pytest` was absent. Compile was skipped. The artifact uploader also found no files because paths did not account for the Guardian working directory.
-- Guardian CI run `51818266481` passed tests and compile on Python 3.11.9. A newer Guardian CI run `51818349261` also passed on the remediation branch. These are not substitutes for research validation on the required 3.11.8.
-- Remediation committed: `requirements-research.in` now pins `pytest==9.2.0`; `.github/workflows/research-harness-validation.yml` now builds a Windows CPython 3.11.8 x64 wheel-hash lock, installs it in a clean venv with `--no-index --require-hashes`, runs `pip check`, both research test modules and compileall, and uploads evidence using repository-root-relative paths. Details are in D-067.
-- **Current status: RE-VALIDATION PENDING.** The generated lock is not yet committed or accepted. First-run wheel downloads demonstrate compatibility for the selected numerical stack on the configured Windows/Python 3.11 runner, but the final hash-locked install and test suite remain unverified.
-- R43-01 remains OPEN until a successful run on the committed lock, exact lock and wheel hashes are inspected, tests and compile pass, and the final exact-SHA evidence is recorded.
-- Guardian runtime lock files and core `pyproject.toml` remain unchanged. D-021 research scope remains unchanged. No strategy/backtest/scientific validity/profitability acceptance is implied.
-- No changes to `main` or PR #43 head; no merge, force-push, reset, stash, local dependency installation, MT5 connection, account read, or order operation.
+- Current latest known commit at checkpoint update: `8a14fa366f020c79f1da2c0e86b6994d9a2ea131`.
+- PR #43 remains separate, OPEN, and unmerged. Its head remains `958bd3ed7a09c064b2d54f51b7a2481e532319e7`; this remediation branch has not been merged or submitted as a PR.
+- Owner approval for `pandas` and `scikit-learn` is recorded in D-066 and limited to the isolated research harness.
+- Research CI run `51819225665` succeeded end-to-end on CPython 3.11.8 x64 / Windows: all 16 pinned packages were installed from a wheel-hash lock in a clean offline venv, `pip check` passed, both research test modules passed (six tests), compileall passed, and the evidence artifact was uploaded. The test log contained two pandas weekday-accessor deprecation warnings.
+- The resulting 16-entry, SHA-256-pinned, Windows/CPython-3.11.8-x64 lock is committed at `requirements-research.lock`. It is platform-specific and must not be used as a cross-platform lock.
+- The workflow now validates direct input pins against the committed lock, downloads only binary wheels while enforcing hashes, installs from a local wheelhouse with `--no-index --require-hashes`, runs `pip check`, both research test modules and compileall, and uploads evidence. Validator: `scripts/verify_research_lock.py`.
+- The deprecation warning was corrected in `scripts/research_edge.py` by switching to `DatetimeIndex.day_of_week`.
+- **Current status: COMMITTED-LOCK REVALIDATION PENDING.** Research CI run `51820294489` is running. At the last observation it had completed checkout and was still in `setup-python`; no committed-lock test result is claimed yet.
+- R43-01 has been updated with a factual reply linking D-066/D-068 and the CI evidence. Its review thread remains OPEN because PR #43's own head has not received these changes and the committed-lock validation is pending.
+- Guardian runtime `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` are byte-identical to their blobs at remediation base `b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e`. D-021 research scope is unchanged.
+- No changes to `main` or PR #43 head; no merge, force-push, reset, stash, local dependency installation, MT5 connection, account read, or order operation. No backtest validity, profitability, or execution authority is implied.
 
 ## Historical state record
 
