@@ -1,19 +1,19 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-25 (R43-01 owner approval and isolated research dependency work).
+Last updated: 2026-12-25 (R43-01 research lock remediation).
 
 ## Current remediation workstream — 2026-12-25
 
 - Active branch: `fix/pr43-review-remediation-20261225`.
-- Branch checkpoint before this state update: `379800ed6fae43b81ef2e7da0bf39b5beba89b21`; this is not the PR #43 head.
-- PR #43 remains a separate branch, `codex/guardian-ledger-integrity-20261211`, at `958bd3ed7a09c064b2d54f51b7a2481e532319e7`. No PR #43 source-branch commit was made in this workstream.
-- Owner explicitly approved `pandas` and `scikit-learn` for the R43-01 research harness. The decision is recorded as D-066 in `DECISIONS_LOG.md`.
-- Chosen architecture: research-only isolated Python 3.11.8 x64 environment. Core Guardian runtime files `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` were not changed.
-- Added `requirements-research.in` with direct pins `numpy==2.4.6`, `pandas==3.1.2`, and `scikit-learn==1.9.1`, plus `.github/workflows/research-harness-validation.yml` to resolve dependencies, run `pip check`, execute the two D-021 research regression modules, compile the harness, and export the resolved environment as CI evidence.
-- **Validation is pending.** The research workflow run `51818266402` and Guardian CI run `51818266481` were observed in progress. No PASS is claimed until their final conclusions, logs, and exact SHA are inspected.
-- The full transitive research lock with hashes has not yet been generated. R43-01 remains OPEN until exact-environment installation, transitive pinning/integrity, focused tests, and exact-SHA evidence are complete.
-- D-021 remains unchanged: the research tests are out of Phase 3 acceptance scope. This approval does not grant scientific validity, backtest acceptance, profitability, MT5 access, account access, order execution, merge, or any execution authority.
-- No changes were made to `main`. No merge, force-push, reset, stash, dependency installation on the user's computer, MT5 connection, account read, or order operation occurred.
+- PR #43 remains a separate branch, `codex/guardian-ledger-integrity-20261211`, at last observed head `958bd3ed7a09c064b2d54f51b7a2481e532319e7`. Its source branch was not changed by this workstream.
+- Owner approval for `pandas` and `scikit-learn` is recorded in D-066. They remain restricted to the isolated research harness.
+- First research workflow run `51818266402` failed before test collection: CPython 3.11.8 x64 and the selected Windows wheels installed; `pip check` passed; the test command failed because `pytest` was absent. Compile was skipped. The artifact uploader also found no files because paths did not account for the Guardian working directory.
+- Guardian CI run `51818266481` passed tests and compile on Python 3.11.9. A newer Guardian CI run `51818349261` also passed on the remediation branch. These are not substitutes for research validation on the required 3.11.8.
+- Remediation committed: `requirements-research.in` now pins `pytest==9.2.0`; `.github/workflows/research-harness-validation.yml` now builds a Windows CPython 3.11.8 x64 wheel-hash lock, installs it in a clean venv with `--no-index --require-hashes`, runs `pip check`, both research test modules and compileall, and uploads evidence using repository-root-relative paths. Details are in D-067.
+- **Current status: RE-VALIDATION PENDING.** The generated lock is not yet committed or accepted. First-run wheel downloads demonstrate compatibility for the selected numerical stack on the configured Windows/Python 3.11 runner, but the final hash-locked install and test suite remain unverified.
+- R43-01 remains OPEN until a successful run on the committed lock, exact lock and wheel hashes are inspected, tests and compile pass, and the final exact-SHA evidence is recorded.
+- Guardian runtime lock files and core `pyproject.toml` remain unchanged. D-021 research scope remains unchanged. No strategy/backtest/scientific validity/profitability acceptance is implied.
+- No changes to `main` or PR #43 head; no merge, force-push, reset, stash, local dependency installation, MT5 connection, account read, or order operation.
 
 ## Historical state record
 
