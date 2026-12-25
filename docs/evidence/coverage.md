@@ -17,7 +17,7 @@
 | ml_engine/runner.py | 367 | 408 | 87, 109, 110, 148, 151, 152, 184, 185, 195, 215, 234, 262 |
 | regime.py | 22 | 23 | 13 |
 | report.py | 55 | 55 |  |
-| schema.py | 111 | 111 |  |
+| schema.py | 118 | 119 | 125 |
 | strategies.py | 60 | 62 | 28, 44 |
 | strategy_generator.py | 45 | 47 | 33, 57 |
 | stream.py | 83 | 83 |  |
@@ -26,8 +26,8 @@
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
 | ui/server.py | 58 | 255 | 43, 44, 45, 46, 50, 54, 55, 56, 57, 58, 62, 63 |
 | validation.py | 74 | 75 | 78 |
-| **total** | **2200** | **2560** | |
+| **total** | **2207** | **2568** | |
 
 - total coverage: 85.94%
 - threshold: 80%
-- tests: 232, failures: 0, errors: 0
+- tests: 234, failures: 0, errors: 0

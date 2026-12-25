@@ -225,8 +225,6 @@ class SessionBoundaryTests(unittest.TestCase):
             calculate_atr([candle(i) for i in range(20)], period=0)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class AuditRegressionTests(unittest.TestCase):
@@ -260,3 +258,24 @@ class AuditRegressionTests(unittest.TestCase):
             engine.feed(candle(10, 200.0))
         with self.assertRaises(ValueError):
             engine.finish()
+
+    def test_invalid_utf8_rejected_as_schema_error(self):
+        # Audit round 2: binary garbage must surface as SchemaError from
+        # the schema layer, not a raw UnicodeDecodeError.
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "bad.csv"
+            p.write_bytes(b"DATE,TIME,OPEN,HIGH,LOW,CLOSE\n2026.01.01,00:00:00,100,101,99,\xff\xfe\n")
+            with self.assertRaises(SchemaError):
+                load_candles(p)
+
+    def test_cli_invalid_utf8_exit_2(self):
+        from xauusd_research.cli import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "bad.csv"
+            p.write_bytes(b"DATE,TIME,OPEN,HIGH,LOW,CLOSE\n2026.01.01,00:00:00,100,101,99,\xff\xfe\n")
+            self.assertEqual(main(["run", "--csv", str(p), "--out", tmp]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
