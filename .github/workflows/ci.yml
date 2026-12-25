@@ -106,3 +106,45 @@ jobs:
           path: |
             ci_evidence.json
             test_output.log
+
+  windows:
+    name: Windows / Python 3.11 verification
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test runner (pytest only)
+        run: python -m pip install --disable-pip-version-check "pytest==8.3.4"
+
+      - name: Run test suite
+        run: python -m pytest
+
+      - name: Quality gate (tests + coverage >= 80%)
+        run: python scripts/quality.py
+
+      - name: Encoding guard
+        run: python scripts/check_encoding.py
+
+      - name: Repository hygiene
+        run: python scripts/check_repo_hygiene.py
+
+      - name: Legacy archive integrity
+        run: python scripts/verify_transfer.py
+
+      - name: Batch/stream parity
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv
+
+      - name: Error ledger
+        run: python scripts/check_error_ledger.py
+
+      - name: Hash pins
+        run: python scripts/check_hash_pins.py
