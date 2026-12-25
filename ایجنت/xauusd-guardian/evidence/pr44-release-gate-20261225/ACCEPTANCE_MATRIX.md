@@ -6,6 +6,8 @@
 |---|---|
 | SHA بازبینی‌شده (PR44 HEAD) | `b52126ab81247a24fbb0ac7c26a0ca36d716bdf4` |
 | SHA اصلاحات فنی تست‌شده | `684cd4402f218e93c002af6ecd1cebdf58c8fe64` |
+| SHA فنی Mission 3 | `8ca7ce49125cdbedf9a8ac1f6bb4224a63141034` (۱۷۴ تست؛ CI ‏runs ‏51828976951/51828976969 سبز) |
+| PR44 HEAD هنگام Mission 3 | `49a4624225431fd1139ccf09673a3344728fcf4a`؛ PR #45 با پایهٔ دقیق همین SHA |
 | شاخهٔ مرجع Guardian برای Phase 5 | `origin/work/guardian-phase5-final-closure-20261129` @ `1e0c761e419acb1bad4ebe43d0eb01432f09d514` |
 | تاریخ | 2026-12-25 |
 
@@ -103,3 +105,24 @@ PRE-REGISTERED/BLOCKED دارد — واگرایی شاخه‌ها؛ مرجع پ
 ```text
 STATISTICAL_ACCEPTANCE = BLOCKED
 ```
+
+## و) بازبینی PR #45 و تکمیل Release Gate (Mission 3)
+
+| بررسی Mission 3 | وضعیت | شاهد |
+|---|---|---|
+| PR #45 فقط اصلاحات تأییدشده | ✅ | diff ‏۱۵ فایل vs پایهٔ ‏`49a4624…` (۱۰ فنی + ۵ سند) |
+| عدم تغییر فایل تاریخی | ✅ | برابری blob پین‌ها/دو gates.yaml/پیش‌ثبت/DEC در base و head؛ `errors.jsonl` فقط ‎+ERR-0018‎ |
+| عدم تکرار تغییرات موازی PR #44 | ✅ | ممیزی موازی در base است؛ PR #45 کامیت تکراری نسبت به آن ندارد (فقط ادغام + کامل‌سازی) |
+| شواهد واقعی F-17…F-22 | ✅ (بازشماری شد) | ۲۳/۲۳ ‏`is_retroactive=false`؛ ‏ma‏=۱۹+‏ma_filtered‏=۴؛ ‏`data/` فقط `.gitkeep` |
+| پوشش مانیفست | ✅ | ۶/۶ مصنوع پیش از Mission 3؛ پس از افزودن دو مصنوع، مانیفست بازتولید شد (۸ قلم) |
+| تست‌های منفی شکست واقعی | ✅ | S1–S4 ‏exit 1 ‏(Mission 2)؛ ۱۹ تست واحد + ۴ تست بلاب Mission 3 |
+| CI روی آخرین SHA | ✅ | روی ‏`8ca7ce4…` ‏هر سه چک PASS ‏(CLEAN)؛ روی اسناد نهایی نیز در PR #45 بازاجرا می‌شود |
+| اتصال دقیق PR #45 | ✅ | base = ‏`arena/32cb9841-…` روی ‏`49a4624…`؛ head = شاخهٔ تحویل ‏`arena/10bc6d84-…` |
+| O1/O2 | ⛔ پیش‌نویس آماده، اجرا نشده | `OWNER_DECISION_DRAFTS.md`؛ هیچ پین/DECای تغییر نکرد |
+| O3 | ⛔ BLOCKED حفظ شد | نتیجهٔ منفی DSR سر جایش است |
+| O5 | ⛔ تعریف آماده، قفل با DEC مالک | جدول استخراج در `FINAL_RELEASE_AUDIT.md` §۱۰؛ هیچ گریدی اجرا نشد |
+| Guardian | ⚠️ نقشه آماده؛ ادعاها NOT_VERIFIED در درخت اصلی | `GUARDIAN_TRANSFER_MAP.md`؛ آینه‌ها ۶/۶ برابر؛ Phase 5 ‏PRE-REGISTERED/BLOCKED و Phase 6 ‏NOT STARTED در `main` |
+
+حکم نهایی Mission 3: درخت یکپارچهٔ PR #44+PR #45 روی SHA نهایی
+`ENGINEERING_READY_FOR_REVIEW` است؛ `ENGINEERING_READY_FOR_MERGE` (به `main`) تا اجرای
+O1 و O2 قابل اعلام نیست (`BLOCKED_PENDING_OWNER_DECISION`).

@@ -9,6 +9,8 @@
 | Python محلی | 3.11.2 (venv موقت `/tmp/venv-pr44` خارج از مخزن) |
 | pytest | ‏`8.3.4` (دقیقاً پین CI) — فقط در venv موقت نصب شد؛ وابستگی مخزن تغییر نکرد (`dependencies = []`) |
 | GitHub CI روی `b52126a` | `drift-check` PASS (run ‏`51825042331`)، `test (3.10)` و `test (3.12)` PASS (run ‏`51825042341`) |
+| SHA فنی Mission 3 | `8ca7ce49125cdbedf9a8ac1f6bb4224a63141034` |
+| GitHub CI روی Mission 3 | test ‏3.10/3.12 ‏PASS (run ‏`51828976951`)، drift-check ‏PASS (run ‏`51828976969`)؛ PR #45 ‏MERGEABLE/CLEAN |
 | تاریخ اجرا | 2026-12-25 |
 
 هر فرمانی که پایین آمده روی SHA ذکرشده اجرا شده و کد خروجش همان موقع ثبت شده است.
@@ -103,3 +105,23 @@ d9d7914 validation/gates.yaml      raw=98fb556b…fd57   crlf=26413711…a264  =
   نصب‌ها فقط در venv موقت خارج از مخزن بودند.
 - سناریوهای S5/R3 نشان می‌دهند کنترل داخلی به‌تنهایی در برابر دست‌کاری هم‌زمان
   مانیفست+مرجع مصون نیست (F-04)؛ این محدودیت پنهان نشد و به تصمیم مالک سپرده شد.
+
+## نتایج Mission 3 (روی `8ca7ce4…` و درخت یکپارچه)
+
+| بررسی | روش/فرمان | نتیجه | خروج |
+|---|---|---|---|
+| وضعیت زندهٔ GitHub | `gh pr view 44/45`، ‏`gh pr checks`، ‏GraphQL ‏reviewThreads، ‏ruleset ‏main | PR44 ‏head ‏`49a4624…` ‏MERGEABLE/BLOCKED + چک‌های سبز؛ PR45 ‏head ‏`8ca7ce4…`، base دقیقاً ‏`49a4624…`، ‏CLEAN؛ صفر review thread؛ ruleset ‏main = ‏deletion + non_fast_forward | — |
+| نگهبان تاریخی PR #45 | مقایسهٔ blob شش فایل حساس در base/head + ‏diff ‏`errors.jsonl` | هر ۶ blob یکسان؛ دفتر فقط ‎+ERR-0018‎ | 0 |
+| بازشماری F-17/F-19/F-18 | شمارش `a3_experiments.jsonl` و `git ls-files data/` | ‏23/23 ‏false؛ ‏ma‏=۱۹ + ‏ma_filtered‏=۴؛ ‏data فقط `.gitkeep` | 0 |
+| آینه‌های agent-log (اسنپ‌شات گاردین) | SHA-256 بلاب هر دو پیشوند روی ‏`1e0c761…` | ۶/۶ فایل، ۰ اختلاف | 0 |
+| استخراج O5 | خواندن `strategy_generator.py:12-20`، ‏`strategies.signals`، رکوردهای A3 | ‏SPACE‏=۷ خانواده/۲۴ تاپل؛ قابل اجرا=‏`ma` only؛ N=23، ‏M واقعی=۱ | 0 |
+| تست‌های بلاب جدید | `pytest tests/test_git_blob_hashes.py -q` | ۴ passed (روی CI شالو، تست d9d7914 ‏skip) | 0 |
+| سوئیت کامل | `pytest -q` + ‏`--co` | ‏**174 collected / 174 passed** | 0 |
+| گیت کیفیت | `scripts/quality.py` | ‏`tests: 174, failures: 0`؛ پوشش ‏84.79%‎؛ ‏`coverage.md` بازتولید شد | 0 |
+| کنترل‌های CI محلی | ‏hash-pins، ‏error-ledger (۱۸ رکورد)، ‏encoding، ‏hygiene، ‏parity، ‏transfer | همه PASS | 0 |
+| CI GitHub روی `8ca7ce4…` | ‏run ‏`51828976951` ‏(test 3.10/3.12) + ‏`51828976969` ‏(drift) | هر سه PASS؛ PR #45 ‏MERGEABLE/CLEAN | 0 |
+| مانیفست مصنوع‌ها | بازتولید روی ۸ فایل پوشه + `sha256sum -c` | همه OK | 0 |
+
+اعداد ۱۷۴ و ۸۴٫۷۹٪ از خروجی `pytest --co` و `scripts/quality.py` روی `8ca7ce4…` گرفته شده‌اند
+(قانون ۸)؛ ادعاهای اسناد زنده در همان کامیت به ۱۷۴ به‌روز شدند. CI روی کامیت اسناد پایانی
+نیز پس از push در PR #45 اجرا می‌شود و نتیجه‌اش در کامنت PR ثبت است.
