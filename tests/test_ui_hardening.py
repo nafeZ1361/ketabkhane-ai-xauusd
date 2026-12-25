@@ -56,5 +56,39 @@ class UiHardeningTests(unittest.TestCase):
         self.assertEqual(status, 429)
 
 
+class UiTypeStrictnessTests(unittest.TestCase):
+    """Master Mission: non-string/non-integer JSON types must yield a clean
+    400, never an unhandled AttributeError or silent int() truncation."""
+
+    def setUp(self):
+        self.tmp = _TempRoot()
+        self.addCleanup(self.tmp.tmp.cleanup)
+        self.server = create_server(root=self.tmp.root, port=0)
+        self.addCleanup(self.server.server_close)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.server.shutdown)
+
+    def post(self, body):
+        return raw(self.server, "POST", "/runs", body=body,
+                   headers={"Content-Type": "application/json"})
+
+    def test_non_string_profile_rejected_400(self):
+        status, _ = self.post({"dataset": "sample.csv", "strategy": "ma_5_20", "profile": 123})
+        self.assertEqual(status, 400)
+
+    def test_float_trend_window_rejected_400(self):
+        status, _ = self.post({"dataset": "sample.csv", "strategy": "ma_5_20", "trend_window": 5.7})
+        self.assertEqual(status, 400)
+
+    def test_string_trend_window_rejected_400(self):
+        status, _ = self.post({"dataset": "sample.csv", "strategy": "ma_5_20", "trend_window": "500"})
+        self.assertEqual(status, 400)
+
+    def test_bool_trend_window_rejected_400(self):
+        status, _ = self.post({"dataset": "sample.csv", "strategy": "ma_5_20", "trend_window": True})
+        self.assertEqual(status, 400)
+
+
 if __name__ == "__main__":
     unittest.main()
