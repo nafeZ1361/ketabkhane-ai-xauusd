@@ -510,3 +510,17 @@ order or account surface was touched.
 - **Runtime isolation.** The Guardian `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` blobs are byte-identical to their values at the remediation branch base `b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e`. No core runtime dependency was added.
 - **R43-01 disposition.** Owner approval and implementation evidence have been posted as a reply to the open PR #43 review comment. The thread remains OPEN because PR #43 head `958bd3ed7a09c064b2d54f51b7a2481e532319e7` is unchanged and the committed-lock revalidation is not yet complete. The remediation exists only on the separate branch; this entry does not resolve or accept the PR finding.
 - **Not authorised or implied.** No Phase 3 scope change, strategy/backtest acceptance, profitability claim, merge, MT5 connection, account read, order operation, or execution authority.
+
+
+## D-069 — Committed research lock independently revalidated (2026-12-25)
+
+- **Status:** RESEARCH-ENVIRONMENT ACCEPTANCE CRITERIA SATISFIED ON REMEDIATION BRANCH.
+- **Validated revision:** `83a475f85dc0653b6255124f6ca176de8abc0cd5` (the CI checkout SHA; later documentation-only commits do not change the tested source, workflow or lock).
+- **Workflow:** `research-harness-validation`, run `51820294489`, conclusion **SUCCESS**. All steps completed successfully.
+- **Runtime:** CPython `3.11.8`, x64, Windows.
+- **Lock:** `ایجنت/xauusd-guardian/requirements-research.lock`, 16 exact-version package entries, each with a SHA-256 hash derived from the exact Windows wheel. Lock file SHA-256: `7f8a5a437cbf36714dd7f770dc862c3922156bc7a0bee1e6e51d56174f239e47`.
+- **Verification:** direct input pins matched the committed lock; all 16 hash-constrained Windows wheels downloaded; clean-venv offline installation with `--no-index --require-hashes` passed; `pip check` passed; tests: **6 passed in 1.32s**; compileall passed. Test output contains no pandas weekday deprecation warning after the `day_of_week` correction.
+- **Evidence artifact:** GitHub Actions artifact ID `17861619987`, name `research-harness-validation`, SHA-256 digest `f76824c62ec0de7edd3a365369a3ab7670374e461dda633f85f9a299a13e92d9`. Inspected contents include the committed lock, resolved `pip freeze`, Python version, lock-file SHA-256 and test output.
+- **Runtime isolation recheck:** Guardian `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` remain byte-identical to remediation base blobs (see D-068). The research lock is Windows/CPython-3.11.8-x64-specific, not a universal lock.
+- **R43-01 review:** the owner approval and final CI evidence have been posted to the PR #43 review thread. The thread remains **OPEN** intentionally: PR #43 head `958bd3ed7a09c064b2d54f51b7a2481e532319e7` is unchanged; the passing validation is on the separate remediation branch. The finding is not considered resolved on PR #43 until the remediation is integrated into that PR candidate and revalidated at its exact head SHA.
+- **Acceptance boundary:** this accepts only the isolated research dependency environment and its two scoped test modules. It does not accept a strategy, Phase 3 scope, backtest, market-data correctness, profitability, or any trading/execution authority. No merge was performed.
