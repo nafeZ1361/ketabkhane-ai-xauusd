@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -20,6 +21,27 @@ STRATEGIES = (
     StrategySpec("ma_100_400", 100, 400),
 )
 STRATEGY_BY_NAME = {spec.name: spec for spec in STRATEGIES}
+
+
+def _require_int(name, value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer, got {type(value).__name__}")
+
+
+def validate_spec(spec):
+    """Fail closed on specs that cannot express a fast/slow MA crossover."""
+    _require_int("spec.fast", spec.fast)
+    _require_int("spec.slow", spec.slow)
+    if spec.fast < 1 or spec.slow <= spec.fast:
+        raise ValueError(f"spec requires 1 <= fast < slow, got fast={spec.fast!r} slow={spec.slow!r}")
+
+
+def validate_trend_window(trend_window):
+    if trend_window is None:
+        return
+    _require_int("trend_window", trend_window)
+    if trend_window < 1:
+        raise ValueError(f"trend_window must be >= 1, got {trend_window!r}")
 
 
 def sma(values, window):
@@ -42,7 +64,12 @@ def signals(candles, spec, trend_window=None):
     With trend_window, a bullish entry is only allowed when the close is above
     the long-term trend average (regime filter).
     """
+    validate_spec(spec)
+    validate_trend_window(trend_window)
     closes = [c.close for c in candles]
+    for i, value in enumerate(closes):
+        if not math.isfinite(value):
+            raise ValueError(f"non-finite close at index {i}")
     fast = sma(closes, spec.fast)
     slow = sma(closes, spec.slow)
     trend = sma(closes, trend_window) if trend_window else None

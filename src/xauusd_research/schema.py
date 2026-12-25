@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
@@ -63,9 +64,15 @@ def parse_time(text: str):
 
 def _num(value, column, line_no):
     try:
-        return float(value)
+        number = float(value)
     except (TypeError, ValueError):
         raise SchemaError(f"line {line_no}: column {column} is not numeric")
+    if not math.isfinite(number):
+        # float() accepts "nan"/"inf" spellings; a non-finite price must never
+        # enter research data (comparisons against NaN are all False, so it
+        # would also slip past OHLC/positivity validation downstream).
+        raise SchemaError(f"line {line_no}: column {column} is not finite: {value!r}")
+    return number
 
 
 def normalise_header(fieldnames):

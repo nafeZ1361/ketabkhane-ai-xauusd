@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -43,8 +44,9 @@ class StreamingValidator:
         row = self.rows
         self.rows += 1
         prices = (candle.open, candle.high, candle.low, candle.close)
-        if any(p <= 0 for p in prices):
-            self.issues.append(Issue("NON_POSITIVE_PRICE", "price <= 0", row))
+        if any(not math.isfinite(p) for p in prices) or any(p <= 0 for p in prices):
+            # NaN comparisons are all False, so finiteness must be checked explicitly.
+            self.issues.append(Issue("NON_POSITIVE_PRICE", "price must be positive and finite", row))
         if candle.high < max(candle.open, candle.close) or candle.low > min(candle.open, candle.close) or candle.high < candle.low:
             self.issues.append(Issue("BAD_OHLC", "inconsistent OHLC", row))
         prev = self._prev

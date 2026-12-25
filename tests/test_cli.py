@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -49,6 +52,21 @@ class CliTests(unittest.TestCase):
     def test_main_success_exit_code(self):
         with TemporaryDirectory() as tmp:
             self.assertEqual(main(["run", "--csv", str(FIXTURE), "--out", tmp]), 0)
+
+    def test_module_entry_point_runs(self):
+        # Regression: `python -m xauusd_research.cli` previously exited 0
+        # silently doing nothing (no __main__ guard in cli.py).
+        src_dir = Path(__file__).resolve().parent.parent / "src"
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(src_dir) + os.pathsep + env.get("PYTHONPATH", "")
+        with TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [sys.executable, "-m", "xauusd_research.cli", "run",
+                 "--csv", str(FIXTURE), "--out", tmp],
+                capture_output=True, text=True, env=env, timeout=120)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("OK", proc.stdout)
+            self.assertTrue((Path(tmp) / "summary.json").is_file())
 
 
 if __name__ == "__main__":

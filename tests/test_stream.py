@@ -42,9 +42,12 @@ class StreamTests(unittest.TestCase):
         self.assertEqual(batch.metrics, streamed.metrics)
 
     def test_empty_stream(self):
+        # Fail-closed contract (Master Mission §10.2 "empty bars input"): an
+        # empty stream must be rejected, not reported as a successful
+        # zero-trade backtest. The validator half keeps its EMPTY code.
         engine = StreamingBacktester(StrategySpec("t", 2, 4))
-        result = engine.finish()
-        self.assertEqual(result.trades, [])
+        with self.assertRaises(ValueError):
+            engine.finish()
         self.assertEqual(StreamingValidator().report().codes(), ["EMPTY"])
 
     def test_streaming_validator_matches_batch(self):

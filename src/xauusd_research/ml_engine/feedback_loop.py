@@ -6,6 +6,7 @@ risk weights and ATR multipliers to improve subsequent model iterations.
 """
 from __future__ import annotations
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -57,7 +58,7 @@ class FeedbackLedger:
         if self.ledger_path:
             self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.ledger_path, "a", encoding="utf-8") as f:
-                f.write(json.dumps(asdict(diagnosis)) + "\n")
+                f.write(json.dumps(asdict(diagnosis), allow_nan=False) + "\n")
 
     def summary_stats(self) -> dict[str, Any]:
         total = len(self.diagnoses)
@@ -80,6 +81,12 @@ class AdaptiveFeedbackLoop:
         self.params = AdaptiveParameters()
 
     def diagnose_trade(self, trade: TradeRecord) -> TradeOutcomeDiagnosis:
+        for _name in ("entry_price", "exit_price", "pnl", "gross_pnl", "costs"):
+            _value = getattr(trade, _name)
+            if isinstance(_value, bool) or not isinstance(_value, (int, float)) or not math.isfinite(float(_value)):
+                raise ValueError(f"trade {_name} must be finite, got {_value!r}")
+        if trade.costs < 0:
+            raise ValueError("trade costs must not be negative")
         if trade.pnl > 0:
             diag = TradeOutcomeDiagnosis(
                 trade_id=trade.trade_id,

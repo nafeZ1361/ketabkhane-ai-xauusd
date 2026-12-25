@@ -49,6 +49,13 @@ class RegimeDecisionEngine:
         trend_slope_threshold: float = 0.0015,
         chop_autocorr_threshold: float = -0.15,
     ) -> None:
+        for _name, _value in (("shock_vol_threshold", shock_vol_threshold),
+                              ("trend_slope_threshold", trend_slope_threshold),
+                              ("chop_autocorr_threshold", chop_autocorr_threshold)):
+            if isinstance(_value, bool) or not isinstance(_value, (int, float)) or not math.isfinite(float(_value)):
+                raise ValueError(f"{_name} must be finite, got {_value!r}")
+        if shock_vol_threshold <= 0:
+            raise ValueError("shock_vol_threshold must be positive")
         self.shock_vol_threshold = shock_vol_threshold
         self.trend_slope_threshold = trend_slope_threshold
         self.chop_autocorr_threshold = chop_autocorr_threshold
@@ -56,6 +63,9 @@ class RegimeDecisionEngine:
     def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures:
         if index < 20 or not candles:
             return RegimeFeatures(1.0, 0.0, 1.0, 0.0)
+        for _c in candles[max(0, index - 50): index + 1]:
+            if not all(math.isfinite(v) for v in (_c.open, _c.high, _c.low, _c.close)):
+                raise ValueError("non-finite candle values in regime feature window")
 
         # 1. Volatility ratio (short vs long ATR)
         sub_short = candles[max(0, index - 14): index + 1]
@@ -113,6 +123,16 @@ class RegimeDecisionEngine:
         )
 
     def classify(self, features: RegimeFeatures) -> RegimeClassification:
+        if not all(math.isfinite(v) for v in (features.volatility_ratio, features.slope_norm,
+                                              features.range_compression, features.autocorr_lag1)):
+            # Unknown/corrupt features must never yield a tradable gate.
+            return RegimeClassification(
+                regime=MarketRegime.VOLATILITY_SHOCK,
+                confidence=0.99,
+                risk_multiplier=0.0,
+                action_gate="CASH_LOCKOUT",
+                features=features,
+            )
         # Node 1: Volatility Shock check (High risk flash event / NFP / CPI)
         if features.volatility_ratio >= self.shock_vol_threshold:
             conf = min(0.99, 0.70 + (features.volatility_ratio - self.shock_vol_threshold) * 0.2)
