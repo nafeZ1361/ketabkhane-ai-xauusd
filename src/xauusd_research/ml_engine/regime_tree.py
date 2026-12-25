@@ -1,4 +1,4 @@
-"""Machine Learning Regime Classifier and Decision Tree for XAUUSD.
+"""Rule-based Market Regime Classifier for XAUUSD.
 
 Classifies market state into:
 - BULL_TREND
@@ -41,7 +41,7 @@ class RegimeClassification:
 
 
 class RegimeDecisionEngine:
-    """Decision Tree based Regime Classifier calibrated on empirical gold market dynamics."""
+    """Deterministic rule-based regime classifier; thresholds are not empirically calibrated."""
 
     def __init__(
         self,
@@ -61,18 +61,33 @@ class RegimeDecisionEngine:
         self.chop_autocorr_threshold = chop_autocorr_threshold
 
     def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures:
-        if index < 20 or not candles:
-            return RegimeFeatures(1.0, 0.0, 1.0, 0.0)
-        for _c in candles[max(0, index - 50): index + 1]:
+        if isinstance(index, bool) or not isinstance(index, int) or index < 0 or index >= len(candles):
+            raise ValueError(f"index must identify an existing candle, got {index!r}")
+        if index < 50:
+            # A 51-bar long-volatility window is required. Unknown warmup state
+            # is represented as non-finite so classify() enforces CASH_LOCKOUT.
+            return RegimeFeatures(math.nan, math.nan, math.nan, math.nan)
+        for _c in candles[index - 50: index + 1]:
             if not all(math.isfinite(v) for v in (_c.open, _c.high, _c.low, _c.close)):
                 raise ValueError("non-finite candle values in regime feature window")
+            if _c.high < _c.low or _c.open <= 0 or _c.close <= 0:
+                raise ValueError("invalid OHLC geometry in regime feature window")
 
-        # 1. Volatility ratio (short vs long ATR)
-        sub_short = candles[max(0, index - 14): index + 1]
-        sub_long = candles[max(0, index - 50): index + 1]
+        # 1. True-range ratio (15-bar ATR / 51-bar ATR), including gaps.
+        def mean_true_range(start: int, end: int) -> float:
+            values = []
+            for i in range(start, end + 1):
+                candle = candles[i]
+                previous_close = candles[i - 1].close if i > 0 else candle.open
+                values.append(max(
+                    candle.high - candle.low,
+                    abs(candle.high - previous_close),
+                    abs(candle.low - previous_close),
+                ))
+            return sum(values) / len(values)
 
-        tr_short = sum(c.high - c.low for c in sub_short) / max(1, len(sub_short))
-        tr_long = sum(c.high - c.low for c in sub_long) / max(1, len(sub_long))
+        tr_short = mean_true_range(index - 14, index)
+        tr_long = mean_true_range(index - 50, index)
         vol_ratio = tr_short / tr_long if tr_long > 0 else 1.0
 
         # 2. Normalized slope over 20 bars

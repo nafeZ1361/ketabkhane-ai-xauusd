@@ -46,7 +46,7 @@ class TestMLRegime(unittest.TestCase):
         candles = _make_dummy_candles(60, step=0.8)
 
         # Baseline feature extraction
-        feats = engine.extract_features(candles, 40)
+        feats = engine.extract_features(candles, 55)
         self.assertIsInstance(feats.volatility_ratio, float)
         self.assertIsInstance(feats.slope_norm, float)
 
@@ -62,6 +62,20 @@ class TestMLRegime(unittest.TestCase):
         self.assertEqual(clf.regime, MarketRegime.VOLATILITY_SHOCK)
         self.assertEqual(clf.risk_multiplier, 0.0)
         self.assertEqual(clf.action_gate, "CASH_LOCKOUT")
+
+    def test_insufficient_warmup_forces_cash_lockout(self):
+        engine = RegimeDecisionEngine()
+        candles = _make_dummy_candles(60)
+        features = engine.extract_features(candles, 49)
+        classification = engine.classify(features)
+        self.assertEqual(classification.regime, MarketRegime.VOLATILITY_SHOCK)
+        self.assertEqual(classification.risk_multiplier, 0.0)
+        self.assertEqual(classification.action_gate, "CASH_LOCKOUT")
+
+    def test_out_of_range_feature_index_is_rejected(self):
+        engine = RegimeDecisionEngine()
+        with self.assertRaises(ValueError):
+            engine.extract_features(_make_dummy_candles(30), 30)
 
     def test_series_evaluation(self):
         engine = RegimeDecisionEngine()
