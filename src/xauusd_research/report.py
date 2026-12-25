@@ -5,7 +5,27 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
+
+
+def json_safe(value):
+    """Return a copy where non-finite floats (inf/nan) become None.
+
+    Python's json emits Infinity/NaN by default, which is not valid JSON (RFC 8259)
+    and breaks strict parsers (browsers, jq). Such values are reported as null.
+    """
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    return value
+
+
+def dumps_strict(payload, **kwargs):
+    return json.dumps(json_safe(payload), ensure_ascii=False, allow_nan=False, **kwargs)
 
 
 def sha256_file(path):
@@ -43,7 +63,7 @@ def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=
         "metrics": result.metrics,
         "input_sha256": sha256_file(input_path),
     }
-    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(path).write_text(dumps_strict(payload, indent=2), encoding="utf-8")
     return Path(path)
 
 
@@ -52,5 +72,5 @@ def write_manifest(inputs, outputs, path):
         "inputs": [{"path": str(p), "sha256": sha256_file(p)} for p in inputs],
         "outputs": [{"path": str(p), "sha256": sha256_file(p)} for p in outputs],
     }
-    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(path).write_text(dumps_strict(payload, indent=2), encoding="utf-8")
     return Path(path)

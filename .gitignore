@@ -21,6 +21,10 @@ data/*
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
 
 # Secrets
 .env

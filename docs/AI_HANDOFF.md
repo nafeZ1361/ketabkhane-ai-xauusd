@@ -6,7 +6,7 @@
 
 - مخزن: `nafeZ1361/ketabkhane-ai-xauusd` (عمومی)
 - شاخهٔ کاری: `main` | شاخهٔ کمکی: `stage-0/legacy-import` (آینهٔ main)
-- پوشهٔ محلی: `C:\Users\icFixer.ir\Desktop\ketabkhane-ai-xauusd`
+- پوشهٔ محلی: `<repo-root>`
 - زبان مستندات: فارسی | شناسه‌ها، فایل‌ها و APIها: انگلیسی
 - محیط اجرا: `EXEC_ENV_AVAILABLE` (ویندوز، Python 3.12/3.11، بدون وابستگی خارجی)
 
@@ -26,7 +26,7 @@
 - موتور: بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان سرور به UTC، اعتبارسنجی داده، مدل هزینه (اسپرد/اسلیپیج/سواپ)، خروجی معاملات و manifest با SHA-256.
 - استراتژی: `ma_100_400` + فیلتر روند ۵۰۰ → **نامزد تأیید**؛ تأیید نهایی منوط به دادهٔ M1 خارج از نمونه (`ISSUE-2026-0010` = DEFERRED).
 - رابط کاربری: A2.1 (`/health`, `/quality`) و A2.2 (`/`, `/datasets`, `POST /runs`, `GET /runs/{id}`) انجام شده.
-- آزمون‌ها: ۸۶ آزمون، پوشش ~۹۵٪، `scripts/quality.py` سبز.
+- آزمون‌ها: ۱۳۱ آزمون، پوشش کل بسته ۸۴٫۵۷٪، `scripts/quality.py` سبز.
 
 ## 3. دستورهای اجرا
 
@@ -51,7 +51,7 @@ python -m xauusd_research.ui --port 8765
 |---|---|
 | `src/xauusd_research/` | هستهٔ موتور: `schema`, `validation`, `timezones`, `strategies`, `backtest`, `stream`, `costs`, `report`, `cli` |
 | `src/xauusd_research/ui/` | سرور محلی و API |
-| `tests/` | ۸۶ آزمون + fixture مصنوعی |
+| `tests/` | ۱۳۱ آزمون + fixture مصنوعی |
 | `scripts/` | `quality`, `check_encoding`, `audit_dataset`, `check_parity`, `make_fixture`, `sweep`, `run_full` |
 | `config/` | پروفایل هزینهٔ بروکر و سناریوها (`scenario_s1/s2/s3`) |
 | `docs/` | منشور، وضعیت، تصمیم‌ها، مسائل، نقشهٔ راه، قرارداد UI |

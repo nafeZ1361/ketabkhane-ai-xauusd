@@ -5,10 +5,7 @@ description = "MVP-1 research pipeline (stdlib only)"
 requires-python = ">=3.10"
 dependencies = []
 
-[tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]
-addopts = "-q"
+# pytest settings live in pytest.ini (single source of truth).
 
 [tool.coverage.run]
 source = ["xauusd_research"]

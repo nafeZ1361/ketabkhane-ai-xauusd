@@ -21,6 +21,7 @@
 | 15 | اندیکاتورهای TradingView + حلقه بازخورد یادگیری ماشین (DEC-2026-029) | DONE | docs/evidence/tv_indicators_ml_feedback.md |
 
 ## بعدی
-1) `ADL.md` بساز (سند پنجم الزامی).
-2) A2.5 را با ۵ آزمون و قرارداد JSON بساز.
-3) `access_log.jsonl` برای خواندن OOS.
+1) تکلیف هش‌های شکسته (`validation/gates.sha256`، `validation/prereg/gap_sensitivity.sha256`) با تصمیم صریح و ثبت اختلاف.
+2) اتصال verdict به اجرای آزمایش + ledger N/M.
+3) `access_log.jsonl` برای خواندن OOS (پیش از هر بار دسترسی به داده OOS).
+(یادداشت: `docs/ADL.md` در ردیف ۱۲ DONE است.)

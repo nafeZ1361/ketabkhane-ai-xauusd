@@ -32,13 +32,19 @@ python run_mvp.py run --csv "data\XAUUSD_M1_201610030100_202610092354.csv" --out
 
 ### Local UI (read-only skeleton)
 
-```powershell
-python -m xauusd_research.ui --port 8765
-# GET http://127.0.0.1:8765/health
-# GET http://127.0.0.1:8765/quality`n# GET http://127.0.0.1:8765/  (run form)`n# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
+Run from the repository root (or after `pip install .`). Linux/macOS:
+
+```bash
+PYTHONPATH=src python -m xauusd_research.ui --port 8765
+# GET  http://127.0.0.1:8765/health
+# GET  http://127.0.0.1:8765/quality
+# GET  http://127.0.0.1:8765/  (run form)
+# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
 ```
 
-Contract: `docs/UI_CONTRACT.md`. Localhost only, no write endpoints.
+Windows (PowerShell): `$env:PYTHONPATH='src'; python -m xauusd_research.ui --port 8765`
+
+Contract: `docs/UI_CONTRACT.md`. Localhost only. The only write endpoint is `POST /runs`, which writes run artifacts under `artifacts/ui_runs/`.
 
 ### Quality gate
 

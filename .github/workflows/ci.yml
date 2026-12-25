@@ -51,6 +51,17 @@ jobs:
       - name: Encoding guard (no mojibake, project rule)
         run: python scripts/check_encoding.py
 
+      - name: Repo hygiene (no CSV/large/archive files tracked)
+        run: python scripts/check_repo_hygiene.py
+
+      - name: Legacy archive integrity (read-only source transfer check)
+        run: python scripts/verify_transfer.py
+
+      - name: Batch/stream parity on committed fixture
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv
+
       - name: Emit machine-checkable evidence JSON
         if: always()
         run: |

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..cli import run_pipeline
+from ..report import dumps_strict
 from ..strategies import STRATEGY_BY_NAME
 
 API_VERSION = "1.0"
@@ -28,6 +29,9 @@ AUDIT_REL = Path("docs") / "evidence" / "data_audit.json"
 DATA_SUFFIXES = (".csv", ".tsv", ".txt")
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9._\-]+$")
 MAX_BODY_BYTES = 8192
+MAX_ACTIVE_RUNS = 2
+MAX_RETAINED_RUNS = 50
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 
 RUNS: dict[str, dict] = {}
 RUNS_LOCK = threading.Lock()
@@ -198,7 +202,14 @@ def start_run(root: Path, body: dict) -> dict:
         "result": None, "error": None,
     }
     with RUNS_LOCK:
+        active = sum(1 for r in RUNS.values() if r["status"] in ("QUEUED", "RUNNING"))
+        if active >= MAX_ACTIVE_RUNS:
+            raise ApiError(429, "TOO_MANY_RUNS", f"at most {MAX_ACTIVE_RUNS} runs may be active")
         RUNS[run_id] = state
+        # bounded memory: drop the oldest finished runs beyond the retention limit
+        finished = [k for k, r in RUNS.items() if r["status"] not in ("QUEUED", "RUNNING")]
+        for k in finished[: max(0, len(finished) - MAX_RETAINED_RUNS)]:
+            RUNS.pop(k, None)
     threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
                      daemon=True).start()
     return state
@@ -264,7 +275,7 @@ def make_handler(root: Path):
             return
 
         def _send(self, status: int, payload, content_type="application/json; charset=utf-8"):
-            body = payload.encode("utf-8") if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            body = payload.encode("utf-8") if isinstance(payload, str) else dumps_strict(payload).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
@@ -272,7 +283,7 @@ def make_handler(root: Path):
             self.end_headers()
             self.wfile.write(body)
 
-        def do_GET(self):
+        def _do_get(self):
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             try:
                 if path == "/":
@@ -295,7 +306,18 @@ def make_handler(root: Path):
             except ApiError as exc:
                 self._send(exc.status, _error(exc.status, exc.code, exc.message))
 
+        def _host_ok(self):
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+            return host in ALLOWED_HOSTS
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, _error(403, "BAD_HOST", "Host header not allowed"))
+            return self._do_get()
+
         def do_POST(self):
+            if not self._host_ok():
+                return self._send(403, _error(403, "BAD_HOST", "Host header not allowed"))
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             if path != "/runs":
                 known = path in ("/", "/health", "/quality", "/datasets") or path.startswith("/runs/")
@@ -305,6 +327,9 @@ def make_handler(root: Path):
                     self._send(404, _error(404, "NOT_FOUND", f"no route for POST {path}"))
                 return
             try:
+                ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                if ctype != "application/json":
+                    raise ApiError(415, "BAD_CONTENT_TYPE", "Content-Type must be application/json")
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > MAX_BODY_BYTES:
                     raise ApiError(400, "BAD_BODY", "body must be a small JSON object")
