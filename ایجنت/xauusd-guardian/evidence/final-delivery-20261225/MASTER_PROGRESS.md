@@ -1,10 +1,12 @@
 ## به‌روزرسانی وضعیت جاری (2026-12-25، پس از CI نهایی)
 
-- HEAD: `8d87637da85862f23f3f002782e4c8ce4693bbad` روی شاخه PR #45.
-- R4 / ML-012: TESTED؛ strict config، atomic directory publication، model load/hash validation/inference و regression tests اضافه شدند. `test_ml012_runner.py` اکنون ۲۲ تست دارد.
+- آخرین کد: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c` روی شاخه PR #45.
+- R4 / ML-012: TESTED؛ `test_ml012_runner.py` دارای ۲۲ تست است. کد ML در آخرین اصلاح UI تغییر نکرد.
+- UI: audit JSON خراب یا غیرشیء با `503 AUDIT_INVALID` رد می‌شود؛ دو regression test افزوده شد.
 - Regime: warmup ناکافی به CASH_LOCKOUT؛ True Range gap-aware؛ طبقه‌بند rule-based است و ادعای ML آموزش‌دیده ندارد.
-- R6/R7: 242 تست در گیت کیفیت، 0 failure/error، pytest برابر 241 passed و 1 skipped؛ coverage 85.59%.
-- CI: test run `51836640753` PASS؛ drift run `51836640764` PASS.
+- R6/R7: 244 تست جمع‌آوری‌شده؛ pytest برابر 243 passed و 1 skipped؛ coverage 85.43%.
+- CI: test run `51837303869` PASS؛ drift run `51837303860` به‌علت docs=242 در برابر actual=244 شکست خورد؛ اجرای مجدد پس از هم‌ترازی اسناد لازم است.
+- Hash pins: 3 BLOCKED، دو mismatch، صفر VERIFIED.
 - R8/A12: بازرسی مستقل شخص ثالث هنوز pending است؛ self-audit جایگزین آن نیست.
 - MF-16 / Research: دادهٔ واقعی provenance‌دار غایب؛ پذیرش علمی BLOCKED.
 - Operational Authorization: NONE؛ main بدون تغییر و هیچ merge یا اجرای بروکر انجام نشده است.

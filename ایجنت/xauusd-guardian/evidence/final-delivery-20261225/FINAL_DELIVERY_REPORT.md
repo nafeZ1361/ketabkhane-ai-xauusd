@@ -2,9 +2,11 @@
 
 این بخش مرجع جاری است و پاسخ‌های تاریخی پایین‌تر را در موارد SHA، تعداد تست، coverage، ML-012 و CI supersede می‌کند.
 
-- آخرین SHA کد: `8d87637da85862f23f3f002782e4c8ce4693bbad`.
-- CI روی همان SHA: `test (3.11)` run `51836640753` PASS؛ `drift-check` run `51836640764` PASS.
-- pytest: **241 passed, 1 skipped, 0 failed**؛ quality gate: **242 tests, 0 failures, 0 errors**؛ coverage **85.59%** در برابر آستانه 80%.
+- آخرین تغییر کد: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c`؛ مسیر `/quality` برای audit JSON خراب/غیرشیء اکنون با `503 AUDIT_INVALID` fail-closed می‌شود و دو تست رگرسیون دارد.
+- CI روی همین SHA: `test (3.11)` run `51837303869` PASS؛ pytest: **243 passed, 1 skipped, 0 failed**.
+- Quality gate: **244 tests, 0 failures, 0 errors**؛ coverage **85.43%** (آستانه 80%).
+- `drift-check` run `51837303860` به‌علت اختلاف ادعای 242 در اسناد با 244 تست واقعی شکست خورد؛ اسناد وضعیت در این به‌روزرسانی هم‌تراز می‌شوند و اجرای مجدد لازم است.
+- Hash pin gate فقط known-state را پاس می‌کند: **3 BLOCKED, 2 mismatches, 0 VERIFIED**؛ ERR-0011/0012/0013 همچنان OPEN.
 - ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
 - Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.
 - PR #45 روی شاخهٔ `arena/10bc6d84-ketabkhane-ai-xauusd` باز است و base آن `arena/32cb9841-ketabkhane-ai-xauusd` (شاخهٔ PR #44) است. وضعیت checks سبز است، اما این PR مستقیماً بر main نیست و merge نشده است.

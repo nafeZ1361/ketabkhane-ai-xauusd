@@ -8,7 +8,7 @@
 - تست‌های `test_ml012_runner.py`: **۲۲ تست**؛ شامل falsey config، بارگذاری/پیش‌بینی، تشخیص دستکاری مدل، ردیف نامعتبر و انتشار اتمیک.
 - Regime engine در warmup ناکافی دیگر به‌صورت پیش‌فرض `ALLOW_RANGE` نمی‌دهد؛ دادهٔ ناکافی به `CASH_LOCKOUT` منتهی می‌شود. محاسبهٔ volatility ratio از True Range با لحاظ gap استفاده می‌کند.
 - RegimeDecisionEngine یک **طبقه‌بند قاعده‌محور با آستانه‌های ثابت** است، نه مدل ML آموزش‌دیده و آستانه‌ها empirically calibrated نیستند. FeedbackLoop نیز heuristic diagnostics/adaptation است، نه retraining یا online learning.
-- نتیجهٔ CI روی Python 3.11.18: 241 passed، 1 skipped؛ quality gate: 242 tests، صفر failure/error، coverage 85.59%.
+- نتیجهٔ CI روی Python 3.11.18: 243 passed، 1 skipped؛ quality gate: 244 tests، صفر failure/error، coverage 85.43%. تغییر UI اخیر کد ML را تغییر نداد.
 
 **حد ML:** این اصلاحات ML-012 را از نظر مهندسی محکم‌تر می‌کند، اما تکمیل کل ML یا پذیرش علمی نیست. فقط Logistic Regression با چهار feature روی fixture مصنوعی وجود دارد؛ دادهٔ واقعی provenance‌دار، هزینه/اسپرد/اسلیپیج در labelها، ارزیابی OOS معتبر و اثبات generalization موجود نیست. نگاشت شناسه‌های ML-007/009/010/011 همچنان UNVERIFIED است. هیچ خروجی ML سیگنال قابل معامله نیست.
 

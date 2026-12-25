@@ -2,11 +2,11 @@
 
 این بخش مرجع جاری است و اعداد/SHA تاریخی پایین‌تر را برای HEAD فعلی supersede می‌کند.
 
-- HEAD شاخه PR #45: `8d87637da85862f23f3f002782e4c8ce4693bbad`
-- تغییرات ML-012: strict falsey-config rejection، publication اتمیک کل پوشهٔ evidence، load/hash-validate/inference API، regression/fault-injection tests.
-- تغییرات regime: fail-closed در warmup ناکافی، OHLC/window validation، True Range با لحاظ gap؛ مستندات classifier و feedback به‌عنوان heuristic اصلاح شدند.
-- CI Python 3.11.18: 241 passed، 1 skipped؛ quality gate: 242 tests، 0 failure، 0 error؛ coverage **85.59%**؛ encoding/hygiene/parity/transfer/ledger/hash-pin همگی PASS.
-- CI runs: test `51836640753` و drift `51836640764`، هر دو PASS.
+- آخرین کد در PR #45: `68c2c9ca1e849a57678b4ca5e2170ca41ebc396c`؛ اصلاح UI quality audit در این SHA افزوده شد.
+- ML-012 و regime در SHA کد قبلی `8d87637da85862f23f3f002782e4c8ce4693bbad` باقی‌اند؛ این تغییر UI به آن‌ها دست نزده است.
+- CI Python 3.11.18: **243 passed, 1 skipped, 0 failed**؛ quality gate: **244 tests, 0 failures, 0 errors**؛ coverage **85.43%**.
+- test run `51837303869` PASS. drift run `51837303860` به‌علت اختلاف docs=242 و actual=244 شکست خورد؛ پس از اصلاح اسناد اجرای مجدد لازم است.
+- Hash pins: PASS در برابر known-state فقط؛ 3 BLOCKED، دو mismatch و صفر VERIFIED.
 - PR #45 همچنان OPEN و base آن شاخهٔ PR #44 است، نه main. main تغییر نکرده و merge انجام نشده است.
 - این وضعیت، Engineering CI را سبز می‌کند؛ گیت A12 بازرسی شخص ثالث همچنان باز است. Research acceptance همچنان BLOCKED و Operational Authorization برابر NONE است.
 

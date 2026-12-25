@@ -4,14 +4,14 @@
 
 | گیت | معیار | وضعیت | شاهد |
 |---|---|---|---|
-| A1 Repository Integrity | درخت/تاریخچه سالم؛ پین‌ها دست‌نخورده؛ بدون rewrite | PASS | `check_hash_pins`/`check_error_ledger`/`verify_transfer` سبز روی SHA مبنا؛ `main` روی `c667cdb` بدون تغییر |
+| A1 Repository Integrity | درخت/تاریخچه سالم؛ پین‌ها دست‌نخورده؛ بدون rewrite | PASS فقط برای integrity-known-state | `check_hash_pins` known-state را PASS می‌کند، اما ۳ entry BLOCKED، دو pin mismatch و صفر VERIFIED است؛ `main` بدون تغییر |
 | A2 Engineering | نقص‌های کد یافت‌شده اصلاح‌شده؛ معماری بدون سطح اجرا | PASS | MF-01..MF-15, MF-19..MF-22 در `FINDINGS_REGISTER.md`؛ grep سطح اجرا خالی |
-| A3 Tests | سوئیت واقعی سبز، بدون سبزشدن صوری | PASS | ۲۳۴ تست pass، quality ۸۵٫۹۴٪ (`TEST_RESULTS.md`) |
+| A3 Tests | سوئیت واقعی سبز، بدون سبزشدن صوری | PASS | ۲۴۳ passed، ۱ skipped؛ quality ۲۴۴ tests، coverage ۸۵٫۴۳٪ (`TEST_RESULTS.md`) |
 | A4 Regression | تست رگرسیون برای هر نقص + منفی‌ها | PASS | فایل‌های hardening/ML-012/UI؛ فازی ۲۰۰ جهش |
 | A5 ML | پایپ‌لاین کامل و قابل بازتولید؛ بدون ادعای جعلی | PASS (plumbing) | `ML_COMPLETION_REPORT.md`؛ دادهٔ واقعی: MF-16 |
 | A6 Data Integrity | رد دادهٔ فاسد در مرز؛ provenance صادقانه | PASS مکانیزم؛ دادهٔ واقعی BLOCKED بیرونی (MF-16) | `DATA_INTEGRITY_REPORT.md` |
 | A7 Guardian | fail-closed کد موجود؛ Phase5/6 بی‌ادعا | PASS موجود؛ Phase 5 NOT_VERIFIED، Phase 6 NOT STARTED (O4) | `GUARDIAN_SECURITY_REPORT.md` |
-| A8 CI/CD | گردش‌کارها هم‌تراز قرارداد؛ drift پوشش‌دار | PASS محلی؛ run نهایی SHA در گزارش نهایی | `CI_CD_VERIFICATION.md` |
+| A8 CI/CD | گردش‌کارها هم‌تراز قرارداد؛ drift پوشش‌دار | **PENDING_DRIFT_RERUN**؛ test PASS است، drift آخر به‌علت docs=242 در برابر actual=244 شکست خورد | `CI_CD_VERIFICATION.md` |
 | A9 Installation | نصب تمیز + smoke | PASS (لینوکس 3.11.2)؛ ویندوز NOT_RUN | `INSTALLATION_AND_SMOKE_TEST.md` |
 | A10 Documentation | اسناد هم‌تراز کد واقعی | PASS | README/AI_HANDOFF اجرا-محور؛ ادعاهای drift به‌روز |
 | A11 Security | صفر Critical/High بازِ کد این درخت | PASS | MF-16 بیرونی است نه نقص کد؛ F-04 تاریخی مستند و نیازمند O1/O2 |
