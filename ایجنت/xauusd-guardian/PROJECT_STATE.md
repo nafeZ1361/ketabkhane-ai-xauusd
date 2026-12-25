@@ -17,8 +17,7 @@ Last updated: 2026-12-25 (R43-01 owner approval and isolated research dependency
 
 ## Historical state record
 
-Last updated: 2026-12-09 (T-014 reconciliation, D-062). The phase table further down is the
-pre-2026-11-22 record and is retained as history only.
+The phase table below is the 2026-12-09 T-014 reconciliation record. It is retained as historical context only.
 
 ## Phase status — verified 2026-12-09 (D-062)
 
