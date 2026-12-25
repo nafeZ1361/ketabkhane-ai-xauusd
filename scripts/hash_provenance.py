@@ -49,7 +49,7 @@ def main() -> int:
     for path in TRACKED:
         history = []
         for commit in commits_touching(path):
-            if subprocess.run(["git", "cat-file", "-e", f"{commit}:{path}"], cwd=ROOT).returncode != 0:
+            if subprocess.run(["git", "cat-file", "-e", f"{commit}:{path}"], cwd=ROOT, capture_output=True).returncode != 0:
                 continue  # path did not exist at this commit
             blob = git("show", f"{commit}:{path}")
             raw, crl = digest(blob), digest(crlf(blob))
