@@ -11,13 +11,15 @@ on:
     paths: ['docs/CURRENT_STATE.md', 'docs/OPEN_ISSUES.md', 'vault/STATUS.md',
             'AI_MEMORY/01_STATE.md', 'docs/errors.jsonl', 'validation/**', 'config/gates.yaml',
             'scripts/check_hash_pins.py', 'scripts/hash_gates.py', 'scripts/check_error_ledger.py',
-            'tests/test_hash_pins.py', 'tests/test_error_ledger.py', '.gitattributes',
+            'tests/test_hash_pins.py', 'tests/test_error_ledger.py', 'tests/test_git_blob_hashes.py',
+            '.gitattributes',
             '.github/workflows/gov-drift.yml']
   pull_request:
     paths: ['docs/CURRENT_STATE.md', 'docs/OPEN_ISSUES.md', 'vault/STATUS.md',
             'AI_MEMORY/01_STATE.md', 'docs/errors.jsonl', 'validation/**', 'config/gates.yaml',
             'scripts/check_hash_pins.py', 'scripts/hash_gates.py', 'scripts/check_error_ledger.py',
-            'tests/test_hash_pins.py', 'tests/test_error_ledger.py', '.gitattributes']
+            'tests/test_hash_pins.py', 'tests/test_error_ledger.py', 'tests/test_git_blob_hashes.py',
+            '.gitattributes']
   schedule:
     - cron: '0 6 * * *'   # daily re-verification (re-verify what you rely on)
   workflow_dispatch:
