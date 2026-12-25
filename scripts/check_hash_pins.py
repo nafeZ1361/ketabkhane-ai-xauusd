@@ -50,11 +50,11 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     notes: list[str] = []
     manifest_path = root / MANIFEST
     if not manifest_path.exists():
-        return [f"manifest missing: {MANIFEST}"], notes
+        return [f"manifest missing: {MANIFEST.as_posix()}"], notes
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return [f"cannot parse {MANIFEST}: {exc}"], notes
+        return [f"cannot parse {MANIFEST.as_posix()}: {exc}"], notes
     statuses, ledger_error = ledger_status(root)
     if ledger_error:
         problems.append(ledger_error)
