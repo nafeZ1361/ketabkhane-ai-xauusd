@@ -18,13 +18,18 @@ class BarrierEvent:
     label: int        # 1 if profit_take, 0 otherwise
 
 
-def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, max_holding_bars=1440):
+def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, max_holding_bars=1440,
+                       point_size=0.01):
     """Applies horizontal profit-taking, horizontal stop-loss, and vertical time-limit barriers.
 
-    Next-bar execution rule strictly observed.
+    Next-bar execution rule strictly observed. `point_size` is the price value of one point
+    (XAUUSD default 0.01; should come from the broker profile).
+
+    Intrabar ambiguity: when a single bar touches both barriers, the intrabar order is not
+    observable from OHLC, so the stop-loss is assumed to fill first (conservative). Checking
+    the profit-take first would bias labels upward.
     """
     out = []
-    point_size = 0.01  # XAUUSD standard point
     for idx in events_indices:
         if idx >= len(candles) - 1:
             continue
@@ -40,17 +45,17 @@ def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, m
 
         for cur in range(idx + 1, exit_idx + 1):
             c = candles[cur]
+            if c.low <= sl_price:  # stop checked first: conservative when both are touched
+                hit = 'stop_loss'
+                exit_idx = cur
+                exit_price = sl_price
+                label = 0
+                break
             if c.high >= pt_price:
                 hit = 'profit_take'
                 exit_idx = cur
                 exit_price = pt_price
                 label = 1
-                break
-            if c.low <= sl_price:
-                hit = 'stop_loss'
-                exit_idx = cur
-                exit_price = sl_price
-                label = 0
                 break
 
         out.append(BarrierEvent(idx + 1, exit_idx, entry_price, exit_price, hit, label))

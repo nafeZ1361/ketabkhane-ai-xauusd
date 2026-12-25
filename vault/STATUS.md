@@ -8,13 +8,13 @@
 ## Delivered
 - `src/xauusd_research/` - CSV schema, validation, three MA-crossover strategies,
   long-only backtester, report/manifest writers, CLI.
-- `tests/` - 131 tests plus a deterministic 500-candle fixture (committed, no market data needed).
+- `tests/` - 151 tests plus a deterministic 500-candle fixture (committed, no market data needed).
 - `scripts/quality.py` - test run + line coverage gate (threshold 80%).
 - `docs/` - charter, current state, open issues, decision log, evidence.
 
 ## Evidence
-- Tests: 131 passed, 0 skipped.
-- Coverage: 84.57% over the whole `xauusd_research` package (`docs/evidence/coverage.md`).
+- Tests: 151 passed, 0 skipped.
+- Coverage: 84.79% over the whole `xauusd_research` package (`docs/evidence/coverage.md`).
 - End-to-end + clean venv: `docs/evidence/e2e.md`.
 
 ## Boundaries

@@ -62,6 +62,9 @@ jobs:
           PYTHONPATH: src
         run: python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv
 
+      - name: Error ledger (every FIXED defect has an existing regression test)
+        run: python scripts/check_error_ledger.py
+
       - name: Emit machine-checkable evidence JSON
         if: always()
         run: |

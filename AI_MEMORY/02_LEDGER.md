@@ -19,8 +19,10 @@
 | 13 | سند مادر ۲.۰ + AI_MEMORY | DONE | PROJECT_CHARTER_V3.md, AI_MEMORY |
 | 14 | ارتقای نهادی: Meta-Labeling + FracDiff + Regime | DONE | docs/evidence/institutional_enhancements.md |
 | 15 | اندیکاتورهای TradingView + حلقه بازخورد یادگیری ماشین (DEC-2026-029) | DONE | docs/evidence/tv_indicators_ml_feedback.md |
+| 16 | بازسازی ممیزی ۲۰۲۶-۱۲-۲۴: CI سبز، schema fail-closed، JSON سالم، UI سخت‌سازی، meta-labeling و feedback محافظه‌کارانه، دفتر خطا + اسکلت agent/skill | DONE | docs/errors.jsonl، tests/test_*, PR #44 |
 
 ## بعدی
+(ردیف ۱۶ اجرا شد؛ تصمیم‌های ERR-0011/0012/0013/0014 منتظر مجوز انسانی‌اند.)
 1) تکلیف هش‌های شکسته (`validation/gates.sha256`، `validation/prereg/gap_sensitivity.sha256`) با تصمیم صریح و ثبت اختلاف.
 2) اتصال verdict به اجرای آزمایش + ledger N/M.
 3) `access_log.jsonl` برای خواندن OOS (پیش از هر بار دسترسی به داده OOS).
