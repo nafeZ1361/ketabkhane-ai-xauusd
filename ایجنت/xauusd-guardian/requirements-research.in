@@ -1,6 +1,7 @@
 # Research-only dependencies for scripts/research_edge.py and its isolated tests.
 # Python: 3.11.8 x64. This file is NOT part of the Guardian runtime lock.
-# Resolve and freeze the complete transitive closure in CI before declaring reproducibility.
+# CI must resolve, verify, and export the complete transitive closure before a lock is accepted.
+# This input is not a deployable lock; see the research-harness-validation workflow.
 numpy==2.4.6
 pandas==3.1.2
 scikit-learn==1.9.1
