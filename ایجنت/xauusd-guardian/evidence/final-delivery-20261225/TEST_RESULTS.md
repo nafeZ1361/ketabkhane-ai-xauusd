@@ -7,7 +7,7 @@
 - `scripts/quality.py`: **250 tests collected**, 0 failure، 0 error؛ پوشش **87.99%**؛ `QUALITY_GATE: PASS`. UI server coverage: 127/260 (48.85%), up from 58/260 (22.31%); ERR-0016 remains OPEN below 50%.
 - `drift-check` run `51838219460` PASS؛ docs claim و pytest collection هر دو 250 هستند.
 - Encoding، repository hygiene، legacy transfer، batch/stream parity، error ledger و hash-pin gates همگی در همان اجرای CI موفق شدند.
-- یک تست در pytest با وضعیت skipped گزارش شد؛ شمارش کیفیت 242 مورد را پوشش می‌دهد. این skip را به‌عنوان PASS مستقل یا اجرای Windows تلقی نکنید.
+- یک تست در pytest با وضعیت skipped گزارش شد؛ شمارش کیفیت 250 مورد را پوشش می‌دهد. این skip را به‌عنوان PASS مستقل یا اجرای Windows تلقی نکنید.
 - اجرای محلی Windows/Python 3.11 همچنان NOT_RUN است؛ این مدرک، CI لینوکسی Python 3.11.18 است.
 
 # TEST_RESULTS — شواهد اجرای تست (Master Execution Mission)

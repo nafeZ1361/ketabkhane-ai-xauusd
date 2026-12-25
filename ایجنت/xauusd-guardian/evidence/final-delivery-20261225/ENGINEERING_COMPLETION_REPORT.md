@@ -7,7 +7,7 @@
 - CI Python 3.11.18: **249 passed, 1 skipped, 0 failed**؛ quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%**. UI server coverage به 127/260 (48.85%) رسید؛ ERR-0016 هنوز OPEN است.
 - test run `51838219442` و drift run `51838219460` هر دو PASS؛ docs و actual test count هم‌ترازند.
 - Hash pins: PASS در برابر known-state فقط؛ 3 BLOCKED، دو mismatch و صفر VERIFIED.
-- PR #45 همچنان OPEN و base آن شاخهٔ PR #44 است، نه main. main تغییر نکرده و merge انجام نشده است.
+- PR #45 همچنان OPEN و base آن شاخهٔ PR #44 است، نه main؛ PR #44 به main مسدود است. main تغییر نکرده و merge انجام نشده است.
 - این وضعیت، Engineering CI را سبز می‌کند؛ گیت A12 بازرسی شخص ثالث همچنان باز است. Research acceptance همچنان BLOCKED و Operational Authorization برابر NONE است.
 
 # ENGINEERING_COMPLETION_REPORT — Master Execution Mission

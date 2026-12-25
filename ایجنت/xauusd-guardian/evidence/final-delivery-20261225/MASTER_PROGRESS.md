@@ -9,6 +9,7 @@
 - Hash pins: 3 BLOCKED، دو mismatch، صفر VERIFIED.
 - R8/A12: بازرسی مستقل شخص ثالث هنوز pending است؛ self-audit جایگزین آن نیست.
 - MF-16 / Research: دادهٔ واقعی provenance‌دار غایب؛ پذیرش علمی BLOCKED.
+- PR #44 به main مسدود است؛ PR #45 روی آن stacked است و هنوز main-ready نیست.
 - Operational Authorization: NONE؛ main بدون تغییر و هیچ merge یا اجرای بروکر انجام نشده است.
 
 # MASTER_PROGRESS — Master Execution Mission

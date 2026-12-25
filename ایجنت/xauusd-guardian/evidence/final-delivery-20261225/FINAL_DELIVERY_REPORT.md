@@ -9,7 +9,7 @@
 - Hash pin gate فقط known-state را پاس می‌کند: **3 BLOCKED, 2 mismatches, 0 VERIFIED**؛ ERR-0011/0012/0013 همچنان OPEN.
 - ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
 - Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.
-- PR #45 روی شاخهٔ `arena/10bc6d84-ketabkhane-ai-xauusd` باز است و base آن `arena/32cb9841-ketabkhane-ai-xauusd` (شاخهٔ PR #44) است. وضعیت checks سبز است، اما این PR مستقیماً بر main نیست و merge نشده است.
+- PR #45 روی شاخهٔ `arena/10bc6d84-ketabkhane-ai-xauusd` باز است و base آن `arena/32cb9841-ketabkhane-ai-xauusd` (شاخهٔ PR #44) است. PR #44 هنوز به `main` مسدود است؛ بنابراین PR #45 با وجود checks سبز و mergeable بودن نسبت به base خود، مستقیماً main-ready نیست و merge نشده است.
 - حکم تحویل همچنان **`DELIVERY BLOCKED`** به‌علت نبود بازرسی مستقل شخص ثالث (A12). پذیرش پژوهشی **BLOCKED** است: دادهٔ واقعی دارای provenance و گیت‌های آماری معتبر در دسترس نیستند. اختیار عملیاتی **NONE** است.
 - `main` دست‌نخورده است؛ هیچ اتصال بروکر، خواندن حساب، DEMO/LIVE یا سفارش انجام نشده است.
 
