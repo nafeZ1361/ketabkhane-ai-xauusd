@@ -1,6 +1,9 @@
 import json
 import threading
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import mock
 from http.client import HTTPConnection
 
 from xauusd_research.ui import server as srv
@@ -108,3 +111,113 @@ class UiTypeStrictnessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UiHelperCoverageTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_dataset_and_profile_listing_helpers(self):
+        self.assertEqual(srv.list_datasets(self.root), [])
+        self.assertEqual([p["id"] for p in srv.list_profiles(self.root)], ["none"])
+
+        data = self.root / "data"
+        data.mkdir()
+        (data / "b.TSV").write_text("x", encoding="utf-8")
+        (data / "a.csv").write_text("xx", encoding="utf-8")
+        (data / "ignored.json").write_text("{}", encoding="utf-8")
+        (data / "folder.tsv").mkdir()
+        self.assertEqual(
+            srv.list_datasets(self.root),
+            [{"name": "a.csv", "bytes": 2}, {"name": "b.TSV", "bytes": 1}],
+        )
+
+        config = self.root / "config"
+        config.mkdir()
+        (config / "z.json").write_text("{}", encoding="utf-8")
+        (config / "a.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(
+            [p["id"] for p in srv.list_profiles(self.root)],
+            ["none", "config/a.json", "config/z.json"],
+        )
+
+    def test_dataset_resolution_validates_name_existence_and_parent(self):
+        data = self.root / "data"
+        data.mkdir()
+        sample = data / "sample.csv"
+        sample.write_text("fixture", encoding="utf-8")
+        self.assertEqual(srv.resolve_dataset(self.root, "sample.csv"), sample.resolve())
+
+        for bad in ("", "../secret.csv", "bad name.csv", "nested/file.csv"):
+            with self.subTest(name=bad), self.assertRaises(srv.ApiError) as caught:
+                srv.resolve_dataset(self.root, bad)
+            self.assertEqual(caught.exception.status, 400)
+            self.assertEqual(caught.exception.code, "BAD_DATASET")
+
+        with self.assertRaises(srv.ApiError) as caught:
+            srv.resolve_dataset(self.root, "missing.csv")
+        self.assertEqual(caught.exception.status, 404)
+        self.assertEqual(caught.exception.code, "DATASET_NOT_FOUND")
+
+    def test_profile_resolution_defaults_and_rejects_invalid_paths(self):
+        config = self.root / "config"
+        config.mkdir()
+        profile = config / "scenario.json"
+        profile.write_text("{}", encoding="utf-8")
+
+        for empty in (None, "", "none"):
+            self.assertIsNone(srv.resolve_profile(self.root, empty))
+        self.assertEqual(srv.resolve_profile(self.root, "config/scenario.json"), str(profile.resolve()))
+
+        invalid = (123, "scenario.json", "config/../outside.json", "config/missing.json", "config/file.txt")
+        for value in invalid:
+            with self.subTest(profile=value), self.assertRaises(srv.ApiError) as caught:
+                srv.resolve_profile(self.root, value)
+            self.assertEqual(caught.exception.status, 400)
+            self.assertEqual(caught.exception.code, "BAD_PROFILE")
+
+    def test_health_time_and_file_hash_helpers(self):
+        payload = srv.health_payload(self.root)
+        self.assertEqual(payload["status"], "ok")
+        self.assertFalse(payload["checks"]["data_audit_present"])
+        self.assertTrue(payload["time_utc"].endswith("+00:00"))
+        self.assertIsNone(srv._iso(None))
+        self.assertIsNone(srv._iso(""))
+        self.assertEqual(srv._iso("2026-12-25 12:30:00"), "2026-12-25T12:30:00")
+
+        target = self.root / "payload.bin"
+        target.write_bytes(b"abc")
+        self.assertEqual(
+            srv.sha256_file(target),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        )
+
+    def test_execute_run_records_pipeline_failure(self):
+        run_id = "ui-failure-case"
+        dataset = self.root / "sample.csv"
+        dataset.write_text("fixture", encoding="utf-8")
+        with srv.RUNS_LOCK:
+            srv.RUNS[run_id] = {"status": "QUEUED"}
+        self.addCleanup(lambda: srv.RUNS.pop(run_id, None))
+        with mock.patch.object(srv, "run_pipeline", return_value=(1, {"issues": ["bad schema"]})):
+            srv._execute_run(self.root, run_id, dataset, "ma_5_20", None, None)
+        self.assertEqual(srv.RUNS[run_id]["status"], "FAILED")
+        self.assertEqual(srv.RUNS[run_id]["error"]["code"], "INVALID_DATA")
+        self.assertIn("finished_at", srv.RUNS[run_id])
+
+    def test_execute_run_records_unexpected_exception(self):
+        run_id = "ui-exception-case"
+        dataset = self.root / "sample.csv"
+        dataset.write_text("fixture", encoding="utf-8")
+        with srv.RUNS_LOCK:
+            srv.RUNS[run_id] = {"status": "QUEUED"}
+        self.addCleanup(lambda: srv.RUNS.pop(run_id, None))
+        with mock.patch.object(srv, "run_pipeline", side_effect=RuntimeError("injected")):
+            srv._execute_run(self.root, run_id, dataset, "ma_5_20", None, None)
+        self.assertEqual(srv.RUNS[run_id]["status"], "FAILED")
+        self.assertEqual(srv.RUNS[run_id]["error"]["code"], "RuntimeError")
+        self.assertEqual(srv.RUNS[run_id]["error"]["message"], "injected")
