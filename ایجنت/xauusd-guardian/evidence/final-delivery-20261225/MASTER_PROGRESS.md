@@ -5,7 +5,7 @@
 - UI: audit JSON خراب/غیرشیء با `503 AUDIT_INVALID` رد می‌شود؛ شش آزمون helper/error مسیرهای dataset/profile/run اضافه شد. UI server coverage: 127/260 (48.85%)؛ ERR-0016 هنوز OPEN است.
 - Regime: warmup ناکافی به CASH_LOCKOUT؛ True Range gap-aware؛ طبقه‌بند rule-based است و ادعای ML آموزش‌دیده ندارد.
 - R6/R7: 250 تست جمع‌آوری‌شده؛ pytest برابر 249 passed و 1 skipped؛ coverage 87.99%.
-- CI: test run `51837838453` PASS؛ drift run `51837838439` به‌علت docs=244 در برابر actual=250 شکست خورد؛ اجرای مجدد پس از هم‌ترازی اسناد لازم است.
+- CI: test run `51838219442` و drift run `51838219460` هر دو PASS؛ تعداد 250 با pytest هم‌تراز است.
 - Hash pins: 3 BLOCKED، دو mismatch، صفر VERIFIED.
 - R8/A12: بازرسی مستقل شخص ثالث هنوز pending است؛ self-audit جایگزین آن نیست.
 - MF-16 / Research: دادهٔ واقعی provenance‌دار غایب؛ پذیرش علمی BLOCKED.

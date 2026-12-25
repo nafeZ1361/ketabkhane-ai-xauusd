@@ -3,9 +3,9 @@
 این بخش مرجع جاری است و اعداد اجرای تاریخی پایین‌تر را برای وضعیت HEAD فعلی supersede می‌کند.
 
 - SHA کد: `49f257e5775182727c2525daefd1229b461a5341`
-- GitHub Actions / Python 3.11.18: `249 passed, 1 skipped, 0 failed` در 12.76s؛ run `51837838453` PASS.
-- `scripts/quality.py`: **250 tests collected**, 0 failure، 0 error؛ پوشش **87.99%**؛ `QUALITY_GATE: PASS`. UI server coverage: 127/260 (48.85%), up from 58/260 (22.31%).
-- `drift-check` run `51837838439` FAILED به‌علت docs=244 در برابر pytest collection=250؛ پس از اصلاح docs اجرای مجدد لازم است.
+- GitHub Actions / Python 3.11.18: `249 passed, 1 skipped, 0 failed` در 12.76s؛ run `51838219442` PASS.
+- `scripts/quality.py`: **250 tests collected**, 0 failure، 0 error؛ پوشش **87.99%**؛ `QUALITY_GATE: PASS`. UI server coverage: 127/260 (48.85%), up from 58/260 (22.31%); ERR-0016 remains OPEN below 50%.
+- `drift-check` run `51838219460` PASS؛ docs claim و pytest collection هر دو 250 هستند.
 - Encoding، repository hygiene، legacy transfer، batch/stream parity، error ledger و hash-pin gates همگی در همان اجرای CI موفق شدند.
 - یک تست در pytest با وضعیت skipped گزارش شد؛ شمارش کیفیت 242 مورد را پوشش می‌دهد. این skip را به‌عنوان PASS مستقل یا اجرای Windows تلقی نکنید.
 - اجرای محلی Windows/Python 3.11 همچنان NOT_RUN است؛ این مدرک، CI لینوکسی Python 3.11.18 است.

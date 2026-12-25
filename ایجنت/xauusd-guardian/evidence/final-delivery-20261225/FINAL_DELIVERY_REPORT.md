@@ -3,9 +3,9 @@
 این بخش مرجع جاری است و پاسخ‌های تاریخی پایین‌تر را در موارد SHA، تعداد تست، coverage، ML-012 و CI supersede می‌کند.
 
 - آخرین کد: `49f257e5775182727c2525daefd1229b461a5341`؛ شش آزمون helper/error مسیرهای UI اضافه شد.
-- CI Python 3.11.18: run `51837838453` PASS؛ pytest: **249 passed, 1 skipped, 0 failed**.
-- Quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%** (آستانه 80%). پوشش `ui/server.py` از **58/260 (22.31%)** به **127/260 (48.85%)** رسید؛ ERR-0016 هنوز باز است.
-- `drift-check` run `51837838439` به‌علت اختلاف اسناد (244) با جمع‌آوری واقعی pytest (250) شکست خورد؛ اسناد در این commit به 250 هم‌تراز می‌شوند و اجرای مجدد لازم است.
+- CI Python 3.11.18: test run `51838219442` و drift run `51838219460` هر دو **PASS**؛ pytest: **249 passed, 1 skipped, 0 failed**.
+- Quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%** (آستانه 80%). پوشش `ui/server.py` از **58/260 (22.31%)** به **127/260 (48.85%)** رسید؛ ERR-0016 هنوز باز است، چون پوشش اختصاصی UI هنوز کمتر از 50% است.
+- `ARTIFACT_MANIFEST.sha256`: هر 16 فایل با SHA-256 مستقل دوباره محاسبه و تطابق همهٔ 16 مورد تأیید شد.
 - Hash pin gate فقط known-state را پاس می‌کند: **3 BLOCKED, 2 mismatches, 0 VERIFIED**؛ ERR-0011/0012/0013 همچنان OPEN.
 - ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
 - Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.
