@@ -12,7 +12,7 @@
 | A6 Data Integrity | رد دادهٔ فاسد در مرز؛ provenance صادقانه | PASS مکانیزم؛ دادهٔ واقعی BLOCKED بیرونی (MF-16) | `DATA_INTEGRITY_REPORT.md` |
 | A7 Guardian | fail-closed کد موجود؛ Phase5/6 بی‌ادعا | PASS موجود؛ Phase 5 NOT_VERIFIED، Phase 6 NOT STARTED (O4) | `GUARDIAN_SECURITY_REPORT.md` |
 | A8 CI/CD | گردش‌کارها هم‌تراز قرارداد؛ drift پوشش‌دار | **PASS** | test run `51838219442` و drift run `51838219460` هر دو PASS؛ count=250 (`CI_CD_VERIFICATION.md`) |
-| A9 Installation | نصب تمیز + smoke | PASS (لینوکس 3.11.2)؛ ویندوز NOT_RUN | `INSTALLATION_AND_SMOKE_TEST.md` |
+| A9 Installation | نصب تمیز + smoke | PASS (Linux Python 3.11.18 و Windows hosted Python 3.11.9)؛ Windows 10 محلی NOT_RUN | `INSTALLATION_AND_SMOKE_TEST.md` |
 | A10 Documentation | اسناد هم‌تراز کد واقعی | PASS | README/AI_HANDOFF اجرا-محور؛ ادعاهای drift به‌روز |
 | A11 Security | صفر Critical/High بازِ کد این درخت | PASS | MF-16 بیرونی است نه نقص کد؛ F-04 تاریخی مستند و نیازمند O1/O2 |
 | A12 Independent Audit | بازرسی **مستقل شخص ثالث** | **FAIL (برآورده نشده)** | `INDEPENDENT_AUDIT_REPORT.md` — self-audit دو دوره انجام شد؛ بازرس جدا در محیط نبود |

@@ -1,13 +1,15 @@
 ## وضعیت جاری CI پس از hardening (2026-12-25)
 
-مرجع جاری روی SHA کد `49f257e5775182727c2525daefd1229b461a5341`:
-- GitHub Actions `test (3.11)`: run `51838219442`، **PASS**؛ pytest: 249 passed، 1 skipped، 0 failed.
+مرجع جاری روی SHA کد `4a4bb2f27779c4797ae23b8eac0590ed5c2bdf3b`:
+- Linux / Python 3.11.18: run `51839189057` **PASS**؛ pytest 249 passed، 1 skipped.
+- Windows / Python 3.11.9: job `160265745407` **PASS**؛ pytest 248 passed، 2 skipped.
 - Quality gate: 250 tests، 0 failures، 0 errors؛ coverage 87.99% (حداقل 80%).
 - UI server coverage: 127/260 (48.85%)؛ ERR-0016 هنوز OPEN است.
-- GitHub Actions `drift-check`: run `51838219460`، **PASS**؛ docs claim=250 با pytest collected=250 برابر است.
+- GitHub Actions `drift-check`: run `51839189046`، **PASS**؛ docs claim=250 با pytest collected=250 برابر است.
 - Manifest شواهد: 16/16 SHA-256 مستقل منطبق است.
 - Encoding، repo hygiene، legacy transfer، batch/stream parity، error ledger و hash pins همگی PASS.
-- Python CI روی 3.11.18 لینوکس اجرا شد. اجرای Windows/Python311 واقعی همچنان NOT_RUN است.
+- Quality gate در Linux و Windows: 250 tests، صفر failure/error، coverage 87.99%؛ در Windows دو تست platform-specific skipped است.
+- Windows hosted runner تأیید شد؛ اجرای محلی Windows 10 Pro 19045 با `C:\Python311\python.exe` همچنان NOT_RUN است.
 - Hash pin gate PASS به معنی رفع mismatchهای شناخته‌شده یا تأیید مالکانهٔ pinها نیست؛ هشدار ERR-0011 و تصمیم‌های O1/O2 همچنان بازند.
 
 # CI_CD_VERIFICATION — Master Execution Mission

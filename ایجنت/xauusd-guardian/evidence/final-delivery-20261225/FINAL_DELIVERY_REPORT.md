@@ -2,13 +2,15 @@
 
 این بخش مرجع جاری است و پاسخ‌های تاریخی پایین‌تر را در موارد SHA، تعداد تست، coverage، ML-012 و CI supersede می‌کند.
 
-- آخرین کد: `49f257e5775182727c2525daefd1229b461a5341`؛ شش آزمون helper/error مسیرهای UI اضافه شد.
-- CI Python 3.11.18: test run `51838219442` و drift run `51838219460` هر دو **PASS**؛ pytest: **249 passed, 1 skipped, 0 failed**.
+- آخرین کد: `4a4bb2f27779c4797ae23b8eac0590ed5c2bdf3b`؛ تشخیص خطای Manifest برای مسیرهای Windows/Linux نرمال شد و CI مستقل Windows اضافه شد.
+- CI: Linux/Python 3.11.18 run `51839189057` PASS؛ Windows/Python 3.11.9 job `160265745407` PASS؛ drift run `51839189046` PASS.
+- Linux pytest: **249 passed, 1 skipped**؛ Windows pytest: **248 passed, 2 skipped**. Quality gate هر دو سیستم‌عامل: **250 tests, 0 failures, 0 errors, 87.99% coverage**.
 - Quality gate: **250 tests, 0 failures, 0 errors**؛ coverage **87.99%** (آستانه 80%). پوشش `ui/server.py` از **58/260 (22.31%)** به **127/260 (48.85%)** رسید؛ ERR-0016 هنوز باز است، چون پوشش اختصاصی UI هنوز کمتر از 50% است.
 - `ARTIFACT_MANIFEST.sha256`: هر 16 فایل با SHA-256 مستقل دوباره محاسبه و تطابق همهٔ 16 مورد تأیید شد.
 - Hash pin gate فقط known-state را پاس می‌کند: **3 BLOCKED, 2 mismatches, 0 VERIFIED**؛ ERR-0011/0012/0013 همچنان OPEN.
 - ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
 - Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.
+- Windows hosted runner تأیید شد؛ Windows 10 Pro 19045 محلی و `C:\Python311\python.exe` هنوز NOT_RUN است.
 - PR #45 روی شاخهٔ `arena/10bc6d84-ketabkhane-ai-xauusd` باز است و base آن `arena/32cb9841-ketabkhane-ai-xauusd` (شاخهٔ PR #44) است. PR #44 هنوز به `main` مسدود است؛ بنابراین PR #45 با وجود checks سبز و mergeable بودن نسبت به base خود، مستقیماً main-ready نیست و merge نشده است.
 - حکم تحویل همچنان **`DELIVERY BLOCKED`** به‌علت نبود بازرسی مستقل شخص ثالث (A12). پذیرش پژوهشی **BLOCKED** است: دادهٔ واقعی دارای provenance و گیت‌های آماری معتبر در دسترس نیستند. اختیار عملیاتی **NONE** است.
 - `main` دست‌نخورده است؛ هیچ اتصال بروکر، خواندن حساب، DEMO/LIVE یا سفارش انجام نشده است.
