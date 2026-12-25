@@ -114,7 +114,12 @@ def build_quality_payload(root: Path) -> dict:
     audit_path = Path(root) / AUDIT_REL
     if not audit_path.is_file():
         raise ApiError(503, "AUDIT_MISSING", "docs/evidence/data_audit.json not found")
-    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    try:
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ApiError(503, "AUDIT_INVALID", "data audit file is unreadable or invalid JSON") from exc
+    if not isinstance(audit, dict):
+        raise ApiError(503, "AUDIT_INVALID", "data audit file must contain a JSON object")
     return {
         "api_version": API_VERSION,
         "source": {"path": str(AUDIT_REL).replace("\\", "/"), "sha256": sha256_file(audit_path)},

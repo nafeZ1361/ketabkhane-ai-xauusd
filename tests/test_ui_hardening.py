@@ -4,7 +4,7 @@ import unittest
 from http.client import HTTPConnection
 
 from xauusd_research.ui import server as srv
-from xauusd_research.ui.server import create_server
+from xauusd_research.ui.server import create_server, build_quality_payload
 from tests.test_ui_runs import _TempRoot  # reuse the temp dataset/config fixture
 
 
@@ -45,6 +45,22 @@ class UiHardeningTests(unittest.TestCase):
                            headers={"Content-Type": "text/plain"})
         self.assertEqual(status, 415)
         self.assertEqual(json.loads(data)["error"]["code"], "BAD_CONTENT_TYPE")
+
+    def test_quality_rejects_malformed_audit_json_with_structured_error(self):
+        audit_dir = self.tmp.root / "docs" / "evidence"
+        audit_dir.mkdir(parents=True)
+        (audit_dir / "data_audit.json").write_text("{not-json", encoding="utf-8")
+        status, data = raw(self.server, "GET", "/quality")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(data)["error"]["code"], "AUDIT_INVALID")
+
+    def test_quality_rejects_non_object_audit_json_with_structured_error(self):
+        audit_dir = self.tmp.root / "docs" / "evidence"
+        audit_dir.mkdir(parents=True)
+        (audit_dir / "data_audit.json").write_text("[]", encoding="utf-8")
+        status, data = raw(self.server, "GET", "/quality")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(data)["error"]["code"], "AUDIT_INVALID")
 
     def test_active_run_limit(self):
         original = srv.MAX_ACTIVE_RUNS
