@@ -1,5 +1,15 @@
 # PROJECT_STATE
 
+## R43-01 PR #43 candidate validation completion — 2026-12-25
+
+- PR #43 candidate SHA: `a6878e62505c3510b3b244aca6ca48294420a7a8`.
+- Dedicated Windows research-harness workflow run `51840651542`: PASS on CPython 3.11.8 x64.
+- Evidence artifact `research-harness-validation` (ID `17869529965`) inspected: 16-package lock SHA-256 `7f8a5a437cbf36714dd7f770dc862c3922156bc7a0bee1e6e51d56174f239e47`; offline `--require-hashes` installation succeeded; `pip check` reports no broken requirements; research tests 6/6 passed; compileall passed; pip logs contain no Unicode encoding errors.
+- PR #43 root CI on Python 3.10, 3.12, and the canonical test job, plus `drift-check`, all PASS on this candidate.
+- `pyproject.toml`, core `requirements.lock`, and `requirements-hashed.lock` remain unchanged. The pandas/scikit-learn dependency scope remains limited to the approved isolated research harness under D-066.
+- R43-01 is technically addressed on this PR #43 candidate; review thread may be resolved. This does not accept a reference backtest, alter research gates, or grant execution authority.
+
+
 ## R43-01 isolated research dependency remediation update — 2026-12-25
 
 - Owner approval for `pandas` and `scikit-learn` in the isolated research harness is recorded in D-066; scope does not include Guardian runtime, Phase 3 acceptance, backtest validity, or execution.
