@@ -2,7 +2,8 @@
 name = "xauusd-research"
 version = "0.1.0"
 description = "MVP-1 research pipeline (stdlib only)"
-requires-python = ">=3.10"
+# Official project contract: >=3.11,<3.12 (local target C:\Python311\python.exe).
+requires-python = ">=3.11,<3.12"
 dependencies = []
 
 [project.scripts]
