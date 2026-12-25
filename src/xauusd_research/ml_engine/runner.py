@@ -573,7 +573,8 @@ def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
         raise RunnerError(f"another ML-012 publication is in progress (lock exists): {lock_path}") from exc
 
     try:
-        if out_dir.exists():
+        had_empty_output = out_dir.exists()
+        if had_empty_output:
             if not out_dir.is_dir() or any(out_dir.iterdir()):
                 raise RunnerError(f"refusing to overwrite non-empty output directory: {out_dir}")
 
@@ -625,8 +626,8 @@ def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
             try:
                 os.rename(stage, out_dir)
             except OSError:
-                # Restore the prior empty directory when publication did not occur.
-                if not out_dir.exists():
+                # Restore only a directory that existed before this invocation.
+                if had_empty_output and not out_dir.exists():
                     out_dir.mkdir()
                 raise
 
