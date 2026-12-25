@@ -1,5 +1,22 @@
 # PROJECT_STATE
 
+Last updated: 2026-12-25 (R43-01 owner approval and isolated research dependency work).
+
+## Current remediation workstream — 2026-12-25
+
+- Active branch: `fix/pr43-review-remediation-20261225`.
+- Branch checkpoint before this state update: `379800ed6fae43b81ef2e7da0bf39b5beba89b21`; this is not the PR #43 head.
+- PR #43 remains a separate branch, `codex/guardian-ledger-integrity-20261211`, at `958bd3ed7a09c064b2d54f51b7a2481e532319e7`. No PR #43 source-branch commit was made in this workstream.
+- Owner explicitly approved `pandas` and `scikit-learn` for the R43-01 research harness. The decision is recorded as D-066 in `DECISIONS_LOG.md`.
+- Chosen architecture: research-only isolated Python 3.11.8 x64 environment. Core Guardian runtime files `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` were not changed.
+- Added `requirements-research.in` with direct pins `numpy==2.4.6`, `pandas==3.1.2`, and `scikit-learn==1.9.1`, plus `.github/workflows/research-harness-validation.yml` to resolve dependencies, run `pip check`, execute the two D-021 research regression modules, compile the harness, and export the resolved environment as CI evidence.
+- **Validation is pending.** The research workflow run `51818266402` and Guardian CI run `51818266481` were observed in progress. No PASS is claimed until their final conclusions, logs, and exact SHA are inspected.
+- The full transitive research lock with hashes has not yet been generated. R43-01 remains OPEN until exact-environment installation, transitive pinning/integrity, focused tests, and exact-SHA evidence are complete.
+- D-021 remains unchanged: the research tests are out of Phase 3 acceptance scope. This approval does not grant scientific validity, backtest acceptance, profitability, MT5 access, account access, order execution, merge, or any execution authority.
+- No changes were made to `main`. No merge, force-push, reset, stash, dependency installation on the user's computer, MT5 connection, account read, or order operation occurred.
+
+## Historical state record
+
 Last updated: 2026-12-09 (T-014 reconciliation, D-062). The phase table further down is the
 pre-2026-11-22 record and is retained as history only.
 
