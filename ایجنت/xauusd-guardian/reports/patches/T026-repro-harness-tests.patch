@@ -1,0 +1,249 @@
+diff --git a/ایجنت/xauusd-guardian/tests/unit/test_repro_harness.py b/ایجنت/xauusd-guardian/tests/unit/test_repro_harness.py
+new file mode 100644
+--- /dev/null
++++ b/ایجنت/xauusd-guardian/tests/unit/test_repro_harness.py
+@@ -0,0 +1,244 @@
++"""A6 — reproducible backtest harness: determinism, tamper detection, boundaries."""
++
++from __future__ import annotations
++
++import ast
++import hashlib
++import inspect
++import json
++from datetime import datetime, timedelta, timezone
++from decimal import Decimal
++from pathlib import Path
++
++import pytest
++
++from guardian.contracts.market import MarketBar, Timeframe
++from guardian.domain.backtest import BacktestSpec
++from guardian.reporting import reproduction as repro
++
++
++def make_bars() -> list[MarketBar]:
++    closes = (
++        [float(150 - i) for i in range(50)]
++        + [float(102 + i) for i in range(40)]
++        + [float(141 - i) for i in range(40)]
++        + [float(102 + i) for i in range(40)]
++    )
++    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
++    return [
++        MarketBar(
++            symbol="XAUUSD.",
++            timeframe=Timeframe.M5,
++            time_utc=start + timedelta(minutes=5 * index),
++            open=close,
++            high=close + 1.0,
++            low=close - 1.0,
++            close=close,
++            tick_volume=10,
++            spread_points=2,
++            real_volume=0.0,
++        )
++        for index, close in enumerate(closes)
++    ]
++
++
++def make_spec() -> BacktestSpec:
++    return BacktestSpec(
++        symbol="XAUUSD.",
++        point_size=Decimal("0.01"),
++        slippage_points=Decimal("1"),
++        commission_per_round_trip=Decimal("0.03"),
++    )
++
++
++def assumptions(**overrides: str) -> dict[str, str]:
++    base = {
++        "broker_validation": "UNVERIFIED",
++        "commission_basis": "UNKNOWN",
++        "swap_basis": "UNKNOWN",
++        "slippage_basis": "CONFIGURED_CONSTANT",
++        "spread_basis": "BAR_SPREAD_COLUMN",
++        "session_calendar": "UNKNOWN",
++    }
++    base.update(overrides)
++    return base
++
++
++@pytest.fixture(scope="module")
++def dataset(tmp_path_factory) -> Path:
++    path = tmp_path_factory.mktemp("data") / "fixture_bars.csv"
++    path.write_text("time,open,high,low,close\n1,2,3,0,1\n", encoding="utf-8")
++    return path
++
++
++def manifest_inputs(dataset: Path, **overrides) -> dict:
++    inputs = {
++        "repository": "nafeZ1361/ketabkhane-ai-xauusd",
++        "branch": "test-branch",
++        "commit": "fa642b724cd3b5cc0d83e59b608dae646fde81b5",
++        "engine_source_sha256": "a" * 64,
++        "dataset_path": str(dataset),
++        "dataset_sha256": repro.sha256_file(dataset),
++        "dataset_rows": 480,
++        "schema_identity": "guardian.market_bar.v1",
++        "symbol": "XAUUSD.",
++        "timeframe": "M5",
++        "config": {"slippage_points": "1", "commission": "0.03", "strategy": "ema_cross_v1"},
++        "time_range": {"first": "2026-01-05T00:00:00+00:00", "last": "2026-01-06T15:55:00+00:00"},
++        "timestamp_interpretation": "UNVERIFIED — stored clock, no broker offset established",
++        "execution_assumptions": assumptions(),
++        "runtime": repro.runtime_identity(),
++        "seed": 7,
++    }
++    inputs.update(overrides)
++    return inputs
++
++
++def run(dataset: Path, **overrides):
++    return repro.run_reproducible(make_bars(), make_spec(), **manifest_inputs(dataset, **overrides))
++
++
++# 0 — anti-vacuity ---------------------------------------------------------
++
++def test_harness_actually_executes_the_engine(dataset: Path) -> None:
++    """If this were a static fixture hasher, the artefact would not equal a direct
++    engine run. Comparing against a fresh ``run_backtest`` is the anti-vacuity proof."""
++    from guardian.domain.backtest import run_backtest
++
++    outcome = run(dataset)
++    payload = outcome.artifact()["result"]
++    direct = run_backtest(make_bars(), make_spec()).as_dict()
++
++    assert payload == direct
++    assert payload["bars_seen"] == len(make_bars())
++    assert payload["signals_seen"] > 0
++    assert payload["trades"], "the engine produced no trades; the harness would be vacuous here"
++    assert payload["content_sha256"] == direct["content_sha256"]
++
++
++# 1, 2 — determinism ------------------------------------------------------
++
++def test_identical_inputs_produce_byte_identical_artifacts(dataset: Path) -> None:
++    first = run(dataset)
++    second = run(dataset)
++    assert first.artifact_bytes == second.artifact_bytes
++    assert first.artifact_sha256 == second.artifact_sha256
++    assert first.manifest_sha256 == second.manifest_sha256
++
++
++def test_repeated_runs_share_hashes_but_not_run_metadata(dataset: Path) -> None:
++    runs = [run(dataset) for _ in range(3)]
++    assert len({item.artifact_sha256 for item in runs}) == 1
++    assert len({item.manifest_sha256 for item in runs}) == 1
++    assert all("started_at_utc" in item.run_metadata for item in runs)
++    # Run metadata must never leak into the artefact.
++    assert b"started_at_utc" not in runs[0].artifact_bytes
++
++
++# 3, 4, 5 — change detection ---------------------------------------------
++
++def test_changed_configuration_changes_the_artifact(dataset: Path) -> None:
++    base = run(dataset)
++    changed = run(dataset, config={"slippage_points": "2", "commission": "0.03", "strategy": "ema_cross_v1"})
++    assert changed.manifest_sha256 != base.manifest_sha256
++    assert changed.artifact_sha256 != base.artifact_sha256
++
++
++def test_changed_dataset_identity_is_detected(dataset: Path) -> None:
++    base = run(dataset)
++    changed = run(dataset, dataset_sha256="b" * 64)
++    assert changed.manifest_sha256 != base.manifest_sha256
++    assert changed.artifact_sha256 != base.artifact_sha256
++
++
++def test_changed_engine_identity_is_detected(dataset: Path) -> None:
++    base = run(dataset)
++    changed = run(dataset, engine_source_sha256="c" * 64)
++    assert changed.artifact_sha256 != base.artifact_sha256
++
++
++# 6 — fail closed ---------------------------------------------------------
++
++@pytest.mark.parametrize("field", ["commit", "dataset_sha256", "config", "seed", "time_range"])
++def test_missing_manifest_field_fails_closed(dataset: Path, field: str) -> None:
++    inputs = manifest_inputs(dataset)
++    inputs.pop(field)
++    with pytest.raises(repro.ReproManifestError, match="missing required field"):
++        repro.build_manifest(**inputs)
++
++
++def test_malformed_digest_is_refused(dataset: Path) -> None:
++    with pytest.raises(repro.ReproManifestError, match="SHA-256"):
++        repro.build_manifest(**manifest_inputs(dataset, dataset_sha256="not-a-digest"))
++
++
++# 7 — unknown assumptions cannot be promoted ------------------------------
++
++def test_broker_validation_cannot_be_claimed(dataset: Path) -> None:
++    with pytest.raises(repro.ReproManifestError, match="broker_validation must be UNVERIFIED"):
++        repro.build_manifest(**manifest_inputs(dataset, execution_assumptions=assumptions(broker_validation="VERIFIED")))
++
++
++def test_unknown_assumptions_are_preserved_verbatim(dataset: Path) -> None:
++    manifest = repro.build_manifest(**manifest_inputs(dataset))
++    recorded = manifest["inputs"]["execution_assumptions"]
++    for key in ("commission_basis", "swap_basis", "session_calendar"):
++        assert recorded[key] == "UNKNOWN"
++    assert manifest["inputs"]["timestamp_interpretation"].startswith("UNVERIFIED")
++    assert manifest["authority"] == repro.AUTHORITY_LABEL
++
++
++def test_a_manifest_cannot_be_relabelled_as_authoritative(dataset: Path) -> None:
++    manifest = repro.build_manifest(**manifest_inputs(dataset))
++    forged = dict(manifest)
++    forged["authority"] = "AUTHORITATIVE"
++    with pytest.raises(repro.ReproManifestError, match="authority label"):
++        repro.verify_manifest(forged)
++
++
++# 8 — canonical ordering --------------------------------------------------
++
++def test_serialization_is_order_independent(dataset: Path) -> None:
++    base = manifest_inputs(dataset)
++    shuffled = {key: base[key] for key in reversed(list(base))}
++    first = repro.build_manifest(**base)
++    second = repro.build_manifest(**shuffled)
++    assert first["input_sha256"] == second["input_sha256"]
++    assert repro.canonical_json(first) == repro.canonical_json(second)
++    assert b" " not in repro.canonical_json({"a": 1, "b": 2})
++
++
++def test_floats_that_are_not_finite_are_refused() -> None:
++    with pytest.raises(repro.ReproManifestError):
++        repro.canonical_json({"value": float("nan")})
++
++
++# 9 — tamper detection ----------------------------------------------------
++
++def test_tampered_manifest_is_rejected(dataset: Path) -> None:
++    manifest = repro.build_manifest(**manifest_inputs(dataset))
++    manifest["inputs"]["dataset_rows"] = manifest["inputs"]["dataset_rows"] + 1
++    with pytest.raises(repro.ReproManifestError, match="input hash mismatch"):
++        repro.verify_manifest(manifest)
++
++
++def test_valid_manifest_verifies(dataset: Path) -> None:
++    manifest = repro.build_manifest(**manifest_inputs(dataset))
++    assert repro.verify_manifest(manifest) == {"valid": True, "input_sha256": manifest["input_sha256"]}
++
++
++# 10 — no trading surface -------------------------------------------------
++
++def test_harness_has_no_execution_surface() -> None:
++    source = inspect.getsource(repro)
++    for marker in ("MetaTrader5", "order_send", "order_check", "positions_get", "account_info"):
++        assert marker not in source, marker
++    tree = ast.parse(source)
++    imported = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            imported.update(alias.name.split(".")[0] for alias in node.names)
++        elif isinstance(node, ast.ImportFrom) and node.module:
++            imported.add(node.module.split(".")[0])
++    assert "MetaTrader5" not in imported
++    assert "guardian.domain.backtest" in source  # it delegates to the existing engine

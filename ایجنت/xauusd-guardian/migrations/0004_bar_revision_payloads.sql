@@ -1,0 +1,28 @@
+-- Additive payload companion for bar revision identities.
+-- Legacy rows cannot recover spread/real-volume: the old digest omitted those fields.
+CREATE TABLE bar_revision_payloads (
+    symbol         TEXT NOT NULL,
+    timeframe      TEXT NOT NULL,
+    time_utc       TEXT NOT NULL,
+    content_sha256 TEXT NOT NULL,
+    spread_points  INTEGER,
+    real_volume    REAL,
+    payload_status TEXT NOT NULL CHECK (
+        (payload_status = 'CAPTURED' AND spread_points IS NOT NULL AND real_volume IS NOT NULL)
+        OR
+        (payload_status = 'LEGACY_UNKNOWN' AND spread_points IS NULL AND real_volume IS NULL)
+    ),
+    PRIMARY KEY (symbol, timeframe, time_utc, content_sha256),
+    FOREIGN KEY (symbol, timeframe, time_utc, content_sha256)
+        REFERENCES bar_revisions (symbol, timeframe, time_utc, content_sha256)
+        ON DELETE CASCADE
+);
+
+INSERT INTO bar_revision_payloads (
+    symbol, timeframe, time_utc, content_sha256,
+    spread_points, real_volume, payload_status
+)
+SELECT
+    symbol, timeframe, time_utc, content_sha256,
+    NULL, NULL, 'LEGACY_UNKNOWN'
+FROM bar_revisions;

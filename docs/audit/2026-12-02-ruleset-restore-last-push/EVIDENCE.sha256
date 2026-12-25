@@ -1,0 +1,8 @@
+199ee4eef04b70153a721dd18f23819a3d4e88ee1b75ce27858cd0a4123390f8  docs/agent-log/2026-12-02-ruleset-restore-last-push.md
+46030a76a1f151359a8ae92f108ffb330c492fd39f236c903cb8f01defec8fdc  docs/audit/2026-12-02-ruleset-restore-last-push/REPORT.md
+19a85026c2f05e0a1500ccc426035ded1fae45561bdba2c8c327a77334bf3c20  docs/audit/2026-12-02-ruleset-restore-last-push/evidence/comparison.json
+71ad4970ceaad1a18cffbdc8a448c31631154343a6564ef74d2ccf0fb2f5e311  docs/audit/2026-12-02-ruleset-restore-last-push/evidence/ruleset-after.json
+dbf1a4864e7bafc849d5ea1834c55fe181da42f8fea987f2050a218cf309754d  docs/audit/2026-12-02-ruleset-restore-last-push/evidence/ruleset-before.json
+6a5429a03f7a04fedbe4d18d78f1d78f2472ae4804213e06e3b25449d60c5ec6  docs/audit/2026-12-02-ruleset-restore-last-push/evidence/ruleset-request.json
+8df3389a8e0f2faecd976ab8b6c3649681d03da0d46cc94515a5d6c8fe440696  docs/audit/2026-12-02-ruleset-restore-last-push/harness/enable_last_push_approval.py
+199ee4eef04b70153a721dd18f23819a3d4e88ee1b75ce27858cd0a4123390f8  ایجنت/agent-log/2026-12-02-ruleset-restore-last-push.md

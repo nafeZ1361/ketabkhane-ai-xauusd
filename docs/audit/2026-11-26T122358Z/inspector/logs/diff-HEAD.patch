@@ -1,0 +1,253 @@
+diff --git a/.gitignore b/.gitignore
+index 6773fc8..f2e1d72 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -33,6 +33,10 @@ __pycache__/
+ # Generated artifacts
+ artifacts/*
+ !artifacts/.gitkeep
++
++# Graphify knowledge graph (generated locally; rebuild with `graphify update .`)
++graphify-out/
++
+ # Archives and raw exports must never be committed
+ *.rar
+ *.zip
+diff --git a/AGENTS.md b/AGENTS.md
+index 2cd4edc..765414c 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -8,4 +8,30 @@
+    it, never edit it in place. Create new code under `src/` instead.
+ 4. Keep market data under `data/`; it is gitignored.
+ 5. Update `vault/STATUS.md` when the stage or status changes.
+-6. Record material changes and evidence under `docs/`.
+\ No newline at end of file
++6. Record material changes and evidence under `docs/`.
++7. Research code with the graph before searching files: if `graphify-out/graph.json`
++   is fresh (see rule 8), locate the two or three relevant files with
++   `graphify query "<question>" --depth 1 --budget 300` (the `.graphifyrc` default),
++   or `graphify explain "<node-id>"` for "what calls X / what does X call". Then open
++   only the cited `file:line` ranges (offset/limit), never the whole file. Graphify
++   does not index Markdown: search `docs/`, `vault/`, and `AI_MEMORY/` directly.
++   For a single symbol, `rg` is faster and preferred.
++8. Graph output is a lead, never evidence or authorization — and never a context dump:
++   do not read `GRAPH_REPORT.md` or `graph.html`, do not paste graph output into the
++   conversation, and reuse the existing graph instead of rebuilding it. Compare
++   `built_at_commit` in `graphify-out/graph.json` with `git rev-parse HEAD`; if stale,
++   run `graphify update .` (AST only, no API cost) only when permitted, otherwise fall
++   back to source search. Never import, execute, or edit `legacy/source/` or the
++   separate `ایجنت/` project on the strength of a query. Never install packages,
++   enable MCP, or run semantic/LLM extraction.
++9. Record every task and every inspection before reporting the result: write one Markdown
++   entry under `docs/agent-log/` **and** the identical copy under `ایجنت/agent-log/`
++   (actor, scope, changed files with SHA-256, commands + exit codes, verdict
++   `PASS`/`BLOCK`/`INDEPENDENCE_NOT_ESTABLISHED`/`NOT_RUN`, evidence path + hash, what
++   remains). Never record a verdict without its evidence and never rewrite an older entry.
++   Template: `docs/agent-log/README.md`.
++10. Read and follow `AI_WORK_PROTOCOL.md` — the shared working protocol for every AI agent
++   in this workspace (repository identity, snapshot discipline, git rules, safety boundary,
++   evidence vocabulary, conditions for a valid independent inspection). It governs how this
++   rule list is applied. Where a task instruction conflicts with it, reconcile the conflict
++   explicitly and report it instead of silently choosing one side.
+diff --git a/docs/ADL.md b/docs/ADL.md
+index 1340e49..b7f57dd 100644
+--- a/docs/ADL.md
++++ b/docs/ADL.md
+@@ -14,3 +14,6 @@
+ 
+ ## ADL-005 — دفتر آزمایش append-only با زنجیرهٔ هش
+ تصمیم: هر آزمایش با `prev_hash`/`record_hash` ثبت شود. وضعیت: طراحی، پیاده‌سازی در A2.5.
++
++## ADL-006 — Graphify: ابزار محلی تحلیل کد، نه وابستگی
++تصمیم: استفادهٔ اختیاری از `graphify` (0.9.112، Apache-2.0، نصب مستقل uv tool) برای پرسش‌های ساختاری؛ خروجی در `graphify-out/` تولید می‌شود و gitignore است. دلیل: کاهش جست‌وجوی کور در مخزن بدون افزودن وابستگی به `pyproject.toml`. طرح خروج: حذف `.graphifyrc`، `.agents/skills/graphify` و `graphify-out/`؛ هیچ کد `src/` به آن وابسته نیست.
+diff --git a/docs/AI_HANDOFF.md b/docs/AI_HANDOFF.md
+index e262721..b89e7c4 100644
+--- a/docs/AI_HANDOFF.md
++++ b/docs/AI_HANDOFF.md
+@@ -78,6 +78,9 @@ python -m xauusd_research.ui --port 8765
+ - **برچسب‌ها:** `NO_TRADING_COSTS` / `PROVISIONAL_COST_SCENARIO` / `VERIFIED_COSTS` و `pnl_unit` در `summary.json`.
+ - **هم‌ارزی موتورها:** هر تغییر در محاسبات باید با `scripts/check_parity.py` تأیید شود (ترتیب جمع ممیز شناور مهم است).
+ - **کدگذاری اسناد:** فایل‌های فارسی فقط با UTF-8 صریح (Python یا ویرایشگر) نوشته شوند؛ هرگز با `Get-Content` در PowerShell 5.1 بازنویسی نشوند (باعث mojibake می‌شود). `scripts/check_encoding.py` باید صفر بدهد.
++- **گراف کد (Graphify):** اگر `graphify-out/graph.json` موجود است و پرسش ساختاری است (معماری، فراخوانی، رابطهٔ فایل‌ها)، ابتدا `graphify query "<سؤال>" --depth 2 --budget 600`؛ سپس هر ادعا را در فایل منبع راستی‌آزمایی کن. گراف هیچ فایل `.md` را ایندکس نمی‌کند (۰ نود از ۱۸۳۷)؛ `docs/`، `vault/` و `AI_MEMORY/` را مستقیم جست‌وجو کن. برای یک نماد تنها، `rg` سریع‌تر است.
++- **تازگی گراف:** `built_at_commit` داخل `graphify-out/graph.json` را با `git rev-parse HEAD` مقایسه کن؛ نابرابر ⇒ گراف کهنه است: یا `graphify update .` (فقط با مجوز) یا بازگشت به جست‌وجوی منبع.
++- **مرزهای گراف:** نودهای `legacy/` و `ایجنت/` فقط سرنخ‌اند؛ import/execute/ویرایش ممنوع (قاعدهٔ ۳). بازسازی فقط AST است و فقط داخل `graphify-out/` می‌نویسد؛ نصب بسته، MCP و استخراج معنایی/LLM ممنوع. در محیط تازه، Skill با `graphify install --project --platform agents` نصب می‌شود (فایل‌های شخص ثالث کامیت نمی‌شوند).
+ 
+ ## 7. مسائل باز و گام بعد
+ 
+diff --git a/docs/DECISION_LOG.md b/docs/DECISION_LOG.md
+index 58a4032..24fa667 100644
+--- a/docs/DECISION_LOG.md
++++ b/docs/DECISION_LOG.md
+@@ -143,3 +143,12 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه
+ - `pbo.status` به `INACTIVE_M_LESS_THAN_2` بازگردانده شد؛ آستانهٔ `pbo.max_allowed` بدون تغییر ماند.
+ - `validation/gates.yaml` منبع فعلی است؛ نسخهٔ `config/gates.yaml` برای هم‌راستایی با قاعدهٔ پوشه ساخته شد (منبع یگانه در چرخهٔ بعد یکدست می‌شود).
+ - DSR با N=23 همچنان `ACTIVE` است (N≥10).
++
++## DEC-2026-033 — گردش‌کار Graphify: ابزار محلی AST، بدون وابستگی زمان‌اجرا (استثنای بند ۲۱)
++
++- **تصمیم:** Graphify به‌عنوان ابزار توسعهٔ محلی و اختیاری مجاز است؛ وابستگی پروژه نیست: `pyproject.toml` بدون تغییر (`dependencies = []`)، بدون MCP، بدون استخراج معنایی/LLM. **انحراف ثبت‌شده از بند ۲۰:** ثبت ابزار در `pyproject.toml` به‌عمد انجام نمی‌شود و فقط در `ADL-006` آمده است.
++- **ترتیب کار:** برای پرسش‌های معماری/فراخوانی/رابطهٔ کد، اگر `graphify-out/graph.json` موجود است ابتدا `graphify query`؛ سپس راستی‌آزمایی ادعا در فایل منبع. خروجی گراف سرنخ است، نه شاهد.
++- **محدودیت مستندات:** گراف هیچ `.md` را ایندکس نمی‌کند (۰ نود)؛ جست‌وجوی `docs/`، `vault/` و `AI_MEMORY/` مستقیم است.
++- **بودجه و تازگی:** `query_budget=600` و `query_depth=2` در `.graphifyrc`؛ `built_at_commit` باید با `git rev-parse HEAD` برابر باشد، وگرنه `graphify update .` (با مجوز) یا بازگشت به `rg`.
++- **قرنطینه:** نودهای `legacy/` (۲۴۱) و `ایجنت/` (۸۸۲) فقط سرنخ‌اند؛ قاعدهٔ ۳ و قواعد پروژهٔ همسایه دست‌نخورده است.
++- **شاهد:** `graph.json` = ۱۸۳۷ نود/۴۵۷۱ یال با `built_at_commit=1d489dde` برابر HEAD؛ `graphify 0.9.112` (Apache-2.0)؛ `graphify-mcp` → `ModuleNotFoundError: mcp`؛ `graphify-out/` تولیدشده و gitignore است.
+diff --git a/docs/PROJECT_CHARTER_V3.md b/docs/PROJECT_CHARTER_V3.md
+index f3cb8ab..e1c5d87 100644
+--- a/docs/PROJECT_CHARTER_V3.md
++++ b/docs/PROJECT_CHARTER_V3.md
+@@ -111,6 +111,8 @@ CSV/ZIP/پوشه (آینده)؛ شناسایی خودکار delimiter/encoding/
+ ## ۲۱. دامنهٔ آینده
+ جست‌وجوی تکاملی (GA/DEAP/pymoo/Optuna)، ویژگی‌های پیشرفته، قابلیت‌های UI، PKI، بسته‌بندی نسخه، مخازن مرجع (NautilusTrader, VectorBT, Backtrader, Lean, Qlib, quanttro, ...)، ایجنت‌ها/مهارت‌ها، MCP. هیچ وابستگی مستقیم تا پایان A2.2.
+ 
++**استثنای مصوب (Graphify):** ابزار محلی و اختیاری تحلیل AST کد مجاز است، ولی وابستگی زمان‌اجرا نیست: بدون تغییر `pyproject.toml`، بدون MCP، بدون استخراج معنایی/LLM. خروجی تولیدشده در `graphify-out/` قرار می‌گیرد و gitignore است. مستند: `DEC-2026-033` و `ADL-006`. اجرای بند ۲۰ در مورد این ابزار به `ADL-006` اکتفا می‌کند و ثبت در `pyproject.toml` به‌عمد انجام نمی‌شود، چون وابستگی زمان‌اجرا نیست.
++
+ ## ۲۲. ریسک‌ها و سناریوهای توقف
+ داده‌کاوی بدون ثبت => توقف؛ PF نزدیک ۱ با CI شامل ۱ => ناکافی؛ نبود OOS بکر => توقف A2.2؛ نشت => توقف و رفع؛ حساسیت سود به هزینه => رد؛ PBO بالا => رد؛ دادهٔ حساس در مخزن => پاکسازی فوری.
+ نکته: PF 1.0735 با ۱٬۱۹۲ معامله در مرز نویز است؛ تصمیم باید بر **کران پایین** CI بوت‌استرپ باشد.
+diff --git a/ایجنت/xauusd-guardian/AGENTS.md b/ایجنت/xauusd-guardian/AGENTS.md
+index 1ac3692..2725abf 100644
+--- a/ایجنت/xauusd-guardian/AGENTS.md
++++ b/ایجنت/xauusd-guardian/AGENTS.md
+@@ -27,3 +27,26 @@ inspect state → identify blast radius → smallest edit → unit tests → reg
+ ```
+ 
+ Report actual output and exit codes. "Should pass" is not evidence.
++
++## Shared protocol (added 2026-11-26)
++
++Read [`../../AI_WORK_PROTOCOL.md`](../../AI_WORK_PROTOCOL.md) before your first action in this
++repository. It is binding for every AI agent and adds: verified repository identity and the
++current branch/HEAD reality, snapshot (manifest) discipline, token discipline, git rules, the
++DEMO-only safety boundary, the evidence/verdict vocabulary, and the conditions under which an
++independent-inspection verdict is valid.
++
++Reconciliation note — no rule above is changed. The sentence "Other user projects (e.g.
++`ketabkhane-ai-xauusd`) are out of scope" predates the current layout: `ketabkhane-ai-xauusd` is
++the **same** repository that contains this subdirectory. The scope boundary still holds in the
++sense that matters — the root research system (`src/xauusd_research/`, root `tests/`, root
++`docs/`) is a separate project whose state must never be reported as Guardian's state, and a
++Guardian change must never alter it.
++
++## Current-state warning (added 2026-11-26)
++
++`HANDOFF/00_READ_ME_FIRST.md`, `HANDOFF/01_STATE_SNAPSHOT.md` and `HANDOFF/03_AGENT_PROTOCOL.md`
++are historical. They describe Phase 3 as in progress and Phase 4+ as unauthorized, superseded by
++D-022 (Phase 3 accepted) and D-024 (Phase 4 accepted). For current state use `PROJECT_STATE.md` +
++`DECISIONS_LOG.md` + `evidence/`, and see `../../docs/audit/2026-11-26T122358Z/FULL_AUDIT.md` for
++the state verified on 2026-11-26.
+diff --git a/ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md b/ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md
+index 1571afe..e58834c 100644
+--- a/ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md
++++ b/ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md
+@@ -1,3 +1,31 @@
++> **SUPERSEDED — READ THIS BEFORE THE REST OF THE FILE (banner added 2026-11-26).**
++>
++> This file is **historical**. Everything below was true when written and is kept unedited as
++> evidence; it is **not** current operational guidance. Do not act on it.
++>
++> Current authority for state: `PROJECT_STATE.md` (phase table) + `DECISIONS_LOG.md` +
++> `evidence/`. Verified state on 2026-11-26: `docs/audit/2026-11-26T122358Z/FULL_AUDIT.md`.
++>
++> Corrections to the text below:
++> - "Phase 3 is **in progress** … Phase 4 and everything after it is **NOT AUTHORIZED**" is
++>   obsolete. Phase 3 was accepted under **D-022** (2026-11-20) and Phase 4 under **D-024**
++>   (2026-11-21), per `PROJECT_STATE.md`. Phase 4b (Monte Carlo, D-026) is implemented with
++>   acceptance still pending; D-008 is a closed candidate awaiting independent review.
++> - "The next authorized gate is **S7**" is obsolete: S7 closed inside D-022, and the S7
++>   re-review is no longer the next gate.
++> - The expected test count "279 passed" and the interpreter `C:\Python311\python.exe` are both
++>   stale. Count the tests in the tree you actually have; record the interpreter you actually
++>   used. Never reconcile a count by assumption.
++> - "`origin/fix/w1-timezone-validation` is in sync as of `f3f6644`" is stale. At the
++>   2026-11-26 audit the local checkout was `fix/w1-timezone-validation` @ `a121855` (dirty,
++>   21 commits behind its own upstream `origin/fix/w1-timezone-validation`) and the Phase-5
++>   entry branch `work/guardian-phase5-entry-20261123` @ `58878fd` existed **only on the
++>   remote**, 85 commits ahead of this checkout. Always
++>   re-run `git rev-parse --abbrev-ref HEAD` and `git rev-parse HEAD` before trusting any
++>   branch statement in this pack.
++>
++> No historical content was deleted; this banner is the only addition.
++
+ # 00 — READ ME FIRST (agent handoff)
+ 
+ You are picking up an in-progress project. Read this page, then exactly one more file.
+diff --git a/ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md b/ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md
+index 261ad86..587ca12 100644
+--- a/ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md
++++ b/ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md
+@@ -1,3 +1,16 @@
++> **HISTORICAL SNAPSHOT — DO NOT TREAT AS CURRENT (banner added 2026-11-26).**
++>
++> `01_STATE_SNAPSHOT.md` records the state around `1d489dd` / the S5–S6 period. It is evidence
++> of that period, not a description of the tree you have. The phase table in `PROJECT_STATE.md`
++> is newer (D-022, D-024, D-026, D-008). Precedence note: `README.md` still says this snapshot
++> outranks the phase table; that sentence is the stale one, not this snapshot.
++>
++> Verified state on 2026-11-26: `docs/audit/2026-11-26T122358Z/FULL_AUDIT.md`.
++> Before using any hash, commit, test count or "working tree" statement below, recompute it:
++> `git rev-parse HEAD`, `git status --porcelain`, and a real test run on the tree in front of you.
++>
++> No historical content was deleted; this banner is the only addition.
++
+ # 01 — STATE SNAPSHOT
+ 
+ Snapshot written **2026-11-15**, after **seven** S7 rounds. Rounds 1–6 produced BLOCK verdicts and
+diff --git a/ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md b/ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md
+index 6ba80b5..b8119fe 100644
+--- a/ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md
++++ b/ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md
+@@ -1,3 +1,24 @@
++> **PARTIALLY SUPERSEDED — read the marked items before following this protocol
++> (banner added 2026-11-26).**
++>
++> The working discipline below (smallest change, evidence format, stop conditions, mutation
++> probes) is still sound and is reinforced by the root `AI_WORK_PROTOCOL.md`. The following
++> operational statements are **obsolete** and must not be followed blindly:
++> - **§2 Git discipline — "Work on `fix/w1-timezone-validation` unless a human names another
++>   branch":** obsolete as a default. At the 2026-11-26 audit the local checkout was that branch
++>   @ `a121855` (dirty, 21 commits behind origin) while the Phase-5 entry branch
++>   `work/guardian-phase5-entry-20261123` @ `58878fd` existed only on the remote. A human names
++>   the branch; you verify it with `git rev-parse` and never switch it yourself.
++> - **§2 "in sync with `origin` as of `f3f6644`"** and **"the S5 commit `9a3b53a` … accepted
++>   baseline":** historical anchors. Recompute the real upstream relation with
++>   `git rev-list --left-right --count @{u}...HEAD`.
++> - **§4 "Full suite is ~45 s and 267 tests":** stale count. `PROJECT_STATE.md` records 302
++>   (Phase 3) and 331 (Phase 4) and 361 after Monte Carlo. Count the tree you have.
++> - **§2's blanket ban on `fetch`:** a read-only `git ls-remote` is permitted for audit purposes;
++>   no fetching, merging or pushing without an explicit human request for that exact action.
++>
++> No historical content was deleted; this banner is the only addition.
++
+ # 03 — AGENT PROTOCOL (how to work here without breaking the project)
+ 
+ ## 1. Session loop
+diff --git a/ایجنت/xauusd-guardian/README.md b/ایجنت/xauusd-guardian/README.md
+index edc946b..c9c853c 100644
+--- a/ایجنت/xauusd-guardian/README.md
++++ b/ایجنت/xauusd-guardian/README.md
+@@ -1,3 +1,24 @@
++> **CURRENT STATUS — this banner supersedes the Status paragraph below (added 2026-11-26).**
++>
++> Per `PROJECT_STATE.md`: Phase 3 **ACCEPTED** (D-022, 2026-11-20), Phase 4 **ACCEPTED**
++> (D-024, 2026-11-21), Phase 4b Monte Carlo implemented with acceptance **pending** (D-026,
++> no S11 PASS), D-008 a **closed candidate** awaiting independent review. The paragraph below
++> ("Phase 3 … in progress", "Phase 4 and later are not authorized") is obsolete.
++>
++> The reading rule below ("read `HANDOFF/00` first … the handoff snapshot and `evidence/` are
++> authoritative") is also obsolete: `HANDOFF/00`, `HANDOFF/01` and `HANDOFF/03` are historical
++> and now carry superseded banners. Authority for state is `PROJECT_STATE.md` +
++> `DECISIONS_LOG.md` + `evidence/`, plus the binding shared protocol
++> [`../../AI_WORK_PROTOCOL.md`](../../AI_WORK_PROTOCOL.md).
++>
++> Phase 5 is not accepted. In the checkout audited on 2026-11-26 the phase table lists Phase 5
++> as NOT STARTED and no `firewall` module exists in `src/guardian/contracts/`; the remote branch
++> `work/guardian-phase5-entry-20261123` (`58878fd`) carries Phase-5 entry work that is **absent**
++> from that checkout. Verify the branch you are on before reading any status claim.
++> Full verified state: `../../docs/audit/2026-11-26T122358Z/FULL_AUDIT.md`.
++>
++> No historical content was deleted; this banner is the only addition.
++
+ # XAUUSD Guardian
+ 
+ DEMO-only, offline-first XAUUSD research and execution system. Python 3.11, standard library first.

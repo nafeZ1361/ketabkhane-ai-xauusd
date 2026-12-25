@@ -33,7 +33,21 @@ __pycache__/
 # Generated artifacts
 artifacts/*
 !artifacts/.gitkeep
+
+# Graphify knowledge graph (generated locally; rebuild with `graphify update .`)
+graphify-out/
+
 # Archives and raw exports must never be committed
 *.rar
 *.zip
 *.7z
+
+# Local scratch trees (agent working copies); never committed
+.work/
+.agents/
+
+# Separate laptop-check workspace kept beside the research repository (not part of it)
+لبتاب چک/
+
+# MT5 account/trade report exports (private account data); never committed
+ReportTrade-*

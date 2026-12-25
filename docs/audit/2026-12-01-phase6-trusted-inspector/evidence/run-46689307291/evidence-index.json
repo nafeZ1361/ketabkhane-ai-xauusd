@@ -1,0 +1,16 @@
+{
+  "M4_STOP_FIRST_COLLISION.log": "bbb02c75724028fb5d8a4c84839b1056a6da692469be37b15aae592f6940422e",
+  "M4_STOP_FIRST_COLLISION.xml": "bb3b06f1d396e4e008636f7f019584b1ff62d5bbd5fd3194cf7ffc2abee65fba",
+  "M5_LONG_GAP_STOP_AT_OPEN.log": "f1e583865c33bf2487365e8d16e8650f741a1fb7ea4338455bb059e1fa6bf4aa",
+  "M5_LONG_GAP_STOP_AT_OPEN.xml": "228cbca7d288fae5018c0cb07b333d3f0486ecbdc7b901df58c6a380fd31bce6",
+  "M9_OPPOSITE_SIGNAL_EXIT.log": "25135b7dff41b8bda6f94fa563ed6330ccdbe40d3d7b245d56d50ce251b2bd0d",
+  "M9_OPPOSITE_SIGNAL_EXIT.xml": "bc5789b9b317b2b6689d8a8282b2f0e497ca0adeb42251ab6f505fd4383a5bd4",
+  "compileall.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "focused-backtest.log": "a0a9c94c3aa6a5c8144de200e346beee793f582a57e91d6761d5bec0c8884660",
+  "focused-backtest.xml": "a6105db841ce78250820f771cd6746a808ecc52f4140bff588334b5f74330201",
+  "full-suite.log": "609392aee5d34d84f45d73ff899de3d0f2c94bc95b85101667c0a2bff170406a",
+  "full-suite.xml": "102e4c5c7b8161eefb9ecc799a69f17c2df7cf706d73f71020b7865064ba472f",
+  "manifest-after.json": "3fe97b32112bdbbaf9e3c4e8a5811d3071ab5d642bf0aafbe73a32aadc4fab91",
+  "manifest-before.json": "3fe97b32112bdbbaf9e3c4e8a5811d3071ab5d642bf0aafbe73a32aadc4fab91",
+  "report.json": "e6841de10208ce5c1852253417c358ed6e43fc065ef69c4175391bade51667c7"
+}

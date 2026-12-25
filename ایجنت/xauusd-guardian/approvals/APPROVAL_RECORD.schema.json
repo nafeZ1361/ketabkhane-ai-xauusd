@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "approvals/APPROVAL_RECORD.schema.json",
+  "title": "Guardian approval record",
+  "description": "Structural contract for a hash-chained approval record written by scripts/record_approval.py. Mirrors what the writer actually emits, so that a conforming record remains a tamper-evident statement - not a cryptographic signature.",
+  "$comment": "Two tiers. Tier 1 (required) is the written contract every existing record already satisfies: it proves the body was not edited afterwards. Tier 2 (x-authorization-required) is the set of fields an approval must carry before it can authorize a protected action; it is listed here as data so that a validator can report the gap without pretending the records are invalid JSON. Tier 2 is sourced from the owner directive's approval protocol, not from this repository's history.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "approval_id",
+    "action",
+    "scope",
+    "phase",
+    "granted_utc",
+    "approver",
+    "expires",
+    "note",
+    "prev_sha256",
+    "record_sha256"
+  ],
+  "properties": {
+    "approval_id": {
+      "type": "string",
+      "pattern": "^A-[0-9]{2}$",
+      "description": "Stable identifier; one file per approval, never reused."
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What was approved, in one line."
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Explicit paths or subsystems the approval covers."
+    },
+    "phase": {
+      "type": ["string", "integer"],
+      "description": "Phase the approval belongs to."
+    },
+    "granted_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 timestamp with offset. Records when the body was written."
+    },
+    "approver": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who approved, and through which channel. This is a claim, not an authenticated identity."
+    },
+    "expires": {
+      "type": "string",
+      "minLength": 1,
+      "description": "\"none\" or an RFC 3339 timestamp."
+    },
+    "note": {
+      "type": "string",
+      "description": "Free text; may be empty."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["GRANTED", "SUPERSEDED", "WITHDRAWN", "NOT_REQUESTED"],
+      "description": "Optional lifecycle state, as tabulated in approvals/README.md. Absent means GRANTED by convention, never SUPERSEDED."
+    },
+    "prev_sha256": {
+      "type": "string",
+      "pattern": "^(GENESIS|sha256:[0-9a-f]{64})$",
+      "description": "record_sha256 of the previous record in append order, or GENESIS for the first."
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 of json.dumps(body without this field, sort_keys=True), hex, prefixed with 'sha256:'."
+    }
+  },
+  "x-authorization-required": [
+    "owner_identity",
+    "authentication_method",
+    "repository",
+    "branch",
+    "commit_sha",
+    "allowed_actions",
+    "prohibited_actions",
+    "issued_at",
+    "expires_at",
+    "evidence_link",
+    "signature_or_verification_reference",
+    "revocation_status"
+  ],
+  "x-authorization-note": "A record satisfying tier 1 proves only that its body is unedited. It authorizes nothing until every tier-2 field is present and independently verifiable. Absence of tier-2 fields is reported as an authorization gap, never as a schema violation."
+}

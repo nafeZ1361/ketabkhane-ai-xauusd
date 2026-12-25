@@ -1,0 +1,13 @@
+﻿{
+    "kind":  "S0",
+    "repo_root":  "C:/Users/icFixer.ir/Desktop/پروژه ایجنت",
+    "branch":  "fix/w1-timezone-validation",
+    "head":  "a12185544473a57e565a0efde513f7be1d92d3f9",
+    "utc_timestamp":  "2026-11-26T12:26:58Z",
+    "remotes":  "origin\thttps://github.com/nafeZ1361/ketabkhane-ai-xauusd.git (fetch)\r\norigin\thttps://github.com/nafeZ1361/ketabkhane-ai-xauusd.git (push)",
+    "status_entries":  40,
+    "status_porcelain":  "M .gitignore\r\n M AGENTS.md\r\n M docs/ADL.md\r\n M docs/AI_HANDOFF.md\r\n M docs/DECISION_LOG.md\r\n M docs/PROJECT_CHARTER_V3.md\r\n?? .agents/\r\n?? .graphifyrc\r\n?? GuardianInspector-Setup-Plan.md\r\n?? docs/PHASE5-F1-INSPECTION-REPORT-e48729c.md\r\n?? docs/PHASE5-F1-INSPECTION-REPORT-e48729c.md.sha256\r\n?? docs/agent-log/2026-11-22-d008-final-inspection.md\r\n?? docs/agent-log/2026-11-23-guardianinspector-admin-setup.md\r\n?? docs/agent-log/2026-11-23-guardianinspector-setup-plan.md\r\n?? docs/agent-log/2026-11-23-pr8-ap7-acceptance.md\r\n?? docs/agent-log/2026-11-23-pr8-ap7-independent-inspection.md\r\n?? docs/agent-log/2026-11-23-pr8-verification.md\r\n?? docs/agent-log/2026-11-23-preflight-d008-gate2.md\r\n?? docs/agent-log/2026-11-23-preflight-evidence-review.md\r\n?? docs/agent-log/2026-11-24-pr8-a0a17112-phase5-entry-review.md\r\n?? docs/agent-log/2026-11-24-pr8-f1-37880429-review.md\r\n?? docs/agent-log/2026-11-24-pr8-f1-40250a6-review.md\r\n?? docs/agent-log/2026-11-24-pr8-f1-e48729c-final-acceptance.md\r\n?? docs/agent-log/2026-11-24-pr8-f1-e48729c-review.md\r\n?? docs/agent-log/2026-11-24-pr8-phase5-entry-95e1f056-review.md\r\n?? docs/audit/\r\n?? ایجنت/agent-log/2026-11-22-d008-final-inspection.md\r\n?? ایجنت/agent-log/2026-11-23-guardianinspector-admin-setup.md\r\n?? ایجنت/agent-log/2026-11-23-guardianinspector-setup-plan.md\r\n?? ایجنت/agent-log/2026-11-23-pr8-ap7-acceptance.md\r\n?? ایجنت/agent-log/2026-11-23-pr8-ap7-independent-inspection.md\r\n?? ایجنت/agent-log/2026-11-23-pr8-verification.md\r\n?? ایجنت/agent-log/2026-11-23-preflight-d008-gate2.md\r\n?? ایجنت/agent-log/2026-11-23-preflight-evidence-review.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-a0a17112-phase5-entry-review.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-f1-37880429-review.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-f1-40250a6-review.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-f1-e48729c-final-acceptance.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-f1-e48729c-review.md\r\n?? ایجنت/agent-log/2026-11-24-pr8-phase5-entry-95e1f056-review.md",
+    "manifest_sha256":  "b2f0bbab78a52945ebe8797b749f0d3e4037ef51ad5f4c53a9c7fd04d3aec490",
+    "manifest_entries":  5111,
+    "manifest_capacity_bytes":  117253400
+}

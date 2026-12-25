@@ -1,0 +1,10 @@
+...................F.                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'STOP_LOSS' == 'STOP_GAP'
+      
+      - STOP_GAP
+      + STOP_LOSS
+C:\GuardianP6\mut-targeted\tests\unit\test_backtest.py:323: AssertionError: assert 'STOP_LOSS' == 'STOP_GAP'
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_long_stop_gap_fills_at_adverse_bar_open
+1 failed, 20 passed in 0.98s

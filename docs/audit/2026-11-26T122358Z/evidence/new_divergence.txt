@@ -1,0 +1,1 @@
+| Divergence | local and phase-5 branches share merge base `8a33cdd`; the phase-5 branch is **85** commits ahead of local `HEAD` (**80** of them inside `ایجنت/xauusd-guardian/`). The figure **21** is a *different* comparison — the deficit against `origin/fix/w1-timezone-validation` — and must not be used for the phase-5 gap |

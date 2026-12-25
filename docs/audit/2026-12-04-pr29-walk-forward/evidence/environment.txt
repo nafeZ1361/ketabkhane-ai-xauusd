@@ -1,0 +1,13 @@
+repository=nafeZ1361/ketabkhane-ai-xauusd
+pr=29
+branch=fix/walk-forward-oos-overlap-20261204
+head_sha=1fc50b0b6ab076b7baf03a134a8f6efdaa481540
+tree_sha=ea96e237b85bbf4d94f0cf28e3535ca7cc6ca104
+worktree=C:\GuardianP12\pr29-wt (detached)
+worktree_status=clean (0 changes)
+python=3.11.8
+cwd=ایجنت/xauusd-guardian
+timestamp_utc=2026-12-04T19:19:01Z
+cmd1=python -m pytest -o addopts= -q -p no:cacheprovider tests/unit/test_walk_forward.py  -> exit 0, 9 passed
+cmd2=python -m pytest -o addopts= -q -p no:cacheprovider  -> exit 0, 1191 passed
+cmd3=python -m compileall -q src scripts tests  -> exit 0, no output

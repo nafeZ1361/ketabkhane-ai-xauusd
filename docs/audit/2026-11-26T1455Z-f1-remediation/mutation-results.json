@@ -1,0 +1,96 @@
+{
+  "pristine_sha256": "e5170e3030971a81b3e74770788ab4ac764650587515baecc8a5c9390c8d2bb9",
+  "candidate_sha256": "e5170e3030971a81b3e74770788ab4ac764650587515baecc8a5c9390c8d2bb9",
+  "source_root": "C:\\GuardianF1\\cand-f1cov-20261126\\\u0627\u06cc\u062c\u0646\u062a\\xauusd-guardian",
+  "compileall_exit": 0,
+  "results": [
+    {
+      "mutation": "BASELINE_no_mutation",
+      "exit": 0,
+      "summary": "72 passed in 0.33s",
+      "killed_tests": [],
+      "killed_count": 0,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M1_schema_exact_int_type",
+      "exit": 1,
+      "summary": "9 failed, 63 passed in 0.38s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_direct_request_constructor_rejects_non_exact_schema_version[1.0]",
+        "tests/unit/test_firewall_contracts.py::test_direct_request_constructor_rejects_non_exact_schema_version[True]",
+        "tests/unit/test_firewall_contracts.py::test_direct_response_constructor_rejects_non_exact_schema_version[1.0]",
+        "tests/unit/test_firewall_contracts.py::test_direct_response_constructor_rejects_non_exact_schema_version[True]",
+        "tests/unit/test_firewall_contracts.py::test_request_to_dict_revalidates_every_field_after_low_level_injection[schema_version-1.0]",
+        "tests/unit/test_firewall_contracts.py::test_request_to_dict_revalidates_every_field_after_low_level_injection[schema_version-True]",
+        "tests/unit/test_firewall_contracts.py::test_request_wrong_schema_version_fails_closed[True]",
+        "tests/unit/test_firewall_contracts.py::test_response_to_dict_revalidates_every_field_after_low_level_injection[schema_version-1.0]",
+        "tests/unit/test_firewall_contracts.py::test_response_to_dict_revalidates_every_field_after_low_level_injection[schema_version-True]"
+      ],
+      "killed_count": 9,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M2_json_nesting_depth_bound",
+      "exit": 1,
+      "summary": "2 failed, 70 passed in 0.37s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_cyclic_payload_fails_with_contract_error_not_recursion_error",
+        "tests/unit/test_firewall_contracts.py::test_payload_nesting_limit_fails_with_contract_error"
+      ],
+      "killed_count": 2,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M3_payload_refreeze_mappingproxy",
+      "exit": 1,
+      "summary": "1 failed, 71 passed in 0.33s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_payload_is_deeply_immutable_and_detached_from_input"
+      ],
+      "killed_count": 1,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M4_utc_offset_requirement",
+      "exit": 1,
+      "summary": "1 failed, 71 passed in 0.33s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_request_non_utc_aware_timestamp_is_rejected"
+      ],
+      "killed_count": 1,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M5_non_finite_float_rejection",
+      "exit": 1,
+      "summary": "3 failed, 69 passed in 0.56s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_request_non_finite_payload_float_is_rejected[-inf]",
+        "tests/unit/test_firewall_contracts.py::test_request_non_finite_payload_float_is_rejected[inf]",
+        "tests/unit/test_firewall_contracts.py::test_request_non_finite_payload_float_is_rejected[nan]"
+      ],
+      "killed_count": 3,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "M6_empty_object_key_rejection",
+      "exit": 1,
+      "summary": "2 failed, 70 passed in 0.48s",
+      "killed_tests": [
+        "tests/unit/test_firewall_contracts.py::test_request_empty_payload_key_is_rejected[payload0]",
+        "tests/unit/test_firewall_contracts.py::test_request_empty_payload_key_is_rejected[payload1]"
+      ],
+      "killed_count": 2,
+      "restored_hash_ok": true
+    },
+    {
+      "mutation": "FINAL_restored",
+      "exit": 0,
+      "summary": "72 passed in 0.37s",
+      "killed_tests": [],
+      "killed_count": 0,
+      "restored_hash_ok": true
+    }
+  ]
+}

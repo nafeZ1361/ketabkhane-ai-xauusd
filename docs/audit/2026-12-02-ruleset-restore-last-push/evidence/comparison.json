@@ -1,0 +1,17 @@
+{
+  "ruleset": "28492416",
+  "require_last_push_approval_before": false,
+  "require_last_push_approval_after": true,
+  "required_approving_review_count_after": 0,
+  "all_other_fields_identical": true,
+  "rule_types": [
+    "deletion",
+    "non_fast_forward",
+    "pull_request"
+  ],
+  "enforcement": "active",
+  "bypass_actors": [],
+  "current_user_can_bypass": "never",
+  "updated_at_before": "2026-12-02T14:34:24.957+03:30",
+  "updated_at_after": "2026-12-02T15:52:50.122+03:30"
+}

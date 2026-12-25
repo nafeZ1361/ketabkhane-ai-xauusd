@@ -27,13 +27,19 @@ def _tracer(frame, event, arg):
 
 
 def executable_lines(path: Path) -> set[int]:
+    """Line numbers that can be executed.
+
+    ``dis.findlinestarts`` may report ``None`` as the line number (artificial
+    code without a source line); those entries are skipped instead of stored.
+    """
     code = compile(path.read_text(encoding="utf-8"), str(path), "exec")
     lines: set[int] = set()
     stack = [code]
     while stack:
         current = stack.pop()
         for _, lineno in dis.findlinestarts(current):
-            lines.add(lineno)
+            if lineno:
+                lines.add(lineno)
         for const in current.co_consts:
             if hasattr(const, "co_code"):
                 stack.append(const)
@@ -55,7 +61,7 @@ def main() -> int:
         lines = executable_lines(path)
         hit = HITS.get(_key(str(path)), set())
         covered = len(lines & hit)
-        missing = sorted(lines - hit)
+        missing = sorted(n for n in lines - hit if n is not None)
         total_hit += covered
         total_lines += len(lines)
         rows.append((path.name, covered, len(lines), missing))

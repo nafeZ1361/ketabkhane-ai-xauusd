@@ -1,0 +1,37 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_long_stop_gap_fills_at_adverse_bar_open _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017B62048A50>
+
+    def test_long_stop_gap_fills_at_adverse_bar_open(monkeypatch):
+        bars = make_bars()
+        bars[60] = replace(
+            bars[60], open=4000.0, high=4001.0, low=3999.0, close=4000.0
+        )
+        bars[61] = replace(
+            bars[61], open=3990.0, high=3991.0, low=3989.0, close=3990.0
+        )
+        signal = _forced_signal(bars[59], Direction.LONG)
+        monkeypatch.setattr(
+            "guardian.domain.backtest.ema_cross.evaluate",
+            lambda *_args, **_kwargs: [signal],
+        )
+    
+        result = run_backtest(bars, make_spec())
+    
+        assert result.trades
+        trade = result.trades[0]
+        assert trade.exit_reason == "STOP_GAP"
+>       assert trade.exit_mid_price == "3990.0"
+E       AssertionError: assert '3997.11' == '3990.0'
+E         
+E         - 3990.0
+E         + 3997.11
+
+tests\unit\test_backtest.py:324: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_long_stop_gap_fills_at_adverse_bar_open - AssertionError: assert '3997.11' == '3990.0'
+  
+  - 3990.0
+  + 3997.11

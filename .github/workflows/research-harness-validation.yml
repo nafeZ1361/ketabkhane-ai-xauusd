@@ -1,0 +1,88 @@
+name: research-harness-validation
+
+on:
+  push:
+    branches: [fix/pr43-review-remediation-20261225]
+    paths:
+      - "ایجنت/xauusd-guardian/scripts/research_edge.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_research_features.py"
+      - "ایجنت/xauusd-guardian/requirements-research.in"
+      - "ایجنت/xauusd-guardian/requirements-research.lock"
+      - ".github/workflows/research-harness-validation.yml"
+  pull_request:
+    paths:
+      - "ایجنت/xauusd-guardian/scripts/research_edge.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py"
+      - "ایجنت/xauusd-guardian/tests/unit/test_research_features.py"
+      - "ایجنت/xauusd-guardian/requirements-research.in"
+      - "ایجنت/xauusd-guardian/requirements-research.lock"
+      - ".github/workflows/research-harness-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: "ایجنت/xauusd-guardian"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.8"
+          architecture: "x64"
+      - name: Verify direct pins are represented in the committed lock
+        run: python scripts/verify_research_lock.py
+      - name: Download exact hash-locked Windows wheels
+        shell: pwsh
+        run: |
+          $lockPath = Join-Path $env:RUNNER_TEMP "requirements-research.lock"
+          $wheelhouse = Join-Path $env:RUNNER_TEMP "research-wheelhouse"
+          Copy-Item requirements-research.lock $lockPath -Force
+          New-Item -ItemType Directory -Force $wheelhouse | Out-Null
+          python -m pip download --disable-pip-version-check --only-binary=:all: --require-hashes --dest $wheelhouse -r $lockPath *> research-download.log
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Wheel download failed; inspect research-download.log artifact'; exit $LASTEXITCODE }
+      - name: Install committed lock offline in a clean venv
+        shell: pwsh
+        run: |
+          python --version
+          $lockPath = Join-Path $env:RUNNER_TEMP "requirements-research.lock"
+          $wheelhouse = Join-Path $env:RUNNER_TEMP "research-wheelhouse"
+          $venv = Join-Path $env:RUNNER_TEMP "research-lock-venv"
+          python -m venv $venv
+          & (Join-Path $venv "Scripts\python.exe") -m pip install --disable-pip-version-check --no-index --find-links $wheelhouse --require-hashes -r $lockPath *> research-install.log
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Offline pip install failed; inspect research-install.log artifact'; exit $LASTEXITCODE }
+          & (Join-Path $venv "Scripts\python.exe") -m pip check *> research-pip-check.log
+          if ($LASTEXITCODE -ne 0) { Write-Error 'pip check failed; inspect research-pip-check.log artifact'; exit $LASTEXITCODE }
+      - name: Record verified research environment
+        shell: pwsh
+        run: |
+          & (Join-Path (Join-Path $env:RUNNER_TEMP 'research-lock-venv') 'Scripts\python.exe') --version | Out-File -FilePath research-environment.txt -Encoding utf8
+          & (Join-Path (Join-Path $env:RUNNER_TEMP 'research-lock-venv') 'Scripts\python.exe') -m pip freeze | Tee-Object -FilePath research-dependencies.txt
+          Get-FileHash requirements-research.lock -Algorithm SHA256 | Format-List | Out-File -FilePath research-lock-sha256.txt -Encoding utf8
+      - name: Run research-only regression tests from committed hash lock
+        shell: pwsh
+        run: |
+          & (Join-Path (Join-Path $env:RUNNER_TEMP 'research-lock-venv') 'Scripts\python.exe') -m pytest -o addopts= -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile research harness and tests from committed hash lock
+        run: '& (Join-Path (Join-Path $env:RUNNER_TEMP ''research-lock-venv'') ''Scripts\python.exe'') -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py'
+      - name: Upload research validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-harness-validation
+          path: |
+            ایجنت/xauusd-guardian/requirements-research.lock
+            ایجنت/xauusd-guardian/research-environment.txt
+            ایجنت/xauusd-guardian/research-dependencies.txt
+            ایجنت/xauusd-guardian/research-lock-sha256.txt
+            ایجنت/xauusd-guardian/research-tests.txt
+            ایجنت/xauusd-guardian/research-download.log
+            ایجنت/xauusd-guardian/research-install.log
+            ایجنت/xauusd-guardian/research-pip-check.log
+          if-no-files-found: warn

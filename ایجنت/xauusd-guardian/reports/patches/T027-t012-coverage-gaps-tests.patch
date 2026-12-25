@@ -1,0 +1,162 @@
+diff --git a/ایجنت/xauusd-guardian/tests/unit/test_t012_coverage_gaps.py b/ایجنت/xauusd-guardian/tests/unit/test_t012_coverage_gaps.py
+new file mode 100644
+--- /dev/null
++++ b/ایجنت/xauusd-guardian/tests/unit/test_t012_coverage_gaps.py
+@@ -0,0 +1,157 @@
++"""T-012 coverage gaps — the three that were genuinely missing.
++
++The four documented gaps were checked against the existing suite before writing
++anything:
++
++1. ``bars_held`` / ``exit_time_utc`` on the stop-loss path — the LONG stop path
++   already asserts both (``test_long_stop_triggers_on_bid_low_not_ask_low``), the
++   SHORT stop tests assert only reason/stop_price/exit_price. **Missing → tested here.**
++2. Symmetric LONG exit on BID — already covered by that same long test plus
++   ``test_long_stop_gap_uses_worse_next_open_fill``. **Not repeated.**
++3. Exact take-profit boundary — no test places the ASK low exactly on the target.
++   **Missing → tested here.**
++4. Different spreads on the signal candle and the trigger candle — every existing
++   short-stop test uses the same spread on both. **Missing → tested here.**
++
++Engine behaviour is untouched; each test fails when its guard is removed.
++"""
++
++from __future__ import annotations
++
++from datetime import datetime, timedelta, timezone
++from decimal import Decimal
++
++from guardian.contracts.market import MarketBar, Timeframe
++from guardian.contracts.signals import Direction, Signal
++from guardian.domain.backtest import BacktestSpec, run_backtest
++
++
++def make_bars() -> list[MarketBar]:
++    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
++    return [
++        MarketBar(
++            symbol="XAUUSD.",
++            timeframe=Timeframe.M5,
++            time_utc=start + timedelta(minutes=5 * index),
++            open=100.0,
++            high=101.0,
++            low=99.0,
++            close=100.0,
++            tick_volume=10,
++            spread_points=2,
++            real_volume=0.0,
++        )
++        for index in range(55)
++    ]
++
++
++def make_spec() -> BacktestSpec:
++    return BacktestSpec(
++        symbol="XAUUSD.",
++        point_size=Decimal("0.01"),
++        slippage_points=Decimal("1"),
++        commission_per_round_trip=Decimal("0"),
++    )
++
++
++def short_signal(bar_time):
++    return Signal(
++        symbol="XAUUSD.",
++        timeframe="M5",
++        bar_time_utc=bar_time,
++        direction=Direction.SHORT,
++        strength=Decimal("1"),
++        strategy_id="ema_cross_v1",
++        reason_code="TEST_SHORT",
++    )
++
++
++def spec_with_stops() -> BacktestSpec:
++    spec = make_spec()
++    return BacktestSpec(
++        symbol=spec.symbol,
++        point_size=spec.point_size,
++        slippage_points=spec.slippage_points,
++        commission_per_round_trip=spec.commission_per_round_trip,
++        stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"),
++        take_profit_atr_multiple=Decimal("0.5"),
++    )
++
++
++def run_stopped(monkeypatch, bar_time, bars):
++    monkeypatch.setattr(
++        "guardian.domain.backtest.evaluate_ema", lambda *_a, **_k: [short_signal(bar_time)]
++    )
++    return run_backtest(bars, spec_with_stops())
++
++
++# GAP 1 -------------------------------------------------------------------
++
++def test_short_stop_records_exit_time_and_bars_held(monkeypatch) -> None:
++    """A short stopped out two bars after entry must report the exit bar's own
++    timestamp and a holding period of two — not the entry bar, and not zero."""
++    bars = make_bars()
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=2)          # stop 101.02, target 99.02
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=100.5, low=99.5,
++        close=100.0, spread_points=2)          # ask_high 100.52 — no trigger
++    bars[53] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[53].time_utc, open=100.5, high=101.2, low=100.0,
++        close=100.5, spread_points=2)          # ask_high 101.22 >= 101.02
++
++    result = run_stopped(monkeypatch, bars[50].time_utc, bars)
++
++    trade = result.trades[0]
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.entry_time_utc == bars[51].time_utc
++    assert trade.exit_time_utc == bars[53].time_utc
++    assert trade.bars_held == 2
++
++
++# GAP 3 -------------------------------------------------------------------
++
++def test_short_take_profit_triggers_exactly_on_the_level(monkeypatch) -> None:
++    """The ASK low landing exactly on the target is a hit. An exclusive comparison
++    would silently skip the trade's best-case exit."""
++    bars = make_bars()
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=2)          # target 99.02
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=100.5, low=Decimal("99.00"),
++        close=100.0, spread_points=2)          # ask_low = 99.00 + 0.02 = 99.02
++
++    result = run_stopped(monkeypatch, bars[50].time_utc, bars)
++
++    trade = result.trades[0]
++    assert trade.take_profit_price == Decimal("99.02")
++    assert trade.exit_reason == "TAKE_PROFIT"
++    assert trade.exit_price == Decimal("99.03")   # target plus one point of slippage
++    assert trade.exit_time_utc == bars[52].time_utc
++
++
++# GAP 4 -------------------------------------------------------------------
++
++def test_signal_and_trigger_candles_may_carry_different_spreads(monkeypatch) -> None:
++    """The stop level is anchored to the SIGNAL candle's ASK; the trigger is
++    evaluated with the TRIGGER candle's own spread. Using one spread for both
++    would move the level by the wrong amount."""
++    bars = make_bars()
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=6)          # level anchored at 100.06 -> stop 101.06
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=Decimal("101.00"), low=99.5,
++        close=100.0, spread_points=10)         # ask_high = 101.00 + 0.10 = 101.10
++
++    result = run_stopped(monkeypatch, bars[50].time_utc, bars)
++
++    trade = result.trades[0]
++    # Anchored to the signal candle's 6-point spread, not the trigger's 10 and not zero.
++    assert trade.stop_price == Decimal("101.06")
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.exit_price == Decimal("101.07")   # stop plus one point of slippage
++    assert trade.exit_time_utc == bars[52].time_utc

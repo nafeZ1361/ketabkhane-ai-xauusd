@@ -1,0 +1,190 @@
+diff --git a/ایجنت/xauusd-guardian/tests/unit/test_dataset_integrity.py b/ایجنت/xauusd-guardian/tests/unit/test_dataset_integrity.py
+new file mode 100644
+--- /dev/null
++++ b/ایجنت/xauusd-guardian/tests/unit/test_dataset_integrity.py
+@@ -0,0 +1,185 @@
++"""A3 — dataset integrity invariants for the research database.
++
++These tests read the database strictly read-only (SQLite URI `mode=ro`) and never
++write to it. They are skipped, not silently passed, when the database is absent:
++the dataset is gitignored, so a checkout without `data/` must not look green.
++
++Point them at a specific database with:
++
++    GUARDIAN_RESEARCH_DB=<path>  GUARDIAN_RAW_TSV=<path>  pytest tests/unit/test_dataset_integrity.py
++
++Time basis, stated once and used everywhere below: `time_utc` stores the broker's
++server stamp relabelled with `+00:00`. The project's own provenance metadata calls
++that label UNVERIFIED. Every time-derived assertion here is therefore about the
++*stored clock*, not about certified UTC. Nothing in this file validates a broker
++timezone, DST rule, session calendar, commission or swap.
++"""
++
++from __future__ import annotations
++
++import os
++import sqlite3
++from pathlib import Path
++
++import pytest
++
++GUARDIAN = Path(__file__).resolve().parents[2]
++
++M1_ROWS = 3_234_040
++M5_ROWS = 647_746
++IMPORT_RUN = "research-7556a81043db"
++CANDLE_IDENTITY = ("symbol", "timeframe", "time_utc")
++
++
++def _first_existing(*candidates: str | None) -> Path | None:
++    for candidate in candidates:
++        if candidate and Path(candidate).is_file():
++            return Path(candidate)
++    return None
++
++
++def _database_path() -> Path | None:
++    return _first_existing(
++        os.environ.get("GUARDIAN_RESEARCH_DB"),
++        str(GUARDIAN / "data" / "research" / "xauusd_research_utc_corrected.sqlite3"),
++        str(GUARDIAN / "data" / "research" / "xauusd_research.sqlite3"),
++    )
++
++
++def _raw_path() -> Path | None:
++    return _first_existing(
++        os.environ.get("GUARDIAN_RAW_TSV"),
++        str(GUARDIAN / "data" / "raw" / "aronmarkets_xauusd_m1_20171001_20261204.tsv"),
++    )
++
++
++DB_PATH = _database_path()
++
++pytestmark = pytest.mark.skipif(
++    DB_PATH is None, reason="research database not present (gitignored); set GUARDIAN_RESEARCH_DB"
++)
++
++
++@pytest.fixture(scope="module")
++def connection():
++    # mode=ro is enforced by SQLite itself, not by convention.
++    uri = "file:///" + str(DB_PATH).replace("\\", "/") + "?mode=ro"
++    con = sqlite3.connect(uri, uri=True)
++    yield con
++    con.close()
++
++
++def scalar(connection, sql: str, params: tuple = ()) -> object:
++    return connection.execute(sql, params).fetchone()[0]
++
++
++def test_bars_table_declares_the_candle_identity_as_its_primary_key(connection) -> None:
++    """The identity used by every duplicate check below is the schema's own, not an
++    assumption: a schema change that drops the key must fail here."""
++    ddl = scalar(connection, "select sql from sqlite_master where name='bars'")
++    assert ddl is not None
++    normalised = " ".join(ddl.replace("(", " ( ").replace(")", " ) ").replace(",", " , ").split())
++    assert "PRIMARY KEY ( symbol , timeframe , time_utc )" in normalised
++
++
++def test_m1_bar_count_matches_the_documented_rebuild(connection) -> None:
++    assert scalar(connection, "select count(*) from bars where timeframe='M1'") == M1_ROWS
++
++
++def test_m5_bar_count_matches_the_documented_resample(connection) -> None:
++    assert scalar(connection, "select count(*) from bars where timeframe='M5'") == M5_ROWS
++
++
++def test_no_duplicate_candles_under_the_declared_identity(connection) -> None:
++    duplicates = scalar(
++        connection,
++        """
++        select count(*) from (
++            select symbol, timeframe, time_utc, count(*) as n
++            from bars group by 1, 2, 3 having n > 1
++        )
++        """,
++    )
++    assert duplicates == 0
++
++
++def test_every_timestamp_is_uniformly_labelled(connection) -> None:
++    forms = connection.execute(
++        "select distinct substr(time_utc, 20) from bars"
++    ).fetchall()
++    assert [row[0] for row in forms] == ["+00:00"]
++
++
++def test_no_weekend_bars_under_the_stored_clock(connection) -> None:
++    """Stored clock only. In server time the market is closed at the weekend, so a
++    Saturday or Sunday bar would be a fabricated row — not a UTC claim."""
++    weekend = scalar(
++        connection,
++        "select count(*) from bars where strftime('%w', time_utc) in ('0', '6')",
++    )
++    assert weekend == 0
++
++
++def test_ohlc_volume_and_spread_satisfy_the_bar_contract(connection) -> None:
++    bad_ohlc = scalar(
++        connection,
++        """
++        select count(*) from bars where
++            low > open or low > close or high < open or high < close or low > high
++            or open <= 0 or high <= 0 or low <= 0 or close <= 0
++        """,
++    )
++    assert bad_ohlc == 0
++    assert scalar(connection, "select count(*) from bars where spread_points < 0") == 0
++    assert scalar(connection, "select count(*) from bars where tick_volume < 0") == 0
++    assert scalar(connection, "select count(*) from bars where time_utc is null") == 0
++
++
++def test_the_import_is_single_run_with_no_revisions_or_gaps(connection) -> None:
++    rows = connection.execute(
++        "select run_id, inserted, revised, gaps, status from feed_runs"
++    ).fetchall()
++    assert rows == [(IMPORT_RUN, M1_ROWS + M5_ROWS, 0, 0, "OK")]
++    assert scalar(connection, "select count(distinct run_id) from bars") == 1
++
++
++def test_source_timestamps_are_preserved_without_an_offset() -> None:
++    """Provenance, not just row counts: the first and last source stamps must appear
++    verbatim in the database, with only dots turned into dashes and `+00:00` appended."""
++    raw = _raw_path()
++    if raw is None:
++        pytest.skip("raw source TSV not present; provenance cannot be checked here")
++
++    with raw.open("r", encoding="utf-8", errors="replace") as handle:
++        next(handle)
++        first = handle.readline().split("\t")
++    with raw.open("rb") as handle:
++        handle.seek(0, os.SEEK_END)
++        size = handle.tell()
++        handle.seek(max(0, size - 4096))
++        tail = handle.read().decode("utf-8", errors="replace").strip().splitlines()
++    last = tail[-1].split("\t")
++
++    def stamp(parts: list[str]) -> str:
++        return f"{parts[0].replace('.', '-')}T{parts[1]}+00:00"
++
++    uri = "file:///" + str(DB_PATH).replace("\\", "/") + "?mode=ro"
++    con = sqlite3.connect(uri, uri=True)
++    try:
++        for expected, parts in (("first", first), ("last", last)):
++            row = con.execute(
++                "select open, high, low, close, tick_volume, spread_points from bars "
++                "where symbol='XAUUSD.' and timeframe='M1' and time_utc=?",
++                (stamp(parts),),
++            ).fetchone()
++            assert row is not None, f"{expected} source bar missing from the database"
++            assert row == (
++                float(parts[2]),
++                float(parts[3]),
++                float(parts[4]),
++                float(parts[5]),
++                int(parts[6]),
++                int(parts[8]),
++            ), f"{expected} bar differs from its source row"
++    finally:
++        con.close()

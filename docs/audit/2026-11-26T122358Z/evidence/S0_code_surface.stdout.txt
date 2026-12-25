@@ -1,0 +1,23 @@
+﻿source=docs\audit\2026-11-26T122358Z\evidence\S0_manifest.txt
+dropped=4700 kept=411
+code_surface_sha256=d8d7946595deaa2a2dc7dd819840d28e0e898efa3170be19bcb0b073e0af1228
+    232  ایجنت/xauusd-guardian
+     23  docs/agent-log
+     23  docs/evidence
+     23  src/xauusd_research
+     23  ایجنت/agent-log
+      3  .github/workflows
+      2  validation/prereg
+      1  .gitattributes
+      1  .gitignore
+      1  .graphifyrc
+      1  AGENTS.md
+      1  AI_MEMORY/00_START_HERE.md
+      1  AI_MEMORY/01_STATE.md
+      1  AI_MEMORY/02_LEDGER.md
+      1  GuardianInspector-Setup-Plan.md
+      1  README.md
+      1  config/broker_profile.example.json
+      1  config/broker_profile.json
+      1  config/broker_profile_s20.json
+      1  config/broker_profile_s30.json

@@ -1,0 +1,5 @@
+    if depth > MAX_JSON_NESTING_DEPTH:
+        raise FirewallContractError(
+            f"{path} exceeds maximum JSON nesting depth "
+            f"({MAX_JSON_NESTING_DEPTH})"
+        )

@@ -1,0 +1,1145 @@
+{
+  "artifact_count": 224,
+  "artifacts": [
+    {
+      "bytes": 2747,
+      "path": "AGENTS.md",
+      "sha256": "717b52e526e5aa85fdb5fb89aecf9a85181c81680db4a950325c8cb98bb9b9ea"
+    },
+    {
+      "bytes": 9094,
+      "path": "AI_WORK_PROTOCOL.md",
+      "sha256": "7f183eda36b4ddb6265345208667d142d598e135f9b7ea6c70857a4a7ea2f3c2"
+    },
+    {
+      "bytes": 5510,
+      "path": "docs/agent-log/2026-11-19_to_2026-11-21-guardian.md",
+      "sha256": "90e72fbaf30004d1a517a6a45c1d50bacac00e505ea0606c62b643d74bba7d31"
+    },
+    {
+      "bytes": 1368,
+      "path": "docs/agent-log/2026-11-21-agent-log-system.md",
+      "sha256": "55931e9e0db85fd9edcb6de719e1a9a1b0671d37e201c7822797de6171503ce6"
+    },
+    {
+      "bytes": 2599,
+      "path": "docs/agent-log/2026-11-21-monte-carlo.md",
+      "sha256": "002713faf6727a3cb9c63acdd0ee2cfcc804b530185d1690b8f0bf4e0c9f74d6"
+    },
+    {
+      "bytes": 4008,
+      "path": "docs/agent-log/2026-11-21-phase5-prerequisite-audit.md",
+      "sha256": "5f7f21c32cc32043e16ec312ca665ff7645ec46b13b60637bab79f35c46470d8"
+    },
+    {
+      "bytes": 3985,
+      "path": "docs/agent-log/2026-11-21-s11-inspection.md",
+      "sha256": "7a16e99d8ee5e76d34bc148409b2a457abff7ebed59684c73ef0ae8203d8f073"
+    },
+    {
+      "bytes": 2403,
+      "path": "docs/agent-log/2026-11-22-branch-divergence.md",
+      "sha256": "022b5bcc374b0dd94bce3e7d25be28a08b77949fb3e0c75375c7f45de5f221e7"
+    },
+    {
+      "bytes": 2933,
+      "path": "docs/agent-log/2026-11-22-d008-final-inspection.md",
+      "sha256": "3ead974ca6109d9754e3c3fe3195f801fb60950036c475d0fc3534abdc2c474a"
+    },
+    {
+      "bytes": 4278,
+      "path": "docs/agent-log/2026-11-22-d008-inspection.md",
+      "sha256": "b64daabefff482f49a7c9b19d46c9a0e91c11ce3810c9cc07869c9673ce6b9a9"
+    },
+    {
+      "bytes": 2134,
+      "path": "docs/agent-log/2026-11-22-d008-offline-closure.md",
+      "sha256": "359554de2c2d94f1680d52e82a4b511fcdb04aa687e9a24d0e1f88c799b00fb6"
+    },
+    {
+      "bytes": 6547,
+      "path": "docs/agent-log/2026-11-23-guardianinspector-admin-setup.md",
+      "sha256": "41cb70ff7708dffd4f0a9e91156180df3593ea4f93f49ff8889bb063c6b98431"
+    },
+    {
+      "bytes": 4357,
+      "path": "docs/agent-log/2026-11-23-guardianinspector-setup-plan.md",
+      "sha256": "4751a90ce10f6a8b7c73a4a4bf7063e621ea8bcc8e20818e5b3761b5164092bb"
+    },
+    {
+      "bytes": 4261,
+      "path": "docs/agent-log/2026-11-23-pr8-ap7-acceptance.md",
+      "sha256": "4b29dc7c021f448f5613c279b42df3df88b620b73d8c643b3eff93294658ee79"
+    },
+    {
+      "bytes": 5847,
+      "path": "docs/agent-log/2026-11-23-pr8-ap7-independent-inspection.md",
+      "sha256": "8bccf305d8053ab9ee55232e3b35d4164040b8c07c499145bb2ee08f22f463b6"
+    },
+    {
+      "bytes": 2499,
+      "path": "docs/agent-log/2026-11-23-pr8-verification.md",
+      "sha256": "9ee126bd0c650840789adec029ab7a8d0bcdd5f7c2e477d30058dda2b0e65902"
+    },
+    {
+      "bytes": 3686,
+      "path": "docs/agent-log/2026-11-23-preflight-d008-gate2.md",
+      "sha256": "58275624c47b326c10f951db93407ca6e01e28e81fc031b91ed1594c3d543860"
+    },
+    {
+      "bytes": 4286,
+      "path": "docs/agent-log/2026-11-23-preflight-evidence-review.md",
+      "sha256": "ad81417737a4a7a9d529454ba1c4b5bc6d06bca42ece98a43cb88ca18a772713"
+    },
+    {
+      "bytes": 5558,
+      "path": "docs/agent-log/2026-11-24-pr8-a0a17112-phase5-entry-review.md",
+      "sha256": "7add7d8ed1fc7c616bb528bbe94aefdaef445b6596cfea6e214d0a865520cd84"
+    },
+    {
+      "bytes": 5837,
+      "path": "docs/agent-log/2026-11-24-pr8-f1-37880429-review.md",
+      "sha256": "2a79772b23e0c97c2f193f5498a95eb457d70b4815a8e891de3e0a04a3515685"
+    },
+    {
+      "bytes": 5378,
+      "path": "docs/agent-log/2026-11-24-pr8-f1-40250a6-review.md",
+      "sha256": "6c84cb2b3826344d72e5985f410e341b4ae25d42f9e22eaad0e8294c829169ec"
+    },
+    {
+      "bytes": 4077,
+      "path": "docs/agent-log/2026-11-24-pr8-f1-e48729c-final-acceptance.md",
+      "sha256": "5b7991545c7a75a833f440623e0c3b71815f5efc9ed7d3d66cfcdfc39bc6658e"
+    },
+    {
+      "bytes": 4480,
+      "path": "docs/agent-log/2026-11-24-pr8-f1-e48729c-review.md",
+      "sha256": "3ec298422ba8609bf4b45aef027fa11a85181943a156c7446ea2110795dd39fe"
+    },
+    {
+      "bytes": 5410,
+      "path": "docs/agent-log/2026-11-24-pr8-phase5-entry-95e1f056-review.md",
+      "sha256": "154d95c6c152ad5a24848aa454f5650eddbcbdacee13ca0bccbe22de4c57f11b"
+    },
+    {
+      "bytes": 5613,
+      "path": "docs/agent-log/2026-11-26-f1-cov-remediation.md",
+      "sha256": "9d6bf8c1343556dc482ed1cba1940691e462ef56da3470ba5307972567fc668e"
+    },
+    {
+      "bytes": 4457,
+      "path": "docs/agent-log/2026-11-26-f1-inspection-58878fd.md",
+      "sha256": "2884d4f22615860d7784252453961de8bd03eefb3560f6834ce2499204171d22"
+    },
+    {
+      "bytes": 4155,
+      "path": "docs/agent-log/2026-11-26-full-audit-protocol-installation.md",
+      "sha256": "5889a752009e0e73faa7e8d233fb2a6df80036d7d073382820f7b737bbe15630"
+    },
+    {
+      "bytes": 2688,
+      "path": "docs/agent-log/2026-11-27-f4-acceptance-record.md",
+      "sha256": "3ae8833eb391d23ee0f12895e38ca555e74dc33c41fbaece035a17f41ca7bc83"
+    },
+    {
+      "bytes": 3293,
+      "path": "docs/agent-log/2026-11-27-f4-local-verification.md",
+      "sha256": "8b67405f217466ab6b1795e3bd5d3d21005df1c7957325d7f7959fd8b10adc90"
+    },
+    {
+      "bytes": 2907,
+      "path": "docs/agent-log/2026-11-27-f4-push-and-ci-inspection.md",
+      "sha256": "74b8f3d8cf74237a5c3dfdcff14ff7c16da37cbeff009f5fa24d427a812cbe00"
+    },
+    {
+      "bytes": 2488,
+      "path": "docs/agent-log/2026-11-30-phase6-ci-inspection-561a55d.md",
+      "sha256": "869c1183db15ba5b0e4065a82abbb1382e5d6d62c12e4f230aceef9a16d64dcb"
+    },
+    {
+      "bytes": 2240,
+      "path": "docs/agent-log/2026-11-30-phase6-ci-run.md",
+      "sha256": "4496dcd863c60f7245d07a82d32cfd7b542c67123a59f7de094c39915892968f"
+    },
+    {
+      "bytes": 2965,
+      "path": "docs/agent-log/2026-11-30-phase6-reverify-cebb6e7.md",
+      "sha256": "8d61aebbd27b86668e751c1be2cb5286682ee46a5eabf579c5188db620ab97bf"
+    },
+    {
+      "bytes": 2964,
+      "path": "docs/agent-log/2026-11-30-phase6-review-e8e5c8f.md",
+      "sha256": "e9e2006ddd19641232be976ad753d944ff93b404d5f95ad77abc00f51f1ccc0c"
+    },
+    {
+      "bytes": 3097,
+      "path": "docs/agent-log/2026-11-30-phase6-run15-review.md",
+      "sha256": "1ce76e41493226209f4283d35d2fac5a4193d98f4fb2128c6f3c158d83bed2e4"
+    },
+    {
+      "bytes": 2280,
+      "path": "docs/agent-log/2026-12-01-phase6-oidc.md",
+      "sha256": "8bc05dd7325f08ecf2b9334fe49d71719528c54142c7a30b2c50051e49b7b15a"
+    },
+    {
+      "bytes": 2717,
+      "path": "docs/agent-log/2026-12-01-phase6-ruleset-and-pr21.md",
+      "sha256": "b442732de61e93393d3181a4252a423dc3a1726c1caded2b317934f5038d7e5f"
+    },
+    {
+      "bytes": 2749,
+      "path": "docs/agent-log/2026-12-01-phase6-trust-anchor.md",
+      "sha256": "91da3782c43e18ddb61559eb4c44caac95e54b97b43039d5cdeb668f18ee6bfe"
+    },
+    {
+      "bytes": 1216,
+      "path": "docs/agent-log/2026-12-01-ruleset-approvals-zero.md",
+      "sha256": "dd0b9ff429ea0865306101c62eaefed561e568ca140bf533ec31dfa1d6d122e8"
+    },
+    {
+      "bytes": 1805,
+      "path": "docs/agent-log/2026-12-01-ruleset-restore.md",
+      "sha256": "0a8a283180f3a80385b2920071e419d9d89325c54310dbe227fd9a58c5c325df"
+    },
+    {
+      "bytes": 1421,
+      "path": "docs/agent-log/2026-12-02-phase12-boundary.md",
+      "sha256": "6e8237dacdd1e2e455528415ce849b2280533cfdc6276422b5c7f10006e7f001"
+    },
+    {
+      "bytes": 2072,
+      "path": "docs/agent-log/2026-12-02-phase6-merge.md",
+      "sha256": "f22801420d08589b102a629c2131b7ac4aa352f2ceb381d4d6f42ca81cccd403"
+    },
+    {
+      "bytes": 1524,
+      "path": "docs/agent-log/2026-12-02-ruleset-restore-last-push.md",
+      "sha256": "199ee4eef04b70153a721dd18f23819a3d4e88ee1b75ce27858cd0a4123390f8"
+    },
+    {
+      "bytes": 1134,
+      "path": "docs/agent-log/2026-12-04-pr29-walk-forward.md",
+      "sha256": "68b6be2c8dc88c5a6d6ef002ea3354c01c2cb48f1820be1f1832c6f4283bf30a"
+    },
+    {
+      "bytes": 1744,
+      "path": "docs/agent-log/2026-12-07-a4-ledger-append.md",
+      "sha256": "5a674b32b12870f7437ef3880e91da24d1164835087686b54cd9acea3398aa17"
+    },
+    {
+      "bytes": 6030,
+      "path": "docs/agent-log/2026-12-07-dataset-guard-and-backtest.md",
+      "sha256": "5fecd29250971fae47c1e26f9589dd04573c20d2bf6cf459abc075414dc81a3c"
+    },
+    {
+      "bytes": 2848,
+      "path": "docs/agent-log/2026-12-09-a2-accounting.md",
+      "sha256": "2e9e76fb6853ced0ef3a8b0f44a8d09ed08dc6e656c10129c1cc27849749ce3c"
+    },
+    {
+      "bytes": 2479,
+      "path": "docs/agent-log/2026-12-09-a2-long-symmetry.md",
+      "sha256": "1d4ef1124762db89875594b668f167848cac57497f5d2fa59264b350cfd2b98b"
+    },
+    {
+      "bytes": 3365,
+      "path": "docs/agent-log/2026-12-09-a3-dataset-integrity.md",
+      "sha256": "2cb8b7a9cb7d17adc2af90e93e8f91285176f5d17a5dac64931ed38e2c574220"
+    },
+    {
+      "bytes": 3282,
+      "path": "docs/agent-log/2026-12-09-a6-repro-harness.md",
+      "sha256": "3ff88216513adfe18385df00439ead1a759c48193ee216c6f3ad9602ebd6f489"
+    },
+    {
+      "bytes": 2976,
+      "path": "docs/agent-log/2026-12-09-a7-risk-boundary.md",
+      "sha256": "fc516512eb1d42f80b5ca8d0ebd4d77cc6bdd7e2de82e66066fc71432f6f9d00"
+    },
+    {
+      "bytes": 2965,
+      "path": "docs/agent-log/2026-12-09-finalization.md",
+      "sha256": "33cddb0ce2a85553875bc818450d5fd5a2797d31d89108c017426af5a4b6bff7"
+    },
+    {
+      "bytes": 3668,
+      "path": "docs/agent-log/2026-12-09-recovery-audit.md",
+      "sha256": "15dda299cb869b25114d0dff3891f451b620323ca10cb3b98f9e0a32f47f65f8"
+    },
+    {
+      "bytes": 4014,
+      "path": "docs/agent-log/2026-12-09-t012-canonical.md",
+      "sha256": "cb19d244c304757c5f0dc83a9c06cdaac0a5aa15333bbea9abf004c77e37bbe8"
+    },
+    {
+      "bytes": 16084,
+      "path": "docs/agent-log/2026-12-09-t012-inspection-5afffc2-r2.md",
+      "sha256": "bf986a117e4ba076a56c66e127dab863f913606b789e7d220c1c362835e53ccd"
+    },
+    {
+      "bytes": 22247,
+      "path": "docs/agent-log/2026-12-09-t012-inspection-5afffc2.md",
+      "sha256": "5d2add53c3717da5df94c7666f5342ef3a474419e11e39bdfc6d77ca1825c012"
+    },
+    {
+      "bytes": 4731,
+      "path": "docs/agent-log/2026-12-09-t012-short-exit-audit.md",
+      "sha256": "6036b19d22c5205c3def395cbf97550329da73ea4dc5990f51f81211182a4dca"
+    },
+    {
+      "bytes": 4206,
+      "path": "docs/agent-log/2026-12-09-t012-verification.md",
+      "sha256": "77a831af6394f73f328ecb66e147c745f430238ba05036032e96b2234031b19a"
+    },
+    {
+      "bytes": 3687,
+      "path": "docs/agent-log/2026-12-09-t014-state-reconciliation.md",
+      "sha256": "deed451856db7e29c7f54f27acd3f34c5c3a6c921db38972043e31824d2c4b5d"
+    },
+    {
+      "bytes": 2765,
+      "path": "docs/agent-log/2026-12-09-t015-approval-schema.md",
+      "sha256": "65b9a3531ec0d33b12768adbcaec3ecaa54b17b0615abcd6e3db7e356cfb04f8"
+    },
+    {
+      "bytes": 4362,
+      "path": "docs/agent-log/2026-12-09-technical-audit.md",
+      "sha256": "2289e6e21a14b87e6cfd895ded6b044c4172c03bc24e4210ce673cfca434edff"
+    },
+    {
+      "bytes": 4258,
+      "path": "docs/agent-log/2026-12-10-architecture.md",
+      "sha256": "03ae8f37f78b4269f90ab078138999858398473decccebb96aee1e9a3eb87758"
+    },
+    {
+      "bytes": 5330,
+      "path": "docs/agent-log/2026-12-10-b02-broker-matrix.md",
+      "sha256": "955b3b3ade04b3b97af1c906739b514d008fa2491490b1c0f8f62469312514ab"
+    },
+    {
+      "bytes": 3210,
+      "path": "docs/agent-log/2026-12-10-release-manifest.md",
+      "sha256": "091e4b1f7a8b41fb1007d2b9cff6e64581416cf636be0b2d61c17fabd0c78890"
+    },
+    {
+      "bytes": 15147,
+      "path": "docs/agent-log/2026-12-10-t012-deciding-verdict-5afffc2.md",
+      "sha256": "a39649629c38857fd490b19167078fd8eca2de7b84a625b602efde70c6604ed7"
+    },
+    {
+      "bytes": 14097,
+      "path": "docs/agent-log/2026-12-10-t012-discriminator-tests-audit.md",
+      "sha256": "30cc08523fb2bfdd108af6c1272f6844ddea5ce7adde0c152749997a76a9d304"
+    },
+    {
+      "bytes": 7527,
+      "path": "docs/agent-log/2026-12-10-t012-final-inspection-report.md",
+      "sha256": "c7d73aa45d94b81a48247776963ecb6add0e611efb9bf7ee88c000572e41c827"
+    },
+    {
+      "bytes": 3597,
+      "path": "docs/agent-log/2026-12-10-t012-gap-review.md",
+      "sha256": "73c4f178444d7792a93ca24c59c8c7c9aeb8e23375f88fe391077ed55ff92304"
+    },
+    {
+      "bytes": 2941,
+      "path": "docs/agent-log/2026-12-10-t012-gap-tests.md",
+      "sha256": "703f032cfd35a75a87986e780a905253beaae330e536646b8bd6bb34d15578d0"
+    },
+    {
+      "bytes": 5609,
+      "path": "docs/agent-log/2026-12-10-t012-independent-inspection.md",
+      "sha256": "da435e71bb59addfd334710c21b46ec8d26cb789c5a42b5debb20c36216255f8"
+    },
+    {
+      "bytes": 2844,
+      "path": "docs/agent-log/README.md",
+      "sha256": "9b56bc0cbfb9678f3a0edc54402bf136bb3b5577115a3b35a705bf1148aa967c"
+    },
+    {
+      "bytes": 9530,
+      "path": "docs/evidence/2026-12-07-dataset-and-backtest.md",
+      "sha256": "747a71a29b44f180476bd5f3a5d4d8ad6ea0908fdc396847bf822d217dd8bd43"
+    },
+    {
+      "bytes": 2301,
+      "path": "docs/evidence/2026-12-07/data-audit.json",
+      "sha256": "5cdb83b2fd93cc9f8e9f26a244f0efb3048a5e15050192b6515e834b3fd04114"
+    },
+    {
+      "bytes": 2364,
+      "path": "docs/evidence/2026-12-07/data-audit.md",
+      "sha256": "a362951139ba6a1b1b878aedcd93cefe15b9c4921cb238c3b84241f6fb6a2433"
+    },
+    {
+      "bytes": 1484,
+      "path": "docs/evidence/2026-12-07/run-before-full.summary.json",
+      "sha256": "98b1e23186c7be527e6f0cbd5b15dea5b7de3ab1809cfa61189c63248ff6b5bd"
+    },
+    {
+      "bytes": 2382,
+      "path": "docs/evidence/2026-12-07/run-d1-2008-2017-08.summary.json",
+      "sha256": "74bbbd6511e591687f2ebb70e35d19fcc717e6b1c38242de68d8dcc58e1d0887"
+    },
+    {
+      "bytes": 2218,
+      "path": "docs/evidence/2026-12-07/run-m1-2017-2024.summary.json",
+      "sha256": "73c93a89a0a3debad0b0123b00a415697e52cdeb512128454cc94cf8e549350b"
+    },
+    {
+      "bytes": 1250,
+      "path": "docs/evidence/2026-12-07/run-m1-nocost.summary.json",
+      "sha256": "ffc992b4c5493440e0ea5dd4522325049355e94a8b9255d916620a6e3492c43f"
+    },
+    {
+      "bytes": 8841,
+      "path": "docs/evidence/T012-GAP-TESTS-20261210.md",
+      "sha256": "e5551eec1eb60057ebba028126766f36c2d2b60a72b0d0a660386f41e78dabf3"
+    },
+    {
+      "bytes": 94,
+      "path": "docs/evidence/T012-GAP-TESTS-20261210.md.sha256",
+      "sha256": "eacb0c71a7e1093fb7c0ef4f7328a89f911d7bbd6f04a21111479e34242a64e2"
+    },
+    {
+      "bytes": 6523,
+      "path": "docs/evidence/T012-GAP-TESTS-20261210.patch",
+      "sha256": "19afad1817284db75b35e21da6713926df5727d678cc28085cc5505b485b8458"
+    },
+    {
+      "bytes": 97,
+      "path": "docs/evidence/T012-GAP-TESTS-20261210.patch.sha256",
+      "sha256": "6eecd7773edde1a121c9fe09b92e33e4c16b705e9d5d35512d087c78cb59fa6a"
+    },
+    {
+      "bytes": 37974,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261209-R2.md",
+      "sha256": "75045d0259ce1b55224d44691248a549148cb68a4e044098b54b18de4fa03311"
+    },
+    {
+      "bytes": 118,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261209-R2.md.sha256",
+      "sha256": "05714fbd6f5abac4bd01b2fd4e0fb6001ce76dac01f16c8c6c774aeb0b800ba4"
+    },
+    {
+      "bytes": 42098,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261209.md",
+      "sha256": "d7eb842f01a35310a9456832e4fd4557a3ecddf805bade13e46c4dde380ebbcc"
+    },
+    {
+      "bytes": 115,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261209.md.sha256",
+      "sha256": "74249802a0b35090194bf13f16dd3de0b8c3cfe02e5d1c5c8577e5c5e883c33f"
+    },
+    {
+      "bytes": 37974,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261210.md",
+      "sha256": "75045d0259ce1b55224d44691248a549148cb68a4e044098b54b18de4fa03311"
+    },
+    {
+      "bytes": 114,
+      "path": "docs/evidence/T012-INDEPENDENT-INSPECTION-5afffc2-20261210.md.sha256",
+      "sha256": "85408f78bdc8d00c65b479ea6de4d9957c0f8b84f77f03c2b5275c10104547f2"
+    },
+    {
+      "bytes": 16823,
+      "path": "docs/evidence/T012-SHORT-EXIT-TEST-AUDIT-20261209.md",
+      "sha256": "c22dc13d6ca9b950c1c098808f55a37d40913ad1b2c2b3db3dfd2d5a3a5585c0"
+    },
+    {
+      "bytes": 1004,
+      "path": "docs/evidence/a2_1_ui_skeleton.md",
+      "sha256": "5be42eae3aabf4e937ccc383564c1576ecf68b59f599397a779e407040c67ba6"
+    },
+    {
+      "bytes": 3211,
+      "path": "docs/evidence/a2_2_run_form.md",
+      "sha256": "329d9329005545cfe450feeb968304d773acd780b092f32c988d80a0a33e8683"
+    },
+    {
+      "bytes": 6454,
+      "path": "docs/evidence/a3_experiments.jsonl",
+      "sha256": "e2da70936db66b1009157b9727cc2b22943c1bd6095cb1ad0fc1ccb518cd5272"
+    },
+    {
+      "bytes": 7678,
+      "path": "docs/evidence/a3_ledger.jsonl",
+      "sha256": "acd78572032eb308d5c62e257ca9e7df17757ab960cc379f1848217aa54a5b54"
+    },
+    {
+      "bytes": 483,
+      "path": "docs/evidence/a3_stats.json",
+      "sha256": "fbf56bdb151b439b3a8911991b0d54d0b450ff5ded8c8bed4722e94b4a1ef64a"
+    },
+    {
+      "bytes": 17798,
+      "path": "docs/evidence/a4_ledger.jsonl",
+      "sha256": "6b88c0a1a271aee761bfeb704d6a2229a92bf20f2522e1cee26dd7ee47222a4e"
+    },
+    {
+      "bytes": 2451,
+      "path": "docs/evidence/cost_model.md",
+      "sha256": "2a43633608b7f6435776fe3728a49c0d8dcf07595eb8308517f5be54558ebcb0"
+    },
+    {
+      "bytes": 4112,
+      "path": "docs/evidence/cost_modeling.md",
+      "sha256": "0cb388567b7a1b7fe957bfbdc3217c3008d02dc3bccee50840bd907b4b524a53"
+    },
+    {
+      "bytes": 3976,
+      "path": "docs/evidence/cost_run_full.md",
+      "sha256": "ef63ff7a70c83afbf2e7423efa62df5b8ee0364722af836dae80141d35584f83"
+    },
+    {
+      "bytes": 792,
+      "path": "docs/evidence/coverage.md",
+      "sha256": "a5cf4044fe9c1f53aa302cda7dce9688f394b281ce2e2978393c042e3849bcc3"
+    },
+    {
+      "bytes": 2252,
+      "path": "docs/evidence/data_audit.json",
+      "sha256": "318ef4cf2b5b4b6153a3b638fdf6d60b42177247f6d14e825aad24ec98dbb89a"
+    },
+    {
+      "bytes": 2381,
+      "path": "docs/evidence/data_audit.md",
+      "sha256": "3efe5e2b53ae316e5810770b19e8216a34b45bd049007a74683a9c8ee01eef21"
+    },
+    {
+      "bytes": 2743,
+      "path": "docs/evidence/data_quality_2008_2015.md",
+      "sha256": "c48ff3257f8460e900e0e9c8aef70c8beaad26aad3143dffb58c50aaac009d16"
+    },
+    {
+      "bytes": 2209,
+      "path": "docs/evidence/e2e.md",
+      "sha256": "7d72f11fcef0183705b857474999b13bf3f774e768f2034ca32a0cc6bc436501"
+    },
+    {
+      "bytes": 2297,
+      "path": "docs/evidence/full_dataset_run.md",
+      "sha256": "d451ac0f9db8a7d8b523a36fba0e5ef4d449e8f839e9c8d28e8e315a9fd5f38a"
+    },
+    {
+      "bytes": 1451,
+      "path": "docs/evidence/institutional_enhancements.md",
+      "sha256": "5ec8317caaedc349b09f491e086cd5015f99061dc45ac5ec0343079a848ec093"
+    },
+    {
+      "bytes": 4245,
+      "path": "docs/evidence/out_of_sample_validation.md",
+      "sha256": "51172747a99e8c96675df56ce328593b152eba31c70da2aacf138ce99808e53a"
+    },
+    {
+      "bytes": 2923,
+      "path": "docs/evidence/out_of_sample_validation_2008_2015.md",
+      "sha256": "6f3bacffc14603bf37533c0896cb8a1abdf1f40d4303d2ed2503d4f933c2378d"
+    },
+    {
+      "bytes": 1981,
+      "path": "docs/evidence/real_data_run.md",
+      "sha256": "0fe9f27f99f37dad01a447ac30229a82ec8fbc8dbbf78ee58d6dd3789eb5e5af"
+    },
+    {
+      "bytes": 2186,
+      "path": "docs/evidence/sanity_check_2024_2026.md",
+      "sha256": "1de1a4967661f2f8575dddcc1802971c64337c92ded9d2f0baec965cd987125b"
+    },
+    {
+      "bytes": 3058,
+      "path": "docs/evidence/spread_sensitivity.md",
+      "sha256": "797879bc5d11499982e4057e8b4f21e6d3cfcf1a2ea3b40786dda48dd7231ae4"
+    },
+    {
+      "bytes": 3674,
+      "path": "docs/evidence/strategy_attempts.md",
+      "sha256": "2eab82319ff2c05efff822dbf324d3a30b6069b9ea5a2b4edcffc2260ad2c2d3"
+    },
+    {
+      "bytes": 3517,
+      "path": "docs/evidence/tv_indicators_ml_feedback.md",
+      "sha256": "7334ce00e501c1c020a6e8e33d81b637da91f5ec95a7afbba1a7e806223d7079"
+    },
+    {
+      "bytes": 3441,
+      "path": "ایجنت/xauusd-guardian/ACCEPTANCE_GATES.md",
+      "sha256": "68482aa71535fa98e09c4f77ce5c58e90c68f4f6948d85153ac4a3f93d58926c"
+    },
+    {
+      "bytes": 3199,
+      "path": "ایجنت/xauusd-guardian/AGENTS.md",
+      "sha256": "e0fd56dec1f1e2bfb488e85831f1000c9b97c26926d8a44cb4c544e44aee2566"
+    },
+    {
+      "bytes": 16069,
+      "path": "ایجنت/xauusd-guardian/ARCHITECTURE.md",
+      "sha256": "38bdc1a08232fc7280ead403e2495d335325749b039993051d446bb10abb31b2"
+    },
+    {
+      "bytes": 6009,
+      "path": "ایجنت/xauusd-guardian/CHANGELOG.md",
+      "sha256": "12984509bf0eafa51116691afc7c462ed6b311059aa58e6f992151126521700c"
+    },
+    {
+      "bytes": 43834,
+      "path": "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
+      "sha256": "5ed2f7ea34e8cffb2283f89ac8725827bfbef842f8773062a3599bd8d25fd7f7"
+    },
+    {
+      "bytes": 7003,
+      "path": "ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md",
+      "sha256": "d62ec0bf2de98d58398ba41e24453f8f2314222197137ff0c53157928a25546a"
+    },
+    {
+      "bytes": 10685,
+      "path": "ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md",
+      "sha256": "2c06aef28481088bc042efcf67b24612a94659d3a71bb52c33cebdf301f7be7c"
+    },
+    {
+      "bytes": 4499,
+      "path": "ایجنت/xauusd-guardian/HANDOFF/02_ROADMAP.md",
+      "sha256": "a2dcf8f27089f456d3073f6625285e7fce1d17a9aa826479219dbc09dd8f07b5"
+    },
+    {
+      "bytes": 7151,
+      "path": "ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md",
+      "sha256": "4859bd5418b077a18757557a57b05e7af2eef09c34c438af5203c987fdc88ee4"
+    },
+    {
+      "bytes": 4992,
+      "path": "ایجنت/xauusd-guardian/HANDOFF/04_PROMPT_TEMPLATES.md",
+      "sha256": "77723561faadf6bdd74f443bd0ecc9051a87a14849f3d2013d830a4f4d5d4dad"
+    },
+    {
+      "bytes": 4654,
+      "path": "ایجنت/xauusd-guardian/MISTAKE_REGISTER.md",
+      "sha256": "0245fa1f2b78c42ec10b24e3db0c21e9818f402383e9ef28b8ec89cfa4e8ace8"
+    },
+    {
+      "bytes": 3353,
+      "path": "ایجنت/xauusd-guardian/MONTE_CARLO.md",
+      "sha256": "c5537ae6dd090ca3c4a4ca1c9334afd1b85acbc88d7eae67ed28dd0e8fcdf6dd"
+    },
+    {
+      "bytes": 13782,
+      "path": "ایجنت/xauusd-guardian/PHASE2_PLAN.md",
+      "sha256": "76a05ce6a0a837bb5ffeea591c07dbabda8264cfb4ff2e42212228f3355f0898"
+    },
+    {
+      "bytes": 6473,
+      "path": "ایجنت/xauusd-guardian/PHASE3_PLAN.md",
+      "sha256": "82890980814cc4be34a01ff2ce4a9b1615c9836e8f4d084b47b3363525ea91e2"
+    },
+    {
+      "bytes": 2085,
+      "path": "ایجنت/xauusd-guardian/PHASE4_PLAN.md",
+      "sha256": "99463e4e4db96fbe20b3c7cf9b3cc77d61c79ffb5e849204ea602a8e90c42468"
+    },
+    {
+      "bytes": 25081,
+      "path": "ایجنت/xauusd-guardian/PROJECT_STATE.md",
+      "sha256": "672104f7873d237abaa75a36549f3c7ac3b5efc81833b276f5b3881aeaa0c05e"
+    },
+    {
+      "bytes": 3885,
+      "path": "ایجنت/xauusd-guardian/README.md",
+      "sha256": "eedbe675d89e70c49a4d616f61757f6d09e7c47775500a926f13537241be6aea"
+    },
+    {
+      "bytes": 15862,
+      "path": "ایجنت/xauusd-guardian/TASK_REGISTRY.md",
+      "sha256": "6a13124d68660b4c9b9b6cfd54452fc870e1c71b87189239155face0153a54e4"
+    },
+    {
+      "bytes": 480,
+      "path": "ایجنت/xauusd-guardian/approvals/A-01.json",
+      "sha256": "2aa3528cd478b6f387f94357eab5cc29fad9f9b5faa25a4b1ad9900ffc3f7674"
+    },
+    {
+      "bytes": 607,
+      "path": "ایجنت/xauusd-guardian/approvals/A-02.json",
+      "sha256": "020352bdb8d27df2a1af00205b38a06d5b48052139fe1dadf43cff3b796675ad"
+    },
+    {
+      "bytes": 510,
+      "path": "ایجنت/xauusd-guardian/approvals/A-03.json",
+      "sha256": "7d00400e630dbc8877189f97a28bd70d965d2fdbb5d1dd8c71ba6dffecd7aaef"
+    },
+    {
+      "bytes": 771,
+      "path": "ایجنت/xauusd-guardian/approvals/A-06.json",
+      "sha256": "37059a17fe0cbf3501df6150bfe497d8c4d6beb821c3e96b0db37acd1118b934"
+    },
+    {
+      "bytes": 635,
+      "path": "ایجنت/xauusd-guardian/approvals/A-07.json",
+      "sha256": "06d4682fbf9f9fa167b88fca55da448b17fc7a4f3f6e509adb1582a652d8da35"
+    },
+    {
+      "bytes": 996,
+      "path": "ایجنت/xauusd-guardian/approvals/A-08.json",
+      "sha256": "9bde3bff6f700393ede1822dcc1149a0f402ade8e0cf342927050a587b7d9106"
+    },
+    {
+      "bytes": 3530,
+      "path": "ایجنت/xauusd-guardian/approvals/APPROVAL_RECORD.schema.json",
+      "sha256": "9b5ece69ac73f94e1740bc3a108a57580ae1fd791113c7724b7796e426df80f7"
+    },
+    {
+      "bytes": 1098,
+      "path": "ایجنت/xauusd-guardian/approvals/README.md",
+      "sha256": "f4fb35beac28e3d659f94d2db65123289a0a82626c558d4989fe8c5d344cde68"
+    },
+    {
+      "bytes": 4817,
+      "path": "ایجنت/xauusd-guardian/reports/A2_POSITION_ACCOUNTING_20261209.md",
+      "sha256": "263e438728cfff29e45ea7ce35223f7b41894207a4e67acf23d49d9129816162"
+    },
+    {
+      "bytes": 9725,
+      "path": "ایجنت/xauusd-guardian/reports/A3_DATASET_INTEGRITY_20261209.md",
+      "sha256": "8d84084e6264428647ad17282ba3cce0dac4e0c3efc4db1166dbf8ecd192aa4c"
+    },
+    {
+      "bytes": 9058,
+      "path": "ایجنت/xauusd-guardian/reports/A6_REPRO_HARNESS_20261209.md",
+      "sha256": "b522369bdf18ee4448135a38e87dc7747055c36fb00c50dddc414788d5fc8e1b"
+    },
+    {
+      "bytes": 5383,
+      "path": "ایجنت/xauusd-guardian/reports/A7_RISK_BOUNDARY_20261209.md",
+      "sha256": "eb7969d0a83f3726edb86d0217bc3fde28990df0febfbd9b99f9e02b3b0e0d85"
+    },
+    {
+      "bytes": 6618,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-D-003.md",
+      "sha256": "558f447aef14090016394f18ec95de62b84707ee4dbb767732d058cc1a346383"
+    },
+    {
+      "bytes": 11340,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-D003.md",
+      "sha256": "284f45b21fcdc7f598766ef8c761219c03e0d407936000a2bf4975a506c7e30c"
+    },
+    {
+      "bytes": 10104,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-F7F8.md",
+      "sha256": "c676f0ae7ad5e17a2e0dfd3247052f15308c8866951ec7847208427ea74c0b82"
+    },
+    {
+      "bytes": 8273,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-FINAL.md",
+      "sha256": "1b3bf20e6e27dfd49f8f0f2e21ac7c9bb81bc32ba4ff6c44d7ead0dbddad400e"
+    },
+    {
+      "bytes": 7239,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-REMEDIATION.md",
+      "sha256": "7edf03156e13a5ef80375d066d360fb51f0db8bcf7b011f3452fa9c66c1f0fef"
+    },
+    {
+      "bytes": 21563,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-CLOCK.md",
+      "sha256": "1b468b893324c80379ad23e5a36f6d27ba9b8b40a800c3a661b9e16a0f25ff85"
+    },
+    {
+      "bytes": 11471,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-IMPL.md",
+      "sha256": "57f2ed40c56f7f9b4a1f91560a98ddfea4722d9aca5a72d0e4abe0ffea5bf60d"
+    },
+    {
+      "bytes": 16588,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN-R2.md",
+      "sha256": "2e6fd7215bb5d996658d445e539d2dc88ca93eb2193b0da6c780a2e5a1de2c15"
+    },
+    {
+      "bytes": 9614,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN-R3.md",
+      "sha256": "41f34b7f54e1c5341fc6d63499d22264bf85222cc1cbea4683a2d5da1f5307aa"
+    },
+    {
+      "bytes": 13157,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN.md",
+      "sha256": "736f813dd7f03c5ea8fe3f6ca5c5d6281157ba150df237f144a968fe59626e35"
+    },
+    {
+      "bytes": 626,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-RECHECK.md",
+      "sha256": "56fc1761cf9ccb60fcd691bb5389f52094da13f152c1f993fcb2642237c29a62"
+    },
+    {
+      "bytes": 11930,
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-WINDOW.md",
+      "sha256": "f4977b1ae57acdc8b4afafddc3e4a50e5f9fad3a47caf9b02f62e23279d0b2a3"
+    },
+    {
+      "bytes": 7230,
+      "path": "ایجنت/xauusd-guardian/reports/B02_BROKER_EVIDENCE_MATRIX_20261210.md",
+      "sha256": "c331d27a82084fe3970058df23b615b248713ab63d702f779fb77431fadbfa9e"
+    },
+    {
+      "bytes": 12411,
+      "path": "ایجنت/xauusd-guardian/reports/D-003_symbol_investigation.md",
+      "sha256": "4fd2252140ed4744d43166b625248ce33fdad2e4b52d0b9c173e01a29dee1560"
+    },
+    {
+      "bytes": 3881,
+      "path": "ایجنت/xauusd-guardian/reports/D008-OFFLINE-CLOSURE.md",
+      "sha256": "49a075b43616cea0ed5e58b3452f88c809f494dcada3b5eab446cf3b8f50d11f"
+    },
+    {
+      "bytes": 13057,
+      "path": "ایجنت/xauusd-guardian/reports/FINALIZATION_LEDGER_20261209.md",
+      "sha256": "e52ea911d00b4edc0244576e4e6f116838e572426478d329ec32ad59d253ff27"
+    },
+    {
+      "bytes": 19457,
+      "path": "ایجنت/xauusd-guardian/reports/PHASE2-REMEDIATION-REPORT.md",
+      "sha256": "cd4eb1ef6d22401c45d6bb0906cb9d10f1fcddbafe1ddbbd2063232da2124d9f"
+    },
+    {
+      "bytes": 8867,
+      "path": "ایجنت/xauusd-guardian/reports/PR_BRANCH_AUDIT_20261209.md",
+      "sha256": "649a7882f9429e5ebd299996c2c482d53bdd86577c5f42e2b8ff711267b72236"
+    },
+    {
+      "bytes": 18155,
+      "path": "ایجنت/xauusd-guardian/reports/RECOVERY_AUDIT_20261209.md",
+      "sha256": "3e1b11bad95eceefc19891165e8efed98a3b182da83f6d78532a6ac6eb74faa0"
+    },
+    {
+      "bytes": 2586,
+      "path": "ایجنت/xauusd-guardian/reports/RECOVERY_AUDIT_CURRENT.md",
+      "sha256": "da4b75fa9d8ee1add1198cf1aa3ad23ac7e4e0776d7168dd8945f9a56448ca32"
+    },
+    {
+      "bytes": 8397,
+      "path": "ایجنت/xauusd-guardian/reports/RELEASE_MANIFEST_20261210.md",
+      "sha256": "72182b461050a17af89256b76d7f1bbd61196d1b12d026520e1d11d04c5a9612"
+    },
+    {
+      "bytes": 6697,
+      "path": "ایجنت/xauusd-guardian/reports/T012_CANONICAL_DECISION_20261209.md",
+      "sha256": "7e9366e3b90e27112d21942267667edad702cf9a7424f08dab979109be368f53"
+    },
+    {
+      "bytes": 6451,
+      "path": "ایجنت/xauusd-guardian/reports/T012_COVERAGE_GAPS_20261209.md",
+      "sha256": "060b3e9a2fc4e05a306098ad318cbcb17f3d68e9f058affdef07924199ed46bd"
+    },
+    {
+      "bytes": 6269,
+      "path": "ایجنت/xauusd-guardian/reports/T012_ENGINE_VERIFICATION_20261209.md",
+      "sha256": "85b79320dfdccee5373fc46a18d384a01db10998854a8ae6006d68026b892560"
+    },
+    {
+      "bytes": 8841,
+      "path": "ایجنت/xauusd-guardian/reports/T012_GAP_TESTS_20261210.md",
+      "sha256": "e5551eec1eb60057ebba028126766f36c2d2b60a72b0d0a660386f41e78dabf3"
+    },
+    {
+      "bytes": 42098,
+      "path": "ایجنت/xauusd-guardian/reports/T012_INDEPENDENT_INSPECTION_5afffc2_20261209.md",
+      "sha256": "d7eb842f01a35310a9456832e4fd4557a3ecddf805bade13e46c4dde380ebbcc"
+    },
+    {
+      "bytes": 37974,
+      "path": "ایجنت/xauusd-guardian/reports/T012_INDEPENDENT_INSPECTION_5afffc2_20261209_R2.md",
+      "sha256": "75045d0259ce1b55224d44691248a549148cb68a4e044098b54b18de4fa03311"
+    },
+    {
+      "bytes": 7492,
+      "path": "ایجنت/xauusd-guardian/reports/T015_APPROVAL_SCHEMA_20261209.md",
+      "sha256": "17348cd826a284ea18b0f4d280b617bfbdd3880521b2673a4b04c12a706e587c"
+    },
+    {
+      "bytes": 9902,
+      "path": "ایجنت/xauusd-guardian/reports/TECHNICAL_AUDIT_20261209.md",
+      "sha256": "65893aac86809dba53eba7651202b314da46fee36d8cfedc2f296a275be046b0"
+    },
+    {
+      "bytes": 2684,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T012-intrabar-ambiguity-test.patch",
+      "sha256": "cd50b2daa9db404de0d0e80477cca8d02a52984d27f38e0fbab860441f23543f"
+    },
+    {
+      "bytes": 4521,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T012-regression-tests-bundle.patch",
+      "sha256": "29999abd811c41f42fcf5cc52c8f7640fb24eba58a3da20bd239d0e7b6b56fff"
+    },
+    {
+      "bytes": 2693,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T012-short-tp-test.patch",
+      "sha256": "64a824e839766aec1ed8bb41ec88027096c0638c52838c03363d8e5ab21d9c0d"
+    },
+    {
+      "bytes": 8781,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T023-accounting-tests-bundle.patch",
+      "sha256": "4f78ca2559dc338347b15620d094322566f50886b89a26c5a57e138417166b04"
+    },
+    {
+      "bytes": 3831,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T024-firewall-defence-in-depth-tests.patch",
+      "sha256": "1f6975efbc5114ca6635d6495238df33861bb5d7c7d6b56fb87b903c84cef97c"
+    },
+    {
+      "bytes": 7291,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T025-dataset-integrity-tests.patch",
+      "sha256": "0e8b65c6b9ca98dafbb9ec091e756bba494ebd1886c1ac0d03ddd9ed77942bc2"
+    },
+    {
+      "bytes": 9969,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T026-repro-harness-tests.patch",
+      "sha256": "9e701ffa6651a66bf1e58d2ad521daae9f3f404a0b11187d05fcd2b115362154"
+    },
+    {
+      "bytes": 8182,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T026-reproduction-module.patch",
+      "sha256": "89de81a54933004e5ba3587a2b563b43e22a312dbc66bd989b53804ce7644695"
+    },
+    {
+      "bytes": 6812,
+      "path": "ایجنت/xauusd-guardian/reports/patches/T027-t012-coverage-gaps-tests.patch",
+      "sha256": "5bc4308b284fc35aa9edb1c0b73f7c45631747fcab465ebf2e6e725cd74b910c"
+    },
+    {
+      "bytes": 1154,
+      "path": "ایجنت/xauusd-guardian/scripts/bench_upsert.py",
+      "sha256": "063335aaadb69e2fb3ec094b64bcc81b6a11b6e0d97a725b4404eddbdbb58f8b"
+    },
+    {
+      "bytes": 2675,
+      "path": "ایجنت/xauusd-guardian/scripts/build_wheelhouse.py",
+      "sha256": "44965ecf2204baba7ff25f1a53dd8cbca098cf7eb8926b5a7c001166a7215f07"
+    },
+    {
+      "bytes": 7815,
+      "path": "ایجنت/xauusd-guardian/scripts/collect.py",
+      "sha256": "7fb41de47ebc473ed5205717c4220693ee558a3f7374a81f6cf3f6028e6585ce"
+    },
+    {
+      "bytes": 1625,
+      "path": "ایجنت/xauusd-guardian/scripts/data_health.py",
+      "sha256": "32e0442cb9c8a96a9de35fc74d82a4152647eedf162d45a756fd6815d8abe0fa"
+    },
+    {
+      "bytes": 7871,
+      "path": "ایجنت/xauusd-guardian/scripts/montecarlo.py",
+      "sha256": "ed19b021f4d8db97558bc7bc06b8ae88366c11532a45d09ed01366b5c79d5be3"
+    },
+    {
+      "bytes": 6652,
+      "path": "ایجنت/xauusd-guardian/scripts/preflight.py",
+      "sha256": "d079e57b6ee18739c483e6f59c0c65f45fcb33324aff54c065a81fff4b7082c5"
+    },
+    {
+      "bytes": 2917,
+      "path": "ایجنت/xauusd-guardian/scripts/quarantine.py",
+      "sha256": "e897d10c925c198edd0898c611ffada95c8fb537742fce6d16af23b5da7ed284"
+    },
+    {
+      "bytes": 2365,
+      "path": "ایجنت/xauusd-guardian/scripts/record_approval.py",
+      "sha256": "69a752f7debd42ceae7c87e27a17d898412b7b3ef861c8849c2876b87063cc8d"
+    },
+    {
+      "bytes": 2721,
+      "path": "ایجنت/xauusd-guardian/scripts/replay_signals.py",
+      "sha256": "ff862f399e7fa44389b7ec71c2b511e93f064f707d7bf4612777319b30d4fb7e"
+    },
+    {
+      "bytes": 7209,
+      "path": "ایجنت/xauusd-guardian/scripts/research_edge.py",
+      "sha256": "2b518851719d1d8b810e4a454d75623c6ed123dd31f14a3b0a68d5626dffa2b9"
+    },
+    {
+      "bytes": 3745,
+      "path": "ایجنت/xauusd-guardian/scripts/signals.py",
+      "sha256": "1eb606101a346cc2c80b660533200db4b23cfbbe733a909fc4b88936834fc2bd"
+    },
+    {
+      "bytes": 9402,
+      "path": "ایجنت/xauusd-guardian/scripts/validate_approvals.py",
+      "sha256": "d49c126f622f51ab8b1ad7abb7b23733b1ce697bd2163b5e50e5b806b03602e0"
+    },
+    {
+      "bytes": 3921,
+      "path": "ایجنت/xauusd-guardian/tests/security/test_boundaries.py",
+      "sha256": "8cd33ec83cb08d3fa2172a3afcde19e1db9a1c7e9c82e504740072944ac81b8a"
+    },
+    {
+      "bytes": 1329,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_broker_clock.py",
+      "sha256": "c6d8acc9ee996621e1b535c9dd6c34217fee8bdf22a460b137aa4eefdca9b3eb"
+    },
+    {
+      "bytes": 4035,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_collect_cli.py",
+      "sha256": "6fd94f1ec91ef318e5bbee8ed0d8cf8ac901cdbd1d1c5d94e2379ec58473d90a"
+    },
+    {
+      "bytes": 6402,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_config.py",
+      "sha256": "24273e6c23ce1239aa3d6dcda6b659f64579cb88b585e984d81bce468dfe4d38"
+    },
+    {
+      "bytes": 4395,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_ema_cross.py",
+      "sha256": "5945b4261f84716ca2295b6f981657af0a576ecc583b2da8d1e0af60196509e9"
+    },
+    {
+      "bytes": 1649,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_logging_redaction.py",
+      "sha256": "a75b824c5b162402dd1687f432539d064dbd26eab1cb63d548573ebb3e2651da"
+    },
+    {
+      "bytes": 11508,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_adapter.py",
+      "sha256": "7144d2cdb213f4fbf2923ba2fc083ba546da752326ecb5b1d05ad19391c8d44e"
+    },
+    {
+      "bytes": 5926,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_quality.py",
+      "sha256": "e0a6b05e2f974f5a7a85de2467af17ff257c2c005002e2fe3b9646d5f481e7fb"
+    },
+    {
+      "bytes": 9569,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_service.py",
+      "sha256": "a152f3d981d71d0ff7ae7708e8450d0411d0e00066e21f297945cd49c9b096ed"
+    },
+    {
+      "bytes": 3692,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_store.py",
+      "sha256": "9cd65d243ec88d5418219d1770c94f5b3041a957e1bcf67187c4ce6c3ed27e1e"
+    },
+    {
+      "bytes": 39382,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_migration_reversal.py",
+      "sha256": "b615c8a0fbbe02a6a8be16121e086e6598acf51cbe366dc60d2b5b6c1c85d848"
+    },
+    {
+      "bytes": 8637,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_montecarlo.py",
+      "sha256": "8f7e2b14497b4b689d28c1b4675b46d7073554802eaf82400384db3264a8a571"
+    },
+    {
+      "bytes": 5657,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_quarantine.py",
+      "sha256": "278ac3be50e6f362e1f51a741ca0540c95dfbe825339a33d740bd36ab760d95e"
+    },
+    {
+      "bytes": 1290,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_reporting.py",
+      "sha256": "9d481780172801c35687742ea2257fc7ba3bd7f133830221a786ac6a8cc0e29a"
+    },
+    {
+      "bytes": 1414,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_research_features.py",
+      "sha256": "bd9b996d101296e32d9c174c5e6e8e733255b14fd05a0a3b3cd4eba0a75c4287"
+    },
+    {
+      "bytes": 6884,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_risk_sizing.py",
+      "sha256": "1f64cf517ea0b187890be227753b1f34cb432419671304b884b66ab26c44b7ed"
+    },
+    {
+      "bytes": 2598,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_session_calendar.py",
+      "sha256": "dfb4f8295ae7650e903672764b74639e925c1a4c12f02fe768a4fee32129b8b0"
+    },
+    {
+      "bytes": 4073,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signal_migration.py",
+      "sha256": "3f4fadedde31d8c57ec2f658f8e1368155d564284b05643c1de12610c2f4f802"
+    },
+    {
+      "bytes": 11773,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signal_service.py",
+      "sha256": "96bf0cbce83b6350163b4ad60abf196ddffefdd7e808c5a3685e1883a7d9ab14"
+    },
+    {
+      "bytes": 4002,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signals_cli.py",
+      "sha256": "c671eaec01ac67be296805dd5aceafcbba15ada31ddaacc1eaee548f068b989a"
+    },
+    {
+      "bytes": 2678,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signals_contract.py",
+      "sha256": "4f2c17ab625a0038fea3aec3af3c861f7e2d0c4fc9b6aaa2ee68aced8b9953bd"
+    },
+    {
+      "bytes": 1127,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_sqlite_pragmas.py",
+      "sha256": "fed2426cbe54e9c804f26742b11da932877bea72ce2eae3d714be5b19afbc099"
+    },
+    {
+      "bytes": 3176,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py",
+      "sha256": "6373465f1aa67a79b9cb6eefe842d4b2316a4ad8ee789b398888ea8c3af33c28"
+    },
+    {
+      "bytes": 2600,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_storage.py",
+      "sha256": "253719fe27eca37b2537463b9ced67550f9ecb960e153fd449aefc050a7423bc"
+    },
+    {
+      "bytes": 6822,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_identity_v3.py",
+      "sha256": "3c9360b8554945acee44d3ded721a576d78fad5bfe734a3bd2e3c4fb2b49daf5"
+    },
+    {
+      "bytes": 5614,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_investigation.py",
+      "sha256": "7d2ea74f3ed9b4778f1578de50c642b79edf34e911f6f6583dabe9ec6a9217ad"
+    },
+    {
+      "bytes": 8134,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_service.py",
+      "sha256": "97f7beac6100bc843cbb903b718faf90bacd45ac10ebf2d15c7e5cd25631d7b2"
+    },
+    {
+      "bytes": 3981,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbols.py",
+      "sha256": "13d6b6b447a1afb17e8c19c8a4e641be67235b228af2cd18dbefbaa0ba82c8b5"
+    },
+    {
+      "bytes": 2275,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_time_sync.py",
+      "sha256": "f038da872f05c079d677e666031ec9558484dc39af35270eea667cde06b89d70"
+    },
+    {
+      "bytes": 2396,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_upsert_bars_golden.py",
+      "sha256": "e0d17ce2e2726587e52be54faa1f13e58fe43299be236010306ee4b10adfc07f"
+    },
+    {
+      "bytes": 5751,
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_validate_approvals.py",
+      "sha256": "bf6ee9dc4630ad02d43e68b65e97b7b182c3eaf234f4e9169e339c6c898ed887"
+    },
+    {
+      "bytes": 7076,
+      "path": "ایجنت/xauusd-guardian/کمبود-در-پروژه.md",
+      "sha256": "942e88147307d8a64debe53917fcba432f7f43fa013aeea3707dbc113e5d5fe5"
+    }
+  ],
+  "authority_note": "Released artefacts are evidence, not acceptance. No gate is ACCEPTED; broker validation NOT established; trading authorization NONE.",
+  "body_sha256": "e2d045630a74d8e0dcdf290333f6a35144b5ce3112b50499b62f8c46f4acb19c",
+  "branch": "fix/w1-timezone-validation",
+  "commit": "fa642b724cd3b5cc0d83e59b608dae646fde81b5",
+  "external": [
+    {
+      "bytes": 1252122624,
+      "path": "C:/GuardianP12/wt/ایجنت/xauusd-guardian/data/research/xauusd_research_utc_corrected.sqlite3",
+      "role": "research database (gitignored, not part of this manifest's hash set)",
+      "sha256": "2cb882e6c264c8b41f80731bfb65224f25b499571368b72ba97ed923523f2f26"
+    },
+    {
+      "bytes": 196632168,
+      "path": "C:/GuardianP12/wt/ایجنت/xauusd-guardian/data/raw/aronmarkets_xauusd_m1_20171001_20261204.tsv",
+      "role": "raw broker feed (gitignored)",
+      "sha256": "7556a81043db20f90beb318ec634cd46efd18a9607da021cdee3e792d7ce34af"
+    }
+  ],
+  "generated_at_utc": "2026-12-10T09:41:31.233368+00:00",
+  "schema": "guardian.release_manifest.v1"
+}

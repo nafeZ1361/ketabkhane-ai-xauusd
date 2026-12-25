@@ -1,0 +1,222 @@
+diff --git a/ایجنت/xauusd-guardian/src/guardian/reporting/reproduction.py b/ایجنت/xauusd-guardian/src/guardian/reporting/reproduction.py
+new file mode 100644
+--- /dev/null
++++ b/ایجنت/xauusd-guardian/src/guardian/reporting/reproduction.py
+@@ -0,0 +1,217 @@
++"""Deterministic, reproducible backtest harness (A6).
++
++The harness wraps the existing engine; it does not add a second one. Given the
++same source, dataset, configuration and environment it must emit byte-identical
++result artefacts. Anything that varies per run lives in a separate
++``run_metadata`` block so it can never leak into the artefact hash.
++
++Authority is a fixed string, not a caller choice:
++
++    NON-AUTHORITATIVE — BROKER VALIDATION PENDING (B-02 OPEN)
++
++A reproducible result is not an accepted result. A valid manifest is not broker
++evidence. Unknown cost assumptions stay ``UNKNOWN`` and a manifest that tries to
++promote them is rejected rather than repaired.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import platform
++from dataclasses import dataclass
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any, Mapping, Sequence
++
++AUTHORITY_LABEL = "NON-AUTHORITATIVE — BROKER VALIDATION PENDING (B-02 OPEN)"
++MANIFEST_SCHEMA = "guardian.repro_manifest.v1"
++RESULT_SCHEMA = "guardian.repro_result.v1"
++
++#: Values that mean "no evidence exists". They are preserved verbatim and may
++#: never be silently upgraded.
++UNKNOWN_MARKERS = ("UNKNOWN", "UNVERIFIED")
++
++#: Assumptions every manifest must carry. ``broker_validation`` is pinned to
++#: UNVERIFIED while B-02 is open; the rest may be UNKNOWN.
++REQUIRED_ASSUMPTIONS = (
++    "broker_validation",
++    "commission_basis",
++    "swap_basis",
++    "slippage_basis",
++    "spread_basis",
++    "session_calendar",
++)
++
++REQUIRED_INPUT_FIELDS = (
++    "repository",
++    "branch",
++    "commit",
++    "engine_source_sha256",
++    "dataset_path",
++    "dataset_sha256",
++    "dataset_rows",
++    "schema_identity",
++    "symbol",
++    "timeframe",
++    "config",
++    "time_range",
++    "timestamp_interpretation",
++    "execution_assumptions",
++    "runtime",
++    "seed",
++)
++
++
++class ReproManifestError(ValueError):
++    """Raised when an input or a manifest cannot be trusted."""
++
++
++def canonical_json(value: Any) -> bytes:
++    """Canonical bytes: sorted keys, no whitespace, UTF-8, NaN forbidden.
++
++    Deliberately identical to ``guardian.domain.experiment_ledger._canonical`` so
++    the project has one serialisation convention, not two.
++    """
++    try:
++        return json.dumps(
++            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
++        ).encode("utf-8")
++    except (TypeError, ValueError) as exc:
++        raise ReproManifestError(f"value is not canonical JSON: {exc}") from exc
++
++
++def sha256_bytes(payload: bytes) -> str:
++    return hashlib.sha256(payload).hexdigest()
++
++
++def sha256_file(path: str | Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as stream:
++        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def runtime_identity() -> dict[str, str]:
++    """Deterministic description of the interpreter. No clock, no hostname."""
++    return {
++        "python": platform.python_version(),
++        "implementation": platform.python_implementation(),
++        "platform_system": platform.system(),
++    }
++
++
++def _require(condition: bool, message: str) -> None:
++    if not condition:
++        raise ReproManifestError(message)
++
++
++def build_manifest(**inputs: Any) -> dict[str, Any]:
++    """Validate the inputs and return a manifest with a deterministic hash."""
++    missing = [field for field in REQUIRED_INPUT_FIELDS if field not in inputs]
++    _require(not missing, f"manifest is missing required field(s): {', '.join(sorted(missing))}")
++
++    assumptions = inputs["execution_assumptions"]
++    _require(isinstance(assumptions, Mapping), "execution_assumptions must be a mapping")
++    absent = [key for key in REQUIRED_ASSUMPTIONS if key not in assumptions]
++    _require(not absent, f"execution_assumptions missing: {', '.join(absent)}")
++
++    _require(
++        assumptions["broker_validation"] == "UNVERIFIED",
++        "broker_validation must be UNVERIFIED while B-02 is open; refusing to record a stronger claim",
++    )
++    for key in REQUIRED_ASSUMPTIONS:
++        value = assumptions[key]
++        _require(isinstance(value, str) and value != "", f"execution_assumptions[{key}] must be a non-empty string")
++
++    _require(
++        isinstance(inputs["dataset_rows"], int) and inputs["dataset_rows"] > 0,
++        "dataset_rows must be a positive integer",
++    )
++    for field in ("dataset_sha256", "engine_source_sha256"):
++        value = inputs[field]
++        _require(
++            isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value),
++            f"{field} must be a 64-character lowercase SHA-256 hex digest",
++        )
++    _require(isinstance(inputs["seed"], int), "seed must be an integer")
++
++    body = dict(inputs)
++    body["execution_assumptions"] = dict(assumptions)
++    manifest = {
++        "schema": MANIFEST_SCHEMA,
++        "authority": AUTHORITY_LABEL,
++        "inputs": body,
++        "input_sha256": sha256_bytes(canonical_json(body)),
++    }
++    return manifest
++
++
++def verify_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
++    """Re-derive the input hash and refuse anything that has drifted or over-claims."""
++    _require(isinstance(manifest, Mapping), "manifest must be a mapping")
++    _require(manifest.get("schema") == MANIFEST_SCHEMA, f"unexpected manifest schema: {manifest.get('schema')}")
++    _require(manifest.get("authority") == AUTHORITY_LABEL, "authority label missing or altered")
++    inputs = manifest.get("inputs")
++    _require(isinstance(inputs, Mapping), "manifest.inputs must be a mapping")
++    for field in REQUIRED_INPUT_FIELDS:
++        _require(field in inputs, f"manifest.inputs missing {field}")
++
++    assumptions = inputs["execution_assumptions"]
++    _require(isinstance(assumptions, Mapping), "manifest.inputs.execution_assumptions must be a mapping")
++    _require(
++        assumptions.get("broker_validation") == "UNVERIFIED",
++        "manifest claims broker_validation other than UNVERIFIED; this harness cannot certify broker evidence",
++    )
++
++    recomputed = sha256_bytes(canonical_json(dict(inputs)))
++    _require(
++        recomputed == manifest.get("input_sha256"),
++        f"manifest input hash mismatch: recorded {manifest.get('input_sha256')}, recomputed {recomputed}",
++    )
++    return {"valid": True, "input_sha256": recomputed}
++
++
++@dataclass(frozen=True, slots=True)
++class ReproRun:
++    """One reproducible execution.
++
++    ``artifact_bytes`` and ``manifest`` are deterministic. ``run_metadata`` is not,
++    and is intentionally kept outside every hash.
++    """
++
++    artifact_bytes: bytes
++    artifact_sha256: str
++    manifest: dict[str, Any]
++    manifest_sha256: str
++    run_metadata: dict[str, str]
++
++    def artifact(self) -> dict[str, Any]:
++        return json.loads(self.artifact_bytes.decode("utf-8"))
++
++
++def run_reproducible(bars: Sequence[Any], spec: Any, **manifest_inputs: Any) -> ReproRun:
++    """Run the existing engine and emit a canonical artefact bound to the manifest."""
++    from guardian.domain.backtest import run_backtest
++
++    manifest = build_manifest(**manifest_inputs)
++    verify_manifest(manifest)
++
++    started = datetime.now(timezone.utc).isoformat()
++    result = run_backtest(bars, spec)
++
++    artifact = {
++        "schema": RESULT_SCHEMA,
++        "authority": AUTHORITY_LABEL,
++        "manifest_sha256": manifest["input_sha256"],
++        "result": result.as_dict(),
++    }
++    payload = canonical_json(artifact)
++    return ReproRun(
++        artifact_bytes=payload,
++        artifact_sha256=sha256_bytes(payload),
++        manifest=manifest,
++        manifest_sha256=manifest["input_sha256"],
++        run_metadata={"started_at_utc": started},
++    )

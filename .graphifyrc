@@ -1,0 +1,5 @@
+# Project defaults for `graphify query` (graphify >= 0.9.112).
+# Deliberately small: a query is a pointer to the two or three files worth reading,
+# not an answer. Explicit CLI flags override these values.
+query_budget=300
+query_depth=1

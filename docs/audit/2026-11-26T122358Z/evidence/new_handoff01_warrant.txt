@@ -1,0 +1,4 @@
+> `01_STATE_SNAPSHOT.md` records the state around `1d489dd` / the S5–S6 period. It is evidence
+> of that period, not a description of the tree you have. The phase table in `PROJECT_STATE.md`
+> is newer (D-022, D-024, D-026, D-008). Precedence note: `README.md` still says this snapshot
+> outranks the phase table; that sentence is the stale one, not this snapshot.

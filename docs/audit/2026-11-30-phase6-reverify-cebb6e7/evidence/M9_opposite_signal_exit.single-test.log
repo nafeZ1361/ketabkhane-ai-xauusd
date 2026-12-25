@@ -1,0 +1,10 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'TAKE_PROFIT' == 'OPPOSITE_SIGNAL'
+      
+      - OPPOSITE_SIGNAL
+      + TAKE_PROFIT
+C:\GuardianP6\mut-targeted\tests\unit\test_backtest.py:349: AssertionError: assert 'TAKE_PROFIT' == 'OPPOSITE_SIGNAL'
+=========================== short test summary info ===========================
+FAILED tests/unit/test_backtest.py::test_opposite_closed_bar_signal_exits_at_current_open_before_intrabar
+1 failed in 0.41s

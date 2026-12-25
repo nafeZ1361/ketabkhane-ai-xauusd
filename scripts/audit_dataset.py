@@ -62,6 +62,7 @@ def main() -> int:
     prev = None
     expected_cols = None
     deltas = {}
+    year_deltas = {}
 
     with path.open("r", newline="", encoding="utf-8-sig") as fh:
         first = fh.readline()
@@ -131,6 +132,8 @@ def main() -> int:
                     stats["out_of_order"] += 1
                 else:
                     deltas[int(delta)] = deltas.get(int(delta), 0) + 1
+                    bucket = year_deltas.setdefault(str(stamp.year), {})
+                    bucket[int(delta)] = bucket.get(int(delta), 0) + 1
                     if delta > 60:
                         stats["gaps_gt_60s"] += 1
                     if delta > 43200:
@@ -145,6 +148,31 @@ def main() -> int:
         {"seconds": int(s), "from": a, "to": b} for s, a, b in sorted(largest, reverse=True)
     ]
     stats["bar_interval_mode"] = max(deltas, key=deltas.get) if deltas else None
+
+    # Bar-resolution drift: the dominant interval of each judged calendar year.
+    def _cls(seconds):
+        if seconds <= 300:
+            return "minute"
+        if seconds <= 3600:
+            return "intraday"
+        if seconds <= 86400:
+            return "daily"
+        return "multiday"
+
+    year_resolution = {}
+    for year in sorted(year_deltas):
+        counts = year_deltas[year]
+        if sum(counts.values()) < 50:
+            continue
+        step = max(counts, key=counts.get)
+        year_resolution[year] = {"dominant_seconds": step, "class": _cls(step),
+                                 "intervals": sum(counts.values())}
+    classes = {}
+    for year, info in year_resolution.items():
+        classes.setdefault(info["class"], []).append(year)
+    stats["year_resolution"] = year_resolution
+    stats["resolution_groups"] = {name: years for name, years in sorted(classes.items())}
+    stats["mixed_resolution"] = len(classes) > 1
 
     md = [
         "# گزارش ممیزی دیتاست (خواندن فقط)",
@@ -187,6 +215,16 @@ def main() -> int:
     ]
     for gap in stats["largest_gaps"]:
         md.append(f"| {gap['seconds']:,} | {gap['from']} | {gap['to']} |")
+    md += ["", "## تفکیک‌پذیری زمانی (resolution)", ""]
+    if year_resolution:
+        md += ["| سال | فاصلهٔ غالب (ثانیه) | کلاس |", "|---|---|---|"]
+        for year, info in year_resolution.items():
+            md.append(f"| {year} | {info['dominant_seconds']:,} | {info['class']} |")
+        if stats["mixed_resolution"]:
+            md += ["", "- **MIXED_RESOLUTION**: کلاس فاصلهٔ کندل در سال‌های مختلف یکسان نیست؛ "
+                       "بک‌تست روی کل فایل معتبر نیست.", ""]
+        else:
+            md += ["", "- تک‌تفکیک: کلاس فاصلهٔ کندل در همهٔ سال‌ها یکسان است.", ""]
     md += ["", "## توزیع سالانه", "", "| سال | ردیف |", "|---|---|"]
     for year in sorted(stats["per_year"]):
         md.append(f"| {year} | {stats['per_year'][year]:,} |")

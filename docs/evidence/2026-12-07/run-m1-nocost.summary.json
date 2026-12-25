@@ -1,0 +1,59 @@
+{
+  "strategy": "ma_100_400",
+  "fast": 100,
+  "slow": 400,
+  "cost_label": "NO_TRADING_COSTS",
+  "pnl_unit": "PRICE_UNITS",
+  "broker_profile": null,
+  "server_tz": "eu-dst",
+  "time_reference": "UTC",
+  "date_range": {
+    "start": "2017-10-10",
+    "end": "2024-12-31"
+  },
+  "rows": 2549961,
+  "gaps": 3159,
+  "resolution": {
+    "2017": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2018": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2019": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2020": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2021": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2022": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2023": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    },
+    "2024": {
+      "dominant_seconds": 60,
+      "class": "minute"
+    }
+  },
+  "issues": [],
+  "metrics": {
+    "trades": 3110,
+    "net_pnl": 621.13,
+    "win_rate": 0.356913,
+    "profit_factor": 1.082650489545105,
+    "max_drawdown": 373.38
+  },
+  "input_sha256": "ad67e3839e1bdc2b871386e6f4258ec09e460fe2a88ad57d0f200a283dc015b5"
+}

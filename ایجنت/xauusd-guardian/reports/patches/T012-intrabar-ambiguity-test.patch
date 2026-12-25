@@ -1,0 +1,42 @@
+﻿diff --git "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\orig.py" "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+index 9fe82d4..b31e6c8 100644
+--- "a/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\orig.py"
++++ "b/C:\\Users\\icFixer.ir\\AppData\\Local\\Temp\\t012b\\src\\ایجنت\\xauusd-guardian\\tests\\unit\\test_backtest.py"
+@@ -358,3 +358,37 @@ def test_cli_query_is_read_only_and_excludes_quarantined_runs() -> None:
+         with pytest.raises(sqlite3.OperationalError):
+             readonly.execute("UPDATE bars SET close = 101")
+         readonly.close()
++
++
++def test_short_intrabar_ambiguity_resolves_to_stop_before_target(monkeypatch) -> None:
++    """When a single bar's range covers BOTH the short stop and the short target,
++    the engine must resolve conservatively to the stop. Any implementation that
++    checks the target first would book a profit the bar never earned."""
++    from guardian.contracts.signals import Signal
++
++    bars = make_bars([100.0] * 55)
++    bars[50] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[50].time_utc, open=100.0, high=101.0, low=99.0,
++        close=100.0, spread_points=0)
++    # One bar wide enough to contain both levels on the ASK series.
++    bars[52] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++        time_utc=bars[52].time_utc, open=100.0, high=105.0, low=95.0,
++        close=100.0, spread_points=2)
++    for index in (53, 54):
++        bars[index] = MarketBar(symbol="XAUUSD.", timeframe=Timeframe.M5,
++            time_utc=bars[index].time_utc, open=100.0, high=100.5, low=99.5,
++            close=100.0, spread_points=2)
++    signal = Signal(symbol="XAUUSD.", timeframe="M5", bar_time_utc=bars[50].time_utc,
++        direction=Direction.SHORT, strength=Decimal("1"),
++        strategy_id="ema_cross_v1", reason_code="TEST_SHORT")
++    monkeypatch.setattr("guardian.domain.backtest.evaluate_ema", lambda *_args, **_kwargs: [signal])
++    result = run_backtest(bars, make_spec(stop_atr_period=14,
++        stop_atr_multiple=Decimal("0.5"), take_profit_atr_multiple=Decimal("0.5"),
++        commission_per_round_trip=Decimal("0")))
++    trade = result.trades[0]
++    assert trade.take_profit_price is not None and trade.stop_price is not None
++    # Both levels sit inside this bar's ASK range, so the resolution order decides the outcome.
++    assert trade.stop_price < Decimal("105.00")
++    assert trade.take_profit_price > Decimal("95.00")
++    assert trade.exit_reason == "STOP_LOSS"
++    assert trade.exit_time_utc == bars[52].time_utc

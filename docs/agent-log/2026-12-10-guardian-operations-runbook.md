@@ -1,0 +1,35 @@
+# 2026-12-10 — Operations runbook for the Guardian tree (install، تست، دیتاست، بک‌تست، تأییدها، مشخصات بروکر)
+
+- ROLE: Developer · ACTOR: AutoClaw (same Windows account)
+- SCOPE: مجاز — خواندن درخت استخراج‌شدهٔ `.work/guardian-completion/canonical/ایجنت/xauusd-guardian`، اجرای فرمان‌های read-only/آفلاین برای راستی‌آزمایی، نوشتن `docs/operations/RUNBOOK.md` و همین لاگ در دو محل. خارج از دامنه — تغییر موتور/اسکریپت‌ها، هر کامیت/شاخه/PR، تماس با MT5، هر معامله یا سفارش، ویرایش `evidence/`، ویرایش فایل‌های عامل‌های دیگر.
+- BASE: HEAD `fa642b724cd3b5cc0d83e59b608dae646fde81d5` · شاخهٔ `fix/w1-timezone-validation` · `.work/` در مخزن والد untracked است (یک ورودی `?? .work/`)؛ کار در همان نسخهٔ کاری انجام شد و هیچ کامیتی ساخته نشد.
+- CHANGED:
+  - `.work/guardian-completion/canonical/ایجنت/xauusd-guardian/docs/operations/RUNBOOK.md` — `3e252876f87e256bd04f0deb8c715f73c0923f6493a82549c60856e0fdf94512` (۷۰۵ خط، ۳۲٬۹۲۴ بایت)
+  - `.work/guardian-completion/canonical/ایجنت/xauusd-guardian/.venv/` — محیط خالی CPython 3.11.8 بدون هیچ بستهٔ سوم‌شخص (gitignored)؛ به‌دلیل نبود شبکه پر نشد
+  - همین لاگ در `docs/agent-log/` و `ایجنت/agent-log/` (بایت‌به‌بایت یکسان)
+  - هیچ فایل موجودی در درخت تغییر نکرد؛ `evidence/` پیش و پس از اجرای کامل تست‌ها بایت‌به‌بایت یکسان ماند (۱۱۴ فایل، ۰ افزوده/۰ تغییر/۰ حذف)
+- TESTS:
+  - `C:\Python311\python.exe -m pytest` روی HEAD → exit 0، `1229 passed in 96.81s`
+  - `C:\Python311\python.exe scripts\backtest.py --help` → exit 0 (پرچم‌ها: `--db --symbol --point-size --slippage-points --commission-per-round-trip --out`)
+  - `C:\Python311\python.exe scripts\build_research_dataset.py --help` → exit 0 (پرچم‌ها: `--tsv --db --symbol --expect-sha256 --summary`)
+  - `C:\Python311\python.exe scripts\collect_broker_spec.py --help` → exit 0 (پرچم‌ها: `--symbol --dry-run --out --evidence`)
+  - `build_research_dataset.py --tsv <TSV مصنوعی ۷۲۰ ردیف M1> --db <tmp> --expect-sha256 <sha>` → exit 0، `m1: 720, m5: 144`
+  - `backtest.py --db <همان DB> --symbol XAUUSD. --point-size 0.01 --slippage-points 1 --commission-per-round-trip 0.02 --out <tmp>` → exit 0، `status OK`، ۱۴۴ بار، `report.json` + `report.md`
+  - همان بک‌تست روی DB چهار-باری → exit 2، `insufficient bars: need 50, got 4`؛ روی مسیر پیش‌فرض بدون DB → exit 2، `unable to open database file`
+  - `build_research_dataset.py` دوباره روی همان `--db` → exit 1، `FileExistsError: refusing to overwrite`؛ با `--expect-sha256 deadbeef` → exit 1، `source SHA-256 mismatch`
+  - `C:\Python311\python.exe scripts\phase12_gate.py .` → exit 2، `BLOCKED` با ۶ بلاکر (زنجیرهٔ تأییدها **معتبر** است: `APPROVAL_CHAIN_INVALID` در فهرست نیست)
+  - `C:\Python311\python.exe scripts\collect_broker_spec.py --dry-run` → exit 1، `--dry-run performs no collection`
+  - `C:\Python311\python.exe scripts\preflight.py` → exit 1، `FAIL metatrader5 = not importable`
+  - `C:\Python311\python.exe scripts\build_wheelhouse.py --verify --wheelhouse <ناموجود> ...` → exit 1، `VERIFY FAIL: wheelhouse is not a directory`
+  - `C:\Python311\python.exe -m venv .venv` → exit 0؛ سپس `pip install --upgrade pip` با `PIP_USER=1` → exit 1 (`Can not perform a '--user' install`) و با `PIP_USER=0` → شکست شبکه (`getaddrinfo failed`)
+- VERDICT: INDEPENDENCE_NOT_ESTABLISHED
+  - دلیل: نویسندهٔ رانبوک همان اجراکنندهٔ فرمان‌هاست. همهٔ ادعاهای سند با اجرای واقعی و exit code پشتیبانی شده‌اند، اما هیچ بازرسی مستقل از این سند انجام نشده؛ پذیرش آن به‌عنوان سند بازبینی‌شده منوط به بازبین مستقل است. PASS جعلی ثبت نمی‌شود.
+- EVIDENCE: `.work/guardian-completion/canonical/ایجنت/xauusd-guardian/docs/operations/RUNBOOK.md` — `3e252876f87e256bd04f0deb8c715f73c0923f6493a82549c60856e0fdf94512` · خروجی‌های خام بالا در بخش «Appendix — commands executed» همان سند نقل شده‌اند · وضعیت `evidence/` پیش/پس: `114 = 114`, added 0, changed 0, removed 0
+- REMAINING:
+  - `scripts/validate_approvals.py` وجود ندارد؛ نامِ خواسته‌شده به `scripts/phase12_gate.py` نگاشت شد و در سند صریحاً ثبت شده است.
+  - سه نقص ثبت‌شده و اصلاح‌نشده (تصمیم مالک لازم است، چون تغییر قرارداد است): ناسازگاری مسیر پیش‌فرض DB بین `backtest.py:56` و `build_research_dataset.py:305`؛ رد شدن TSV با BOM توسط `parse_row`؛ شکستن گام `pip install --upgrade pip` در README زیر `PIP_USER=1`.
+  - بازسازی دیتاست واقعی NOT_RUN: فایل TSV منبع (~۱۹۶MB) در این checkout نیست.
+  - نصب وابستگی‌ها BLOCKED: بدون شبکه و بدون wheelhouse.
+  - `record_approval.py` عمداً اجرا نشد (act مجوز مالک است) و `collect_broker_spec.py` واقعی NOT_RUN (بستهٔ `MetaTrader5` نصب نیست).
+  - کامیت/push انجام نشد — طبق `HANDOFF/00_READ_ME_FIRST.md` قاعدهٔ ۵ نیازمند اجازهٔ صریح انسانی است.
+  - فایل `ایجنت/xauusd-guardian/reports/DEMO_READINESS_CHECKLIST_20261210.md` در جریان این کار در مخزن ظاهر شد و **کار این تسک نیست** (نویسندهٔ دیگر/موازی).
