@@ -65,6 +65,9 @@ jobs:
       - name: Error ledger (every FIXED defect has an existing regression test)
         run: python scripts/check_error_ledger.py
 
+      - name: Hash pins (gates + prereg sidecars vs canonical bytes; any unregistered change fails)
+        run: python scripts/check_hash_pins.py
+
       - name: Emit machine-checkable evidence JSON
         if: always()
         run: |

@@ -1,0 +1,53 @@
+{
+  "schema": "hash-pins/v1",
+  "note": "Known-state register for pinned research artifacts. A BLOCKED entry records the digests observed at the time it was registered (ERR-0011/0012/0013). It is NOT an approval of them. Any change to a file or pin fails scripts/check_hash_pins.py until the owner records a decision in docs/DECISION_LOG.md and the entry is updated to VERIFIED.",
+  "entries": [
+    {
+      "id": "GATES-CANONICAL-CONFIG",
+      "canonical": "config/gates.yaml",
+      "pin_file": null,
+      "status": "BLOCKED_PENDING_OWNER_DECISION",
+      "errors": [
+        "ERR-0011",
+        "ERR-0013"
+      ],
+      "observed_canonical_sha256": "4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761",
+      "owner_decision_needed": "confirm config/gates.yaml as the single authoritative gates file (validation/gates.yaml is a DEPRECATED stub since 1dad958)"
+    },
+    {
+      "id": "GATES-PIN-VALIDATION",
+      "canonical": "validation/gates.yaml",
+      "pin_file": "validation/gates.sha256",
+      "status": "BLOCKED_PENDING_OWNER_DECISION",
+      "errors": [
+        "ERR-0011",
+        "ERR-0013"
+      ],
+      "observed_canonical_sha256": "bd0ea0c51548696ee1c53ef05bdc42c62a2e2cca2c132057119c7f2a4048de3e",
+      "observed_pin": "26413711fe144ca3d93a7a1fe58153d8d99a331b5135c253b009ca05ca59a264",
+      "owner_decision_needed": "either re-pin to the chosen canonical file (new DEC entry) or retire this pin"
+    },
+    {
+      "id": "PREREG-GAP-SENSITIVITY",
+      "canonical": "validation/prereg/gap_sensitivity.md",
+      "pin_file": "validation/prereg/gap_sensitivity.sha256",
+      "status": "BLOCKED_PENDING_OWNER_DECISION",
+      "errors": [
+        "ERR-0012"
+      ],
+      "observed_canonical_sha256": "68b25651bf5786dd904c069f94e397ff60eb506049147d7dc5b45a5e543543bd",
+      "observed_pin": "0bfb71eb2c7d1f40831f07189f6c48f4523ff54d2cbf3c429353a41525f00f77",
+      "owner_decision_needed": "pre-registration sidecar was computed over CRLF bytes; decide whether the LF committed bytes are authoritative and re-pin via DEC entry"
+    }
+  ],
+  "expected_files": [
+    "docs/errors.jsonl",
+    "docs/DECISION_LOG.md",
+    "config/gates.yaml",
+    "validation/gates.yaml",
+    "validation/gates.sha256",
+    "validation/prereg/gap_sensitivity.md",
+    "validation/prereg/gap_sensitivity.sha256",
+    "scripts/hash_gates.py"
+  ]
+}
