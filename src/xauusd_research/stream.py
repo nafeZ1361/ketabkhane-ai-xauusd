@@ -44,6 +44,7 @@ class StreamingBacktester:
         self.position = None
         self.index = -1
         self.last = None
+        self._finished = False
         self.trades = []
         self.equity = [0.0]
 
@@ -56,6 +57,8 @@ class StreamingBacktester:
         self.position = None
 
     def feed(self, candle):
+        if self._finished:
+            raise ValueError("cannot feed() after finish(): stream already closed")
         self.index += 1
         if self.pending == 1 and self.position is None:
             self.position = (candle.time, candle.open, self.index)
@@ -76,6 +79,9 @@ class StreamingBacktester:
         self.last = candle
 
     def finish(self):
+        if self._finished:
+            raise ValueError("finish() called twice on the same stream")
+        self._finished = True
         if self.index < 0:
             raise ValueError("no candles fed: refusing to finish an empty stream")
         if self.position is not None and self.last is not None:

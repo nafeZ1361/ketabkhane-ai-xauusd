@@ -49,7 +49,10 @@ class BrokerProfile:
     def from_dict(cls, data: dict) -> "BrokerProfile":
         missing = [key for key in REQUIRED_NUMERIC if data.get(key) is None]
         for key in ("profile_id", "symbol", "source"):
-            if not str(data.get(key) or "").strip():
+            value = data.get(key)
+            if not isinstance(value, str) or not value.strip():
+                # str(...) coercion would silently turn 123 into "123" and a
+                # list into its repr; identity fields must be real strings.
                 missing.append(key)
         if missing:
             raise UnknownSpecError(

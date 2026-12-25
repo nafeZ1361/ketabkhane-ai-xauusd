@@ -5,7 +5,7 @@
 | __init__.py | 2 | 2 |  |
 | backtest.py | 76 | 76 |  |
 | cli.py | 78 | 90 | 45, 51, 52, 53, 54, 55, 56, 57, 95, 96, 97, 107 |
-| costs.py | 102 | 121 | 87, 92, 95, 132, 133, 134, 135, 136, 137, 138, 139, 140 |
+| costs.py | 103 | 122 | 90, 95, 98, 135, 136, 137, 138, 139, 140, 141, 142, 143 |
 | fracdiff.py | 31 | 32 | 34 |
 | indicators/__init__.py | 4 | 4 |  |
 | indicators/catalog.py | 373 | 373 |  |
@@ -20,14 +20,14 @@
 | schema.py | 111 | 111 |  |
 | strategies.py | 60 | 62 | 28, 44 |
 | strategy_generator.py | 45 | 47 | 33, 57 |
-| stream.py | 77 | 77 |  |
+| stream.py | 83 | 83 |  |
 | timezones.py | 48 | 49 | 58 |
 | ui/__init__.py | 1 | 1 |  |
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
 | ui/server.py | 58 | 255 | 43, 44, 45, 46, 50, 54, 55, 56, 57, 58, 62, 63 |
-| validation.py | 72 | 73 | 74 |
-| **total** | **2191** | **2551** | |
+| validation.py | 74 | 75 | 78 |
+| **total** | **2200** | **2560** | |
 
-- total coverage: 85.89%
+- total coverage: 85.94%
 - threshold: 80%
-- tests: 228, failures: 0, errors: 0
+- tests: 232, failures: 0, errors: 0

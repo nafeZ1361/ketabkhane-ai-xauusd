@@ -227,3 +227,36 @@ class SessionBoundaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AuditRegressionTests(unittest.TestCase):
+    """Adversarial-audit findings (Phase 10 probes against the fixes)."""
+
+    def test_negative_tickvol_is_fatal(self):
+        bad = Candle(time=BASE_TIME + timedelta(minutes=1), open=100.0, high=101.0,
+                     low=99.0, close=100.0, tickvol=-5.0)
+        report = validate([candle(0), bad])
+        self.assertTrue(report.fatal)
+        self.assertIn("NEGATIVE_VOLUME", report.codes())
+
+    def test_zero_tickvol_stays_legal(self):
+        report = validate([candle(0), candle(1)])
+        self.assertFalse(report.fatal)
+
+    def test_profile_string_fields_must_be_strings(self):
+        with self.assertRaises(UnknownSpecError):
+            BrokerProfile.from_dict({**BASE_PROFILE, "profile_id": 123})
+        with self.assertRaises(UnknownSpecError):
+            BrokerProfile.from_dict({**BASE_PROFILE, "symbol": ["XAUUSD"]})
+
+    def test_stream_feed_after_finish_rejected(self):
+        from xauusd_research.stream import StreamingBacktester
+
+        engine = StreamingBacktester(StrategySpec("t", 2, 4))
+        for i in range(10):
+            engine.feed(candle(i, 100.0 + i))
+        engine.finish()
+        with self.assertRaises(ValueError):
+            engine.feed(candle(10, 200.0))
+        with self.assertRaises(ValueError):
+            engine.finish()
