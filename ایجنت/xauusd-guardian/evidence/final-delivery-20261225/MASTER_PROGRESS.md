@@ -8,15 +8,16 @@
 | R1 | Fail-closed مرزهای ورودی | بالا | TESTED | رفع MF-01..MF-09, MF-12 | ۱۱ ماژول `src` + `tests/test_failclosed_hardening.py` + `tests/test_stream.py` | pytest ۲۰۷ pass؛ quality PASS 85.14% | FIXED+TESTED | `ff45cf8` | pending (Phase 10) | R4 |
 | R2 | ورودی CLI | بالا | TESTED | گارد `__main__` + `[project.scripts]` | `cli.py`, `pyproject.toml`, `tests/test_cli.py` | subprocess entry-point + نصب تمیز venv | FIXED+TESTED | `ff45cf8` | pending | R7 نهایی روی SHA پایانی |
 | R3 | UI type-strictness | بالا | TESTED | رفع MF-11 | `ui/server.py`, `tests/test_ui_hardening.py` | ۲۳ تست UI pass | FIXED+TESTED | `ff08e06` | pending | — |
-| R4 | رانر ML-012 | بالا | IN_PROGRESS | ساخت در مسیر استاندارد موجود؛ رفع سه نقص پلن با طراحی+تست | `ml_engine/runner.py` (جدید، در مسیر موجود)، `tests/test_ml012_runner.py` (جدید) | TBD (در گزارش ML) | — | در حال انجام | pending | JSON+manifest+repro |
-| R5 | Python/CI alignment | بالا | NOT_STARTED | 3.11 contract + drift paths | `pyproject.toml`, `.github/workflows/*.yml` | CI در SHA پایانی | — | — | pending | R6 |
-| R6 | به‌روزرسانی ادعاهای doc (تعداد تست) | بالا | NOT_STARTED | پس از تثبیت شمارش سوئیت | `docs/CURRENT_STATE.md`, `AI_MEMORY/01_STATE.md` | gov-drift محلی | — | — | pending | — |
-| R7 | شواهد تست جامع + smoke نهایی | بالا | NOT_STARTED | روی SHA نهایی، یک اجرای ثبت‌شده | (خروجی در evidence) | TBD | — | — | pending | R8 |
-| R8 | ممیزی تطبیقی مستقل | بالا | NOT_STARTED | پس از R4/R5/R7 | `INDEPENDENT_AUDIT_REPORT.md` | تلاش شکستن تازه روی diff نهایی | — | — | خودِ این ردیف | R9/R10 |
-| R9 | اسناد کاربر | متوسط | NOT_STARTED | README و راهنماها هم‌تراز کد | `README.md`, `docs/*.md` (در صورت نیاز) | اجرای دستورات مستند | — | — | pending | R10 |
-| R10 | گزارش نهایی + manifest | بالا | NOT_STARTED | ۱۷ مصنوع استاندارد + پاسخ ۲۱ سؤال | پوشهٔ `final-delivery-20261225/` | `sha256sum -c` | — | — | pending | تحویل |
+| R4 | رانر ML-012 | بالا | TESTED | ساخت در مسیر استاندارد موجود؛ رفع سه نقص پلن با طراحی+تست | `ml_engine/runner.py`، `tests/test_ml012_runner.py` | ۱۶ تست pass؛ اجرای زنده + بازاجرای بایت‌ایده‌نتیکال | FIXED+TESTED | `3e61be7` | self-audit (pending شخص ثالث) | — |
+| R5 | Python/CI alignment | بالا | TESTED | 3.11 contract + drift paths | `pyproject.toml`, `.github/workflows/*.yml` | YAML/TOML معتبر؛ نصب تمیز 3.11.2؛ CI نهایی در گزارش تحویل | FIXED+TESTED | `ad867d4` | self-audit | — |
+| R6 | به‌روزرسانی ادعاهای doc (تعداد تست) | بالا | TESTED | ۱۷۴→۲۳۴ تست، پوشش ۸۵٫۹۴٪ | `docs/CURRENT_STATE.md`, `AI_MEMORY/01_STATE.md`, `README.md`, `docs/AI_HANDOFF.md` | منطق drift محلی PASS | FIXED+TESTED | `809d242`, `5827e88` | self-audit | — |
+| R7 | شواهد تست جامع + smoke نهایی | بالا | TESTED | اجرای ثبت‌شده روی `5827e88` + نصب تمیز venv تازه + UI health زنده | خروجی‌ها در `TEST_RESULTS.md`/`INSTALLATION_AND_SMOKE_TEST.md` | ۲۳۴ pass، quality PASS، کنترل‌ها PASS، smokeها OK | TESTED | `5827e88` | self-audit | — |
+| R8 | ممیزی تطبیقی (self-audit دو دوره) | بالا | IN_PROGRESS→TESTED* | فازی+پروب خصمانه؛ MF-19..MF-22 یافت و اصلاح شدند (*بازرسی شخص ثالث جدا انجام نشده و گیت A12 را نمی‌بندد) | `INDEPENDENT_AUDIT_REPORT.md` + ‏`e17f2eb`, `5827e88` | ۴ یافته ← اصلاح+تست | TESTED (self) | `e17f2eb`, `5827e88` | **pending شخص ثالث** | تعیین بازرس توسط مالک |
+| R9 | اسناد کاربر | متوسط | TESTED | README/AI_HANDOFF هم‌تراز کد واقعی + بخش محدودیت‌ها | `README.md`, `docs/AI_HANDOFF.md` | دستورات README اجرا شدند | FIXED+TESTED | `809d242` | self-audit | — |
+| R10 | گزارش نهایی + manifest | بالا | IN_PROGRESS | ۱۷ مصنوع استاندارد + پاسخ ۲۱ سؤال | پوشهٔ `final-delivery-20261225/` | `sha256sum -c` در تحویل | در حال تکمیل | (کامیت تحویل) | pending شخص ثالث | تحویل + نظر PR |
 | MF-16 | دادهٔ واقعی (sample_300k/sqlite) | بالا | BLOCKED_EXTERNAL_DEPENDENCY | مسیر provenance‌دار نیازمند مالک/دسترسی | — | — | غایب در همهٔ شاخه‌ها | — | — | تصمیم/دادهٔ مالک |
 | MF-18/O4 | انتقال Guardian Phase 5 | بالا | BLOCKED_OWNER_DECISION | نقشه آماده (`GUARDIAN_TRANSFER_MAP.md`)؛ انتقال اجرا نمی‌شود | — | — | منتظر O4 | — | — | تصمیم مالک |
 
-یادداشت صداقت: ستون «بازرس مستقل» تا Phase 10 برای همهٔ ردیف‌ها pending است؛ هیچ ردیفی بدون ممیزی
-جداگانه `INDEPENDENTLY_VERIFIED` علامت نمی‌خورد.
+یادداشت صداقت: ممیزی انجام‌شده self-audit دو دوره است (R8) و هیچ ردیفی `INDEPENDENTLY_VERIFIED`
+(شخص ثالث) علامت نخورده؛ ستون بازرس برای گیت A12 همچنان pending بازرس جداست.
+کامیت‌های کد: `ff45cf8`, `ff08e06`, `3e61be7`, `ad867d4`, `e17f2eb`, `809d242`, `5827e88` + کامیت(های) اسناد تحویل.
