@@ -12,12 +12,15 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from xauusd_research.ml_engine.runner import (
     RunnerError,
     load_config_file,
+    load_model,
+    predict_model,
     run_experiment,
     run_experiment_file,
     validate_config,
@@ -79,6 +82,13 @@ class ConfigStrictnessTests(unittest.TestCase):
 
 
 class RunnerFailClosedTests(unittest.TestCase):
+
+    def test_falsey_non_mapping_config_rejected_instead_of_defaulted(self):
+        for bad in ([], "", 0, False):
+            with self.subTest(value=bad):
+                with self.assertRaises(RunnerError):
+                    run_experiment(rising_candles(30), bad)
+
     def test_empty_candles_rejected(self):
         with self.assertRaises(RunnerError):
             run_experiment([], SMALL_CFG)
@@ -146,6 +156,50 @@ class RunnerEndToEndTests(unittest.TestCase):
             run_experiment_file(FIXTURE, out, SMALL_CFG)
             with self.assertRaises(RunnerError):
                 run_experiment_file(FIXTURE, out, SMALL_CFG)
+
+
+    def test_saved_model_loads_and_predicts_raw_feature_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome = run_experiment_file(FIXTURE, Path(tmp) / "run", SMALL_CFG)
+            loaded = load_model(outcome["model_path"])
+            rows = [[0.1, 0.02, 0.3, 1.2], [-0.2, -0.01, -0.1, 0.8]]
+            self.assertEqual(predict_model(loaded, rows), predict_model(outcome["model_path"], rows))
+            self.assertEqual(len(predict_model(loaded, rows)), 2)
+
+    def test_model_tampering_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            outcome = run_experiment_file(FIXTURE, Path(tmp) / "run", SMALL_CFG)
+            model_path = Path(outcome["model_path"])
+            payload = json.loads(model_path.read_text(encoding="utf-8"))
+            payload["weights"][0] += 1.0
+            model_path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(RunnerError, "content hash"):
+                load_model(model_path)
+
+    def test_inference_rejects_bad_feature_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = run_experiment_file(FIXTURE, Path(tmp) / "run", SMALL_CFG)["model"]
+            for rows in ([[1.0]], [[1.0, 2.0, 3.0, float("nan")]], [[1.0, 2.0, 3.0, True]]):
+                with self.subTest(rows=rows), self.assertRaises(RunnerError):
+                    predict_model(model, rows)
+
+    def test_publication_failure_rolls_back_partial_final_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            real_link = __import__("os").link
+            calls = {"n": 0}
+            def fail_on_second_link(src, dst):
+                calls["n"] += 1
+                if calls["n"] == 2:
+                    raise OSError("injected publication failure")
+                return real_link(src, dst)
+            with mock.patch("xauusd_research.ml_engine.runner.os.link", side_effect=fail_on_second_link):
+                with self.assertRaisesRegex(OSError, "injected publication failure"):
+                    run_experiment_file(FIXTURE, out, SMALL_CFG)
+            self.assertFalse((out / "ml012_result.json").exists())
+            self.assertFalse((out / "ml012_model.json").exists())
+            self.assertFalse((out / "ml012_manifest.json").exists())
+            self.assertFalse((out / ".ml012-publication.lock").exists())
 
     def test_fixture_loads_and_validates(self):
         candles = load_candles(FIXTURE)

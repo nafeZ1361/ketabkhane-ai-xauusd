@@ -32,7 +32,9 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from .. import __version__
@@ -371,7 +373,7 @@ def run_experiment(candles, raw_config=None) -> dict:
     Raises RunnerError on any integrity problem; never returns partial or
     placeholder metrics.
     """
-    cfg = validate_config(raw_config or {})
+    cfg = validate_config({} if raw_config is None else raw_config)
     if not candles:
         raise RunnerError("no candles: refusing to run ML experiment on empty input")
     report = validate(candles)
@@ -464,10 +466,99 @@ def model_payload_without_version(model_payload: dict) -> dict:
     return clone
 
 
-def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
-    """Load data, run the experiment, and write result/model/manifest JSON.
 
-    Refuses to overwrite existing evidence. Returns paths + payloads.
+def validate_model_payload(payload: dict) -> dict:
+    """Validate a serialized ML-012 model and its content-addressed version."""
+    if not isinstance(payload, dict):
+        raise RunnerError("model must be a JSON object")
+    required = {"model_version", "kind", "features", "weights", "bias",
+                "feature_mean", "feature_std", "threshold", "execution_authority"}
+    if set(payload) != required:
+        raise RunnerError(
+            f"model schema mismatch: missing={sorted(required - set(payload))}, "
+            f"extra={sorted(set(payload) - required)}")
+    if payload["kind"] != "logistic_regression_meta_labeler":
+        raise RunnerError("unsupported model kind")
+    if payload["features"] != list(FEATURE_NAMES):
+        raise RunnerError("model feature schema/version is incompatible")
+    if payload["execution_authority"] != EXECUTION_AUTHORITY:
+        raise RunnerError("model execution_authority must be NONE")
+    dim = len(FEATURE_NAMES)
+    for key in ("weights", "feature_mean", "feature_std"):
+        values = payload[key]
+        if not isinstance(values, list) or len(values) != dim:
+            raise RunnerError(f"model {key} must contain exactly {dim} values")
+        if any(isinstance(v, bool) or not isinstance(v, (int, float))
+               or not math.isfinite(float(v)) for v in values):
+            raise RunnerError(f"model {key} contains a non-finite or non-numeric value")
+    if any(float(v) <= 0 for v in payload["feature_std"]):
+        raise RunnerError("model feature_std values must be positive")
+    for key in ("bias", "threshold"):
+        value = payload[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+            raise RunnerError(f"model {key} must be finite numeric")
+    if not 0.0 <= float(payload["threshold"]) <= 1.0:
+        raise RunnerError("model threshold must be in [0, 1]")
+    version = payload["model_version"]
+    if not isinstance(version, str) or len(version) != 64:
+        raise RunnerError("model_version must be a SHA-256 hex digest")
+    try:
+        int(version, 16)
+    except ValueError as exc:
+        raise RunnerError("model_version must be a SHA-256 hex digest") from exc
+    canonical = json.dumps(model_payload_without_version(payload), sort_keys=True,
+                           allow_nan=False, ensure_ascii=False)
+    actual = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if actual != version:
+        raise RunnerError("model content hash does not match model_version")
+    return payload
+
+
+def load_model(path) -> dict:
+    """Load and verify a saved model before it can be used for inference."""
+    path = Path(path)
+    if not path.is_file():
+        raise RunnerError(f"model file not found: {path}")
+    try:
+        payload = json.loads(
+            path.read_text(encoding="utf-8"),
+            parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise RunnerError(f"model file is not strict JSON: {exc}") from exc
+    return validate_model_payload(payload)
+
+
+def predict_model(model, feature_rows) -> list[float]:
+    """Predict probabilities from raw, ordered ML-012 feature rows.
+
+    Rows must follow FEATURE_NAMES order. The model's training-only scaler is
+    applied internally. This research API does not authorize trading signals.
+    """
+    payload = load_model(model) if isinstance(model, (str, Path)) else validate_model_payload(model)
+    if not isinstance(feature_rows, (list, tuple)):
+        raise RunnerError("feature_rows must be a sequence of rows")
+    means, stds = payload["feature_mean"], payload["feature_std"]
+    predictions = []
+    for row_index, row in enumerate(feature_rows):
+        if not isinstance(row, (list, tuple)) or len(row) != len(FEATURE_NAMES):
+            raise RunnerError(
+                f"feature row {row_index} must contain {len(FEATURE_NAMES)} values in {FEATURE_NAMES} order")
+        scaled = []
+        for j, value in enumerate(row):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+                raise RunnerError(f"feature row {row_index} contains a non-finite or non-numeric value")
+            scaled.append((float(value) - float(means[j])) / float(stds[j]))
+        predictions.append(_predict_row(payload["weights"], payload["bias"], scaled))
+    return predictions
+
+
+
+def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
+    """Run the experiment and publish a complete, hash-verified evidence set.
+
+    Files are staged and validated before publication. An exclusive per-output
+    lock serializes cooperating writers; the manifest is published last as the
+    completion marker. Existing evidence is never overwritten.
     """
     csv_path = Path(csv_path)
     if not csv_path.is_file():
@@ -476,36 +567,90 @@ def run_experiment_file(csv_path, out_dir, raw_config=None) -> dict:
     result_path = out_dir / "ml012_result.json"
     model_path = out_dir / "ml012_model.json"
     manifest_path = out_dir / "ml012_manifest.json"
-    for existing in (result_path, model_path, manifest_path):
-        if existing.exists():
-            raise RunnerError(f"refusing to overwrite existing evidence: {existing}")
-
-    candles = load_candles(csv_path)
-    outcome = run_experiment(candles, raw_config)
-    result = outcome["result"]
-    result["dataset"]["path"] = csv_path.name
-    result["dataset"]["sha256"] = sha256_file(csv_path)
-
     out_dir.mkdir(parents=True, exist_ok=True)
-    result_path.write_text(dumps_strict(result, indent=2) + "\n", encoding="utf-8")
-    model_path.write_text(dumps_strict(outcome["model"], indent=2) + "\n", encoding="utf-8")
-    manifest = {
-        "schema": "ml012-manifest/v1",
-        "task": "ML-012",
-        "execution_authority": EXECUTION_AUTHORITY,
-        "input": {"path": csv_path.name, "sha256": result["dataset"]["sha256"]},
-        "outputs": {
-            "result": {"path": result_path.name, "sha256": sha256_file(result_path)},
-            "model": {"path": model_path.name, "sha256": sha256_file(model_path)},
-        },
-        "model_version": result["model_version"],
-        "config_sha256": hashlib.sha256(
-            json.dumps(result["config"], sort_keys=True, allow_nan=False).encode("utf-8")).hexdigest(),
-    }
-    manifest_path.write_text(dumps_strict(manifest, indent=2) + "\n", encoding="utf-8")
-    return {"result_path": result_path, "model_path": model_path,
-            "manifest_path": manifest_path, "result": result, "model": outcome["model"],
-            "manifest": manifest}
+
+    lock_path = out_dir / ".ml012-publication.lock"
+    try:
+        lock_fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as exc:
+        raise RunnerError(f"another ML-012 publication is in progress (lock exists): {lock_path}") from exc
+
+    published = []
+    try:
+        for existing in (result_path, model_path, manifest_path):
+            if existing.exists():
+                raise RunnerError(f"refusing to overwrite existing evidence: {existing}")
+
+        candles = load_candles(csv_path)
+        outcome = run_experiment(candles, raw_config)
+        result = outcome["result"]
+        result["dataset"]["path"] = csv_path.name
+        result["dataset"]["sha256"] = sha256_file(csv_path)
+
+        result_text = dumps_strict(result, indent=2) + "\n"
+        model_text = dumps_strict(outcome["model"], indent=2) + "\n"
+        strict_json = lambda value: json.loads(
+            value, parse_constant=lambda token: (_ for _ in ()).throw(ValueError(token)))
+        strict_json(result_text)
+        validate_model_payload(strict_json(model_text))
+
+        with tempfile.TemporaryDirectory(prefix=".ml012-stage-", dir=out_dir) as stage_name:
+            stage = Path(stage_name)
+            staged_result = stage / result_path.name
+            staged_model = stage / model_path.name
+            staged_manifest = stage / manifest_path.name
+            staged_result.write_text(result_text, encoding="utf-8", newline="\n")
+            staged_model.write_text(model_text, encoding="utf-8", newline="\n")
+            manifest = {
+                "schema": "ml012-manifest/v1",
+                "task": "ML-012",
+                "execution_authority": EXECUTION_AUTHORITY,
+                "input": {"path": csv_path.name, "sha256": result["dataset"]["sha256"]},
+                "outputs": {
+                    "result": {"path": result_path.name, "sha256": sha256_file(staged_result)},
+                    "model": {"path": model_path.name, "sha256": sha256_file(staged_model)},
+                },
+                "model_version": result["model_version"],
+                "config_sha256": hashlib.sha256(
+                    json.dumps(result["config"], sort_keys=True, allow_nan=False).encode("utf-8")).hexdigest(),
+            }
+            manifest_text = dumps_strict(manifest, indent=2) + "\n"
+            staged_manifest.write_text(manifest_text, encoding="utf-8", newline="\n")
+            if sha256_file(staged_result) != manifest["outputs"]["result"]["sha256"]:
+                raise RunnerError("staged result hash verification failed")
+            if sha256_file(staged_model) != manifest["outputs"]["model"]["sha256"]:
+                raise RunnerError("staged model hash verification failed")
+            strict_json(manifest_text)
+
+            # Same-filesystem hard links publish each file atomically and fail
+            # rather than replacing an existing path. Publish manifest last.
+            for staged, final in (
+                (staged_result, result_path),
+                (staged_model, model_path),
+                (staged_manifest, manifest_path),
+            ):
+                try:
+                    os.link(staged, final)
+                except FileExistsError as exc:
+                    raise RunnerError(f"refusing to overwrite existing evidence: {final}") from exc
+                published.append(final)
+
+        return {"result_path": result_path, "model_path": model_path,
+                "manifest_path": manifest_path, "result": result["result"] if "result" in result else result,
+                "model": outcome["model"], "manifest": manifest}
+    except Exception:
+        for path in reversed(published):
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        raise
+    finally:
+        os.close(lock_fd)
+        try:
+            lock_path.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def main(argv=None) -> int:
