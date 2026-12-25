@@ -70,6 +70,8 @@ jobs:
 
       - name: Emit machine-checkable evidence JSON
         if: always()
+        env:
+          CI_PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           python - <<'EOF'
           import json, os, re
@@ -85,7 +87,7 @@ jobs:
               "schema": "ci-test-evidence/v1",
               "commit_sha": os.environ.get("GITHUB_SHA", ""),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "python": os.environ.get("python-version") or os.environ.get("ImageVersion", ""),
+              "python": os.environ.get("CI_PYTHON_VERSION") or os.environ.get("ImageVersion", ""),
               "passed": int(m_pass.group(1)) if m_pass else 0,
               "failed": int(m_fail.group(1)) if m_fail else 0,
               "errors": int(m_err.group(1)) if m_err else 0,
