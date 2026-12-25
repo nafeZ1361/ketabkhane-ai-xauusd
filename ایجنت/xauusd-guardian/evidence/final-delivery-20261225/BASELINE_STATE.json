@@ -1,0 +1,55 @@
+{
+  "recorded_at": "2026-12-25",
+  "mission": "Master Execution Mission — engineering completion (Phase 0 baseline)",
+  "branch": "arena/10bc6d84-ketabkhane-ai-xauusd",
+  "head_at_start": "1e19f1c92ea8ab759ad8840849cba4e28f582d5f",
+  "github": {
+    "main": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+    "pr43": {"state": "OPEN", "base": "main", "head": "958bd3ed7 (codex/guardian-ledger-integrity-20261211)", "mergeable": "MERGEABLE", "merge_state": "BLOCKED", "files": 893},
+    "pr44": {"state": "OPEN", "base": "main", "head": "49a4624225431fd1139ccf09673a3344728fcf4a", "mergeable": "MERGEABLE", "merge_state": "BLOCKED", "files": 58, "ci": "PASS (runs 51825375264, 51825375274)", "unresolved_threads": 0},
+    "pr45": {"state": "OPEN", "base": "arena/32cb9841-ketabkhane-ai-xauusd @49a4624", "head": "1e19f1c92ea8ab759ad8840849cba4e28f582d5f", "mergeable": "MERGEABLE", "merge_state": "CLEAN", "files": 18, "ci": "PASS (runs 51829217466, 51829217509)", "unresolved_threads": 0},
+    "open_prs_total": 38,
+    "remote_branches_total": 89,
+    "main_ruleset": "deletion + non_fast_forward only (classic branch-protection API: 403 for integration token)"
+  },
+  "guardian_reference": {
+    "branch": "origin/work/guardian-phase5-final-closure-20261129",
+    "sha": "1e0c761e419acb1bad4ebe43d0eb01432f09d514",
+    "files": 449,
+    "phase5_in_main_tree": "NOT_VERIFIED (exists only on guardian branch; transfer = owner decision O4)",
+    "phase6": "NOT STARTED in both trees; only PHASE6_PLAN.md present in main tree"
+  },
+  "remediation_branch_pr43": {"branch": "origin/fix/pr43-review-remediation-20261225", "sha": "8a2c19a5e7e0795c0981a5aa4ca4848e6aacfa9a"},
+  "local_tree_at_start": {"clean": true, "untracked": [], "python": "3.11.2 (sandbox /usr/bin/python3.11)", "pytest": "8.3.4 (/tmp/venv-pr44)"},
+  "project_contract": {
+    "pyproject_requires_python": ">=3.10",
+    "dependencies": [],
+    "official_policy": ">=3.11,<3.12 (local target C:\\Python311\\python.exe)",
+    "ci_matrix_at_baseline": ["3.10", "3.12"],
+    "conflict": "MF-14"
+  },
+  "ml_inventory": {
+    "modules": ["src/xauusd_research/fracdiff.py", "src/xauusd_research/meta_labeling.py", "src/xauusd_research/ml_engine/regime_tree.py", "src/xauusd_research/ml_engine/feedback_loop.py"],
+    "ml_007_009_010_011": "Mentioned only in MASTER_REMAINING_WORK_EXECUTION_PLAN_20261218.md (PR43 branch); no ID-level evidence in any branch (MF-17)",
+    "ml_012_runner": "Absent from every branch; defects described in plan only (MF-13)",
+    "sample_300k_tsv": "ABSENT repo-wide (MF-16)",
+    "utc_corrected_sqlite": "ABSENT repo-wide (MF-16)",
+    "brain2": "ABSENT in this tree; NOT_VERIFIED / SOURCE_RECONCILIATION_REQUIRED (MF-18)"
+  },
+  "research_state": {
+    "pin_manifest": "3 entries BLOCKED_PENDING_OWNER_DECISION (unchanged)",
+    "dsr": "0.007103075692491412 < 0.95 FAIL (DEC-2026-031/032 preserved)",
+    "pbo": "0.7285714285714285 invalid under corrected M=1; gate INACTIVE_M_LESS_THAN_2",
+    "statistical_acceptance": "BLOCKED (O3)",
+    "timezone": "UNVERIFIED",
+    "reference_backtest": "BLOCKED",
+    "execution_authority": "NONE",
+    "data_dir": "only .gitkeep; tests use tests/fixtures/synthetic_500.csv"
+  },
+  "execution_surface_scan": "grep order_send|MetaTrader5|place_order in src: EMPTY (no broker/execution path exists in this tree)",
+  "todo_markers_in_src_scripts": "none",
+  "duplicates_known": [
+    "validation/gates.yaml (deprecated stub) vs config/gates.yaml (canonical)",
+    "docs/agent-log/ vs ایجنت/agent-log/ byte-identical mirrors (6/6 SHA-256 equal)"
+  ]
+}

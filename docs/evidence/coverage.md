@@ -14,6 +14,7 @@
 | ml_engine/__init__.py | 4 | 4 |  |
 | ml_engine/feedback_loop.py | 123 | 130 | 66, 139, 140, 141, 142, 143, 144 |
 | ml_engine/regime_tree.py | 117 | 134 | 58, 92, 116, 149, 150, 151, 152, 153, 154, 155, 158, 159 |
+| ml_engine/runner.py | 367 | 408 | 87, 109, 110, 148, 151, 152, 184, 185, 195, 215, 234, 262 |
 | regime.py | 22 | 23 | 13 |
 | report.py | 55 | 55 |  |
 | schema.py | 111 | 111 |  |
@@ -23,10 +24,10 @@
 | timezones.py | 48 | 49 | 58 |
 | ui/__init__.py | 1 | 1 |  |
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
-| ui/server.py | 57 | 254 | 42, 43, 44, 45, 49, 53, 54, 55, 56, 57, 61, 62 |
+| ui/server.py | 58 | 255 | 43, 44, 45, 46, 50, 54, 55, 56, 57, 58, 62, 63 |
 | validation.py | 72 | 73 | 74 |
-| **total** | **1823** | **2142** | |
+| **total** | **2191** | **2551** | |
 
-- total coverage: 85.11%
+- total coverage: 85.89%
 - threshold: 80%
-- tests: 208, failures: 0, errors: 0
+- tests: 228, failures: 0, errors: 0
