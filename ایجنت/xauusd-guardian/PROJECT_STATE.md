@@ -1,5 +1,17 @@
 # PROJECT_STATE
 
+## R43-01 isolated research dependency remediation update — 2026-12-25
+
+- Owner approval for `pandas` and `scikit-learn` in the isolated research harness is recorded in D-066; scope does not include Guardian runtime, Phase 3 acceptance, backtest validity, or execution.
+- The separate remediation branch completed the exact-lock validation on commit `83a475f85dc0653b6255124f6ca176de8abc0cd5`; workflow run `51820294489` succeeded.
+- `requirements-research.lock` contains 16 exact-version Windows CPython 3.11.8 x64 packages with SHA-256 hashes. Recorded lock SHA-256: `7f8a5a437cbf36714dd7f770dc862c3922156bc7a0bee1e6e51d56174f239e47`.
+- Validation on the remediation branch included clean offline `--require-hashes` installation from downloaded Windows wheels, `pip check`, both research test modules (6 passed), compileall, and evidence upload.
+- The PR #43 source head remains `958bd3ed7a09c064b2d54f51b7a2481e532319e7`; this update records the approved remediation package but does not claim it is validated on PR #43 until the dedicated workflow passes on this candidate.
+- Guardian runtime `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` are not modified by this remediation.
+- Research edge feature extraction uses the pandas `DatetimeIndex.day_of_week` accessor to avoid the deprecated alias.
+- Review thread R43-01 must remain open until the exact package and workflow are integrated and pass on PR #43. No merge or trading authorization is implied.
+
+
 Last updated: 2026-12-25 (PR #43 branch reconciliation; D-064/D-065). The phase table below is historical and branch-specific; it is not acceptance of PR #43 or main.
 
 ## Current branch and PR #43 reconciliation — 2026-12-25

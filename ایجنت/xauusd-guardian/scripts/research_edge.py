@@ -59,7 +59,7 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     out["atr"] = tr.ewm(alpha=1 / 14, adjust=False).mean() / c
     out["vol60"] = out["ret1"].rolling(60).std()
     out["hour"] = df.index.hour
-    out["dow"] = df.index.dayofweek
+    out["dow"] = df.index.day_of_week
     return out
 
 

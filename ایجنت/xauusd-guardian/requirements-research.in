@@ -1,0 +1,7 @@
+# Research-only dependencies for scripts/research_edge.py and its isolated tests.
+# Target: CPython 3.11.8 x64 on Windows. Not part of the Guardian runtime lock.
+# This is an input specification; CI builds a wheel-hash-verified lock from Windows wheels.
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+pytest==9.2.0
