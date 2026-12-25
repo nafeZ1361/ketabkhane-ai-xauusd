@@ -1,21 +1,20 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-25 (committed research hash lock; exact-lock CI revalidation pending).
+Last updated: 2026-12-25 (committed research hash lock validated successfully).
 
 ## Current remediation workstream — 2026-12-25
 
 - Active branch: `fix/pr43-review-remediation-20261225`.
-- Current latest known commit at checkpoint update: `8a14fa366f020c79f1da2c0e86b6994d9a2ea131`.
-- PR #43 remains separate, OPEN, and unmerged. Its head remains `958bd3ed7a09c064b2d54f51b7a2481e532319e7`; this remediation branch has not been merged or submitted as a PR.
-- Owner approval for `pandas` and `scikit-learn` is recorded in D-066 and limited to the isolated research harness.
-- Research CI run `51819225665` succeeded end-to-end on CPython 3.11.8 x64 / Windows: all 16 pinned packages were installed from a wheel-hash lock in a clean offline venv, `pip check` passed, both research test modules passed (six tests), compileall passed, and the evidence artifact was uploaded. The test log contained two pandas weekday-accessor deprecation warnings.
-- The resulting 16-entry, SHA-256-pinned, Windows/CPython-3.11.8-x64 lock is committed at `requirements-research.lock`. It is platform-specific and must not be used as a cross-platform lock.
-- The workflow now validates direct input pins against the committed lock, downloads only binary wheels while enforcing hashes, installs from a local wheelhouse with `--no-index --require-hashes`, runs `pip check`, both research test modules and compileall, and uploads evidence. Validator: `scripts/verify_research_lock.py`.
-- The deprecation warning was corrected in `scripts/research_edge.py` by switching to `DatetimeIndex.day_of_week`.
-- **Current status: COMMITTED-LOCK REVALIDATION PENDING.** Research CI run `51820294489` is running. At the last observation it had completed checkout and was still in `setup-python`; no committed-lock test result is claimed yet.
-- R43-01 has been updated with a factual reply linking D-066/D-068 and the CI evidence. Its review thread remains OPEN because PR #43's own head has not received these changes and the committed-lock validation is pending.
+- Latest documentation checkpoint: `4d036f2f0523d9fffdfa3cf9367e4d2f09e8d56f`.
+- **Research-only dependency environment: VALIDATED on this branch.** CI run `51820294489` completed SUCCESS on tested source SHA `83a475f85dc0653b6255124f6ca176de8abc0cd5`, using CPython 3.11.8 x64 / Windows.
+- Committed lock: `ایجنت/xauusd-guardian/requirements-research.lock`; 16 exact-version package entries, each SHA-256 pinned. Lock file SHA-256: `7f8a5a437cbf36714dd7f770dc862c3922156bc7a0bee1e6e51d56174f239e47`.
+- CI evidence: direct input pins matched the lock; all 16 hash-constrained Windows wheels downloaded; clean virtual environment installed offline using `--no-index --require-hashes`; `pip check` passed; both research modules: **6 passed in 1.32s**; compileall passed. The earlier pandas weekday deprecation warning was corrected and did not recur.
+- Evidence artifact: `research-harness-validation`, artifact ID `17861619987`, digest `sha256:f76824c62ec0de7edd3a365369a3ab7670374e461dda633f85f9a299a13e92d9`. Inspected contents include the lock, `pip freeze`, Python version, lock SHA-256 and test output.
+- Research lock scope is Windows / CPython 3.11.8 x64 only. It is not a cross-platform lock.
 - Guardian runtime `requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` are byte-identical to their blobs at remediation base `b7c366c7f72c26cf59acd9382dcd32bf5ec80c8e`. D-021 research scope is unchanged.
-- No changes to `main` or PR #43 head; no merge, force-push, reset, stash, local dependency installation, MT5 connection, account read, or order operation. No backtest validity, profitability, or execution authority is implied.
+- R43-01 owner approval and final CI evidence were posted to the PR #43 review thread. The thread remains **OPEN** because PR #43 head `958bd3ed7a09c064b2d54f51b7a2481e532319e7` is unchanged. The remediation has not been integrated into that PR candidate; it must be incorporated and validated at its exact head SHA before resolving the finding.
+- PR #43 remains OPEN / mergeable_state BLOCKED / unmerged. This branch is separate; no PR was created because its ancestry/diff is unsuitable for a narrow PR.
+- This validation accepts only the isolated research dependency environment and its scoped tests. It does not accept a strategy, Phase 3 scope, reference backtest, market-data correctness, profitability, or trading execution. No merge, MT5 connection, account read, order operation, or execution authority is authorised.
 
 ## Historical state record
 
