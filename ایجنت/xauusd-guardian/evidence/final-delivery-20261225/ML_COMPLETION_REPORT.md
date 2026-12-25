@@ -1,3 +1,17 @@
+## به‌روزرسانی مرجع ML پس از hardening (2026-12-25)
+
+مرجع کد: `8d87637da85862f23f3f002782e4c8ce4693bbad`. این بخش، ادعاهای وضعیت فعلی در ادامهٔ سند را تکمیل و هر عدد قدیمی را supersede می‌کند.
+
+- ML-012 اکنون ورودی falsey نامعتبر را رد می‌کند؛ فقط `None` به معنی استفاده از تنظیمات پیش‌فرض است.
+- انتشار result/model/manifest در یک پوشهٔ staging انجام و کل پوشه با یک rename اتمیک منتشر می‌شود؛ خروجی غیرخالی overwrite نمی‌شود. تست fault-injection شکست انتشار و حفظ پوشهٔ قبلی را پوشش می‌دهد.
+- `load_model` و `predict_model` اضافه شده‌اند: schema و feature order بررسی می‌شود، SHA-256 مدل بازبینی می‌شود، scaler آموزش فقط روی train اعمال می‌شود و ردیف‌های غیرمتناهی/بدشکل رد می‌شوند. خروجی فقط احتمال است و `execution_authority: NONE` باقی می‌ماند.
+- تست‌های `test_ml012_runner.py`: **۲۲ تست**؛ شامل falsey config، بارگذاری/پیش‌بینی، تشخیص دستکاری مدل، ردیف نامعتبر و انتشار اتمیک.
+- Regime engine در warmup ناکافی دیگر به‌صورت پیش‌فرض `ALLOW_RANGE` نمی‌دهد؛ دادهٔ ناکافی به `CASH_LOCKOUT` منتهی می‌شود. محاسبهٔ volatility ratio از True Range با لحاظ gap استفاده می‌کند.
+- RegimeDecisionEngine یک **طبقه‌بند قاعده‌محور با آستانه‌های ثابت** است، نه مدل ML آموزش‌دیده و آستانه‌ها empirically calibrated نیستند. FeedbackLoop نیز heuristic diagnostics/adaptation است، نه retraining یا online learning.
+- نتیجهٔ CI روی Python 3.11.18: 241 passed، 1 skipped؛ quality gate: 242 tests، صفر failure/error، coverage 85.59%.
+
+**حد ML:** این اصلاحات ML-012 را از نظر مهندسی محکم‌تر می‌کند، اما تکمیل کل ML یا پذیرش علمی نیست. فقط Logistic Regression با چهار feature روی fixture مصنوعی وجود دارد؛ دادهٔ واقعی provenance‌دار، هزینه/اسپرد/اسلیپیج در labelها، ارزیابی OOS معتبر و اثبات generalization موجود نیست. نگاشت شناسه‌های ML-007/009/010/011 همچنان UNVERIFIED است. هیچ خروجی ML سیگنال قابل معامله نیست.
+
 # ML_COMPLETION_REPORT — ML-012 و موجودی ML
 
 ## حکم کلی ML

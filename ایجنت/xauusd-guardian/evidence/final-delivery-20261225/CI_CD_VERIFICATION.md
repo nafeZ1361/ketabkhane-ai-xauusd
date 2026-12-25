@@ -1,3 +1,13 @@
+## وضعیت جاری CI پس از hardening (2026-12-25)
+
+مرجع جاری روی SHA `8d87637da85862f23f3f002782e4c8ce4693bbad`:
+- GitHub Actions `test (3.11)`: run `51836640753`، **PASS**.
+- GitHub Actions `drift-check`: run `51836640764`، **PASS**.
+- pytest: 241 passed، 1 skipped، 0 failed؛ quality gate: 242 tests، 0 failures، 0 errors؛ coverage 85.59% (حداقل 80%).
+- Encoding، repo hygiene، legacy transfer، batch/stream parity، error ledger و hash pins همگی PASS.
+- Python CI روی 3.11.18 لینوکس اجرا شد. اجرای Windows/Python311 واقعی همچنان NOT_RUN است.
+- Hash pin gate PASS به معنی رفع mismatchهای شناخته‌شده یا تأیید مالکانهٔ pinها نیست؛ هشدار ERR-0011 و تصمیم‌های O1/O2 همچنان بازند.
+
 # CI_CD_VERIFICATION — Master Execution Mission
 
 ## گردش‌کارهای این درخت

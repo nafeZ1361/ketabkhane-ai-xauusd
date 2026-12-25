@@ -1,3 +1,15 @@
+## به‌روزرسانی وضعیت مهندسی و شواهد CI (2026-12-25)
+
+این بخش مرجع جاری است و اعداد/SHA تاریخی پایین‌تر را برای HEAD فعلی supersede می‌کند.
+
+- HEAD شاخه PR #45: `8d87637da85862f23f3f002782e4c8ce4693bbad`
+- تغییرات ML-012: strict falsey-config rejection، publication اتمیک کل پوشهٔ evidence، load/hash-validate/inference API، regression/fault-injection tests.
+- تغییرات regime: fail-closed در warmup ناکافی، OHLC/window validation، True Range با لحاظ gap؛ مستندات classifier و feedback به‌عنوان heuristic اصلاح شدند.
+- CI Python 3.11.18: 241 passed، 1 skipped؛ quality gate: 242 tests، 0 failure، 0 error؛ coverage **85.59%**؛ encoding/hygiene/parity/transfer/ledger/hash-pin همگی PASS.
+- CI runs: test `51836640753` و drift `51836640764`، هر دو PASS.
+- PR #45 همچنان OPEN و base آن شاخهٔ PR #44 است، نه main. main تغییر نکرده و merge انجام نشده است.
+- این وضعیت، Engineering CI را سبز می‌کند؛ گیت A12 بازرسی شخص ثالث همچنان باز است. Research acceptance همچنان BLOCKED و Operational Authorization برابر NONE است.
+
 # ENGINEERING_COMPLETION_REPORT — Master Execution Mission
 
 - **SHA مبنای شواهد تست:** `5827e88f73bf3bfb8f689a634d43e25e74eb6b64` (کد؛ کامیت‌های بعدی این پوشه فقط اسناد شواهدند — در `FINAL_DELIVERY_REPORT.md` فهرست شده‌اند)

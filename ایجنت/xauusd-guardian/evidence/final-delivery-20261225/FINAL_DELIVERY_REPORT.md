@@ -1,3 +1,16 @@
+## به‌روزرسانی لازم‌الاجرا پس از hardening و CI نهایی (2026-12-25)
+
+این بخش مرجع جاری است و پاسخ‌های تاریخی پایین‌تر را در موارد SHA، تعداد تست، coverage، ML-012 و CI supersede می‌کند.
+
+- آخرین SHA کد: `8d87637da85862f23f3f002782e4c8ce4693bbad`.
+- CI روی همان SHA: `test (3.11)` run `51836640753` PASS؛ `drift-check` run `51836640764` PASS.
+- pytest: **241 passed, 1 skipped, 0 failed**؛ quality gate: **242 tests, 0 failures, 0 errors**؛ coverage **85.59%** در برابر آستانه 80%.
+- ML-012 بعد از اجرای قبلی harden شد: ورودی falsey رد، انتشار کل پوشهٔ evidence اتمیک، مدل ذخیره‌شده با SHA و schema اعتبارسنجی، API بارگذاری و پیش‌بینی اضافه شد.
+- Regime warmup ناکافی اکنون fail-closed است؛ RegimeDecisionEngine و FeedbackLoop صریحاً heuristic هستند و نباید مدل ML آموزش‌دیده تلقی شوند.
+- PR #45 روی شاخهٔ `arena/10bc6d84-ketabkhane-ai-xauusd` باز است و base آن `arena/32cb9841-ketabkhane-ai-xauusd` (شاخهٔ PR #44) است. وضعیت checks سبز است، اما این PR مستقیماً بر main نیست و merge نشده است.
+- حکم تحویل همچنان **`DELIVERY BLOCKED`** به‌علت نبود بازرسی مستقل شخص ثالث (A12). پذیرش پژوهشی **BLOCKED** است: دادهٔ واقعی دارای provenance و گیت‌های آماری معتبر در دسترس نیستند. اختیار عملیاتی **NONE** است.
+- `main` دست‌نخورده است؛ هیچ اتصال بروکر، خواندن حساب، DEMO/LIVE یا سفارش انجام نشده است.
+
 # FINAL_DELIVERY_REPORT — Master Execution Mission
 
 ## حکم نهایی (دقیقاً یکی از دو واژهٔ مجاز)

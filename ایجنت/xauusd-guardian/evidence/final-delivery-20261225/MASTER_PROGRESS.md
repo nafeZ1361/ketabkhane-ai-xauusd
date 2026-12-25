@@ -1,3 +1,14 @@
+## به‌روزرسانی وضعیت جاری (2026-12-25، پس از CI نهایی)
+
+- HEAD: `8d87637da85862f23f3f002782e4c8ce4693bbad` روی شاخه PR #45.
+- R4 / ML-012: TESTED؛ strict config، atomic directory publication، model load/hash validation/inference و regression tests اضافه شدند. `test_ml012_runner.py` اکنون ۲۲ تست دارد.
+- Regime: warmup ناکافی به CASH_LOCKOUT؛ True Range gap-aware؛ طبقه‌بند rule-based است و ادعای ML آموزش‌دیده ندارد.
+- R6/R7: 242 تست در گیت کیفیت، 0 failure/error، pytest برابر 241 passed و 1 skipped؛ coverage 85.59%.
+- CI: test run `51836640753` PASS؛ drift run `51836640764` PASS.
+- R8/A12: بازرسی مستقل شخص ثالث هنوز pending است؛ self-audit جایگزین آن نیست.
+- MF-16 / Research: دادهٔ واقعی provenance‌دار غایب؛ پذیرش علمی BLOCKED.
+- Operational Authorization: NONE؛ main بدون تغییر و هیچ merge یا اجرای بروکر انجام نشده است.
+
 # MASTER_PROGRESS — Master Execution Mission
 
 وضعیت‌ها: `NOT_STARTED / IN_PROGRESS / FIXED / TESTED / INDEPENDENTLY_VERIFIED / BLOCKED_OWNER_DECISION / BLOCKED_EXTERNAL_DEPENDENCY / NOT_APPLICABLE`
