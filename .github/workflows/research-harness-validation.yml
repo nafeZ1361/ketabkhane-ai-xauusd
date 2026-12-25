@@ -33,28 +33,63 @@ jobs:
         with:
           python-version: "3.11.8"
           architecture: "x64"
-      - name: Install isolated research dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-research.in
-      - name: Verify dependency consistency
-        run: python -m pip check
-      - name: Record resolved research environment
+      - name: Resolve Windows wheels and build SHA-256 lock
         shell: pwsh
         run: |
-          "python=$((python --version) 2>&1)" | Out-File -FilePath research-environment.txt -Encoding utf8
-          python -m pip freeze | Tee-Object -FilePath research-dependencies.txt
-      - name: Run research-only regression tests
+          python --version
+          python -m pip download --disable-pip-version-check --only-binary=:all: --dest research-wheelhouse -r requirements-research.in
+          @'
+          from hashlib import sha256
+          from pathlib import Path
+          from pip._vendor.packaging.utils import parse_wheel_filename
+
+          wheelhouse = Path("research-wheelhouse")
+          entries = []
+          for wheel in sorted(wheelhouse.glob("*.whl")):
+              name, version, _build, _tags = parse_wheel_filename(wheel.name)
+              digest = sha256(wheel.read_bytes()).hexdigest()
+              entries.append((str(name).replace("_", "-").lower(), str(version), digest))
+          if not entries:
+              raise SystemExit("LOCK_BUILD_FAILED: no Windows wheels downloaded")
+          lines = [
+              "# Generated on Windows for CPython 3.11.8 x64.",
+              "# Each hash is the SHA-256 of the exact wheel in research-wheelhouse.",
+              *[f"{name}=={version} --hash=sha256:{digest}" for name, version, digest in sorted(entries)],
+              "",
+          ]
+          Path("requirements-research.lock").write_text("\n".join(lines), encoding="utf-8")
+          print("\n".join(lines))
+          '@ | python -
+      - name: Install from hash-locked Windows wheelhouse in a clean venv
         shell: pwsh
         run: |
-          python -m pytest -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
+          python -m venv .research-lock-venv
+          & .\.research-lock-venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-index --find-links research-wheelhouse --require-hashes -r requirements-research.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Compile research harness and tests
-        run: python -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py
+          & .\.research-lock-venv\Scripts\python.exe -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record verified research environment
+        shell: pwsh
+        run: |
+          & .\.research-lock-venv\Scripts\python.exe --version | Out-File -FilePath research-environment.txt -Encoding utf8
+          & .\.research-lock-venv\Scripts\python.exe -m pip freeze | Tee-Object -FilePath research-dependencies.txt
+          Get-FileHash requirements-research.lock -Algorithm SHA256 | Format-List | Out-File -FilePath research-lock-sha256.txt -Encoding utf8
+      - name: Run research-only regression tests from hash-locked venv
+        shell: pwsh
+        run: |
+          & .\.research-lock-venv\Scripts\python.exe -m pytest -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile research harness and tests from hash-locked venv
+        run: .research-lock-venv\Scripts\python.exe -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py
       - name: Upload research validation evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: research-harness-validation
           path: |
-            research-environment.txt
-            research-dependencies.txt
-            research-tests.txt
+            ایجنت/xauusd-guardian/requirements-research.lock
+            ایجنت/xauusd-guardian/research-environment.txt
+            ایجنت/xauusd-guardian/research-dependencies.txt
+            ایجنت/xauusd-guardian/research-lock-sha256.txt
+            ایجنت/xauusd-guardian/research-tests.txt
+          if-no-files-found: warn
