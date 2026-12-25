@@ -8,6 +8,7 @@ on:
       - "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py"
       - "ایجنت/xauusd-guardian/tests/unit/test_research_features.py"
       - "ایجنت/xauusd-guardian/requirements-research.in"
+      - "ایجنت/xauusd-guardian/requirements-research.lock"
       - ".github/workflows/research-harness-validation.yml"
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py"
       - "ایجنت/xauusd-guardian/tests/unit/test_research_features.py"
       - "ایجنت/xauusd-guardian/requirements-research.in"
+      - "ایجنت/xauusd-guardian/requirements-research.lock"
       - ".github/workflows/research-harness-validation.yml"
   workflow_dispatch:
 
@@ -33,36 +35,39 @@ jobs:
         with:
           python-version: "3.11.8"
           architecture: "x64"
-      - name: Resolve Windows wheels and build SHA-256 lock
+      - name: Verify direct pins are represented in the committed lock
+        shell: pwsh
+        run: |
+          @'
+          import re
+          from pathlib import Path
+          from packaging.utils import canonicalize_name
+
+          source = Path("requirements-research.in").read_text(encoding="utf-8").splitlines()
+          lock = Path("requirements-research.lock").read_text(encoding="utf-8").splitlines()
+          locked = {}
+          for line in lock:
+              match = re.match(r"^([A-Za-z0-9_.-]+)==([^\s]+)\s+--hash=sha256:[0-9a-f]{64}$", line.strip())
+              if match:
+                  locked[canonicalize_name(match.group(1))] = match.group(2)
+          for line in source:
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
+              if not match:
+                  raise SystemExit(f"Unsupported research input pin: {line}")
+              name, version = canonicalize_name(match.group(1)), match.group(2)
+              if locked.get(name) != version:
+                  raise SystemExit(f"Research lock mismatch: {name} expected {version}, got {locked.get(name)}")
+          print(f"LOCK_INPUT_MATCH: {len(locked)} hashed packages; direct pins match.")
+          '@ | python -
+      - name: Download exact hash-locked Windows wheels
+        run: python -m pip download --disable-pip-version-check --only-binary=:all: --require-hashes --dest research-wheelhouse -r requirements-research.lock
+      - name: Install committed lock offline in a clean venv
         shell: pwsh
         run: |
           python --version
-          python -m pip download --disable-pip-version-check --only-binary=:all: --dest research-wheelhouse -r requirements-research.in
-          @'
-          from hashlib import sha256
-          from pathlib import Path
-          from pip._vendor.packaging.utils import parse_wheel_filename
-
-          wheelhouse = Path("research-wheelhouse")
-          entries = []
-          for wheel in sorted(wheelhouse.glob("*.whl")):
-              name, version, _build, _tags = parse_wheel_filename(wheel.name)
-              digest = sha256(wheel.read_bytes()).hexdigest()
-              entries.append((str(name).replace("_", "-").lower(), str(version), digest))
-          if not entries:
-              raise SystemExit("LOCK_BUILD_FAILED: no Windows wheels downloaded")
-          lines = [
-              "# Generated on Windows for CPython 3.11.8 x64.",
-              "# Each hash is the SHA-256 of the exact wheel in research-wheelhouse.",
-              *[f"{name}=={version} --hash=sha256:{digest}" for name, version, digest in sorted(entries)],
-              "",
-          ]
-          Path("requirements-research.lock").write_text("\n".join(lines), encoding="utf-8")
-          print("\n".join(lines))
-          '@ | python -
-      - name: Install from hash-locked Windows wheelhouse in a clean venv
-        shell: pwsh
-        run: |
           python -m venv .research-lock-venv
           & .\.research-lock-venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-index --find-links research-wheelhouse --require-hashes -r requirements-research.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -74,12 +79,12 @@ jobs:
           & .\.research-lock-venv\Scripts\python.exe --version | Out-File -FilePath research-environment.txt -Encoding utf8
           & .\.research-lock-venv\Scripts\python.exe -m pip freeze | Tee-Object -FilePath research-dependencies.txt
           Get-FileHash requirements-research.lock -Algorithm SHA256 | Format-List | Out-File -FilePath research-lock-sha256.txt -Encoding utf8
-      - name: Run research-only regression tests from hash-locked venv
+      - name: Run research-only regression tests from committed hash lock
         shell: pwsh
         run: |
           & .\.research-lock-venv\Scripts\python.exe -m pytest -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Compile research harness and tests from hash-locked venv
+      - name: Compile research harness and tests from committed hash lock
         run: .research-lock-venv\Scripts\python.exe -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py
       - name: Upload research validation evidence
         if: always()
