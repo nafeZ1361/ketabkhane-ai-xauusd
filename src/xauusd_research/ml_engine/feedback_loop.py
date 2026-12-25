@@ -1,8 +1,8 @@
-"""Continuous Machine Learning Feedback Loop & Adaptive Parameter Optimizer.
+"""Rule-based trade outcome diagnostics and bounded parameter recommendations.
 
-Evaluates trade executions post-mortem, diagnoses failure modes (e.g. choppy whipsaws,
-spread drag, volatility blowouts), logs to structured JSONL, and dynamically adjusts
-risk weights and ATR multipliers to improve subsequent model iterations.
+This module classifies supplied trade records with explicit heuristics and logs
+diagnoses to JSONL. It does not train a statistical/ML model, estimate parameters
+from market data, or authorize changes to Guardian risk/execution policy.
 """
 from __future__ import annotations
 import json
@@ -74,7 +74,7 @@ class FeedbackLedger:
 
 
 class AdaptiveFeedbackLoop:
-    """Feedback Loop Engine that diagnoses trades and retrains parameter boundaries."""
+    """Rule-based diagnostic engine; adaptation is heuristic, not model retraining."""
 
     def __init__(self, ledger: FeedbackLedger | None = None) -> None:
         self.ledger = ledger or FeedbackLedger()
