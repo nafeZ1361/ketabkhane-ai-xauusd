@@ -41,7 +41,7 @@ jobs:
           @'
           import re
           from pathlib import Path
-          from packaging.utils import canonicalize_name
+          from pip._vendor.packaging.utils import canonicalize_name
 
           source = Path("requirements-research.in").read_text(encoding="utf-8").splitlines()
           lock = Path("requirements-research.lock").read_text(encoding="utf-8").splitlines()
@@ -82,7 +82,7 @@ jobs:
       - name: Run research-only regression tests from committed hash lock
         shell: pwsh
         run: |
-          & .\.research-lock-venv\Scripts\python.exe -m pytest -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
+          & .\.research-lock-venv\Scripts\python.exe -m pytest -o addopts= -q tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py 2>&1 | Tee-Object -FilePath research-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile research harness and tests from committed hash lock
         run: .research-lock-venv\Scripts\python.exe -m compileall -q scripts/research_edge.py tests/unit/test_stageB_leakage.py tests/unit/test_research_features.py
