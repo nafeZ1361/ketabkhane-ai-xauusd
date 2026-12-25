@@ -36,32 +36,7 @@ jobs:
           python-version: "3.11.8"
           architecture: "x64"
       - name: Verify direct pins are represented in the committed lock
-        shell: pwsh
-        run: |
-          @'
-          import re
-          from pathlib import Path
-          from pip._vendor.packaging.utils import canonicalize_name
-
-          source = Path("requirements-research.in").read_text(encoding="utf-8").splitlines()
-          lock = Path("requirements-research.lock").read_text(encoding="utf-8").splitlines()
-          locked = {}
-          for line in lock:
-              match = re.match(r"^([A-Za-z0-9_.-]+)==([^\s]+)\s+--hash=sha256:[0-9a-f]{64}$", line.strip())
-              if match:
-                  locked[canonicalize_name(match.group(1))] = match.group(2)
-          for line in source:
-              line = line.strip()
-              if not line or line.startswith("#"):
-                  continue
-              match = re.fullmatch(r"([A-Za-z0-9_.-]+)==([^\s]+)", line)
-              if not match:
-                  raise SystemExit(f"Unsupported research input pin: {line}")
-              name, version = canonicalize_name(match.group(1)), match.group(2)
-              if locked.get(name) != version:
-                  raise SystemExit(f"Research lock mismatch: {name} expected {version}, got {locked.get(name)}")
-          print(f"LOCK_INPUT_MATCH: {len(locked)} hashed packages; direct pins match.")
-          '@ | python -
+        run: python scripts/verify_research_lock.py
       - name: Download exact hash-locked Windows wheels
         run: python -m pip download --disable-pip-version-check --only-binary=:all: --require-hashes --dest research-wheelhouse -r requirements-research.lock
       - name: Install committed lock offline in a clean venv
