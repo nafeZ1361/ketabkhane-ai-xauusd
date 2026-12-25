@@ -44,10 +44,10 @@ jobs:
         run: |
           python --version
           python -m venv .research-lock-venv
-          & .\.research-lock-venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-index --find-links research-wheelhouse --require-hashes -r requirements-research.lock
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & .\.research-lock-venv\Scripts\python.exe -m pip check
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\.research-lock-venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-index --find-links research-wheelhouse --require-hashes -r requirements-research.lock *> research-install.log
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Offline pip install failed; inspect research-install.log artifact'; exit $LASTEXITCODE }
+          & .\.research-lock-venv\Scripts\python.exe -m pip check *> research-pip-check.log
+          if ($LASTEXITCODE -ne 0) { Write-Error 'pip check failed; inspect research-pip-check.log artifact'; exit $LASTEXITCODE }
       - name: Record verified research environment
         shell: pwsh
         run: |
@@ -72,4 +72,6 @@ jobs:
             ایجنت/xauusd-guardian/research-dependencies.txt
             ایجنت/xauusd-guardian/research-lock-sha256.txt
             ایجنت/xauusd-guardian/research-tests.txt
+            ایجنت/xauusd-guardian/research-install.log
+            ایجنت/xauusd-guardian/research-pip-check.log
           if-no-files-found: warn
