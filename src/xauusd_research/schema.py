@@ -75,6 +75,9 @@ def normalise_header(fieldnames):
     missing = [c for c in REQUIRED_COLUMNS if c not in headers]
     if missing:
         raise SchemaError("missing required columns: " + ", ".join(missing))
+    duplicates = sorted({c for c in headers if headers.count(c) > 1})
+    if duplicates:
+        raise SchemaError("duplicate header columns: " + ", ".join(duplicates))
     return headers
 
 
@@ -117,8 +120,13 @@ def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
         positions = {name: headers.index(name) for name in REQUIRED_COLUMNS}
         optional = {name: headers.index(name) for name in OPTIONAL_COLUMNS if name in headers}
         for line_no, raw in enumerate(reader, start=2):
-            if not raw or len(raw) < len(headers):
-                continue
+            if not raw or (len(raw) == 1 and not raw[0].strip()):
+                continue  # blank line
+            if len(raw) > len(headers) and all(not f.strip() for f in raw[len(headers):]):
+                raw = raw[: len(headers)]  # trailing empty delimiters (common in exports)
+            if len(raw) != len(headers):
+                # Fail closed: a short or non-empty extra field is never silently dropped or repaired.
+                raise SchemaError(f"line {line_no}: expected {len(headers)} fields, got {len(raw)}")
             yield _build_candle(raw, positions, optional, line_no, tz_policy, allow_ambiguous)
 
 

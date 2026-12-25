@@ -41,6 +41,11 @@ def executable_lines(path: Path) -> set[int]:
     return lines
 
 
+def source_files():
+    """Every library module, including sub-packages (ui/, ml_engine/, indicators/)."""
+    return sorted((SRC / "xauusd_research").rglob("*.py"))
+
+
 def main() -> int:
     sys.settrace(_tracer)
     try:
@@ -51,14 +56,14 @@ def main() -> int:
 
     rows = []
     total_hit = total_lines = 0
-    for path in sorted((SRC / "xauusd_research").glob("*.py")):
+    for path in source_files():
         lines = executable_lines(path)
         hit = HITS.get(_key(str(path)), set())
         covered = len(lines & hit)
         missing = sorted(lines - hit)
         total_hit += covered
         total_lines += len(lines)
-        rows.append((path.name, covered, len(lines), missing))
+        rows.append((str(path.relative_to(SRC / "xauusd_research")), covered, len(lines), missing))
 
     total = total_hit / total_lines if total_lines else 1.0
     report = ["# Coverage report (line coverage, stdlib tracer)", "",

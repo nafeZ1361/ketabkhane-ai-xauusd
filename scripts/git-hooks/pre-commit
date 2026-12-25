@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Pre-commit guard (opt-in). Enable once per clone:
+#   git config core.hooksPath scripts/git-hooks
+# Blocks commits that add market data/archives, mojibake, or an invalid error ledger.
+set -e
+ROOT="$(git rev-parse --show-toplevel)"
+PY="${PYTHON:-python3}"
+"$PY" "$ROOT/scripts/check_repo_hygiene.py"
+"$PY" "$ROOT/scripts/check_encoding.py"
+"$PY" "$ROOT/scripts/check_error_ledger.py"
