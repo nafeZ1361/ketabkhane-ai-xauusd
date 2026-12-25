@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.12']   # 3.10 = requires-python floor
+        python-version: ['3.11']   # official contract leg: >=3.11,<3.12 (pyproject). Historical 3.10/3.12 runs remain in GitHub history; they are not contract evidence.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,6 +70,8 @@ jobs:
 
       - name: Emit machine-checkable evidence JSON
         if: always()
+        env:
+          CI_PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           python - <<'EOF'
           import json, os, re
@@ -85,7 +87,7 @@ jobs:
               "schema": "ci-test-evidence/v1",
               "commit_sha": os.environ.get("GITHUB_SHA", ""),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "python": os.environ.get("python-version") or os.environ.get("ImageVersion", ""),
+              "python": os.environ.get("CI_PYTHON_VERSION") or os.environ.get("ImageVersion", ""),
               "passed": int(m_pass.group(1)) if m_pass else 0,
               "failed": int(m_fail.group(1)) if m_fail else 0,
               "errors": int(m_err.group(1)) if m_err else 0,
@@ -104,3 +106,45 @@ jobs:
           path: |
             ci_evidence.json
             test_output.log
+
+  windows:
+    name: Windows / Python 3.11 verification
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test runner (pytest only)
+        run: python -m pip install --disable-pip-version-check "pytest==8.3.4"
+
+      - name: Run test suite
+        run: python -m pytest
+
+      - name: Quality gate (tests + coverage >= 80%)
+        run: python scripts/quality.py
+
+      - name: Encoding guard
+        run: python scripts/check_encoding.py
+
+      - name: Repository hygiene
+        run: python scripts/check_repo_hygiene.py
+
+      - name: Legacy archive integrity
+        run: python scripts/verify_transfer.py
+
+      - name: Batch/stream parity
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv
+
+      - name: Error ledger
+        run: python scripts/check_error_ledger.py
+
+      - name: Hash pins
+        run: python scripts/check_hash_pins.py

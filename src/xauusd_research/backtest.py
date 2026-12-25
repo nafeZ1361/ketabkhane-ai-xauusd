@@ -58,6 +58,8 @@ def compute_metrics(trades, equity):
 
 def run_backtest(candles, spec, profile=None, trend_window=None):
     """Long-only: signal on close, executed at the next bar open."""
+    if candles is None or len(candles) == 0:
+        raise ValueError("no candles: refusing to backtest empty input")
     sig = signals(candles, spec, trend_window)
     trades = []
     equity = [0.0]

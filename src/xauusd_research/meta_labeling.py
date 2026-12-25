@@ -5,6 +5,7 @@ Filters primary signals to eliminate low-probability trades and reduce spread fr
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -29,12 +30,25 @@ def get_triple_barriers(candles, events_indices, pt_points=150, sl_points=100, m
     observable from OHLC, so the stop-loss is assumed to fill first (conservative). Checking
     the profit-take first would bias labels upward.
     """
+    for _name, _value in (("pt_points", pt_points), ("sl_points", sl_points), ("point_size", point_size)):
+        if isinstance(_value, bool) or not isinstance(_value, (int, float)) or not math.isfinite(float(_value)):
+            raise ValueError(f"{_name} must be a finite number, got {_value!r}")
+    if pt_points < 0 or sl_points < 0:
+        raise ValueError("pt_points and sl_points must not be negative")
+    if point_size <= 0:
+        raise ValueError("point_size must be positive")
+    if isinstance(max_holding_bars, bool) or not isinstance(max_holding_bars, int) or max_holding_bars < 1:
+        raise ValueError(f"max_holding_bars must be a positive integer, got {max_holding_bars!r}")
     out = []
     for idx in events_indices:
+        if isinstance(idx, bool) or not isinstance(idx, int) or idx < 0:
+            raise ValueError(f"event index must be a non-negative integer, got {idx!r}")
         if idx >= len(candles) - 1:
             continue
         entry_candle = candles[idx + 1]  # Next-bar open
         entry_price = entry_candle.open
+        if not math.isfinite(entry_price):
+            raise ValueError(f"non-finite entry price at index {idx + 1}")
         pt_price = entry_price + pt_points * point_size
         sl_price = entry_price - sl_points * point_size
 

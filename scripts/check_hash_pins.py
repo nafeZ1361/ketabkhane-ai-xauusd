@@ -34,12 +34,15 @@ def crlf_of(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
 
 
-def ledger_status(root: Path) -> dict[str, str]:
+def ledger_status(root: Path) -> tuple[dict[str, str], str | None]:
     path = root / "docs" / "errors.jsonl"
     if not path.exists():
-        return {}
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    return {r["id"]: r["status"] for r in rows}
+        return {}, None
+    try:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        return {r["id"]: r["status"] for r in rows}, None
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        return {}, f"cannot parse docs/errors.jsonl: {exc}"
 
 
 def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
@@ -47,9 +50,14 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     notes: list[str] = []
     manifest_path = root / MANIFEST
     if not manifest_path.exists():
-        return [f"manifest missing: {MANIFEST}"], notes
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    statuses = ledger_status(root)
+        return [f"manifest missing: {MANIFEST.as_posix()}"], notes
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"cannot parse {MANIFEST.as_posix()}: {exc}"], notes
+    statuses, ledger_error = ledger_status(root)
+    if ledger_error:
+        problems.append(ledger_error)
 
     for path in manifest.get("expected_files", []):
         if not (root / path).exists():
@@ -94,8 +102,14 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
             if e.get("pin_file") and pin_value != e.get("observed_pin"):
                 problems.append(f"{eid}: pin changed since registration "
                                 f"(now {str(pin_value)[:16]}, registered {str(e.get('observed_pin'))[:16]})")
+            if not e.get("pin_file"):
+                match_state = "n/a(no-pin)"
+            elif pin_value is None:
+                match_state = "MISSING"
+            else:
+                match_state = "yes" if pin_value == observed else "NO"
             notes.append(f"{eid}: {status} canonical={observed[:16]} pin={str(pin_value)[:16] if pin_value else '-'} "
-                         f"matches={'yes' if pin_value in (None, observed) else 'NO'}")
+                         f"matches={match_state}")
         else:
             problems.append(f"{eid}: unknown status {status!r}")
     return problems, notes
@@ -113,7 +127,7 @@ def main(argv=None) -> int:
         for p in problems:
             print(" -", p)
         return 1
-    mismatched = sum(1 for n in notes if "matches=NO" in n)
+    mismatched = sum(1 for n in notes if "matches=NO" in n or "matches=MISSING" in n)
     print(f"HASH PINS: PASS against registered known state "
           f"({len(notes)} entries BLOCKED, {mismatched} pin(s) do NOT match their canonical file; 0 VERIFIED)")
     return 0

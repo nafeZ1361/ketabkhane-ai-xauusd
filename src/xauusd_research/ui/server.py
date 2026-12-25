@@ -10,6 +10,7 @@ Security model:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import threading
@@ -98,6 +99,8 @@ def resolve_dataset(root: Path, name: str) -> Path:
 def resolve_profile(root: Path, profile: str):
     if profile in (None, "", "none"):
         return None
+    if not isinstance(profile, str):
+        raise ApiError(400, "BAD_PROFILE", "profile must be a string")
     if not profile.startswith("config/") or not SAFE_TOKEN.match(profile.split("/", 1)[1]):
         raise ApiError(400, "BAD_PROFILE", "profile must be a config/*.json name")
     config_dir = (Path(root) / "config").resolve()
@@ -111,7 +114,12 @@ def build_quality_payload(root: Path) -> dict:
     audit_path = Path(root) / AUDIT_REL
     if not audit_path.is_file():
         raise ApiError(503, "AUDIT_MISSING", "docs/evidence/data_audit.json not found")
-    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    try:
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ApiError(503, "AUDIT_INVALID", "data audit file is unreadable or invalid JSON") from exc
+    if not isinstance(audit, dict):
+        raise ApiError(503, "AUDIT_INVALID", "data audit file must contain a JSON object")
     return {
         "api_version": API_VERSION,
         "source": {"path": str(AUDIT_REL).replace("\\", "/"), "sha256": sha256_file(audit_path)},
@@ -184,9 +192,10 @@ def start_run(root: Path, body: dict) -> dict:
     if strategy not in STRATEGY_BY_NAME:
         raise ApiError(400, "BAD_STRATEGY", f"unknown strategy: {strategy}")
     if trend is not None:
-        try:
-            trend = int(trend)
-        except (TypeError, ValueError):
+        # Strict: bool is an int subclass, and int(5.7) truncates silently —
+        # both are the classic string/numeric-confusion failures. Only a real
+        # JSON integer is accepted.
+        if isinstance(trend, bool) or not isinstance(trend, int):
             raise ApiError(400, "BAD_TREND", "trend_window must be an integer")
         if trend < 2 or trend > 100000:
             raise ApiError(400, "BAD_TREND", "trend_window out of range")
@@ -254,9 +263,9 @@ $('go').addEventListener('click',async()=>{
 
 
 def render_page(root: Path) -> str:
-    datasets = "".join(f'<option value="{d["name"]}">{d["name"]}</option>' for d in list_datasets(root))
-    strategies = "".join(f'<option value="{name}">{name}</option>' for name in sorted(STRATEGY_BY_NAME))
-    profiles = "".join(f'<option value="{p["id"]}">{p["label"]}</option>' for p in list_profiles(root))
+    datasets = "".join(f'<option value="{html.escape(d["name"], quote=True)}">{html.escape(d["name"])}</option>' for d in list_datasets(root))
+    strategies = "".join(f'<option value="{html.escape(name, quote=True)}">{html.escape(name)}</option>' for name in sorted(STRATEGY_BY_NAME))
+    profiles = "".join(f'<option value="{html.escape(p["id"], quote=True)}">{html.escape(p["label"])}</option>' for p in list_profiles(root))
     return (HTML_PAGE.replace("__DATASETS__", datasets)
                      .replace("__STRATEGIES__", strategies)
                      .replace("__PROFILES__", profiles))

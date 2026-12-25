@@ -101,3 +101,7 @@ def main(argv=None):
               f"trades: {payload['metrics']['trades']}  net_pnl: {payload['metrics']['net_pnl']}  "
               f"elapsed: {payload['elapsed_seconds']}s")
     return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
@@ -63,9 +64,15 @@ def parse_time(text: str):
 
 def _num(value, column, line_no):
     try:
-        return float(value)
+        number = float(value)
     except (TypeError, ValueError):
         raise SchemaError(f"line {line_no}: column {column} is not numeric")
+    if not math.isfinite(number):
+        # float() accepts "nan"/"inf" spellings; a non-finite price must never
+        # enter research data (comparisons against NaN are all False, so it
+        # would also slip past OHLC/positivity validation downstream).
+        raise SchemaError(f"line {line_no}: column {column} is not finite: {value!r}")
+    return number
 
 
 def normalise_header(fieldnames):
@@ -105,16 +112,32 @@ def _build_candle(raw, positions, optional, line_no, tz_policy, allow_ambiguous)
     )
 
 
+def _strict_lines(fh, path):
+    """Yield text lines, converting decode failures to SchemaError.
+
+    A corrupt/binary input must surface as the schema layer's own error
+    type (fail-closed with the right label), never as a raw
+    UnicodeDecodeError leaking codec internals to callers.
+    """
+    try:
+        yield from fh
+    except UnicodeDecodeError as exc:
+        raise SchemaError(f"input file is not valid UTF-8 text: {path} ({exc})") from exc
+
+
 def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
     """Yield candles one by one, converting server wall-clock time to UTC."""
     path = Path(path)
     if not path.is_file():
         raise SchemaError(f"input file not found: {path}")
     with path.open("r", newline="", encoding="utf-8-sig") as fh:
-        sample = fh.readline()
+        try:
+            sample = fh.readline()
+        except UnicodeDecodeError as exc:
+            raise SchemaError(f"input file is not valid UTF-8 text: {path} ({exc})") from exc
         delimiter = detect_delimiter(sample)
         fh.seek(0)
-        reader = csv.reader(fh, delimiter=delimiter)
+        reader = csv.reader(_strict_lines(fh, path), delimiter=delimiter)
         header = next(reader, None)
         headers = normalise_header(header)
         positions = {name: headers.index(name) for name in REQUIRED_COLUMNS}

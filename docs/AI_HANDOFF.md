@@ -26,7 +26,7 @@
 - موتور: بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان سرور به UTC، اعتبارسنجی داده، مدل هزینه (اسپرد/اسلیپیج/سواپ)، خروجی معاملات و manifest با SHA-256.
 - استراتژی: `ma_100_400` + فیلتر روند ۵۰۰ → **نامزد تأیید**؛ تأیید نهایی منوط به دادهٔ M1 خارج از نمونه (`ISSUE-2026-0010` = DEFERRED).
 - رابط کاربری: A2.1 (`/health`, `/quality`) و A2.2 (`/`, `/datasets`, `POST /runs`, `GET /runs/{id}`) انجام شده.
-- آزمون‌ها: ۱۶۵ آزمون، پوشش کل بسته ۸۴٫۷۹٪، `scripts/quality.py` سبز.
+- آزمون‌ها: ۱۷۴ آزمون، پوشش کل بسته ۸۴٫۷۹٪، `scripts/quality.py` سبز.
 
 ## 3. دستورهای اجرا
 
@@ -37,8 +37,8 @@ python scripts\quality.py
 # بررسی سالم‌بودن کدگذاری اسناد (باید صفر باشد)
 python scripts\check_encoding.py
 
-# اجرای یک آزمایش روی داده (نمونه)
-python run_mvp.py run --csv data\sample_300k.tsv --out artifacts\demo --mode stream --strategy ma_100_400 --trend-window 500 --broker-profile config\scenario_s3.json
+# اجرای یک آزمایش روی داده (نمونهٔ داخل مخزن؛ sample_300k در مخزن نیست)
+python run_mvp.py run --csv tests/fixtures/synthetic_500.csv --out artifacts\demo --strategy ma_100_400 --trend-window 500 --broker-profile config\scenario_s3.json
 
 # رابط کاربری محلی (خواندن + اجرا)
 python -m xauusd_research.ui --port 8765
@@ -51,7 +51,7 @@ python -m xauusd_research.ui --port 8765
 |---|---|
 | `src/xauusd_research/` | هستهٔ موتور: `schema`, `validation`, `timezones`, `strategies`, `backtest`, `stream`, `costs`, `report`, `cli` |
 | `src/xauusd_research/ui/` | سرور محلی و API |
-| `tests/` | ۱۶۵ آزمون + fixture مصنوعی |
+| `tests/` | ۱۷۴ آزمون + fixture مصنوعی |
 | `scripts/` | `quality`, `check_encoding`, `audit_dataset`, `check_parity`, `make_fixture`, `sweep`, `run_full` |
 | `config/` | پروفایل هزینهٔ بروکر و سناریوها (`scenario_s1/s2/s3`) |
 | `docs/` | منشور، وضعیت، تصمیم‌ها، مسائل، نقشهٔ راه، قرارداد UI |

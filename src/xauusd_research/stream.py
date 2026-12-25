@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import deque
 
 from .backtest import COST_LABEL_NO_COSTS, BacktestResult, Trade, compute_metrics
+from .strategies import validate_spec, validate_trend_window
 
 
 class _MovingAverage:
@@ -29,6 +30,8 @@ class StreamingBacktester:
     """Feed candles in order; signals execute at the next bar open."""
 
     def __init__(self, spec, profile=None, trend_window=None):
+        validate_spec(spec)
+        validate_trend_window(trend_window)
         self.spec = spec
         self.profile = profile
         self.trend_window = trend_window
@@ -41,6 +44,7 @@ class StreamingBacktester:
         self.position = None
         self.index = -1
         self.last = None
+        self._finished = False
         self.trades = []
         self.equity = [0.0]
 
@@ -53,6 +57,8 @@ class StreamingBacktester:
         self.position = None
 
     def feed(self, candle):
+        if self._finished:
+            raise ValueError("cannot feed() after finish(): stream already closed")
         self.index += 1
         if self.pending == 1 and self.position is None:
             self.position = (candle.time, candle.open, self.index)
@@ -73,6 +79,11 @@ class StreamingBacktester:
         self.last = candle
 
     def finish(self):
+        if self._finished:
+            raise ValueError("finish() called twice on the same stream")
+        self._finished = True
+        if self.index < 0:
+            raise ValueError("no candles fed: refusing to finish an empty stream")
         if self.position is not None and self.last is not None:
             self._close_position(self.last.time, self.last.close, "end_of_data", self.index)
         result = BacktestResult(spec=self.spec, label=self.profile.label if self.profile else COST_LABEL_NO_COSTS,

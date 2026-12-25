@@ -7,6 +7,7 @@ source. Missing values are rejected instead of defaulted.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -42,20 +43,35 @@ class BrokerProfile:
     verified: bool
     source: str
     swap_daily_pct: float = 0.0
+    max_lot: float | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> "BrokerProfile":
         missing = [key for key in REQUIRED_NUMERIC if data.get(key) is None]
         for key in ("profile_id", "symbol", "source"):
-            if not str(data.get(key) or "").strip():
+            value = data.get(key)
+            if not isinstance(value, str) or not value.strip():
+                # str(...) coercion would silently turn 123 into "123" and a
+                # list into its repr; identity fields must be real strings.
                 missing.append(key)
         if missing:
             raise UnknownSpecError(
                 "broker specification is incomplete, refusing to guess: " + ", ".join(sorted(set(missing)))
             )
-        values = {key: float(data[key]) for key in REQUIRED_NUMERIC}
-        if values["contract_size"] <= 0 or values["point_size"] <= 0 or values["lots"] <= 0:
-            raise UnknownSpecError("contract_size, point_size and lots must be positive")
+        values = {}
+        for key in REQUIRED_NUMERIC:
+            raw = data[key]
+            if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+                raise UnknownSpecError(f"{key} must be a JSON number, got {type(raw).__name__}")
+            number = float(raw)
+            if not math.isfinite(number):
+                raise UnknownSpecError(f"{key} must be finite, got {number!r}")
+            values[key] = number
+        if (values["contract_size"] <= 0 or values["point_size"] <= 0 or values["tick_size"] <= 0
+                or values["tick_value"] <= 0 or values["lots"] <= 0 or values["min_lot"] <= 0
+                or values["lot_step"] <= 0):
+            raise UnknownSpecError(
+                "contract_size, point_size, tick_size, tick_value, lots, min_lot and lot_step must be positive")
         if values["lots"] < values["min_lot"]:
             raise UnknownSpecError("lots is below min_lot")
         if values["lot_step"] > 0 and abs(round(values["lots"] / values["lot_step"]) * values["lot_step"] - values["lots"]) > 1e-9:
@@ -63,12 +79,28 @@ class BrokerProfile:
         for key in ("spread_points", "slippage_points", "commission_per_lot_round_turn", "tick_size", "tick_value"):
             if values[key] < 0:
                 raise UnknownSpecError(f"{key} must not be negative")
-        swap = float(data.get("swap_daily_pct") or 0.0)
+        swap_raw = data.get("swap_daily_pct")
+        if swap_raw is None:
+            swap = 0.0
+        elif isinstance(swap_raw, bool) or not isinstance(swap_raw, (int, float)) or not math.isfinite(float(swap_raw)):
+            raise UnknownSpecError("swap_daily_pct must be a finite JSON number")
+        else:
+            swap = float(swap_raw)
         if swap < 0:
             raise UnknownSpecError("swap_daily_pct must not be negative")
+        max_lot = None
+        if data.get("max_lot") is not None:
+            raw_max = data["max_lot"]
+            if isinstance(raw_max, bool) or not isinstance(raw_max, (int, float)) or not math.isfinite(float(raw_max)):
+                raise UnknownSpecError("max_lot must be a finite JSON number")
+            max_lot = float(raw_max)
+            if max_lot <= 0:
+                raise UnknownSpecError("max_lot must be positive")
+            if values["lots"] > max_lot + 1e-9:
+                raise UnknownSpecError("lots exceeds max_lot")
         return cls(profile_id=str(data["profile_id"]), symbol=str(data["symbol"]),
                    verified=bool(data.get("verified", False)), source=str(data["source"]),
-                   swap_daily_pct=swap, **values)
+                   swap_daily_pct=swap, max_lot=max_lot, **values)
 
     @classmethod
     def load(cls, path) -> "BrokerProfile":
@@ -111,6 +143,9 @@ class BrokerProfile:
             "slippage_points": self.slippage_points,
             "commission_per_lot_round_turn": self.commission_per_lot_round_turn,
             "swap_daily_pct": self.swap_daily_pct,
+            "min_lot": self.min_lot,
+            "lot_step": self.lot_step,
+            "max_lot": self.max_lot,
             "lots": self.lots,
             "cost_per_trade": round(self.cost_per_trade(), 6),
         }

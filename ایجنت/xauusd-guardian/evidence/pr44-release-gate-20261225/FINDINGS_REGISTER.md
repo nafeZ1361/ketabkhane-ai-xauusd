@@ -1,36 +1,80 @@
-# Findings register — PR #44 (audited code SHA b52126ab81247a24fbb0ac7c26a0ca36d716bdf4)
+# FINDINGS REGISTER — PR #44 Mission 2 Independent Review
 
-Severity: CRITICAL (research validity) / HIGH (control or claim unsupported) / MEDIUM / LOW.
-Status: FIXED (in b52126a, with test) / BLOCKED (needs owner decision, no change made) / OPEN (not addressed in this run).
-Evidence paths are relative to the repository root unless stated.
+## شناسنامه
 
-| ID | Sev | Location | Finding (evidence) | Status | Action taken or required |
-|---|---|---|---|---|---|
-| F-01 | CRITICAL | validation/gates.sha256 | Pin 26413711… matches no committed gates bytes. It equals the CRLF rendering of validation/gates.yaml at d9d7914 (`HASH_PROVENANCE.json`). LF blob digest is 98fb556b…; current blob bd0ea0c5…. | BLOCKED (ERR-0011) | Registered as known state in validation/PIN_MANIFEST.json; CI fails on any further change. Owner must choose re-pin or retirement by DEC. |
-| F-02 | HIGH | validation/prereg/gap_sensitivity.sha256 | Pin 0bfb71eb… equals CRLF rendering of the file at 6760549. Committed LF digest is 68b25651…. Wrong from creation. | BLOCKED (ERR-0012) | Registered; CI fails on change. Owner decision on authoritative bytes. |
-| F-03 | HIGH | scripts/hash_gates.py (1dad958 onward) | Code hashed validation/gates.yaml (now a DEPRECATED stub) while its docstring named config/gates.yaml. Stub reads "DEPRECATED — see config/gates.yaml". | FIXED b52126a (ERR-0013 code part) | Now hashes config/gates.yaml; default prints only; --write needs an existing DEC ref. Tests: test_hash_pins.py::HashGatesTests. ERR-0013 stays OPEN in the ledger because the ledger is append-only and cannot record a partial fix. |
-| F-04 | CRITICAL | docs/A3_GRID_PREREG.md; DEC-2026-031 | Grid executed before pre-registration. Trials 15:00:14–21 UTC; prereg text and results committed together at 15:06 UTC (d9d7914). Admitted in DEC-031. | BLOCKED (owner) | Negative finding only. See RESEARCH_INTEGRITY_DSR_PBO.md. |
-| F-05 | HIGH | docs/DECISION_LOG.md DEC-2026-032; commit 217facf | PBO gate switched off after FAIL (PBO 0.7286 > 0.20). Family count reinterpreted M 2→1 after the result. Done in commit 217facf, titled as a feature commit. | BLOCKED (owner) | Recorded in report; DEC entries not altered. |
-| F-06 | MEDIUM | docs/evidence/a3_experiments.jsonl | All 23 records carry `is_retroactive: false`, contradicting DEC-031 (grep count 23). | OPEN | Not corrected: evidence files are not rewritten. Needs a new annotated record by owner decision. |
-| F-07 | HIGH | data/ | `data/sample_300k.tsv` absent; data/ tracks only .gitkeep. A3 cannot be rerun from this tree (prereg cites this path). | BLOCKED (owner) | Owner supplies a copy matching data hash c06a6284…, or accepts irreproducibility. |
-| F-08 | MEDIUM | docs/A3_GRID_PREREG.md | Cost assumption is "بدون هزینه" (no costs). Net results are overstated. | OPEN | Descriptive re-evaluation with costs is allowed; not confirmatory. |
-| F-09 | HIGH | .github/workflows/gov-drift.yml (before b52126a) | Drift check verified only test counts. No hash, pin or ledger verification. Green CI did not mean hashes were checked. | FIXED b52126a | Added check_hash_pins.py and check_error_ledger.py to ci.yml and gov-drift.yml. Verified in CI run 51825042341 (steps success). |
-| F-10 | MEDIUM | .gitattributes (before b52126a) | No EOL rule for hashed paths. A CRLF checkout changes SHA-256 (the mechanism behind F-01/F-02). | FIXED b52126a | `validation/** text eol=lf`, `config/gates.yaml text eol=lf`. `git check-attr` confirms; no blob changed. |
-| F-11 | HIGH | validation/gates.yaml vs DEC-032 | DEC-032 calls validation/gates.yaml "current source". Commit 1dad958 later made it a deprecated stub. Records contradict each other. | BLOCKED (owner) | Canonical choice required (Option A config/gates.yaml, recommended by repository evidence; Option B restore validation/gates.yaml). |
-| F-12 | HIGH | ایجنت/xauusd-guardian (branch arena/2dba1a42…) | Phase 5 entry gates unmet: D-008 ACCEPTED_PROVISIONAL, not hermetic (DEC D-008 text); redaction negative tests and nested AGENTS scope not evidenced; no firewall code on branch. | Recorded (status correct) | No change. See ACCEPTANCE_MATRIX.md. |
-| F-13 | HIGH | ایجنت/xauusd-guardian/PHASE6_PLAN.md (this branch) | Cites D-029 (exists on the Guardian branch) and PROJECT_STATE.md / DECISIONS_LOG.md (absent here). ERR-0014. Plan also refers to migrations 0001–0003 and MT5 paths from another project, which this repo does not contain. | OPEN (ERR-0014) | Not reconciled. Needs owner decision on which Guardian tree is authoritative. |
-| F-14 | MEDIUM | docs/errors.jsonl | Append-only ledger with a duplicate-id check cannot express a status change. ERR-0011/0012/0013 are stale after partial fixes. | OPEN (design) | Owner or next run to add successor records with a new schema field. |
-| F-15 | MEDIUM | src/xauusd_research/strategy_generator.py (ERR-0015) | Declared 7 families, 3 implemented. N in reports overstates the search. Changing it changes N. | OPEN | Needs decision (pre-registration impact). |
-| F-16 | MEDIUM | src/xauusd_research/ui/server.py (ERR-0016) | UI coverage about 23% (57/254 statements, from ledger). Not re-measured in this run. | OPEN | Not addressed in this run. |
-| F-17 | LOW | Git history (ERR-0017, ISSUE-2026-0016) | About 18 MB of CSV/RAR blobs in history. Removal needs a force-push. | OPEN | Not performed. Requires explicit owner authorization. |
-| F-18 | LOW | scripts/hash_provenance.py | Needs full history; CI clone is shallow (fetch-depth 1). Evidence tool only, not a gate. | Documented | Run locally with a full clone. |
-| F-19 | MEDIUM | docs/A3_GRID_PREREG.md vs records | Prereg text says ma = 20 combinations; records contain 19 ma + 4 ma_filtered = 23. N=23 matches records, not text. | OPEN | Owner to decide which is authoritative; the record is kept as is. |
-| F-20 | LOW | commit 217facf | Gate-policy change (PBO status, M) bundled into an unrelated feature commit. Weakens review traceability. | Documented | Historical; no rewrite. |
-| F-21 | LOW | ci.yml / gov-drift.yml triggers | Gate-related paths were not in gov-drift triggers before b52126a. | FIXED b52126a | Paths added (validation/**, config/gates.yaml, docs/errors.jsonl). |
+| مورد | مقدار |
+|---|---|
+| SHA بازبینی‌شده (PR44 HEAD) | `b52126ab81247a24fbb0ac7c26a0ca36d716bdf4` |
+| SHA اصلاحات فنی | `684cd4402f218e93c002af6ecd1cebdf58c8fe64` |
+| SHA فنی Mission 3 | `8ca7ce49125cdbedf9a8ac1f6bb4224a63141034` |
+| PR44 HEAD هنگام Mission 3 | `49a4624225431fd1139ccf09673a3344728fcf4a` |
+| تاریخ | 2026-12-25 |
 
-## Items verified as not defective in this run
+شدت: ‏P1 = مانع merge/پذیرش · P2 = نقص کنترل با اصلاح فنی ممکن · P3 = بهبود/باقیماندهٔ کم‌ریسک.
+شمارهٔ خطوط برای کد روی `684cd44…` است؛ یافته‌های کدِ `b52126a` با ذکر محل اصلاح ارجاع داده شده‌اند.
 
-- Research dependencies are separate from the Guardian core: `pyproject.toml` `dependencies = []`; `pytest.ini` `testpaths = tests`; no reference to MetaTrader5, order_send or ایجنت in src/, tests/, scripts/ or pyproject.toml. (Checked with git grep on the PR head.)
-- History not rewritten: c667cdb, c9fcb29, aedc2e7 and 072a475 are all ancestors of b52126a. The fix was a fast-forward push (072a475..b52126a). main was not touched.
-- Batch/stream parity on tests/fixtures/synthetic_500.csv: exit 0.
-- Encoding guard, repo hygiene and legacy transfer verification: exit 0.
+## یافته‌ها
+
+| ID | شدت | یافته (فایل:خط) | شاهد | وضعیت |
+|---|---|---|---|---|
+| F-01 | P1 | پین گیت‌ها به هیچ نسخهٔ فعلی نمی‌خورد — `validation/gates.sha256`؛ ورودی `validation/PIN_MANIFEST.json:18-27` | بازمحاسبهٔ خام: پین = ‏CRLF نسخهٔ `d9d7914`‏ (`98fb556b…` خام)؛ canonical فعلی ‏`4d268cf5…`؛ `hash_provenance.py` نگاشت را می‌دهد | ⛔ OPEN (ERR-0011) — تصمیم O1؛ کنترل منجمد از تغییر بیشتر جلوگیری می‌کند |
+| F-02 | P1 | سایدکار پیش‌ثبت با بایت LF نمی‌خواند — `validation/prereg/gap_sensitivity.sha256`؛ `PIN_MANIFEST.json:31-39` | فایل از `6760549` ثابت (`68b25651…`)؛ سایدکار ‏`0bfb71eb…` = ‏CRLF همان بایت‌ها | ⛔ OPEN (ERR-0012) — تصمیم O2؛ محتوای پیش‌ثبت دست نخورد |
+| F-03 | P2 | ناسازگاری docstring/کد هش‌زن گیت‌ها — `scripts/hash_gates.py:24` (محل اصلاح) | در `b52126a` کد به `config/gates.yaml` رفت و تست `test_canonical_is_config_gates_yaml` قفلش کرد | ✅ فنی رفع شد؛ بستن ERR-0013 پس از O1 |
+| F-04 | P2 | مانیفست پین‌ها لنگر بیرونی ندارد: دست‌کاری هم‌زمان مانیفست+مرجع سبز می‌ماند — `scripts/check_hash_pins.py:48-57` | آزمایش CLI ‏S5/R3: ‏`exit 0` با وجود canonical دست‌کاری‌شده و `observed` بازنویسی‌شده | ⚠️ باقیماندهٔ پذیرفته‌شده — کاهش ریسک: تاریخچهٔ گیت + بازبینی + لنگر دیجست مانیفست در DEC بعدی (ضمیمهٔ O1/O2) |
+| F-05 | P2 | گزارش `matches=yes` کاذب برای ورودی بدون پین/پین مفقود — `scripts/check_hash_pins.py:106-112,130` (محل اصلاح) | S0: ‏`GATES-CANONICAL-CONFIG ... pin=- matches=yes`‏؛ S3 (سایدکار حذف‌شده): `matches=yes` | ✅ در `684cd44` رفع شد (`n/a(no-pin)`/`MISSING`) + تست `tests/test_hash_pins.py:111`؛ ERR-0018 |
+| F-06 | P2 | مجوز بازپین با ذکر صرف نام DEC — `scripts/hash_gates.py:33-37` (محل اصلاح) | قبل از اصلاح: ‏`decision_exists("DEC-2026-026") == True` درحالی‌که تیترش وجود ندارد (`docs/DECISION_LOG.md:109` فقط نبودنش را می‌گوید) | ✅ در `684cd44` رفع شد (تیترمحور) + تست `:152`؛ بعد از اصلاح ‏`DEC-2026-026 → False`، ‏`DEC-2026-031 → True` |
+| F-07 | P3 | تریگر `pull_request` در gov-drift اسکریپت‌های کنترل و تست‌هایشان را نداشت — `.github/workflows/gov-drift.yml:11-21` (محل اصلاح) | مقایسهٔ فهرست paths قبل/بعد؛ ‎CI‎ اصلی بدون فیلتر مسیر اجرا می‌شود (دفاع دولایه) | ✅ در `684cd44` اصلاح شد؛ YAML با parser معتبرسازی شد |
+| F-08 | P3 | نسخهٔ پایتون در شاهد JSON همیشه خالی بود — `.github/workflows/ci.yml:74,90` (محل اصلاح) | `os.environ.get("python-version")` envای نیست (matrix است) | ✅ در `684cd44` اصلاح شد (env ‏`CI_PYTHON_VERSION`) |
+| F-09 | P2 | JSON بدفرمت در مانیفست/دفتر خطا = traceback به‌جای علت شکست — `scripts/check_hash_pins.py:37-45,57` (محل اصلاح) | بررسی کد قبل از اصلاح: ‏`json.loads` بدون ‏try‏ | ✅ در `684cd44` رفع شد + تست‌های `:117,122` |
+| F-10 | P1 | پذیرش آماری ناموجود و PBO تاریخی نامعتبر — `docs/DECISION_LOG.md:132-145`؛ `docs/evidence/a3_stats.json` | ‏DSR ‎0.0071 < 0.95‎‏ ❌؛ ‏PBO ‎0.7286‎ با M=2 فرضی، تصحیح‌شده به M=1 در DEC-032؛ پیش‌ثبت پس از اجرا | ⛔ `STATISTICAL_ACCEPTANCE=BLOCKED` — تصمیم O3؛ هیچ رکوردی پاک نشد |
+| F-11 | P1 | پذیرش Phase 5 فقط روی شاخهٔ ادغام‌نشدهٔ Guardian است — `ایجنت/xauusd-guardian/PHASE6_PLAN.md:3-4` | شاخهٔ `1e0c761…`: ‏F1–F8 ‏ACCEPTED ‎100/100‎؛ درخت PR #44: هیچ‌کدام از سوابق نیست (ERR-0014) | ⛔ در این PR وضعیت عوض نشد — تصمیم O4 |
+| F-12 | P2 | فضای جستجو/خانواده‌ها ناهماهنگ و در معرض بیش‌نمایی N/M — `src/xauusd_research/strategy_generator.py` (ارجاع دفتر) | ERR-0015 در `docs/errors.jsonl:15`: ‏SPACE هفت خانواده، فقط سه خانواده قابل انتخاب | ⛔ OPEN — تصمیم O5 پیش از گرید جدید |
+| F-13 | P3 | پوشش ناکافی مسیرهای سرور UI — `src/xauusd_research/ui/server.py` | ERR-0016: حدود ‎23%‎ از ‎254‎ دستور؛ برنامهٔ گسترش `tests/test_ui_hardening.py` ثبت شده | ⚠️ OPEN طبق دفتر (از دامنهٔ این گیت خارج؛ مانع merge PR #44 نیست) |
+| F-14 | P3 | بلاب‌های بزرگ تاریخی در تاریخچه — `docs/OPEN_ISSUES.md` (ارجاع دفتر) | ERR-0017: حدود ‎18MB‎ ‏CSV/RAR؛ گیت بهداشت روی درخت فعلی: ‎169‎ فایل tracked، ‎0‎ تخلف | ⛔ بازنویسی نیازمند اجازهٔ مالک (O6) |
+| F-15 | P3 | دیجست‌های `RECORDED` در ابزار پروونانس سخت‌کد شده‌اند — `scripts/hash_provenance.py:21-24` | ابزار شواهدی است (exit همیشه ۰)؛ گیت واقعی `check_hash_pins.py` است | ⚠️ باقیماندهٔ مستند؛ پس از O1/O2 به‌روزرسانی شود |
+| F-16 | P3 | صحت زنجیرهٔ دفتر در `check_hash_pins` فقط در حد status خوانده می‌شود — `scripts/check_hash_pins.py:37-45` | زنجیره کامل در `scripts/check_error_ledger.py:59-61` و در هر دو workflow گام جدا دارد (`ci.yml:66`، `gov-drift.yml:99`)؛ تست دست‌کاری زنجیره در `tests/test_error_ledger.py` | ✅ پوشش موجود و تست‌شده؛ صرفاً یادداشت معماری |
+
+| F-17 | P2 | برچسب `is_retroactive` در شواهد A3 با اعتراف DEC-2026-031 تناقض دارد — `docs/evidence/a3_experiments.jsonl` (هر ۲۳ رکورد)؛ `docs/DECISION_LOG.md:138` | شمارش مستقل: ‎23/23‎ رکورد `is_retroactive: false` و ‎0‎ مورد true؛ درحالی‌که DEC-031 می‌گوید پیش‌ثبت پس از اجرا نوشته شد؛ رکوردها `created_at 15:00:14–15:00:21Z` و کامیت اجرا `d9d7914` ساعت 15:06Z است | ⚠️ OPEN — فایل شواهد بازنویسی نشد (قانون ۹)؛ نیازمند رکورد توضیحی با تصمیم مالک (یافتهٔ F-06 ممیزی موازی) |
+| F-18 | P1 | دادهٔ اجرای A3 در درخت نیست و اجرا بازتولیدپذیر نیست — `data/` (فقط `.gitkeep`)؛ `docs/A3_GRID_PREREG.md` | ‏`git ls-files data/` = ‏`data/.gitkeep`؛ هر ۲۳ رکورد یک `data_hash c06a6284…` دارند ولی `data/sample_300k.tsv` غایب است | ⛔ BLOCKED (مالک) — یا نسخهٔ مطابق هش تحویل شود یا بازتولیدپذیری سلب شود (F-07 موازی) |
+| F-19 | P2 | متن پیش‌ثبت با رکوردها نمی‌خواند: «‎ma‎ ‏۲۰ ترکیب» در برابر ‎۱۹ رکورد ma — `docs/A3_GRID_PREREG.md`؛ `docs/evidence/a3_experiments.jsonl` | شمارش مستقل: ‏`ma=19`، ‏`ma_filtered=4`، جمع ۲۳ = N رکوردها، نه ۲۴ متن | ⚠️ OPEN — مرجع معتبر (متن پیش‌ثبت یا رکوردها) با تصمیم مالک (F-19 موازی)؛ رکوردها دست نخوردند |
+| F-20 | P2 | فرض هزینهٔ صفر نتایج خالص A3 را خوش‌بینانه می‌کند — `docs/A3_GRID_PREREG.md` («هزینه: بدون هزینه») | متن پیش‌ثبت صریح است (هم‌راستا با DEC-2026-005 ‏`NO_TRADING_COSTS`) | ⚠️ OPEN — بازارزیابی توصیفی با هزینه مجاز است، تأییدی نیست (F-08 موازی) |
+| F-21 | P3 | دفتر خطا انتقال وضعیت جزئی را نمی‌تواند بیان کند — `docs/errors.jsonl`؛ `scripts/check_error_ledger.py` | رکوردهای ERR-0011/0012/0013 پس از رفع‌های جزئی (`b52126a`) همچنان OPEN می‌مانند (append-only + یکتایی id) | ⚠️ OPEN (طراحی) — رکورد جانشین در اجرای بعد (F-14 موازی) |
+| F-22 | P3 | تغییر خط‌مشی گیت (PBO/M) در کامیت فیچر نامرتبط دفن شد — کامیت `217facf` | عنوان کامیت «strategy generator + ML integration» است ولی DEC-2026-032 و تغییر `pbo.status` را هم دربر دارد | 📄 مستند تاریخی؛ بازنویسی تاریخچه ممنوع (F-20 موازی) |
+
+## نکات مثبت راستی‌آزمایی‌شده (بدون یافته)
+
+- کنترل‌های PR #44 (مانیفست سه‌ورودی BLOCKED، انجماد دیجست، ردّ CR، `expected_files`،
+  شرط OPEN بودن خطا، قفل LF در `.gitattributes`) در آزمایش مستقل S0–S4 درست کار کردند.
+- زنجیرهٔ دفتر خطا روی هر دو SHA معتبر است (۱۷ رکورد در `b52126a`، ۱۸ رکورد در `684cd44`).
+- وابستگی‌ها: `dependencies = []`؛ هیچ import گاردینی در درخت پژوهش نیست.
+- LF قفل است: `.gitattributes` برای `validation/**` و `config/gates.yaml`؛ بازنویسی CRLF در S4 گیر افتاد.
+- هیچ سابقه‌ای بازنویسی نشد: پین‌ها، سایدکار، DECها و بلاب‌ها نسبت به `b52126a` فقط
+  در ۱۰ فایل اصلاحی `684cd44` تغییر کردند (فهرست در `VERIFICATION_RESULTS.md`).
+
+## تعیین تکلیف Mission 3 (هر یافته: RESOLVED / OPEN / BLOCKED / NOT_VERIFIED)
+
+| ID | وضعیت Mission 3 | مبنا |
+|---|---|---|
+| F-01 | ⛔ BLOCKED | پیش‌نویس DEC-2026-033 (O1) آماده؛ اجرا منوط به مالک |
+| F-02 | ⛔ BLOCKED | پیش‌نویس DEC-2026-034 (O2) آماده + تست بازتولید بلاب؛ اجرا منوط به مالک |
+| F-03 | ✅ RESOLVED | کد در `b52126a` و تست قفل؛ رکورد جانشین در پیش‌نویس O1 |
+| F-04 | ⛔ BLOCKED | لنگر دقیقاً در متن دو DEC پیش‌نویس‌شده قرار می‌گیرد؛ تا ثبت آن‌ها ریسک باز است |
+| F-05 | ✅ RESOLVED | `684cd44` + تست |
+| F-06 | ✅ RESOLVED | `684cd44` + تست (DEC-2026-026 → False) |
+| F-07 | ✅ RESOLVED | مسیرهای PR در `gov-drift.yml` |
+| F-08 | ✅ RESOLVED | `CI_PYTHON_VERSION` در `ci.yml` |
+| F-09 | ✅ RESOLVED | `684cd44` + دو تست |
+| F-10 | ⛔ BLOCKED | O3 — `STATISTICAL_ACCEPTANCE=BLOCKED` |
+| F-11 | ⛔ BLOCKED | O4 — مسیر درخت اصلی + چک‌لیست انتقال آماده (`GUARDIAN_TRANSFER_MAP.md`) |
+| F-12 | ⛔ BLOCKED | O5 — استخراج واقعی انجام شد؛ قفل فضا با DEC مالک |
+| F-13 | ⚠️ OPEN | سوابق گاردین در درخت اصلی نیست (ERR-0014) |
+| F-14 | ⚠️ OPEN | بلاب‌های تاریخچه (ERR-0017) — نیازمند اجازهٔ O6 |
+| F-15 | ⛔ BLOCKED | همان O5 (SPACE ‏۷ خانواده، ۱ قابل اجرا) |
+| F-16 | ⚠️ OPEN | پوشش UI (ERR-0016) |
+| F-17 | ⛔ BLOCKED | رکورد توضیحی نیازمند تصمیم مالک؛ فایل شواهد دست نمی‌خورد |
+| F-18 | ⛔ BLOCKED | تحویل دیتای مطابق هش یا پذیرش صریح بازتولیدپذیری — تصمیم مالک |
+| F-19 | ⚠️ OPEN | مرجع معتبر متن پیش‌ثبت یا رکوردها با تصمیم مالک |
+| F-20 | ⚠️ OPEN | بازارزیابی با هزینه (توصیفی) مجاز؛ تأییدی نیست |
+| F-21 | ⚠️ OPEN | طراحی جانشین در پیش‌نویس‌های O1/O2 (ERR-0019/0020) |
+| F-22 | ✅ RESOLVED | مستند شد؛ اقدام تاریخی ممکن/لازم نیست |
+| — | ❓ NOT_VERIFIED | ادعای پذیرش Phase 5 اسنپ‌شات گاردین (‎100/100‎) در درخت اصلی؛ تا PR انتقال + بازرسی مستقل |

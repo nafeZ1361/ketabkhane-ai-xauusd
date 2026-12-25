@@ -7,6 +7,8 @@ from __future__ import annotations
 
 def calculate_atr(candles, period=14):
     """True Range & Average True Range calculation."""
+    if isinstance(period, bool) or not isinstance(period, int) or period < 1:
+        raise ValueError(f"period must be a positive integer, got {period!r}")
     if len(candles) < period + 1:
         return [None] * len(candles)
 
@@ -26,5 +28,7 @@ def calculate_atr(candles, period=14):
 
 
 def is_major_session(hour_utc: int) -> bool:
-    """London & New York market hours (07:00 UTC to 20:00 UTC)."""
-    return 7 <= hour_utc <= 20
+    """London & New York market hours [07:00, 20:00) UTC."""
+    if isinstance(hour_utc, bool) or not isinstance(hour_utc, int) or not 0 <= hour_utc <= 23:
+        raise ValueError(f"hour_utc must be an integer in [0, 23], got {hour_utc!r}")
+    return 7 <= hour_utc < 20

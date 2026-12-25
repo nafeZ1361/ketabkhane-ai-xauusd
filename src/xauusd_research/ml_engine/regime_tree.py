@@ -1,4 +1,4 @@
-"""Machine Learning Regime Classifier and Decision Tree for XAUUSD.
+"""Rule-based Market Regime Classifier for XAUUSD.
 
 Classifies market state into:
 - BULL_TREND
@@ -41,7 +41,7 @@ class RegimeClassification:
 
 
 class RegimeDecisionEngine:
-    """Decision Tree based Regime Classifier calibrated on empirical gold market dynamics."""
+    """Deterministic rule-based regime classifier; thresholds are not empirically calibrated."""
 
     def __init__(
         self,
@@ -49,20 +49,45 @@ class RegimeDecisionEngine:
         trend_slope_threshold: float = 0.0015,
         chop_autocorr_threshold: float = -0.15,
     ) -> None:
+        for _name, _value in (("shock_vol_threshold", shock_vol_threshold),
+                              ("trend_slope_threshold", trend_slope_threshold),
+                              ("chop_autocorr_threshold", chop_autocorr_threshold)):
+            if isinstance(_value, bool) or not isinstance(_value, (int, float)) or not math.isfinite(float(_value)):
+                raise ValueError(f"{_name} must be finite, got {_value!r}")
+        if shock_vol_threshold <= 0:
+            raise ValueError("shock_vol_threshold must be positive")
         self.shock_vol_threshold = shock_vol_threshold
         self.trend_slope_threshold = trend_slope_threshold
         self.chop_autocorr_threshold = chop_autocorr_threshold
 
     def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures:
-        if index < 20 or not candles:
-            return RegimeFeatures(1.0, 0.0, 1.0, 0.0)
+        if isinstance(index, bool) or not isinstance(index, int) or index < 0 or index >= len(candles):
+            raise ValueError(f"index must identify an existing candle, got {index!r}")
+        for _c in candles[max(0, index - 50): index + 1]:
+            if not all(math.isfinite(v) for v in (_c.open, _c.high, _c.low, _c.close)):
+                raise ValueError("non-finite candle values in regime feature window")
+            if _c.high < _c.low or _c.open <= 0 or _c.close <= 0:
+                raise ValueError("invalid OHLC geometry in regime feature window")
+        if index < 50:
+            # A 51-bar long-volatility window is required. Unknown warmup state
+            # is represented as non-finite so classify() enforces CASH_LOCKOUT.
+            return RegimeFeatures(math.nan, math.nan, math.nan, math.nan)
 
-        # 1. Volatility ratio (short vs long ATR)
-        sub_short = candles[max(0, index - 14): index + 1]
-        sub_long = candles[max(0, index - 50): index + 1]
+        # 1. True-range ratio (15-bar ATR / 51-bar ATR), including gaps.
+        def mean_true_range(start: int, end: int) -> float:
+            values = []
+            for i in range(start, end + 1):
+                candle = candles[i]
+                previous_close = candles[i - 1].close if i > 0 else candle.open
+                values.append(max(
+                    candle.high - candle.low,
+                    abs(candle.high - previous_close),
+                    abs(candle.low - previous_close),
+                ))
+            return sum(values) / len(values)
 
-        tr_short = sum(c.high - c.low for c in sub_short) / max(1, len(sub_short))
-        tr_long = sum(c.high - c.low for c in sub_long) / max(1, len(sub_long))
+        tr_short = mean_true_range(index - 14, index)
+        tr_long = mean_true_range(index - 50, index)
         vol_ratio = tr_short / tr_long if tr_long > 0 else 1.0
 
         # 2. Normalized slope over 20 bars
@@ -113,6 +138,16 @@ class RegimeDecisionEngine:
         )
 
     def classify(self, features: RegimeFeatures) -> RegimeClassification:
+        if not all(math.isfinite(v) for v in (features.volatility_ratio, features.slope_norm,
+                                              features.range_compression, features.autocorr_lag1)):
+            # Unknown/corrupt features must never yield a tradable gate.
+            return RegimeClassification(
+                regime=MarketRegime.VOLATILITY_SHOCK,
+                confidence=0.99,
+                risk_multiplier=0.0,
+                action_gate="CASH_LOCKOUT",
+                features=features,
+            )
         # Node 1: Volatility Shock check (High risk flash event / NFP / CPI)
         if features.volatility_ratio >= self.shock_vol_threshold:
             conf = min(0.99, 0.70 + (features.volatility_ratio - self.shock_vol_threshold) * 0.2)

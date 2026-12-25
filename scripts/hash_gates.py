@@ -33,7 +33,8 @@ def digest(path: Path = CANONICAL) -> str:
 def decision_exists(ref: str, log: Path = DECISION_LOG) -> bool:
     if not re.fullmatch(r"DEC-\d{4}-\d{3}", ref or ""):
         return False
-    return ref in log.read_text(encoding="utf-8")
+    text = log.read_text(encoding="utf-8")
+    return re.search(rf"(?m)^##\s+{re.escape(ref)}\b", text) is not None
 
 
 def main(argv=None) -> int:
@@ -44,6 +45,12 @@ def main(argv=None) -> int:
     value = digest()
     print("config_hash", value, "canonical", CANONICAL.relative_to(ROOT).as_posix())
     if not args.write:
+        if PIN.exists():
+            tokens = PIN.read_text(encoding="utf-8").split()
+            pinned = tokens[0] if tokens else ""
+            if pinned != value:
+                print(f"WARNING pin file holds {pinned[:16]}... != canonical {value[:16]}... "
+                      "(BLOCKED known state ERR-0011; see validation/PIN_MANIFEST.json)")
         return 0
     if not decision_exists(args.decision):
         print("REFUSED: --write needs --decision DEC-YYYY-NNN that exists in docs/DECISION_LOG.md")

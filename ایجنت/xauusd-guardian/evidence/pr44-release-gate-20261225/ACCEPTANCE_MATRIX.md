@@ -1,83 +1,128 @@
-# Acceptance matrix — PR #44 (audited code SHA b52126ab81247a24fbb0ac7c26a0ca36d716bdf4)
+# ACCEPTANCE MATRIX — PR #44 Mission 2 Release Gate
 
-Rule: a gate counts as accepted only with independent evidence. Developer self-approval does not count (D-029). This matrix records what is evidenced; it does not change any phase status.
+## شناسنامه
 
-## A. This PR (repository governance and research controls)
-
-| Criterion | Status | Evidence |
-|---|---|---|
-| Pins match canonical bytes | NOT MET (2 of 3 registered pins) | `scripts/check_hash_pins.py` (known-state BLOCKED); `HASH_PROVENANCE.json` |
-| Canonical gates source defined | NOT MET (owner decision) | DEC-032 vs commit 1dad958 conflict (FINDINGS F-11) |
-| Hash-check tool validates the canonical file | MET | `scripts/hash_gates.py` hashes config/gates.yaml; `tests/test_hash_pins.py::HashGatesTests` |
-| CI rejects an altered hash | MET (tested) | Unit tests (14); CLI demonstration (1-byte append to config/gates.yaml → exit 1; sidecar set to zeros → exit 1) |
-| Drift check covers hashes, sidecars, ledger, deleted files | MET | ci.yml and gov-drift.yml run check_hash_pins.py and check_error_ledger.py (CI run 51825042341, steps success) |
-| LF pinned for hashed paths | MET | `.gitattributes`; `git check-attr eol` = lf; no blob changed |
-| No silent pin rewrite | MET | `hash_gates.py --write` refused without an existing DEC reference (test + CLI) |
-| Historical records preserved | MET | No DEC entry, evidence file or commit rewritten; ancestry verified |
-| Test count documents match collection | MET | 165 collected; CURRENT_STATE, 01_STATE and AI_HANDOFF updated; gov-drift claim check uses 165 |
-| Ledger chain intact | MET | `scripts/check_error_ledger.py`: PASS (17 records, 10 fixed, 7 open) |
-
-## B. Statistical acceptance (DSR/PBO, A3 grid)
-
-| Criterion | Status | Evidence |
-|---|---|---|
-| Pre-registration before execution | NOT MET | DEC-031 admission; commit d9d7914 (FINDINGS F-04) |
-| DSR ≥ 0.95 | NOT MET | DSR = 0.007103 (`docs/evidence/a3_stats.json`) |
-| PBO ≤ 0.20 | NOT EVALUATED (gate switched off after failing) | PBO = 0.728571; DEC-032 |
-| Data reproducible | NOT MET | data/sample_300k.tsv absent (F-07) |
-| Cost assumptions stated and applied | NOT MET | prereg says no costs (F-08) |
-| Out-of-sample period | NOT MET | `oos: DEFERRED_NO_VALID_OOS` |
-| STATISTICAL_ACCEPTANCE | **BLOCKED** | RESEARCH_INTEGRITY_DSR_PBO.md |
-
-## C. Phase 5 — Firewall (Guardian branch arena/2dba1a42-…, PHASE5_PLAN.md, D-028)
-
-Status recorded on that branch: PRE-REGISTERED / BLOCKED ON D-008. Kept unchanged.
-
-| Entry gate | Requirement | Status | Evidence |
-|---|---|---|---|
-| E1 | Phase 4 and 4b acceptance records verified against cited independent evidence | NOT VERIFIED BY THIS AUDIT | Records exist (PROJECT_STATE.md rows 4, 4b; D-024, D-027). Cited artifacts were not re-hashed in this run. |
-| E2 | D-008 closed: hermetic Python 3.11, pinned transitive deps, verified hashes, offline reproducible install | NOT MET | D-008 status ACCEPTED_PROVISIONAL; text: "the environment is not hermetic yet" |
-| E3 | Owner-approved scope recorded in D-028 | MET (as recorded) | D-028: "Owner explicitly approved preparation and execution of permitted Phase 5 work" |
-| E4 | Redaction cannot be disabled by API or config; negative tests | NOT EVIDENCED | No Phase 5 code or tests on the branch (tree listing: no firewall, IPC or kill-switch files) |
-| E5 | Nested AGENTS.md scope unambiguous | NOT EVIDENCED | Nested AGENTS.md exists; no scope-clarification record found |
-
-| Gate | Weight | Accepted points | Reason |
-|---|---|---|---|
-| F1 Typed contracts | 10 | 0 | NOT STARTED (entry gates unmet) |
-| F2 Fail-closed policy | 12 | 0 | NOT STARTED |
-| F3 Risk revalidation | 12 | 0 | NOT STARTED |
-| F4 Worker and IPC | 15 | 0 | NOT STARTED |
-| F5 Kill switch | 15 | 0 | NOT STARTED |
-| F6 Disabled execution boundary | 15 | 0 | NOT STARTED |
-| F7 Redaction and audit | 13 | 0 | NOT STARTED |
-| F8 Adversarial verification | 8 | 0 | NOT STARTED |
-| **Total** | **100** | **0 / 100** | Phase 5 completion = 0% |
-
-## D. Phase 6 — Backtest (PHASE6_PLAN.md, present on this PR and on the Guardian branch)
-
-Status: NOT STARTED. Its own text says it waits for Phase 5 acceptance. No backtest is validated by this audit.
-
-| Criterion (PHASE6_PLAN.md 1–11) | Status |
+| مورد | مقدار |
 |---|---|
-| 1 No look-ahead | NOT IMPLEMENTED |
-| 2 Forming bars rejected | NOT IMPLEMENTED |
-| 3 Determinism | NOT IMPLEMENTED |
-| 4 Data integrity fail-closed | NOT IMPLEMENTED |
-| 5 Explicit execution and cost assumptions | NOT IMPLEMENTED |
-| 6 Risk sizing via accepted Phase 4 contract | NOT IMPLEMENTED (depends on Phase 4 evidence and Phase 5) |
-| 7 No trading surface | NOT IMPLEMENTED (requirement; no code exists to check) |
-| 8 Metrics consistent with ledger | NOT IMPLEMENTED |
-| 9 Regression and mutation tests | NOT IMPLEMENTED |
-| 10 Full suite, compileall, SHA-256 sidecars | NOT IMPLEMENTED |
-| 11 Independent Inspector PASS | NOT IMPLEMENTED |
+| SHA بازبینی‌شده (PR44 HEAD) | `b52126ab81247a24fbb0ac7c26a0ca36d716bdf4` |
+| SHA اصلاحات فنی تست‌شده | `684cd4402f218e93c002af6ecd1cebdf58c8fe64` |
+| SHA فنی Mission 3 | `8ca7ce49125cdbedf9a8ac1f6bb4224a63141034` (۱۷۴ تست؛ CI ‏runs ‏51828976951/51828976969 سبز) |
+| PR44 HEAD هنگام Mission 3 | `49a4624225431fd1139ccf09673a3344728fcf4a`؛ PR #45 با پایهٔ دقیق همین SHA |
+| شاخهٔ مرجع Guardian برای Phase 5 | `origin/work/guardian-phase5-final-closure-20261129` @ `1e0c761e419acb1bad4ebe43d0eb01432f09d514` |
+| تاریخ | 2026-12-25 |
 
-Phase 6 accepted: 0 of 11. Phase 6 must not be treated as started.
+راهنما: ✅ پذیرفته/برقرار · ⚠️ ناقص/مشروط · ❌ مردود/باز · ⛔ مسدود (تصمیم مالک) · — در درخت نیست.
+⚠️ نام‌گذاری: D-031/D-032 گاردین ≠ DEC-2026-031/032 مخزن پژوهش.
 
-## E. Phase status summary
+## الف) ماتریس بخش‌های ۱ تا ۹ مأموریت
 
-| Phase | Status in this audit |
-|---|---|
-| 5 Firewall | PRE-REGISTERED / BLOCKED (0/100) |
-| 6 Backtest | NOT STARTED (0/11) |
-| A3 statistical acceptance | BLOCKED |
-| This PR (engineering controls) | Ready for review; overall blocked by owner decisions (see FINAL_RELEASE_AUDIT.md) |
+| بخش | معیار پذیرش | وضعیت | شاهد |
+|---|---|---|---|
+| ۱ تثبیت | SHA زنده، وضعیت main/PR/CI/review/tree؛ بدون تغییر main و بدون merge | ✅ | `b52126a…`، سه چک PASS، بدون review؛ fast-forward روی شاخهٔ تحویل |
+| ۲ فرنزیک هش | بازمحاسبهٔ خام+LFCRLF هر فایل، تاریخچه و کامیت سازندهٔ هش، تعیین مرجع | ✅ (تشخیص) / ⛔ (بازپین) | بخش ۲ `FINAL_RELEASE_AUDIT.md`؛ هر دو پین CRLF منشأیابی شدند |
+| ۳ canonical گیت‌ها | یک منبع بی‌تعارض + تست تشخیص + CI ردکننده + اسناد هم‌راستا | ✅ فنی / ⛔ تأیید مالک | `config/gates.yaml`؛ `hash_gates.py:24`؛ ورودی‌های مانیفست BLOCKED تا O1 |
+| ۴ DSR/PBO | حفظ DEC-031/032، گزارش مستقل، `STATISTICAL_ACCEPTANCE=BLOCKED` | ✅ گزارش / ⛔ پذیرش | بخش ۴ سند ممیزی؛ DSR ‏0.0071 < 0.95‏ FAIL پابرجا |
+| ۵ drift-check | شش کنترل + تست منفی خراب‌کردن هش | ✅ | S1–S4 ‏exit 1؛ ‎19‎ تست منفی واحد؛ F-04 ریسک باقیمانده |
+| ۶ Phase 5/6 | حفظ وضعیت‌ها، ارزیابی موردبه‌مورد، بدون ارتقای بی‌مجوز | ✅ | جداول ب و ج پایین |
+| ۷ بازبینی مستقل | عکس هر یافته با فایل/خط/شدت/شاهد | ✅ | `FINDINGS_REGISTER.md` (F-01…F-16) |
+| ۸ خروجی‌های قطعی | پنج فایل در مسیر Guardian با SHA دقیق | ✅ | همین پوشه + `ARTIFACT_MANIFEST.sha256` |
+| ۹ پایان | یک حکم نهایی + جداسازی تصمیم مالک از قابل‌رفع | ✅ | `BLOCKED_PENDING_OWNER_DECISION`؛ مهندسی: آمادهٔ review |
+
+## ب) تعیین تکلیف ERR-0011 / ERR-0012 / ERR-0013
+
+| خطا | مرجع متصل (تشخیص) | وضعیت کد | وضعیت نهایی |
+|---|---|---|---|
+| ERR-0011 (`docs/errors.jsonl:11`) | پین `26413711…` = ‏CRLF نسخهٔ `d9d7914` از `validation/gates.yaml`؛ canonical فعلی `config/gates.yaml` برابر ‏`4d268cf5…2861` | کنترل منجمد-تشخیص‌دهنده فعال (`PIN_MANIFEST.json:18`) | ⛔ باز — منتظر O1 (بازپین یا بازنشستگی) |
+| ERR-0012 (`docs/errors.jsonl:12`) | سایدکار ‏`0bfb71eb…` = ‏CRLF بلابِ تغییرنکردهٔ `6760549`؛ هش LF واقعی ‏`68b25651…543bd` | ردّ CR و انجماد دیجست فعال (`PIN_MANIFEST.json:31`) | ⛔ باز — منتظر O2 (بازپین LF با DEC) |
+| ERR-0013 (`docs/errors.jsonl:13`) | `hash_gates.py` باید `config/gates.yaml` را هش کند | ✅ در `b52126a` اصلاح + تست قفل (`hash_gates.py:24`) | ⚠️ فنی بسته؛ بستن رکورد منوط به O1 |
+| ERR-0018 (`docs/errors.jsonl:18`) | گزارش `matches=yes` کاذب + مجوز با ذکر صرف DEC | ✅ در `684cd44` اصلاح + ‎5‎ تست | ✅ FIXED |
+
+## ج) Phase 5 — گیت‌های ورود (پنج‌گانهٔ `PHASE5_PLAN.md` روی شاخهٔ مرجع)
+
+وضعیت درختیِ بازبینی‌شده برای همهٔ ردیف‌ها: ⛔ BLOCKED (سوابق در درخت نیستند)؛ ستون «شاخهٔ مرجع»
+وضعیت ادعاشده روی `1e0c761…` را نشان می‌دهد. تغییر وضعیت در این PR مجاز نبود.
+
+| گیت ورود | در شاخهٔ مرجع Guardian | در درخت PR #44 | توضیح |
+|---|---|---|---|
+| ۱) سوابق پذیرش Phase 4/4b (D-024, D-027) | ✅ MET (راستی‌آزمایی هش‌ها در رکورد D-031 گاردین) | ⛔ — | `PROJECT_STATE.md` گاردین در درخت نیست |
+| ۲) بستن D-008 (محیط hermetic، پین‌ها، آفلاین، preflight) | ⚠️ ACCEPTED WITH RESIDUALS ‏(D-2 پذیرفته‌شده توسط مالک؛ D-4 ‏OPEN/ADVISORY و غیرمسدود)؛ مؤلفهٔ preflight با D-032 گاردین بسته شد (‎9/9 PASS‎، ‏SHA ‏`1d80668e…`) | ⛔ — | اسنپ‌شات بازرسی `cc106b55…` PASS (گزارش `029d9e95…`)؛ AP-7 روی `177cf62…` PASS |
+| ۳) دامنه/وزن‌های مورد تأیید مالک (D-028، ‏‎100‎ امتیاز) | ✅ MET | ⛔ — | موقت: ممنوعیت DEMO/LIVE و A-04/A-05 غایب برقرار است |
+| ۴) redaction غیرقابل‌غیرفعال‌سازی + تست منفی | ✅ MET (AP-7) | ⛔ — | کد Firewall گاردین در درخت پژوهش نیست |
+| ۵) اقتدار `AGENTS.md` تو‌در‌تو | ✅ MET (AP-7) | ⛔ — | در درخت فقط `AGENTS.md` ریشه هست |
+
+### ج-۲) گیت‌های F1–F8 ‏(وزن‌های منجمد D-028)
+
+| گیت | وزن | وضعیت روی `1e0c761…` | هدف دقیق/شاهد کلیدی روی شاخهٔ مرجع | در درخت PR #44 |
+|---|---:|---|---|---|
+| F1 قراردادهای تایپ‌شده | 10 | ACCEPTED (D-034) | هدف `1cee6409…`؛ workflow ‏`45893671363`‏؛ ‎443/443‎ | ⛔ غایب |
+| F2 سیاست fail-closed | 12 | ACCEPTED (D-037؛ سخت‌افزاری D-036) | پس از هاردنینگ revalidation | ⛔ غایب |
+| F3 ریسک در مرز | 12 | ACCEPTED (D-039) | هدف `3f02fc28…`؛ workflow ‏`45898985819`‏؛ ‎506/0/0‎ | ⛔ غایب |
+| F4 ورکر محدود + IPC | 15 | ACCEPTED (D-041) | پس از اصلاح اثبات محدودیت توکن (D-040) | ⛔ غایب |
+| F5 ‏Kill Switch پایدار | 15 | ACCEPTED (D-042) | هدف `de122c6d…`؛ workflow ‏`46278025391`‏؛ جهش شناسایی شد | ⛔ غایب |
+| F6 مرز اجرای غیرفعال | 15 | ACCEPTED (D-043) | هدف `7d90cfdf…`؛ workflow ‏`46279035100` | ⛔ غایب |
+| F7 حذف‌حساس و audit trail | 13 | ACCEPTED (D-044) | هدف `8288e958…`؛ workflow ‏`46280017465`؛ هر دو جهش MI گرفتند | ⛔ غایب |
+| F8 راستی‌آزمایی نهایی | 8 | ACCEPTED (D-045) | هدف `f098952e…`؛ workflow ‏`46282000073`‏؛ artifact ‏`15318457893` ‏(SHA ‏`43d75990…`) | ⛔ غایب |
+| **جمع Phase 5** | **100** | **100/100 ادعاشده** | `PROJECT_STATE.md` ‏2026-11-29 | **PRE-REGISTERED / BLOCKED حفظ شد** |
+
+نکتهٔ زمانی مهم: ثبت ورود اولیهٔ بازرس خارجی F1 ‏(2026-11-24) عمداً بدون پذیرش انجام شده بود
+(‎0/10‎، چون بایت‌های اصلی گزارش تحویل نشده بودند) و پذیرش D-034 در 2026-11-26 روی شواهد
+ایزولهٔ GitHub Actions آمد. این توالی در شاخهٔ مرجع حفظ شده و در درخت PR #44 اثری ندارد.
+شاخهٔ `origin/arena/2dba1a42-…` هنوز `PROJECT_STATE` مورخ 2026-11-21 با وضعیت
+PRE-REGISTERED/BLOCKED دارد — واگرایی شاخه‌ها؛ مرجع پذیرش فقط `1e0c761…` است. ممیزی موازی
+`49a4624` همین اسنپ‌شات 2dba را سنجید و گیت‌های ورود را آنجا محقق‌نشده یافت — با خط زمانی
+بالا سازگار است (۲۱ نوامبر: طبیعتاً مسدود؛ ۲۹ نوامبر: ادعای بستن روی شاخهٔ جداگانه).
+
+## د) Phase 6 — معیارهای پذیرش (`PHASE6_PLAN.md:14-24`)
+
+وضعیت همه: **NOT STARTED** (در درخت بازبینی‌شده و روی شاخهٔ مرجع Guardian هر دو).
+هیچ backtest مرجعی معتبر اعلام نمی‌شود و شروع کار به پذیرش مستند Phase 5 در مسیر اصلی گره خورده است.
+
+| # | معیار | وضعیت |
+|---|---|---|
+| 1 | نبود look-ahead | ⛔ NOT STARTED |
+| 2 | ردّ کندل در حال شکل‌گیری | ⛔ NOT STARTED |
+| 3 | قطعیت خروجی | ⛔ NOT STARTED |
+| 4 | پایایی داده (fail-closed) | ⛔ NOT STARTED |
+| 5 | فرض‌های هزینهٔ صریح | ⛔ NOT STARTED |
+| 6 | سایزینگ از قرارداد Phase 4 | ⛔ NOT STARTED |
+| 7 | نبود سطح معاملاتی (MT5/order/LIVE/DEMO) | ⛔ NOT STARTED (ممنوعیت برقرار) |
+| 8 | سازگاری ریاضی متریک‌ها با دفتر | ⛔ NOT STARTED |
+| 9 | تست‌های رگرسیون/جهش نگهبان‌ها | ⛔ NOT STARTED |
+| 10 | سوئیت کامل + شواهد دارای SHA | ⛔ NOT STARTED |
+| 11 | PASS بازرس مستقل روی اسنپ‌شات منجمد | ⛔ NOT STARTED |
+
+## ه) گیت‌های آماری پژوهش (در برابر `config/gates.yaml`)
+
+| گیت | آستانهٔ پیش‌ثبت | مقدار/وضعیت فعلی | حکم |
+|---|---|---|---|
+| DSR | ‏`ACTIVE`؛ ‎N ≥ 10‎؛ حداقل ‎0.95‎ | ‎N=23‎؛ ‎DSR=0.0071‎ ‏(`a3_stats.json`، حفظ‌شده) | ❌ FAIL آماری |
+| PBO | ‏`INACTIVE_M_LESS_THAN_2`؛ ‎M ≥ 2‎ واقعی لازم است | ‎M=1‎ واقعی پس از DEC-2026-032؛ مقدار تاریخی ‎0.7286‎ نامعتبر | ⛔ غیرفعال (قابل محاسبه نیست) |
+| OOS | ‏`DEFERRED_NO_VALID_OOS`؛ ‏‎pristine_range=null‎ | دادهٔ بکر در دسترس نیست | ⛔ BLOCKED |
+| بازتولیدپذیری دادهٔ A3 | فایل دادهٔ اجرا (`data/sample_300k.tsv`) در درخت باشد | ‏`data/` فقط `.gitkeep`؛ هر ۲۳ رکورد `data_hash c06a6284…` (F-18) | ❌ |
+| پیش‌ثبت گرید A3 | باید پیش از اجرا ثبت می‌شد | پس از اجرا ثبت شد (DEC-2026-031) | ❌ تأییدی نیست؛ فقط یافتهٔ منفی |
+| پیش‌ثبت شکاف داده | سایدکار = هش بایت متعهدشده | سایدکار CRLF (ERR-0012) | ⛔ منتظر O2 |
+
+```text
+STATISTICAL_ACCEPTANCE = BLOCKED
+```
+
+## و) بازبینی PR #45 و تکمیل Release Gate (Mission 3)
+
+| بررسی Mission 3 | وضعیت | شاهد |
+|---|---|---|
+| PR #45 فقط اصلاحات تأییدشده | ✅ | diff ‏۱۵ فایل vs پایهٔ ‏`49a4624…` (۱۰ فنی + ۵ سند) |
+| عدم تغییر فایل تاریخی | ✅ | برابری blob پین‌ها/دو gates.yaml/پیش‌ثبت/DEC در base و head؛ `errors.jsonl` فقط ‎+ERR-0018‎ |
+| عدم تکرار تغییرات موازی PR #44 | ✅ | ممیزی موازی در base است؛ PR #45 کامیت تکراری نسبت به آن ندارد (فقط ادغام + کامل‌سازی) |
+| شواهد واقعی F-17…F-22 | ✅ (بازشماری شد) | ۲۳/۲۳ ‏`is_retroactive=false`؛ ‏ma‏=۱۹+‏ma_filtered‏=۴؛ ‏`data/` فقط `.gitkeep` |
+| پوشش مانیفست | ✅ | ۶/۶ مصنوع پیش از Mission 3؛ پس از افزودن دو مصنوع، مانیفست بازتولید شد (۸ قلم) |
+| تست‌های منفی شکست واقعی | ✅ | S1–S4 ‏exit 1 ‏(Mission 2)؛ ۱۹ تست واحد + ۴ تست بلاب Mission 3 |
+| CI روی آخرین SHA | ✅ | روی ‏`8ca7ce4…` ‏هر سه چک PASS ‏(CLEAN)؛ روی اسناد نهایی نیز در PR #45 بازاجرا می‌شود |
+| اتصال دقیق PR #45 | ✅ | base = ‏`arena/32cb9841-…` روی ‏`49a4624…`؛ head = شاخهٔ تحویل ‏`arena/10bc6d84-…` |
+| O1/O2 | ⛔ پیش‌نویس آماده، اجرا نشده | `OWNER_DECISION_DRAFTS.md`؛ هیچ پین/DECای تغییر نکرد |
+| O3 | ⛔ BLOCKED حفظ شد | نتیجهٔ منفی DSR سر جایش است |
+| O5 | ⛔ تعریف آماده، قفل با DEC مالک | جدول استخراج در `FINAL_RELEASE_AUDIT.md` §۱۰؛ هیچ گریدی اجرا نشد |
+| Guardian | ⚠️ نقشه آماده؛ ادعاها NOT_VERIFIED در درخت اصلی | `GUARDIAN_TRANSFER_MAP.md`؛ آینه‌ها ۶/۶ برابر؛ Phase 5 ‏PRE-REGISTERED/BLOCKED و Phase 6 ‏NOT STARTED در `main` |
+
+حکم نهایی Mission 3: درخت یکپارچهٔ PR #44+PR #45 روی SHA نهایی
+`ENGINEERING_READY_FOR_REVIEW` است؛ `ENGINEERING_READY_FOR_MERGE` (به `main`) تا اجرای
+O1 و O2 قابل اعلام نیست (`BLOCKED_PENDING_OWNER_DECISION`).
