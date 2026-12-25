@@ -476,3 +476,13 @@ order or account surface was touched.
   30 open PRs.
 - **Recorded at:** 2026-12-09 (Asia/Tehran), same session as D-061.
 - **Not decided:** whether or how any of it reaches `main`. That needs a separate owner approval.
+
+## D-066 — Owner approval for isolated research dependencies (2026-12-25)
+
+- **Status:** OWNER APPROVAL RECORDED IN CHAT; engineering validation pending.
+- **Approval.** The owner explicitly approved adding both `pandas` and `scikit-learn` for the R43-01 research harness. This approval is limited to the research harness and its explicitly scoped tests; it does not approve a strategy, profitability claim, Phase 3 scope expansion, backtest, or trading execution.
+- **Architecture decision.** Keep the Guardian runtime dependency set (`requirements.lock`, `requirements-hashed.lock`, and `pyproject.toml` core dependencies) unchanged. Provide a separate research-only dependency input and an isolated Python 3.11.8 x64 validation environment. This follows D-021's external-venv boundary and avoids loading ML/data-science libraries into Guardian runtime.
+- **Initial direct pins:** `numpy==2.4.6` (already in the Guardian lock), `pandas==3.1.2`, and `scikit-learn==1.9.1`. The latter two support Python 3.11; scikit-learn 1.10.0 is excluded because it requires Python >=3.12. Transitive resolution, full lock generation, wheel/hash verification, and test execution remain pending.
+- **Scope.** No relocation of research tests; no change to D-021's Phase 3 `out_of_scope` status; no promotion of those tests into Phase 3 acceptance criteria.
+- **Acceptance criteria:** (1) isolated environment installs on Python 3.11.8 x64; (2) `pip check` clean; (3) full transitive dependency lock is pinned and integrity-verifiable; (4) both research test modules pass; (5) `research_edge.py` compiles; (6) Guardian runtime lock and core project dependencies remain byte-identical; (7) evidence is tied to exact commit SHA.
+- **Not authorised:** installation into the user's local environment, modification of the Guardian runtime dependency lock, any MT5/account/order operation, backtest validity claims, merge, or execution authority.
