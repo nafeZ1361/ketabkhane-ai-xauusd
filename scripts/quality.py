@@ -5,6 +5,7 @@ from __future__ import annotations
 import dis
 import os
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -47,12 +48,20 @@ def source_files():
 
 
 def main() -> int:
+    # sys.settrace only instruments the current thread. The UI server and run
+    # workers execute in background threads, so include future threads too.
+    # Otherwise UI coverage is systematically under-reported.
+    HITS.clear()
+    previous_sys_trace = sys.gettrace()
+    previous_thread_trace = threading.gettrace()
     sys.settrace(_tracer)
+    threading.settrace(_tracer)
     try:
         suite = unittest.TestLoader().discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
         result = unittest.TextTestRunner(verbosity=1).run(suite)
     finally:
-        sys.settrace(None)
+        sys.settrace(previous_sys_trace)
+        threading.settrace(previous_thread_trace)
 
     rows = []
     total_hit = total_lines = 0

@@ -1,5 +1,6 @@
 import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -16,6 +17,28 @@ class CoverageScopeRegression(unittest.TestCase):
         names = {p.relative_to(ROOT / "src" / "xauusd_research").as_posix() for p in quality.source_files()}
         for expected in ("ui/server.py", "ml_engine/feedback_loop.py", "indicators/catalog.py"):
             self.assertIn(expected, names)
+
+
+class CoverageThreadTracingRegression(unittest.TestCase):
+    """The stdlib tracer must see source lines executed in worker threads."""
+
+    def test_threaded_project_lines_are_recorded(self):
+        filename = str(ROOT / "src" / "xauusd_research" / "ui" / "server.py")
+        namespace = {}
+        source = "def worker():\\n    marker = 1\\n    return marker\\n"
+        exec(compile(source, filename, "exec"), namespace)
+        key = quality._key(filename)
+        quality.HITS.pop(key, None)
+        previous = threading.gettrace()
+        threading.settrace(quality._tracer)
+        try:
+            worker = threading.Thread(target=namespace["worker"])
+            worker.start()
+            worker.join(timeout=5)
+        finally:
+            threading.settrace(previous)
+        self.assertFalse(worker.is_alive())
+        self.assertIn(2, quality.HITS.get(key, set()))
 
 
 class RunFullPlatformRegression(unittest.TestCase):
