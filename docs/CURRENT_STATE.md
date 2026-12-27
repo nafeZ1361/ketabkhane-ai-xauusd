@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- CI در SHA `b3f7806d2510c09bc7618e384accea03bb7b181f`: Linux Python 3.10/3.11/3.12 هرکدام ۱۹۸ آزمون جمع‌آوری‌شده، ۱۹۸ PASS و بدون Skip؛ Windows Python 3.11 برابر ۱۹۷ PASS و یک Skip پلتفرمی مجاز؛ شکست صفر. پوشش کل ۹۵٫۵۸٪ تا ۹۵٫۶۱٪؛ پوشش `ui/server.py` برابر ۲۷۲/۲۷۲ (۱۰۰٪). گیت‌های CI و Drift سبز. دفتر خطا: ۱۹ مسئله، ۱۶ رفع‌شده، ۳ باز؛ ۴ رویداد رفع append-only. شواهد: `docs/evidence/coverage.md`.
+- CI در SHA `29ebfc766a8e16ac89cb7759b4a960eda0d80e85`: Linux Python 3.10/3.11/3.12 هرکدام ۱۹۸ آزمون جمع‌آوری‌شده، ۱۹۸ PASS و بدون Skip؛ Windows Python 3.11 برابر ۱۹۷ PASS و یک Skip پلتفرمی مجاز؛ شکست صفر. پوشش کل ۹۵٫۵۸٪ تا ۹۵٫۶۱٪؛ پوشش `ui/server.py` برابر ۲۷۲/۲۷۲ (۱۰۰٪). گیت‌های CI و Drift سبز. دفتر خطا: ۱۹ مسئله، ۱۶ رفع‌شده، ۳ باز؛ ۴ رویداد رفع append-only. شواهد: `docs/evidence/coverage.md`.
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
