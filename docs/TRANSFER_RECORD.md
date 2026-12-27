@@ -1,7 +1,7 @@
 # Transfer Record - Legacy Library Import
 
 - Date: 2026-10-25 (Asia/Tehran)
-- Source (Windows): `C:\Users\icFixer.ir\Desktop\کتابخونه بخش طلایی1`
+- Source (Windows): `C:\Users\<user>\Desktop\کتابخونه بخش طلایی1`
 - Destination: `legacy/source/` in this repository
 - Decision: the user requested that the complete library be transferred to this
   public repository and stay accessible/editable by any AI agent.

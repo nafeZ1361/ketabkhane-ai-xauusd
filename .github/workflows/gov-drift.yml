@@ -9,10 +9,11 @@ on:
   push:
     branches: [main]
     paths: ['docs/CURRENT_STATE.md', 'docs/OPEN_ISSUES.md', 'vault/STATUS.md',
-            'AI_MEMORY/01_STATE.md', '.github/workflows/gov-drift.yml']
+            'AI_MEMORY/01_STATE.md', 'docs/errors.jsonl', 'validation/**', 'config/gates.yaml',
+            'scripts/check_hash_pins.py', 'scripts/hash_gates.py', '.github/workflows/gov-drift.yml']
   pull_request:
     paths: ['docs/CURRENT_STATE.md', 'docs/OPEN_ISSUES.md', 'vault/STATUS.md',
-            'AI_MEMORY/01_STATE.md']
+            'AI_MEMORY/01_STATE.md', 'docs/errors.jsonl', 'validation/**', 'config/gates.yaml']
   schedule:
     - cron: '0 6 * * *'   # daily re-verification (re-verify what you rely on)
   workflow_dispatch:
@@ -86,3 +87,9 @@ jobs:
 
       - name: "Encoding guard (project rule: no mojibake)"
         run: python scripts/check_encoding.py
+
+      - name: "Hash pins: canonical bytes vs pins, expected files present"
+        run: python scripts/check_hash_pins.py
+
+      - name: "Error ledger: hash chain and FIXED regression references"
+        run: python scripts/check_error_ledger.py

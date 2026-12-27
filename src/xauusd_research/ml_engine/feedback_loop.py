@@ -144,21 +144,24 @@ class AdaptiveFeedbackLoop:
         """Dynamically tunes parameters based on diagnosed failure frequencies."""
         stats = self.ledger.summary_stats()
         breakdown = stats.get("error_breakdown", {})
-        total = stats.get("total_trades", 0)
-        if total == 0:
+        # Shares are measured over LOSING trades only. Winners ("NONE") must not dilute
+        # the loss-mode frequencies, otherwise a strategy whose every loss is a chop
+        # whipsaw would never adapt.
+        losses = stats.get("total_trades", 0) - breakdown.get("NONE", 0)
+        if losses <= 0:
             return self.params
 
         chop_errors = breakdown.get("CHOP_WHIPSAW", 0)
         premature_errors = breakdown.get("PREMATURE_EXIT", 0)
         vol_errors = breakdown.get("VOL_SHOCK_LOSS", 0)
 
-        # If more than 25% of losses are due to chop whipsaws, raise trend confidence requirement
-        if chop_errors / total >= 0.25:
+        # If at least 25% of losses are chop whipsaws, raise the trend confidence requirement
+        if chop_errors / losses >= 0.25:
             self.params.min_trend_confidence = min(0.85, self.params.min_trend_confidence + 0.05)
             self.params.chop_size_reduction = max(0.2, self.params.chop_size_reduction - 0.1)
 
         # If premature stopouts occur frequently, widen ATR stop
-        if premature_errors / total >= 0.20:
+        if premature_errors / losses >= 0.20:
             self.params.atr_stop_multiplier = min(4.5, self.params.atr_stop_multiplier + 0.25)
 
         # If volatility shock losses occur, enforce lockout

@@ -1,0 +1,31 @@
+{
+  "schema": "hash-pins/v1",
+  "note": "Known-state register for pinned research artifacts. A BLOCKED entry records the digests observed at the time it was registered (ERR-0011/0012/0013). It is NOT an approval of them. Any change to a file or pin fails scripts/check_hash_pins.py until the owner records a decision in docs/DECISION_LOG.md and the entry is updated to VERIFIED.",
+  "entries": [
+    {
+      "id": "GATES-CANONICAL-CONFIG",
+      "canonical": "config/gates.yaml",
+      "pin_file": "validation/gates.sha256",
+      "status": "VERIFIED",
+      "errors": []
+    },
+    {
+      "id": "PREREG-GAP-SENSITIVITY",
+      "canonical": "validation/prereg/gap_sensitivity.md",
+      "pin_file": "validation/prereg/gap_sensitivity.sha256",
+      "status": "VERIFIED",
+      "errors": [],
+      "observed_canonical_sha256": "68b25651bf5786dd904c069f94e397ff60eb506049147d7dc5b45a5e543543bd"
+    }
+  ],
+  "expected_files": [
+    "docs/errors.jsonl",
+    "docs/DECISION_LOG.md",
+    "config/gates.yaml",
+    "validation/gates.yaml",
+    "validation/gates.sha256",
+    "validation/prereg/gap_sensitivity.md",
+    "validation/prereg/gap_sensitivity.sha256",
+    "scripts/hash_gates.py"
+  ]
+}

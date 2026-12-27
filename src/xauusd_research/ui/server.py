@@ -10,6 +10,7 @@ Security model:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import threading
@@ -20,6 +21,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..cli import run_pipeline
+from ..report import dumps_strict
 from ..strategies import STRATEGY_BY_NAME
 
 API_VERSION = "1.0"
@@ -28,6 +30,9 @@ AUDIT_REL = Path("docs") / "evidence" / "data_audit.json"
 DATA_SUFFIXES = (".csv", ".tsv", ".txt")
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9._\-]+$")
 MAX_BODY_BYTES = 8192
+MAX_ACTIVE_RUNS = 2
+MAX_RETAINED_RUNS = 50
+ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 
 RUNS: dict[str, dict] = {}
 RUNS_LOCK = threading.Lock()
@@ -80,8 +85,10 @@ def list_profiles(root: Path) -> list[dict]:
 
 
 def resolve_dataset(root: Path, name: str) -> Path:
-    if not name or not SAFE_TOKEN.match(name):
+    if not isinstance(name, str) or not name or not SAFE_TOKEN.fullmatch(name):
         raise ApiError(400, "BAD_DATASET", "dataset name must be a plain file name")
+    if Path(name).suffix.lower() not in DATA_SUFFIXES:
+        raise ApiError(400, "BAD_DATASET", "dataset must use a supported data suffix")
     data_dir = (Path(root) / "data").resolve()
     path = (data_dir / name).resolve()
     if path.parent != data_dir:
@@ -94,6 +101,8 @@ def resolve_dataset(root: Path, name: str) -> Path:
 def resolve_profile(root: Path, profile: str):
     if profile in (None, "", "none"):
         return None
+    if not isinstance(profile, str):
+        raise ApiError(400, "BAD_PROFILE", "profile must be a string")
     if not profile.startswith("config/") or not SAFE_TOKEN.match(profile.split("/", 1)[1]):
         raise ApiError(400, "BAD_PROFILE", "profile must be a config/*.json name")
     config_dir = (Path(root) / "config").resolve()
@@ -107,7 +116,12 @@ def build_quality_payload(root: Path) -> dict:
     audit_path = Path(root) / AUDIT_REL
     if not audit_path.is_file():
         raise ApiError(503, "AUDIT_MISSING", "docs/evidence/data_audit.json not found")
-    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    try:
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ApiError(503, "AUDIT_INVALID", "data audit file is unreadable or invalid JSON") from exc
+    if not isinstance(audit, dict):
+        raise ApiError(503, "AUDIT_INVALID", "data audit file must contain a JSON object")
     return {
         "api_version": API_VERSION,
         "source": {"path": str(AUDIT_REL).replace("\\", "/"), "sha256": sha256_file(audit_path)},
@@ -173,6 +187,8 @@ def _execute_run(root: Path, run_id: str, dataset: Path, strategy: str, profile,
 
 
 def start_run(root: Path, body: dict) -> dict:
+    if not isinstance(body, dict):
+        raise ApiError(400, "BAD_BODY", "body must be a JSON object")
     dataset_name = str(body.get("dataset") or "")
     strategy = str(body.get("strategy") or "")
     profile_name = body.get("profile", "none")
@@ -180,9 +196,10 @@ def start_run(root: Path, body: dict) -> dict:
     if strategy not in STRATEGY_BY_NAME:
         raise ApiError(400, "BAD_STRATEGY", f"unknown strategy: {strategy}")
     if trend is not None:
-        try:
-            trend = int(trend)
-        except (TypeError, ValueError):
+        # Strict: bool is an int subclass, and int(5.7) truncates silently —
+        # both are the classic string/numeric-confusion failures. Only a real
+        # JSON integer is accepted.
+        if isinstance(trend, bool) or not isinstance(trend, int):
             raise ApiError(400, "BAD_TREND", "trend_window must be an integer")
         if trend < 2 or trend > 100000:
             raise ApiError(400, "BAD_TREND", "trend_window out of range")
@@ -198,9 +215,22 @@ def start_run(root: Path, body: dict) -> dict:
         "result": None, "error": None,
     }
     with RUNS_LOCK:
+        active = sum(1 for r in RUNS.values() if r["status"] in ("QUEUED", "RUNNING"))
+        if active >= MAX_ACTIVE_RUNS:
+            raise ApiError(429, "TOO_MANY_RUNS", f"at most {MAX_ACTIVE_RUNS} runs may be active")
         RUNS[run_id] = state
-    threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
-                     daemon=True).start()
+        # bounded memory: drop the oldest finished runs beyond the retention limit
+        finished = [k for k, r in RUNS.items() if r["status"] not in ("QUEUED", "RUNNING")]
+        for k in finished[: max(0, len(finished) - MAX_RETAINED_RUNS)]:
+            RUNS.pop(k, None)
+    try:
+        worker = threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
+                                  daemon=True)
+        worker.start()
+    except Exception as exc:
+        with RUNS_LOCK:
+            RUNS.pop(run_id, None)
+        raise ApiError(503, "RUN_START_FAILED", "run worker could not be started") from exc
     return state
 
 
@@ -243,9 +273,9 @@ $('go').addEventListener('click',async()=>{
 
 
 def render_page(root: Path) -> str:
-    datasets = "".join(f'<option value="{d["name"]}">{d["name"]}</option>' for d in list_datasets(root))
-    strategies = "".join(f'<option value="{name}">{name}</option>' for name in sorted(STRATEGY_BY_NAME))
-    profiles = "".join(f'<option value="{p["id"]}">{p["label"]}</option>' for p in list_profiles(root))
+    datasets = "".join(f'<option value="{html.escape(d["name"], quote=True)}">{html.escape(d["name"])}</option>' for d in list_datasets(root))
+    strategies = "".join(f'<option value="{html.escape(name, quote=True)}">{html.escape(name)}</option>' for name in sorted(STRATEGY_BY_NAME))
+    profiles = "".join(f'<option value="{html.escape(p["id"], quote=True)}">{html.escape(p["label"])}</option>' for p in list_profiles(root))
     return (HTML_PAGE.replace("__DATASETS__", datasets)
                      .replace("__STRATEGIES__", strategies)
                      .replace("__PROFILES__", profiles))
@@ -264,7 +294,7 @@ def make_handler(root: Path):
             return
 
         def _send(self, status: int, payload, content_type="application/json; charset=utf-8"):
-            body = payload.encode("utf-8") if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            body = payload.encode("utf-8") if isinstance(payload, str) else dumps_strict(payload).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
@@ -272,7 +302,7 @@ def make_handler(root: Path):
             self.end_headers()
             self.wfile.write(body)
 
-        def do_GET(self):
+        def _do_get(self):
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             try:
                 if path == "/":
@@ -295,7 +325,18 @@ def make_handler(root: Path):
             except ApiError as exc:
                 self._send(exc.status, _error(exc.status, exc.code, exc.message))
 
+        def _host_ok(self):
+            host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+            return host in ALLOWED_HOSTS
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._send(403, _error(403, "BAD_HOST", "Host header not allowed"))
+            return self._do_get()
+
         def do_POST(self):
+            if not self._host_ok():
+                return self._send(403, _error(403, "BAD_HOST", "Host header not allowed"))
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             if path != "/runs":
                 known = path in ("/", "/health", "/quality", "/datasets") or path.startswith("/runs/")
@@ -305,6 +346,9 @@ def make_handler(root: Path):
                     self._send(404, _error(404, "NOT_FOUND", f"no route for POST {path}"))
                 return
             try:
+                ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                if ctype != "application/json":
+                    raise ApiError(415, "BAD_CONTENT_TYPE", "Content-Type must be application/json")
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > MAX_BODY_BYTES:
                     raise ApiError(400, "BAD_BODY", "body must be a small JSON object")
@@ -328,5 +372,7 @@ def make_handler(root: Path):
 
 
 def create_server(root=None, host="127.0.0.1", port=0) -> ThreadingHTTPServer:
+    if host != "127.0.0.1":
+        raise ValueError("UI server must bind to 127.0.0.1 only")
     root = Path(root) if root is not None else DEFAULT_ROOT
     return ThreadingHTTPServer((host, port), make_handler(root))

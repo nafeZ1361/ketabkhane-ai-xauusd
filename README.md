@@ -32,13 +32,19 @@ python run_mvp.py run --csv "data\XAUUSD_M1_201610030100_202610092354.csv" --out
 
 ### Local UI (read-only skeleton)
 
-```powershell
-python -m xauusd_research.ui --port 8765
-# GET http://127.0.0.1:8765/health
-# GET http://127.0.0.1:8765/quality`n# GET http://127.0.0.1:8765/  (run form)`n# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
+Run from the repository root (or after `pip install .`). Linux/macOS:
+
+```bash
+PYTHONPATH=src python -m xauusd_research.ui --port 8765
+# GET  http://127.0.0.1:8765/health
+# GET  http://127.0.0.1:8765/quality
+# GET  http://127.0.0.1:8765/  (run form)
+# POST http://127.0.0.1:8765/runs  {"dataset":"<file in data/>","strategy":"ma_5_20"}
 ```
 
-Contract: `docs/UI_CONTRACT.md`. Localhost only, no write endpoints.
+Windows (PowerShell): `$env:PYTHONPATH='src'; python -m xauusd_research.ui --port 8765`
+
+Contract: `docs/UI_CONTRACT.md`. Localhost only. The only write endpoint is `POST /runs`, which writes run artifacts under `artifacts/ui_runs/`.
 
 ### Quality gate
 
@@ -69,6 +75,20 @@ python run_mvp.py run --csv data\sample_300k.tsv --out artifacts\cost_demo ^
 - Labels: `NO_TRADING_COSTS` (price units), `PROVISIONAL_COST_SCENARIO` (unverified profile),
   `VERIFIED_COSTS` (documented profile with `verified: true`).
 - `summary.json` reports `pnl_unit` so price-unit and account-currency results are never mixed.
+
+## Development workflow
+
+- **Tests and gates:** `PYTHONPATH=src python -m pytest`, `PYTHONPATH=src python scripts/quality.py`
+  (coverage over the whole package, gate 80%), `python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv`
+  (optionally `--trend-window N --profile config/scenario_s1.json`).
+- **Error ledger:** `docs/errors.jsonl` is a hash-chained record of defects. Every FIXED entry must point
+  at an existing regression test; OPEN entries need a reason. Validate with `python scripts/check_error_ledger.py`;
+  add with `--append '<json>'`. Never edit it by hand.
+- **Optional pre-commit guard:** `git config core.hooksPath scripts/git-hooks` (run once per clone).
+- **Claude Code agents and skills (project-specific):** `.claude/agents/` (read-only auditors and a test
+  engineer) and `.claude/skills/` (doc-state-sync, backtest-parity, evidence-hygiene, error-regression,
+  validating-xauusd-strategies). Rules they follow are in `AGENTS.md`.
+- **Smoke test on the fixture:** `python quick_run.py` runs end to end and prints 0 trades on the 500-candle fixture (verified). It is a smoke test, not a performance result.
 
 ## Hard rules
 Never commit CSV/TSV market data, secrets, or files larger than 5 MB (the synthetic

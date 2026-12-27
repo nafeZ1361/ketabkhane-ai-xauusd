@@ -19,14 +19,29 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHON_VERSION: ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.12']   # 3.10 = requires-python floor
+        include:
+          - os: ubuntu-latest
+            python-version: '3.10'
+          - os: ubuntu-latest
+            python-version: '3.11'
+          - os: ubuntu-latest
+            python-version: '3.12'
+          - os: windows-latest
+            python-version: '3.11'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # The historical CRLF pin regression test inspects this exact ancestor.
+      # Fetch only that commit rather than cloning the full large-file history.
+      - name: Fetch legacy hash-provenance commit
+        run: git fetch --no-tags --depth=1 origin d9d79140a3dbcec0bf7592ad25b04a3c6c9ed74d
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -40,10 +55,11 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pytest==8.3.4"
 
       - name: Run test suite
+        shell: bash
         # NOTE: `set -o pipefail` so a pytest failure fails the step even
         # though output is piped to tee (default shell pipeline status would
         # otherwise take tee's exit code and mask failures).
-        run: set -o pipefail; python -m pytest | tee test_output.log
+        run: set -o pipefail; python -m pytest -rs | tee test_output.log
 
       - name: Quality gate (tests + coverage >= 80%, project's own script)
         run: python scripts/quality.py
@@ -51,8 +67,26 @@ jobs:
       - name: Encoding guard (no mojibake, project rule)
         run: python scripts/check_encoding.py
 
+      - name: Repo hygiene (no CSV/large/archive files tracked)
+        run: python scripts/check_repo_hygiene.py
+
+      - name: Legacy archive integrity (read-only source transfer check)
+        run: python scripts/verify_transfer.py
+
+      - name: Batch/stream parity on committed fixture
+        env:
+          PYTHONPATH: src
+        run: python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv
+
+      - name: Error ledger (every FIXED defect has an existing regression test)
+        run: python scripts/check_error_ledger.py
+
+      - name: Hash pins (gates + prereg sidecars vs canonical bytes; any unregistered change fails)
+        run: python scripts/check_hash_pins.py
+
       - name: Emit machine-checkable evidence JSON
         if: always()
+        shell: bash
         run: |
           python - <<'EOF'
           import json, os, re
@@ -68,7 +102,8 @@ jobs:
               "schema": "ci-test-evidence/v1",
               "commit_sha": os.environ.get("GITHUB_SHA", ""),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "python": os.environ.get("python-version") or os.environ.get("ImageVersion", ""),
+              "python": os.environ.get("PYTHON_VERSION", ""),
+              "runner_os": os.environ.get("RUNNER_OS", ""),
               "passed": int(m_pass.group(1)) if m_pass else 0,
               "failed": int(m_fail.group(1)) if m_fail else 0,
               "errors": int(m_err.group(1)) if m_err else 0,

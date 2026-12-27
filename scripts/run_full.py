@@ -11,6 +11,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from xauusd_research.cli import run_pipeline  # noqa: E402
 
+if sys.platform != "win32":
+    # Peak-RSS measurement uses the Windows psapi API (ctypes.windll). Elsewhere, run the
+    # pipeline directly with scripts/run_mvp.py; this script is Windows-only by design.
+    sys.exit("run_full.py measures memory via Windows psapi and only runs on Windows. "
+             "Use: python run_mvp.py run --csv <file> --out <dir> --mode stream")
+
 CSV = ROOT / "data" / "XAUUSD_M1_201610030100_202610092354.csv"
 OUT = ROOT / "artifacts" / "full_run"
 

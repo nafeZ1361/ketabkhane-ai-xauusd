@@ -5,6 +5,7 @@ from __future__ import annotations
 import dis
 import os
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -41,24 +42,37 @@ def executable_lines(path: Path) -> set[int]:
     return lines
 
 
+def source_files():
+    """Every library module, including sub-packages (ui/, ml_engine/, indicators/)."""
+    return sorted((SRC / "xauusd_research").rglob("*.py"))
+
+
 def main() -> int:
+    # sys.settrace only instruments the current thread. The UI server and run
+    # workers execute in background threads, so include future threads too.
+    # Otherwise UI coverage is systematically under-reported.
+    HITS.clear()
+    previous_sys_trace = sys.gettrace()
+    previous_thread_trace = threading.gettrace()
     sys.settrace(_tracer)
+    threading.settrace(_tracer)
     try:
         suite = unittest.TestLoader().discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
         result = unittest.TextTestRunner(verbosity=1).run(suite)
     finally:
-        sys.settrace(None)
+        sys.settrace(previous_sys_trace)
+        threading.settrace(previous_thread_trace)
 
     rows = []
     total_hit = total_lines = 0
-    for path in sorted((SRC / "xauusd_research").glob("*.py")):
+    for path in source_files():
         lines = executable_lines(path)
         hit = HITS.get(_key(str(path)), set())
         covered = len(lines & hit)
         missing = sorted(lines - hit)
         total_hit += covered
         total_lines += len(lines)
-        rows.append((path.name, covered, len(lines), missing))
+        rows.append((str(path.relative_to(SRC / "xauusd_research")), covered, len(lines), missing))
 
     total = total_hit / total_lines if total_lines else 1.0
     report = ["# Coverage report (line coverage, stdlib tracer)", "",

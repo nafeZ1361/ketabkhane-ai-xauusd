@@ -1,0 +1,56 @@
+{
+ "pins": {
+  "validation/gates.sha256": {
+   "recorded": "26413711fe144ca3d93a7a1fe58153d8d99a331b5135c253b009ca05ca59a264",
+   "matches": [
+    "validation/gates.yaml",
+    "d9d7914 CRLF"
+   ]
+  },
+  "validation/prereg/gap_sensitivity.sha256": {
+   "recorded": "0bfb71eb2c7d1f40831f07189f6c48f4523ff54d2cbf3c429353a41525f00f77",
+   "matches": [
+    "validation/prereg/gap_sensitivity.md",
+    "6760549 CRLF"
+   ]
+  }
+ },
+ "history": {
+  "validation/gates.yaml": [
+   {
+    "commit": "1dad958",
+    "raw": "bd0ea0c51548696ee1c53ef05bdc42c62a2e2cca2c132057119c7f2a4048de3e",
+    "crlf": "bcfa9462094dc632d8c670e3f447b9ecb3f14b3435e796bf4d75c605cc8f56e0"
+   },
+   {
+    "commit": "217facf",
+    "raw": "4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761",
+    "crlf": "bd99e2c0d6eedaa3a3ef202b261afad54e38989d021018805d750e9b7211542b"
+   },
+   {
+    "commit": "d9d7914",
+    "raw": "98fb556b12a903d882b9961bf6f2324c0eb8bcf4454cc901791b4ec9bb33fd57",
+    "crlf": "26413711fe144ca3d93a7a1fe58153d8d99a331b5135c253b009ca05ca59a264"
+   },
+   {
+    "commit": "11745bd",
+    "raw": "b1ef4e34bc1a544897a55397a4cbc2711c7c50eb534c6f3c4d6fd46f8c6f1db2",
+    "crlf": "4e8172c858e2adb5091c2c631b62c11f6bd08c5bbeaa54045845d434463d7b5a"
+   }
+  ],
+  "config/gates.yaml": [
+   {
+    "commit": "217facf",
+    "raw": "4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761",
+    "crlf": "bd99e2c0d6eedaa3a3ef202b261afad54e38989d021018805d750e9b7211542b"
+   }
+  ],
+  "validation/prereg/gap_sensitivity.md": [
+   {
+    "commit": "6760549",
+    "raw": "68b25651bf5786dd904c069f94e397ff60eb506049147d7dc5b45a5e543543bd",
+    "crlf": "0bfb71eb2c7d1f40831f07189f6c48f4523ff54d2cbf3c429353a41525f00f77"
+   }
+  ]
+ }
+}
