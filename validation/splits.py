@@ -15,6 +15,13 @@ Layout of one split::
 from __future__ import annotations
 
 from dataclasses import dataclass
+from numbers import Integral
+
+
+def _integer(name: str, value) -> int:
+    if isinstance(value, bool) or not isinstance(value, Integral):
+        raise ValueError(f"{name} must be an integer")
+    return int(value)
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,11 @@ class Split:
 
 def walk_forward(n: int, train_size: int, test_size: int, step: int | None = None,
                  purge: int = 0, embargo: int = 0) -> list[Split]:
+    n = _integer("n", n)
+    train_size = _integer("train_size", train_size)
+    test_size = _integer("test_size", test_size)
+    purge = _integer("purge", purge)
+    embargo = _integer("embargo", embargo)
     if n <= 0:
         raise ValueError("n must be positive")
     for name, value in (("train_size", train_size), ("test_size", test_size)):
@@ -47,9 +59,11 @@ def walk_forward(n: int, train_size: int, test_size: int, step: int | None = Non
         raise ValueError("purge and embargo must not be negative")
     if purge >= train_size:
         raise ValueError("purge must be smaller than train_size")
-    step = test_size if step is None else step
+    step = test_size if step is None else _integer("step", step)
     if step <= 0:
         raise ValueError("step must be positive")
+    if step < test_size:
+        raise ValueError("step must be at least test_size to prevent overlapping test windows")
 
     splits: list[Split] = []
     start = 0
