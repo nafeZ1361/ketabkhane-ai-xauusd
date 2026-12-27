@@ -131,7 +131,7 @@ class HashGatesTests(unittest.TestCase):
         self.assertFalse(hg.decision_exists("DEC-2026-999", self.log))
         self.assertFalse(hg.decision_exists("not-a-ref", self.log))
         mention = self.log.parent / "MENTION.md"
-        mention.write_text("background only: see DEC-2026-031 for context\\n", encoding="utf-8")
+        mention.write_text("background only: see DEC-2026-031 for context", encoding="utf-8")
         self.assertFalse(hg.decision_exists("DEC-2026-031", mention))
 
     def test_default_run_writes_nothing(self):

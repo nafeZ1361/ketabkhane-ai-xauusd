@@ -33,7 +33,7 @@ def digest(path: Path = CANONICAL) -> str:
 def decision_exists(ref: str, log: Path = DECISION_LOG) -> bool:
     if not re.fullmatch(r"DEC-\d{4}-\d{3}", ref or ""):
         return False
-    return re.search(rf"(?m)^##\\s+{re.escape(ref)}(?:\\s|$)", log.read_text(encoding="utf-8")) is not None
+    return re.search(rf"(?m)^##\s+{re.escape(ref)}(?:\s|$)", log.read_text(encoding="utf-8")) is not None
 
 
 def main(argv=None) -> int:
