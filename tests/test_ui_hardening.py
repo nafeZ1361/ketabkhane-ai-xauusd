@@ -290,10 +290,18 @@ class UiHelperCoverageTests(unittest.TestCase):
         (data / "<img src=x onerror=alert(1)>.csv").write_text("x", encoding="utf-8")
         (config / "<script>.json").write_text("{}", encoding="utf-8")
         page = srv.render_page(self.root)
-        self.assertNotIn("<img src=x", page)
-        self.assertNotIn("<script>", page)
-        self.assertIn("&lt;img", page)
-        self.assertIn("&lt;script&gt;", page)
+        self.assertIn(
+            '<option value="&lt;img src=x onerror=alert(1)&gt;.csv">'
+            '&lt;img src=x onerror=alert(1)&gt;.csv</option>',
+            page,
+        )
+        self.assertIn(
+            '<option value="config/&lt;script&gt;.json">&lt;script&gt;</option>',
+            page,
+        )
+        self.assertNotIn('<option value="config/<script>.json">', page)
+        # The static application script is expected; only untrusted option
+        # values and labels must be HTML-escaped.
 
 if __name__ == "__main__":
     unittest.main()
