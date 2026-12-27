@@ -23,7 +23,7 @@
 | 17 | causal Supertrend/FracDiff و conservative barriers | DONE | tests/test_leakage_and_research_regressions.py |
 | 18 | verified/locked experiment ledger | DONE (Linux tested; Windows NOT_RUN) | tests/test_ledger_integrity.py |
 | 19 | UI security hardening | DONE | tests/test_ui_security.py |
-| 20 | recursive coverage + read-only integrity CI gate | DONE (known pins BLOCKED) | scripts/quality.py, scripts/check_integrity.py |
+| 20 | recursive coverage + skip-free quality/CI evidence + read-only integrity CI gate | DONE (known pins BLOCKED) | scripts/quality.py, tests/test_quality_tool.py, .github/workflows/ci.yml, scripts/check_integrity.py |
 | 21 | real dataset provenance and authoritative timezone | BLOCKED | final-delivery-20261227/05_DATA_AND_TIMEZONE_AUDIT.md |
 | 22 | Guardian and Phase 6 implementation/acceptance | BLOCKED | PHASE6_PLAN.md; final-delivery-20261227/03_GUARDIAN_SAFETY_AUDIT.md |
 | 23 | independent OOS/statistical acceptance | BLOCKED | final-delivery-20261227/04_MACHINE_LEARNING_COMPLETION.md |

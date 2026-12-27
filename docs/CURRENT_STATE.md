@@ -44,8 +44,9 @@
 - تگ rollback: `checkpoint/pre-ci-gate-main` (روی `a0c67bd`).
 
 ## به‌روزرسانی ۲۰۲۶-۱۲-۲۷ (arena/5ff2f2d8 — remediation و delivery evidence)
-- اجرای محلی: Linux / Python 3.11.2؛ `python scripts/quality.py` → **155 tests passed، 0 failed/errors/skipped، پوشش recursive 86.55٪**.
+- اجرای محلی: Linux / Python 3.11.2؛ `python scripts/quality.py` → **155 tests passed، 0 failed/errors/skipped، پوشش recursive 86.55٪**؛ gate غیرخالی، موفق و skip-free است و CI evidence نیز skip را fail می‌کند (DEC-2026-036).
 - اصلاح‌های تأییدشده: رد fail-closed ردیف‌های ناقص/اضافی و هدرهای تکراری، رد NaN/Infinity، strict JSON، حساب یکسان PnL در batch/stream، causal Supertrend و FracDiff، stop-first barriers، denominator صحیح feedback، non-overlapping walk-forward، verified/locked ledger و hardening UI.
+- `quick_run.py`: اجرای synthetic با `ma_5_20`/trend 20 و ۱۷ معامله؛ برچسب `SYNTHETIC_FIXTURE_ONLY` و توقف `NO_TRADES` در صورت صفر معامله. نتیجه سودآوری یا مجوز اجرا نیست (DEC-2026-037).
 - `scripts/check_integrity.py`: ledger ۳۰ رکورد PASS؛ دو pin موجود mismatch و gate عمداً `FAIL/BLOCKED` است. هیچ pin یا preregistration بازنویسی نشد.
 - وضعیت علمی/عملیاتی: `STATISTICAL_ACCEPTANCE = BLOCKED`، `TIMEZONE_STATE = UNVERIFIED`، `REFERENCE_BACKTEST = BLOCKED`، `EXECUTION_AUTHORIZATION = NONE`.
 - Guardian و Phase 6 در این snapshot پیاده‌سازی/acceptance نشده‌اند؛ `PHASE6_PLAN.md` همچنان waiting for Phase 5 acceptance است.

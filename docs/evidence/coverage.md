@@ -30,4 +30,4 @@
 
 - total coverage: 86.55%
 - threshold: 80%
-- tests: 155, failures: 0, errors: 0
+- tests: 155, failures: 0, errors: 0, skipped: 0

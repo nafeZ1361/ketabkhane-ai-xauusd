@@ -3,8 +3,9 @@
 - فاز: A2.5 remediation + Phase 6 فقط پیش‌ثبت‌شده؛ Phase 5 acceptance و اجرای Phase 6 تأیید نشده‌اند.
 - استراتژی: MA 100/400 + فیلتر ۵۰۰ + رژیم + TV Indicators + حلقه بازخورد ML → **DEFERRED (در انتظار OOS معتبر)**.
 - هزینه: اسپرد ۳۰ + اسلیپیج ۲ point + سواپ ۰٫۰۱٪/شب (PROVISIONAL)؛ نتایج تازه فقط روی fixture مصنوعی.
-- تست: 155 tests passed، 0 failed/errors/skipped؛ پوشش recursive 86.55٪؛ `python scripts/quality.py` PASS.
+- تست: 155 tests passed، 0 failed/errors/skipped؛ پوشش recursive 86.55٪؛ `python scripts/quality.py` PASS با enforcement غیرخالی و skip-free (DEC-2026-036).
 - UI: سخت‌سازی Host، Content-Type، escaping، نوع trend_window و محدودیت runs بدون افزودن قابلیت اجرا.
+- quickstart: `quick_run.py` روی fixture مصنوعی ۱۷ معامله دارد و نتیجه را فقط `SYNTHETIC_FIXTURE_ONLY` اعلام می‌کند.
 - یکپارچگی: ledger ۳۰ رکورد valid؛ دو pin موجود mismatch هستند و `scripts/check_integrity.py` عمداً FAIL می‌دهد.
 - موانع: OOS معتبر، منشأ/timezone داده، Guardian/Phase 5 acceptance، و تصمیم مالک برای re-pin.
 

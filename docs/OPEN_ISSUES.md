@@ -22,6 +22,7 @@
 | ISSUE-2026-0017 | high | Guardian و Phase 6 در branch فعلی پیاده‌سازی/acceptance ندارند؛ Phase 6 فقط پیش‌ثبت‌شده است | `ایجنت/xauusd-guardian/PHASE6_PLAN.md` و `final-delivery-20261227/03_GUARDIAN_SAFETY_AUDIT.md` | 1 | BLOCKED | ارائه snapshot پذیرفته‌شده Phase 5/Guardian یا تصمیم مالک برای ادغام branch مربوط |
 | ISSUE-2026-0018 | high | دو pin canonical gates و preregistration با فایل‌های فعلی mismatch هستند | `scripts/check_integrity.py` و `final-delivery-20261227/08_CI_AND_GOVERNANCE_AUDIT.md` | 1 | OPEN | DEC صریح مالک + re-pin کنترل‌شده؛ بدون بازنویسی تاریخچه |
 | ISSUE-2026-0019 | medium | CI و Windows/pytest روی SHA نهایی این branch هنوز اجرا نشده‌اند | `final-delivery-20261227/07_FULL_TEST_MATRIX.md` | 1 | OPEN | اجرای کامل matrix روی commit نهایی و ثبت run ID |
+| ISSUE-2026-0020 | medium | quality gate و CI evidence پیشین skip را به‌عنوان PASS لحاظ می‌کردند | `scripts/quality.py`، `tests/test_quality_tool.py`، `.github/workflows/ci.yml` | 1 | RESOLVED | run غیرخالی، موفق و بدون skip؛ رگرسیون pass/skip/failure/empty-log سبز |
 
 ## قواعد
 - هر مسئله حداکثر سه تلاش دارد؛ هر تلاش باید فرضیهٔ ریشه‌ای متفاوت داشته باشد.

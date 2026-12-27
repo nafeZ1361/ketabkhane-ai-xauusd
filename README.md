@@ -33,6 +33,8 @@ python run_mvp.py run --csv "data\XAUUSD_M1_201610030100_202610092354.csv" --out
 ### Local UI (research diagnostics and runs; no trading)
 
 ```powershell
+# From the repository root, without installing the package:
+$env:PYTHONPATH = (Resolve-Path "src").Path
 python -m xauusd_research.ui --port 8765
 # GET  http://127.0.0.1:8765/health
 # GET  http://127.0.0.1:8765/quality

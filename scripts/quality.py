@@ -46,6 +46,16 @@ def executable_lines(path: Path) -> set[int]:
     return lines
 
 
+def quality_passed(result: unittest.TestResult, coverage: float) -> bool:
+    """Return true only for a non-empty, skip-free, successful test run."""
+    return bool(
+        result.testsRun > 0
+        and not result.skipped
+        and result.wasSuccessful()
+        and coverage >= THRESHOLD
+    )
+
+
 def main() -> int:
     HITS.clear()
     sys.settrace(_tracer)
@@ -77,13 +87,13 @@ def main() -> int:
     report += ["",
                f"- total coverage: {total:.2%}",
                f"- threshold: {THRESHOLD:.0%}",
-               f"- tests: {result.testsRun}, failures: {len(result.failures)}, errors: {len(result.errors)}"]
+               f"- tests: {result.testsRun}, failures: {len(result.failures)}, errors: {len(result.errors)}, skipped: {len(result.skipped)}"]
     text = "\n".join(report)
     print(text)
     out = ROOT / "docs" / "evidence" / "coverage.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text + "\n", encoding="utf-8")
-    ok = not result.failures and not result.errors and total >= THRESHOLD
+    ok = quality_passed(result, total)
     print("QUALITY_GATE:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

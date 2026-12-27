@@ -12,13 +12,14 @@
 - `validation/` - non-overlapping walk-forward splits and a locked, verified
   append-only experiment ledger.
 - `tests/` - 155 unittest tests plus the deterministic 500-candle fixture.
-- `scripts/quality.py` - recursive package coverage gate (threshold 80%).
+- `scripts/quality.py` - recursive package coverage gate (threshold 80%); non-empty, successful, zero-skip enforcement.
 - `scripts/check_integrity.py` - read-only pin/ledger CI gate.
 
 ## Evidence
 - Tests: 155 passed, 0 failed, 0 errors, 0 skipped (`python scripts/quality.py`).
 - Coverage: 86.55% recursive (`docs/evidence/coverage.md`).
 - Synthetic batch/stream parity and reproducibility: PASS; no real-data validation claim.
+- `quick_run.py`: synthetic-only regression completed with 17 trades; zero-trade runs return `NO_TRADES`/exit 2.
 - Delivery evidence: `ایجنت/xauusd-guardian/evidence/final-delivery-20261227/`.
 
 ## Boundaries
