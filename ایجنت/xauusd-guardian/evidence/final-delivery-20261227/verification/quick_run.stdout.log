@@ -1,0 +1,15 @@
+============================================================
+  XAUUSD Quantitative Research Quickstart Runner
+============================================================
+> Loaded 500 candles from synthetic_500.csv
+> Broker Profile: XAUUSD-AronMarkets-2026-10-s3 (Cost: 0.32 USD)
+> Running Strategy: ma_5_20 + Trend 20...
+------------------------------------------------------------
+  Trades       : 17
+  Net PnL      : -5.678586 USD
+  Win Rate     : 35.3 %
+  Profit Factor: 0.75
+  Max Drawdown : 13.54789 USD
+============================================================
+SYNTHETIC_FIXTURE_ONLY: not profitability or execution evidence.
+Synthetic quickstart completed; no broker connection or order was made.

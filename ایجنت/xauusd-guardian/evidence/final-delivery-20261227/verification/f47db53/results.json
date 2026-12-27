@@ -1,0 +1,63 @@
+{
+  "implementation_sha": "f47db536d45384c937cc3085e8f6117a10a25bdf",
+  "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "commands": [
+    {
+      "name": "quality",
+      "command": "python scripts/quality.py",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "quality.stdout.log",
+      "stderr_log": "quality.stderr.log"
+    },
+    {
+      "name": "unittest",
+      "command": "python -m unittest discover -s tests -t .",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "unittest.stdout.log",
+      "stderr_log": "unittest.stderr.log"
+    },
+    {
+      "name": "compileall",
+      "command": "python -m compileall -q src validation scripts tests",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "compileall.stdout.log",
+      "stderr_log": "compileall.stderr.log"
+    },
+    {
+      "name": "encoding",
+      "command": "python scripts/check_encoding.py",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "encoding.stdout.log",
+      "stderr_log": "encoding.stderr.log"
+    },
+    {
+      "name": "hygiene",
+      "command": "python scripts/check_repo_hygiene.py",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "hygiene.stdout.log",
+      "stderr_log": "hygiene.stderr.log"
+    },
+    {
+      "name": "parity",
+      "command": "python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv --strategy ma_5_20",
+      "returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "parity.stdout.log",
+      "stderr_log": "parity.stderr.log"
+    },
+    {
+      "name": "integrity",
+      "command": "python scripts/check_integrity.py",
+      "returncode": 1,
+      "expected_blocked": true,
+      "stdout_log": "integrity.stdout.log",
+      "stderr_log": "integrity.stderr.log"
+    }
+  ]
+}

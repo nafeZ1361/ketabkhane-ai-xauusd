@@ -1,12 +1,14 @@
 """Broker cost model: spread, fixed slippage and a daily swap assumption.
 
 A cost profile is data, not a guess: every field must come from a documented
-source. Missing values are rejected instead of defaulted.
+source. Missing, non-finite, or incorrectly typed values are rejected instead
+of being coerced into a plausible-looking cost scenario.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +25,18 @@ LABEL_VERIFIED = "VERIFIED_COSTS"
 
 class UnknownSpecError(ValueError):
     """Raised when a broker specification is absent or incomplete."""
+
+
+def _finite_float(value, key: str) -> float:
+    if isinstance(value, bool):
+        raise UnknownSpecError(f"{key} must be a finite number, not a boolean")
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise UnknownSpecError(f"{key} must be a finite number")
+    if not math.isfinite(number):
+        raise UnknownSpecError(f"{key} must be finite")
+    return number
 
 
 @dataclass(frozen=True)
@@ -45,6 +59,8 @@ class BrokerProfile:
 
     @classmethod
     def from_dict(cls, data: dict) -> "BrokerProfile":
+        if not isinstance(data, dict):
+            raise UnknownSpecError("broker specification must be a JSON object")
         missing = [key for key in REQUIRED_NUMERIC if data.get(key) is None]
         for key in ("profile_id", "symbol", "source"):
             if not str(data.get(key) or "").strip():
@@ -53,21 +69,33 @@ class BrokerProfile:
             raise UnknownSpecError(
                 "broker specification is incomplete, refusing to guess: " + ", ".join(sorted(set(missing)))
             )
-        values = {key: float(data[key]) for key in REQUIRED_NUMERIC}
-        if values["contract_size"] <= 0 or values["point_size"] <= 0 or values["lots"] <= 0:
-            raise UnknownSpecError("contract_size, point_size and lots must be positive")
+
+        values = {key: _finite_float(data[key], key) for key in REQUIRED_NUMERIC}
+        for key in ("contract_size", "point_size", "tick_size", "tick_value", "lots", "min_lot", "lot_step"):
+            if values[key] <= 0:
+                raise UnknownSpecError(f"{key} must be positive")
         if values["lots"] < values["min_lot"]:
             raise UnknownSpecError("lots is below min_lot")
-        if values["lot_step"] > 0 and abs(round(values["lots"] / values["lot_step"]) * values["lot_step"] - values["lots"]) > 1e-9:
+        steps = values["lots"] / values["lot_step"]
+        if not math.isfinite(steps) or not math.isclose(
+            steps, round(steps), rel_tol=0.0, abs_tol=1e-9
+        ):
             raise UnknownSpecError("lots is not a multiple of lot_step")
-        for key in ("spread_points", "slippage_points", "commission_per_lot_round_turn", "tick_size", "tick_value"):
+        for key in ("spread_points", "slippage_points", "commission_per_lot_round_turn"):
             if values[key] < 0:
                 raise UnknownSpecError(f"{key} must not be negative")
-        swap = float(data.get("swap_daily_pct") or 0.0)
+
+        verified = data.get("verified", False)
+        if not isinstance(verified, bool):
+            raise UnknownSpecError("verified must be a boolean")
+        swap_value = data.get("swap_daily_pct", 0.0)
+        if swap_value is None:
+            swap_value = 0.0
+        swap = _finite_float(swap_value, "swap_daily_pct")
         if swap < 0:
             raise UnknownSpecError("swap_daily_pct must not be negative")
         return cls(profile_id=str(data["profile_id"]), symbol=str(data["symbol"]),
-                   verified=bool(data.get("verified", False)), source=str(data["source"]),
+                   verified=verified, source=str(data["source"]),
                    swap_daily_pct=swap, **values)
 
     @classmethod
@@ -75,7 +103,11 @@ class BrokerProfile:
         path = Path(path)
         if not path.is_file():
             raise UnknownSpecError(f"broker profile not found: {path}")
-        return cls.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise UnknownSpecError(f"broker profile is not valid UTF-8 JSON: {path}") from exc
+        return cls.from_dict(data)
 
     @property
     def label(self) -> str:
@@ -84,20 +116,36 @@ class BrokerProfile:
     def cost_per_trade(self) -> float:
         """Round-turn trading cost in account currency (spread + slippage + commission)."""
         price_cost = (self.spread_points + self.slippage_points) * self.point_size
-        return price_cost * self.contract_size * self.lots + self.commission_per_lot_round_turn * self.lots
+        cost = price_cost * self.contract_size * self.lots + self.commission_per_lot_round_turn * self.lots
+        if not math.isfinite(cost):
+            raise UnknownSpecError("derived trading cost is not finite")
+        return cost
 
     def swap_cost(self, entry_price, nights) -> float:
-        if not self.swap_daily_pct or nights <= 0:
+        entry_price = _finite_float(entry_price, "entry_price")
+        if isinstance(nights, bool) or not isinstance(nights, int):
+            raise UnknownSpecError("nights must be a non-negative integer")
+        if nights < 0:
+            raise UnknownSpecError("nights must not be negative")
+        if not self.swap_daily_pct or nights == 0:
             return 0.0
         notional = entry_price * self.contract_size * self.lots
-        return nights * (self.swap_daily_pct / 100.0) * notional
+        cost = nights * (self.swap_daily_pct / 100.0) * notional
+        if not math.isfinite(cost):
+            raise UnknownSpecError("derived swap cost is not finite")
+        return cost
 
     def net_pnl(self, entry_price: float, exit_price: float, entry_time=None, exit_time=None) -> float:
+        entry_price = _finite_float(entry_price, "entry_price")
+        exit_price = _finite_float(exit_price, "exit_price")
         gross = (exit_price - entry_price) * self.contract_size * self.lots
         nights = 0
         if entry_time is not None and exit_time is not None:
             nights = max((exit_time.date() - entry_time.date()).days, 0)
-        return round(gross - self.cost_per_trade() - self.swap_cost(entry_price, nights), 6)
+        net = round(gross - self.cost_per_trade() - self.swap_cost(entry_price, nights), 6)
+        if not math.isfinite(net):
+            raise UnknownSpecError("derived net PnL is not finite")
+        return net
 
     def describe(self) -> dict:
         return {

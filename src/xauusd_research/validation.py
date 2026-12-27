@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from dataclasses import dataclass, field
 
-FATAL_CODES = frozenset({"EMPTY", "DUPLICATE_TIME", "OUT_OF_ORDER", "BAD_OHLC", "NON_POSITIVE_PRICE"})
+FATAL_CODES = frozenset({
+    "EMPTY", "DUPLICATE_TIME", "OUT_OF_ORDER", "BAD_OHLC",
+    "NON_POSITIVE_PRICE", "NON_FINITE_PRICE", "NON_FINITE_VALUE",
+})
 
 
 @dataclass(frozen=True)
@@ -43,10 +47,24 @@ class StreamingValidator:
         row = self.rows
         self.rows += 1
         prices = (candle.open, candle.high, candle.low, candle.close)
-        if any(p <= 0 for p in prices):
-            self.issues.append(Issue("NON_POSITIVE_PRICE", "price <= 0", row))
-        if candle.high < max(candle.open, candle.close) or candle.low > min(candle.open, candle.close) or candle.high < candle.low:
-            self.issues.append(Issue("BAD_OHLC", "inconsistent OHLC", row))
+        try:
+            finite_prices = all(math.isfinite(p) for p in prices)
+        except TypeError:
+            finite_prices = False
+        if not finite_prices:
+            self.issues.append(Issue("NON_FINITE_PRICE", "OHLC must be finite numeric values", row))
+        else:
+            if any(p <= 0 for p in prices):
+                self.issues.append(Issue("NON_POSITIVE_PRICE", "price <= 0", row))
+            if candle.high < max(candle.open, candle.close) or candle.low > min(candle.open, candle.close) or candle.high < candle.low:
+                self.issues.append(Issue("BAD_OHLC", "inconsistent OHLC", row))
+        for name in ("tickvol", "volume", "spread"):
+            try:
+                finite = math.isfinite(getattr(candle, name))
+            except TypeError:
+                finite = False
+            if not finite:
+                self.issues.append(Issue("NON_FINITE_VALUE", f"{name} must be finite", row))
         prev = self._prev
         if prev is not None:
             delta = (candle.time - prev.time).total_seconds()

@@ -1,10 +1,13 @@
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from xauusd_research.cli import main, run_pipeline
 
+ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "synthetic_500.csv"
 
 
@@ -20,6 +23,14 @@ class CliTests(unittest.TestCase):
             summary = json.loads((Path(tmp) / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["rows"], 500)
             self.assertIn("metrics", summary)
+
+        quick = subprocess.run(
+            [sys.executable, str(ROOT / "quick_run.py")],
+            cwd=ROOT, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(quick.returncode, 0, quick.stdout + quick.stderr)
+        self.assertIn("SYNTHETIC_FIXTURE_ONLY", quick.stdout)
+        self.assertNotIn("NO_TRADES", quick.stdout)
 
     def test_pipeline_is_deterministic(self):
         with TemporaryDirectory() as a, TemporaryDirectory() as b:

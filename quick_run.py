@@ -20,8 +20,10 @@ def main():
     print(f'> Loaded {len(candles)} candles from {fixture_path.name}')
     profile = BrokerProfile.load(profile_path)
     print(f'> Broker Profile: {profile.profile_id} (Cost: {profile.cost_per_trade():.2f} USD)')
-    spec = STRATEGY_BY_NAME['ma_100_400']
-    trend_window = 500
+    # Use the committed synthetic fixture and a strategy with known regression
+    # coverage; this is not a market-data or profitability demonstration.
+    spec = STRATEGY_BY_NAME['ma_5_20']
+    trend_window = 20
     print(f'> Running Strategy: {spec.name} + Trend {trend_window}...')
     result = run_backtest(candles, spec, profile=profile, trend_window=trend_window)
     m = result.metrics
@@ -32,7 +34,11 @@ def main():
     print(f'  Profit Factor: {m["profit_factor"]:.2f}')
     print(f'  Max Drawdown : {m["max_drawdown"]} USD')
     print('=' * 60)
-    print('Execution completed smoothly with ZERO errors!')
+    print('SYNTHETIC_FIXTURE_ONLY: not profitability or execution evidence.')
+    if not m['trades']:
+        print('NO_TRADES: quickstart regression did not produce a trade.')
+        return 2
+    print('Synthetic quickstart completed; no broker connection or order was made.')
     return 0
 
 if __name__ == '__main__':

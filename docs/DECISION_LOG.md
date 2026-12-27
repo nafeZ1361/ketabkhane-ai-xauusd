@@ -143,3 +143,21 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
 - `pbo.status` به `INACTIVE_M_LESS_THAN_2` بازگردانده شد؛ آستانهٔ `pbo.max_allowed` بدون تغییر ماند.
 - `validation/gates.yaml` منبع فعلی است؛ نسخهٔ `config/gates.yaml` برای هم‌راستایی با قاعدهٔ پوشه ساخته شد (منبع یگانه در چرخهٔ بعد یکدست می‌شود).
 - DSR با N=23 همچنان `ACTIVE` است (N≥10).
+
+## DEC-2026-035 — remediation fail-closed و تحویل evidence در branch arena/5ff2f2d8
+- مبنای تصمیم: نقص‌های قابل بازتولید در schema، numeric validation، causal features، accounting، ledger concurrency، UI validation و coverage accounting اصلاح شدند؛ هیچ threshold علمی یا وضعیت پذیرش تغییر نکرد.
+- تصمیم: `155 tests` با `0` failure/error/skip و پوشش recursive `86.55٪` پذیرفته‌شد؛ `scripts/check_integrity.py` برای آشکارسازی pin mismatch در CI اضافه شد.
+- محدودیت عمدی: دو pin موجود و content preregistration بازنویسی نشدند؛ re-pin نیازمند DEC جداگانه و تصمیم مالک است. این DEC مجوز re-pin نیست.
+- وضعیت حفظ‌شده: `STATISTICAL_ACCEPTANCE = BLOCKED`، `TIMEZONE_STATE = UNVERIFIED`، `REFERENCE_BACKTEST = BLOCKED`، `EXECUTION_AUTHORIZATION = NONE`.
+- شواهد: `ایجنت/xauusd-guardian/evidence/final-delivery-20261227/` و `docs/evidence/coverage.md`.
+
+## DEC-2026-036 — enforcement بدون شمارش skip به‌عنوان PASS
+- مبنای تصمیم: `scripts/quality.py` و JSON evidence workflow پیشین skip را در شرط PASS لحاظ نمی‌کردند؛ این با قاعدهٔ «zero skip» در DEC-2026-001 سازگار نبود.
+- تصمیم: gate کیفیت فقط برای run غیرخالی، موفق، بدون skip و با پوشش ≥۸۰٪ PASS می‌دهد؛ آستانهٔ ۸۰٪ تغییری نکرد. CI evidence نیز تعداد skip را ثبت و در صورت skip/failure/error/empty run وضعیت FAIL می‌دهد.
+- شاهد: رگرسیون quality/skip و چهار حالت CI evidence (pass، skip، failure، empty log) اجرا شدند؛ شمار آزمون‌ها ۱۵۵ و پوشش recursive تغییر نکرد.
+- محدودیت: این اصلاح فقط اعتبارسنجی مهندسی است و هیچ threshold علمی یا مجوز اجرایی را تغییر نمی‌دهد.
+
+## DEC-2026-037 — synthetic quickstart و اجرای بدون نصب
+- مبنای تصمیم: `quick_run.py` با `ma_100_400`/trend 500 روی fixture مصنوعی صفر معامله تولید می‌کرد اما پیام «ZERO errors» می‌داد؛ همچنین دستورهای مستقیم unittest/UI بدون `PYTHONPATH=src` از checkout تازه import نمی‌شوند.
+- تصمیم: quickstart فقط synthetic از `ma_5_20`/trend 20 استفاده می‌کند، برچسب `SYNTHETIC_FIXTURE_ONLY` دارد و در صورت صفر معامله با کد ۲ و `NO_TRADES` متوقف می‌شود. دستورهای مستقیم نیازمند `PYTHONPATH=src` مستند شدند؛ `run_mvp.py` و `scripts/quality.py` مسیر `src` را خودشان تنظیم می‌کنند.
+- شاهد: regression داخل `tests/test_cli.py` و اجرای سریع روی fixture؛ شمار آزمون‌ها ۱۵۵ باقی ماند. هیچ اتصال بروکر یا سفارشی انجام نشد.

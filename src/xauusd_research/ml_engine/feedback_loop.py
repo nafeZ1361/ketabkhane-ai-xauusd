@@ -147,18 +147,23 @@ class AdaptiveFeedbackLoop:
         total = stats.get("total_trades", 0)
         if total == 0:
             return self.params
+        # Adaptation is a loss-mode diagnosis. Winning/NONE records must not
+        # dilute the frequencies used to change risk parameters.
+        loss_total = sum(count for category, count in breakdown.items() if category != "NONE")
+        if loss_total == 0:
+            return self.params
 
         chop_errors = breakdown.get("CHOP_WHIPSAW", 0)
         premature_errors = breakdown.get("PREMATURE_EXIT", 0)
         vol_errors = breakdown.get("VOL_SHOCK_LOSS", 0)
 
         # If more than 25% of losses are due to chop whipsaws, raise trend confidence requirement
-        if chop_errors / total >= 0.25:
+        if chop_errors / loss_total >= 0.25:
             self.params.min_trend_confidence = min(0.85, self.params.min_trend_confidence + 0.05)
             self.params.chop_size_reduction = max(0.2, self.params.chop_size_reduction - 0.1)
 
         # If premature stopouts occur frequently, widen ATR stop
-        if premature_errors / total >= 0.20:
+        if premature_errors / loss_total >= 0.20:
             self.params.atr_stop_multiplier = min(4.5, self.params.atr_stop_multiplier + 0.25)
 
         # If volatility shock losses occur, enforce lockout

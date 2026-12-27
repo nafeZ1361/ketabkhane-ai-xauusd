@@ -33,6 +33,7 @@ __pycache__/
 # Generated artifacts
 artifacts/*
 !artifacts/.gitkeep
+*.jsonl.lock
 # Archives and raw exports must never be committed
 *.rar
 *.zip

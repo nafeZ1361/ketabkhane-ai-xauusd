@@ -19,8 +19,17 @@
 | 13 | سند مادر ۲.۰ + AI_MEMORY | DONE | PROJECT_CHARTER_V3.md, AI_MEMORY |
 | 14 | ارتقای نهادی: Meta-Labeling + FracDiff + Regime | DONE | docs/evidence/institutional_enhancements.md |
 | 15 | اندیکاتورهای TradingView + حلقه بازخورد یادگیری ماشین (DEC-2026-029) | DONE | docs/evidence/tv_indicators_ml_feedback.md |
+| 16 | fail-closed schema، finite numbers و strict JSON | DONE | tests/test_integrity_regressions.py |
+| 17 | causal Supertrend/FracDiff و conservative barriers | DONE | tests/test_leakage_and_research_regressions.py |
+| 18 | verified/locked experiment ledger | DONE (Linux tested; Windows NOT_RUN) | tests/test_ledger_integrity.py |
+| 19 | UI security hardening | DONE | tests/test_ui_security.py |
+| 20 | recursive coverage + skip-free quality/CI evidence + read-only integrity CI gate | DONE (known pins BLOCKED) | scripts/quality.py, tests/test_quality_tool.py, .github/workflows/ci.yml, scripts/check_integrity.py |
+| 21 | real dataset provenance and authoritative timezone | BLOCKED | final-delivery-20261227/05_DATA_AND_TIMEZONE_AUDIT.md |
+| 22 | Guardian and Phase 6 implementation/acceptance | BLOCKED | PHASE6_PLAN.md; final-delivery-20261227/03_GUARDIAN_SAFETY_AUDIT.md |
+| 23 | independent OOS/statistical acceptance | BLOCKED | final-delivery-20261227/04_MACHINE_LEARNING_COMPLETION.md |
+| 24 | final-SHA CI and clean-room verification | BLOCKED | final-delivery-20261227/07_FULL_TEST_MATRIX.md; 11_CLEAN_ROOM_DELIVERY.md |
 
 ## بعدی
-1) `ADL.md` بساز (سند پنجم الزامی).
-2) A2.5 را با ۵ آزمون و قرارداد JSON بساز.
-3) `access_log.jsonl` برای خواندن OOS.
+1) تصمیم مالک برای re-pin canonical gates و preregistration بدون بازنویسی تاریخچه.
+2) تعیین تکلیف snapshot Guardian/Phase 5 و سپس اجرای Phase 6 فقط پس از acceptance.
+3) تأمین دادهٔ واقعی معتبر و اجرای OOS/CI روی SHA نهایی؛ هیچ مجوز معامله‌ای صادر نشده است.

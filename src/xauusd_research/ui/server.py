@@ -10,6 +10,7 @@ Security model:
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import threading
@@ -17,9 +18,11 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .. import __version__
 from ..cli import run_pipeline
+from ..jsonutil import strict_dumps
 from ..strategies import STRATEGY_BY_NAME
 
 API_VERSION = "1.0"
@@ -28,6 +31,9 @@ AUDIT_REL = Path("docs") / "evidence" / "data_audit.json"
 DATA_SUFFIXES = (".csv", ".tsv", ".txt")
 SAFE_TOKEN = re.compile(r"^[A-Za-z0-9._\-]+$")
 MAX_BODY_BYTES = 8192
+MAX_ACTIVE_RUNS = 2
+MAX_RETAINED_RUNS = 32
+ALLOWED_HOSTNAMES = {"127.0.0.1", "localhost", "::1"}
 
 RUNS: dict[str, dict] = {}
 RUNS_LOCK = threading.Lock()
@@ -57,6 +63,38 @@ def _iso(value):
     if not value:
         return None
     return str(value).replace(" ", "T")
+
+
+def _option(value, label) -> str:
+    return (f'<option value="{html.escape(str(value), quote=True)}">'
+            f'{html.escape(str(label))}</option>')
+
+
+def _host_allowed(header: str | None) -> bool:
+    if not header:
+        return False
+    try:
+        parsed = urlsplit("//" + header.strip())
+        # Accessing port validates malformed/out-of-range values as well.
+        port = parsed.port
+    except ValueError:
+        return False
+    if parsed.username is not None or parsed.password is not None or parsed.path or parsed.query or parsed.fragment:
+        return False
+    return (parsed.hostname or "").lower() in ALLOWED_HOSTNAMES and (
+        port is None or 1 <= port <= 65535
+    )
+
+
+def _prune_retained_runs_locked() -> None:
+    """Bound memory use; active runs are never discarded."""
+    if len(RUNS) <= MAX_RETAINED_RUNS:
+        return
+    finished = [state for state in RUNS.values()
+                if state.get("status") in {"COMPLETED", "FAILED"}]
+    finished.sort(key=lambda state: state.get("created_at") or "")
+    for state in finished[:len(RUNS) - MAX_RETAINED_RUNS]:
+        RUNS.pop(state["run_id"], None)
 
 
 def list_datasets(root: Path) -> list[dict]:
@@ -176,13 +214,15 @@ def start_run(root: Path, body: dict) -> dict:
     dataset_name = str(body.get("dataset") or "")
     strategy = str(body.get("strategy") or "")
     profile_name = body.get("profile", "none")
+    if not isinstance(profile_name, str):
+        raise ApiError(400, "BAD_PROFILE", "profile must be a string")
     trend = body.get("trend_window")
     if strategy not in STRATEGY_BY_NAME:
         raise ApiError(400, "BAD_STRATEGY", f"unknown strategy: {strategy}")
     if trend is not None:
-        try:
+        if isinstance(trend, str) and re.fullmatch(r"[0-9]+", trend):
             trend = int(trend)
-        except (TypeError, ValueError):
+        if isinstance(trend, bool) or not isinstance(trend, int):
             raise ApiError(400, "BAD_TREND", "trend_window must be an integer")
         if trend < 2 or trend > 100000:
             raise ApiError(400, "BAD_TREND", "trend_window out of range")
@@ -198,6 +238,10 @@ def start_run(root: Path, body: dict) -> dict:
         "result": None, "error": None,
     }
     with RUNS_LOCK:
+        _prune_retained_runs_locked()
+        active = sum(state.get("status") in {"QUEUED", "RUNNING"} for state in RUNS.values())
+        if active >= MAX_ACTIVE_RUNS:
+            raise ApiError(429, "TOO_MANY_RUNS", "active run limit reached")
         RUNS[run_id] = state
     threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
                      daemon=True).start()
@@ -243,9 +287,9 @@ $('go').addEventListener('click',async()=>{
 
 
 def render_page(root: Path) -> str:
-    datasets = "".join(f'<option value="{d["name"]}">{d["name"]}</option>' for d in list_datasets(root))
-    strategies = "".join(f'<option value="{name}">{name}</option>' for name in sorted(STRATEGY_BY_NAME))
-    profiles = "".join(f'<option value="{p["id"]}">{p["label"]}</option>' for p in list_profiles(root))
+    datasets = "".join(_option(d["name"], d["name"]) for d in list_datasets(root))
+    strategies = "".join(_option(name, name) for name in sorted(STRATEGY_BY_NAME))
+    profiles = "".join(_option(p["id"], p["label"]) for p in list_profiles(root))
     return (HTML_PAGE.replace("__DATASETS__", datasets)
                      .replace("__STRATEGIES__", strategies)
                      .replace("__PROFILES__", profiles))
@@ -263,8 +307,14 @@ def make_handler(root: Path):
         def log_message(self, fmt, *args):
             return
 
+        def _reject_untrusted_host(self) -> bool:
+            if _host_allowed(self.headers.get("Host")):
+                return False
+            self._send(403, _error(403, "BAD_HOST", "untrusted Host header"))
+            return True
+
         def _send(self, status: int, payload, content_type="application/json; charset=utf-8"):
-            body = payload.encode("utf-8") if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            body = payload.encode("utf-8") if isinstance(payload, str) else strict_dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
@@ -273,6 +323,8 @@ def make_handler(root: Path):
             self.wfile.write(body)
 
         def do_GET(self):
+            if self._reject_untrusted_host():
+                return
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             try:
                 if path == "/":
@@ -296,6 +348,8 @@ def make_handler(root: Path):
                 self._send(exc.status, _error(exc.status, exc.code, exc.message))
 
         def do_POST(self):
+            if self._reject_untrusted_host():
+                return
             path = self.path.split("?", 1)[0].rstrip("/") or "/"
             if path != "/runs":
                 known = path in ("/", "/health", "/quality", "/datasets") or path.startswith("/runs/")
@@ -308,6 +362,9 @@ def make_handler(root: Path):
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > MAX_BODY_BYTES:
                     raise ApiError(400, "BAD_BODY", "body must be a small JSON object")
+                content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+                if content_type != "application/json":
+                    raise ApiError(415, "BAD_CONTENT_TYPE", "Content-Type must be application/json")
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
                 if not isinstance(body, dict):
                     raise ApiError(400, "BAD_BODY", "body must be a JSON object")

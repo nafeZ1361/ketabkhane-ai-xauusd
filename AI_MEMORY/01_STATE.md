@@ -1,11 +1,13 @@
 # AI_MEMORY/01_STATE — وضعیت فشرده
-- محیط: Linux / Python 3.10
-- فاز: A2/A2.5 — کاتالوگ اندیکاتورهای تریدینگ‌ویو و حلقه بازخورد یادگیری ماشین ادغام شدند (DEC-2026-029).
-- استراتژی: MA 100/400 + فیلتر ۵۰۰ + رژیم + TV Indicators + حلقه بازخورد ML → **DEFERRED (در انتظار OOS معتبر)**
-- هزینه: اسپرد ۳۰ + اسلیپیج ۲ point + سواپ ۰٫۰۱٪/شب (PROVISIONAL)
-- تست: ۱۰۹ آزمون سبز، پوشش ۹۴٫۹۲٪، بدون خطا و بدون mojibake.
-- UI: A2.1 و A2.2 پیاده (A2.2 منجمد طبق DEC-2026-024) + داشبورد تحلیلی وب سبز.
-- موانع: OOS 2008–2015 D1 (DEFERRED)، ۰۰۰۲/۰۰۰۶/۰۰۰۷ باز، ۰۰۰۳ حل‌شده.
+- محیط: Linux / Python 3.11.2 برای اجرای محلی؛ ماتریس CI اعلام‌شده 3.10/3.12 است.
+- فاز: A2.5 remediation + Phase 6 فقط پیش‌ثبت‌شده؛ Phase 5 acceptance و اجرای Phase 6 تأیید نشده‌اند.
+- استراتژی: MA 100/400 + فیلتر ۵۰۰ + رژیم + TV Indicators + حلقه بازخورد ML → **DEFERRED (در انتظار OOS معتبر)**.
+- هزینه: اسپرد ۳۰ + اسلیپیج ۲ point + سواپ ۰٫۰۱٪/شب (PROVISIONAL)؛ نتایج تازه فقط روی fixture مصنوعی.
+- تست: 155 tests passed، 0 failed/errors/skipped؛ پوشش recursive 86.55٪؛ `python scripts/quality.py` PASS با enforcement غیرخالی و skip-free (DEC-2026-036).
+- UI: سخت‌سازی Host، Content-Type، escaping، نوع trend_window و محدودیت runs بدون افزودن قابلیت اجرا.
+- quickstart: `quick_run.py` روی fixture مصنوعی ۱۷ معامله دارد و نتیجه را فقط `SYNTHETIC_FIXTURE_ONLY` اعلام می‌کند.
+- یکپارچگی: ledger ۳۰ رکورد valid؛ دو pin موجود mismatch هستند و `scripts/check_integrity.py` عمداً FAIL می‌دهد.
+- موانع: OOS معتبر، منشأ/timezone داده، Guardian/Phase 5 acceptance، و تصمیم مالک برای re-pin.
 
 ## گام بعد
-تکمیل ماژول اعتبارسنجی آماری A2.5 (ledger/metrics) و تست با سد DSR/PBO بر پایه فیلترهای ML.
+تصمیم مالک برای canonical gates/preregistration re-pin و تعیین تکلیف ادغام snapshot مربوط به Guardian؛ سپس CI روی SHA نهایی. هیچ threshold علمی یا مجوز اجرا تغییر نکرده است.

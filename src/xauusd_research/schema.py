@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
@@ -63,15 +64,26 @@ def parse_time(text: str):
 
 def _num(value, column, line_no):
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         raise SchemaError(f"line {line_no}: column {column} is not numeric")
+    if not math.isfinite(number):
+        raise SchemaError(f"line {line_no}: column {column} must be finite")
+    return number
 
 
 def normalise_header(fieldnames):
     if not fieldnames:
         raise SchemaError("file has no header row")
     headers = tuple((name or "").strip().strip("<>").upper() for name in fieldnames)
+    seen = set()
+    duplicates = set()
+    for name in headers:
+        if name in seen:
+            duplicates.add(name)
+        seen.add(name)
+    if duplicates:
+        raise SchemaError("duplicate columns after normalization: " + ", ".join(sorted(duplicates)))
     missing = [c for c in REQUIRED_COLUMNS if c not in headers]
     if missing:
         raise SchemaError("missing required columns: " + ", ".join(missing))
@@ -117,8 +129,12 @@ def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
         positions = {name: headers.index(name) for name in REQUIRED_COLUMNS}
         optional = {name: headers.index(name) for name in OPTIONAL_COLUMNS if name in headers}
         for line_no, raw in enumerate(reader, start=2):
-            if not raw or len(raw) < len(headers):
+            if not raw:
                 continue
+            if len(raw) != len(headers):
+                raise SchemaError(
+                    f"line {line_no}: expected {len(headers)} columns, got {len(raw)}"
+                )
             yield _build_candle(raw, positions, optional, line_no, tz_policy, allow_ambiguous)
 
 

@@ -1,0 +1,364 @@
+{
+  "implementation_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+  "prior_implementation_sha": "f47db536d45384c937cc3085e8f6117a10a25bdf",
+  "source": "GitHub CLI run/job metadata",
+  "runs": [
+    {
+      "run_id": 52137089484,
+      "head_sha": "f47db536d45384c937cc3085e8f6117a10a25bdf",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow": "CI — Test & Evidence Gate",
+      "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137089484",
+      "jobs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python 3.12",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (pytest only)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run test suite",
+              "conclusion": "success"
+            },
+            {
+              "name": "Quality gate (tests + coverage >= 80%, project's own script)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (no mojibake, project rule)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Emit machine-checkable evidence JSON",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python 3.12",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python 3.10",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (pytest only)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run test suite",
+              "conclusion": "success"
+            },
+            {
+              "name": "Quality gate (tests + coverage >= 80%, project's own script)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (no mojibake, project rule)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Emit machine-checkable evidence JSON",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python 3.10",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 52137089511,
+      "head_sha": "f47db536d45384c937cc3085e8f6117a10a25bdf",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow": "Governance — Drift Sentinel",
+      "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137089511",
+      "jobs": [
+        {
+          "name": "drift-check",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (CI infrastructure only, not a project dependency)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare doc claims vs real repo state",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (project rule: no mojibake)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 52137652844,
+      "head_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow": "CI — Test & Evidence Gate",
+      "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137652844",
+      "jobs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python 3.10",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (pytest only)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run test suite",
+              "conclusion": "success"
+            },
+            {
+              "name": "Quality gate (tests + coverage >= 80%, project's own script)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (no mojibake, project rule)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Emit machine-checkable evidence JSON",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python 3.10",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Set up Python 3.12",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (pytest only)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run test suite",
+              "conclusion": "success"
+            },
+            {
+              "name": "Quality gate (tests + coverage >= 80%, project's own script)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (no mojibake, project rule)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Emit machine-checkable evidence JSON",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Set up Python 3.12",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 52137652860,
+      "head_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow": "Governance — Drift Sentinel",
+      "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137652860",
+      "jobs": [
+        {
+          "name": "drift-check",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install test runner (CI infrastructure only, not a project dependency)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Compare doc claims vs real repo state",
+              "conclusion": "success"
+            },
+            {
+              "name": "Encoding guard (project rule: no mojibake)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify repository integrity pins and ledger",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Post Checkout",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "log_download": {
+    "status": "FAILED",
+    "detail": "gh run view --log and gh run download artifact attempts failed with sandbox network EOF errors; no log excerpts or CI test counts were inferred.",
+    "fallback": "Job and step conclusions above were retrieved successfully.",
+    "artifact_attempt": "ci-evidence-py3.10 for run 52137652844: FAILED (EOF)"
+  },
+  "final_delivery_sha": null,
+  "final_delivery_ci": "PENDING_EXTERNAL_POST_COMMIT",
+  "interpretation": "For both implementation SHAs, tests/quality/encoding/doc-drift steps passed where present; the integrity-pin step failed. This is not a green governance gate."
+}

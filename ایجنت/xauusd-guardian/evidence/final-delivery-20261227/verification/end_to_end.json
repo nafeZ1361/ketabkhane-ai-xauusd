@@ -1,0 +1,28 @@
+{
+  "implementation_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+  "fixture": "tests/fixtures/synthetic_500.csv",
+  "fixture_sha256": "962b2726b23be1119d8bba1edaf6a8deecbf42471c4f2f87fc521a5de3090736",
+  "fixture_rows": 500,
+  "strategy": "ma_5_20",
+  "trend_window": 20,
+  "broker_profile": "config/scenario_s3.json",
+  "modes": [
+    "memory",
+    "stream"
+  ],
+  "trades": 17,
+  "metrics": {
+    "trades": 17,
+    "net_pnl": -5.678586,
+    "win_rate": 0.352941,
+    "profit_factor": 0.7459707095713262,
+    "max_drawdown": 13.54789
+  },
+  "artifact_sha256": {
+    "trades.csv": "260c7abad2a84fc9e0316f2ea0a0773916f7cd91599a030883cd0f456ccda801",
+    "summary.json": "d172f22dd8faa9f3fca4134d56421ef88cc0fd1a9bc443f118e8739214bcbcdd"
+  },
+  "byte_identical": true,
+  "strict_json": true,
+  "note": "Synthetic fixture only; not real-market or profitability evidence."
+}
