@@ -19,11 +19,21 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHON_VERSION: ${{ matrix.python-version }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.12']   # 3.10 = requires-python floor
+        include:
+          - os: ubuntu-latest
+            python-version: '3.10'
+          - os: ubuntu-latest
+            python-version: '3.11'
+          - os: ubuntu-latest
+            python-version: '3.12'
+          - os: windows-latest
+            python-version: '3.11'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +50,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pytest==8.3.4"
 
       - name: Run test suite
+        shell: bash
         # NOTE: `set -o pipefail` so a pytest failure fails the step even
         # though output is piped to tee (default shell pipeline status would
         # otherwise take tee's exit code and mask failures).
@@ -70,6 +81,7 @@ jobs:
 
       - name: Emit machine-checkable evidence JSON
         if: always()
+        shell: bash
         run: |
           python - <<'EOF'
           import json, os, re
@@ -85,7 +97,8 @@ jobs:
               "schema": "ci-test-evidence/v1",
               "commit_sha": os.environ.get("GITHUB_SHA", ""),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "python": os.environ.get("python-version") or os.environ.get("ImageVersion", ""),
+              "python": os.environ.get("PYTHON_VERSION", ""),
+              "runner_os": os.environ.get("RUNNER_OS", ""),
               "passed": int(m_pass.group(1)) if m_pass else 0,
               "failed": int(m_fail.group(1)) if m_fail else 0,
               "errors": int(m_err.group(1)) if m_err else 0,
