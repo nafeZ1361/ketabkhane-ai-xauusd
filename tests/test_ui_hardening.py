@@ -283,13 +283,19 @@ class UiHelperCoverageTests(unittest.TestCase):
         self.assertEqual(set(srv.RUNS), before)
 
     def test_render_page_escapes_untrusted_dataset_and_profile_names(self):
-        data = self.root / "data"
-        config = self.root / "config"
-        data.mkdir()
-        config.mkdir()
-        (data / "<img src=x onerror=alert(1)>.csv").write_text("x", encoding="utf-8")
-        (config / "<script>.json").write_text("{}", encoding="utf-8")
-        page = srv.render_page(self.root)
+        # Mock discovery so the malicious names are portable across Windows
+        # and POSIX filesystems (Windows forbids angle brackets in filenames).
+        with (
+            mock.patch.object(
+                srv, "list_datasets",
+                return_value=[{"name": "<img src=x onerror=alert(1)>.csv"}],
+            ),
+            mock.patch.object(
+                srv, "list_profiles",
+                return_value=[{"id": "config/<script>.json", "label": "<script>"}],
+            ),
+        ):
+            page = srv.render_page(self.root)
         self.assertIn(
             '<option value="&lt;img src=x onerror=alert(1)&gt;.csv">'
             '&lt;img src=x onerror=alert(1)&gt;.csv</option>',

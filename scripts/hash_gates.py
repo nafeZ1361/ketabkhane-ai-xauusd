@@ -48,7 +48,7 @@ def main(argv=None) -> int:
     if not decision_exists(args.decision):
         print("REFUSED: --write needs --decision DEC-YYYY-NNN that exists in docs/DECISION_LOG.md")
         return 1
-    PIN.write_text(value + "\n", encoding="utf-8")
+    PIN.write_bytes((value + "\n").encode("ascii"))
     print(f"pin written to {PIN.relative_to(ROOT).as_posix()} under {args.decision}")
     return 0
 
