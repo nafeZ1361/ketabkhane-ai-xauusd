@@ -3,8 +3,8 @@
 ## Verified CI snapshot
 
 - PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
-- PR head SHA: `678370e670a9fd6c8d8879ccf9ae7e0c0c780445`
-- GitHub Actions run: `52136485703` (test matrix); drift sentinel is rerun after this documentation refresh.
+- PR head SHA: `b3f7806d2510c09bc7618e384accea03bb7b181f`
+- GitHub Actions test matrix: `52136790892` PASS; Governance Drift Sentinel: `52136790856` PASS.
 - Linux Python 3.10: 198 passed, 0 skipped; coverage 95.58%.
 - Linux Python 3.11: 198 passed, 0 skipped; coverage 95.58%.
 - Linux Python 3.12: 198 passed, 0 skipped; coverage 95.61%.
