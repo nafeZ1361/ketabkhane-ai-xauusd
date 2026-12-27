@@ -3,13 +3,13 @@
 ## Verified CI snapshot
 
 - PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
-- PR head SHA: `ac171e3cd6712ec4eb03e335630f6de3094b65a8`
-- GitHub Actions run: `52135483270` (test matrix; drift sentinel is rerun after this documentation refresh).
-- Linux Python 3.10: 195 passed, 0 skipped; coverage 95.38%.
-- Linux Python 3.11: 195 passed, 0 skipped; coverage 95.38%.
-- Linux Python 3.12: 195 passed, 0 skipped; coverage 95.41%.
-- Windows Python 3.11: 194 passed, 1 intentional platform-specific skip; coverage 95.38%.
-- Every matrix entry collected 195 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
+- PR head SHA: `678370e670a9fd6c8d8879ccf9ae7e0c0c780445`
+- GitHub Actions run: `52136485703` (test matrix); drift sentinel is rerun after this documentation refresh.
+- Linux Python 3.10: 198 passed, 0 skipped; coverage 95.58%.
+- Linux Python 3.11: 198 passed, 0 skipped; coverage 95.58%.
+- Linux Python 3.12: 198 passed, 0 skipped; coverage 95.61%.
+- Windows Python 3.11: 197 passed, 1 intentional platform-specific skip; coverage 95.58%.
+- Every matrix entry collected 198 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
 - The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test runs in all environments because CI fetches its pinned ancestor commit.
 
 ## Linux Python 3.12 module coverage
@@ -37,13 +37,14 @@
 | timezones.py | 48 | 49 | 58 |
 | ui/__init__.py | 1 | 1 | |
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
-| ui/server.py | 268 | 272 | 95, 204, 205, 225 |
+| ui/server.py | 272 | 272 | |
 | validation.py | 71 | 72 | 72 |
-| **total** | **1955** | **2049** | |
+| **total** | **1959** | **2049** | |
 
-- Linux Python 3.12 total coverage: 95.41%.
-- Linux Python 3.10 and 3.11 total coverage: 95.38%.
-- Windows Python 3.11 total coverage: 95.38%; `ui/server.py` is 268/272 executable lines (98.53%).
+- Linux Python 3.12 total coverage: 95.61%.
+- Linux Python 3.10 and 3.11 total coverage: 95.58%.
+- Windows Python 3.11 total coverage: 95.58%; `ui/server.py` is 272/272 executable lines (100%).
+- UI regression coverage includes resolved-path escape, trend-window lower/upper bounds, and finished-run retention pruning.
 - Threshold: 80%.
-- Test suite: 195 collected; Linux 195 passed per runtime; Windows 194 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
+- Test suite: 198 collected; Linux 198 passed per runtime; Windows 197 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
 - Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger PASS (19 issues, 16 fixed/resolved, 3 open; 4 append-only resolutions); encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
