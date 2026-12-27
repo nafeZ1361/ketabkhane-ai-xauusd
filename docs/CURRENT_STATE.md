@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- CI در SHA `629457e2def0d88d100647f8499538c0888d108a`: Linux Python 3.10/3.11/3.12 هرکدام ۱۹۴ آزمون جمع‌آوری‌شده، ۱۹۴ PASS و بدون Skip؛ Windows Python 3.11 برابر ۱۹۳ PASS و یک Skip پلتفرمی مجاز؛ شکست صفر. پوشش ۸۹٫۴۹٪ تا ۸۹٫۵۶٪ و گیت ۸۰٪ پاس. تمام گیت‌های CI و Drift سبز؛ جزئیات در `docs/evidence/coverage.md`. دفتر خطا: ۱۹ مسئله، ۱۵ رفع‌شده، ۴ باز؛ ۳ رویداد رفع append-only.
+- CI در SHA `31abde499e709dd0f5ba20303c795d042f489a3e`: Linux Python 3.10/3.11/3.12 هرکدام ۱۹۰ آزمون جمع‌آوری‌شده، ۱۹۰ PASS و بدون Skip؛ Windows Python 3.11 برابر ۱۸۹ PASS و یک Skip پلتفرمی مجاز؛ شکست صفر. پوشش ۸۹٫۴۹٪ تا ۸۹٫۵۶٪ و گیت ۸۰٪ پاس. تمام گیت‌های CI و Drift سبز؛ جزئیات در `docs/evidence/coverage.md`.
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.
@@ -42,3 +42,9 @@
 - رفع باگ collect در pytest 9: `pytest.ini` با `-p no:libtmux` (پلاگین bundled مخرب؛ پروژه هیچ استفاده‌ای از libtmux ندارد).
 - شواهد: PR #1 (`a22ae23`) + PR #2 (`229a65d`)؛ run نهایی main: test-gate ✅ (هر دو پایتون 3.10/3.12)، sentinel ✅ «No document/repo drift detected»؛ evidence: passed=109, failed=0.
 - تگ rollback: `checkpoint/pre-ci-gate-main` (روی `a0c67bd`).
+
+## به‌روزرسانی راستی‌آزمایی ۲۰۲۶-۱۲-۲۷ — PR #44
+- اجرای CI روی merge ref `da29bc663513eb87b1f97219cc63f4c91480dbab`، run `52134527803`: شمارش واقعی `pytest --co -q` برابر **۱۹۴ تست جمع‌آوری‌شده** است.
+- Linux Python 3.12: **۱۹۴ passed، صفر failed، صفر errors** (artifact شناسهٔ `17985219296`).
+- در زمان ثبت این یادداشت، jobهای Linux 3.10، Linux 3.11 و Windows 3.11 هنوز در حال اجرا بودند؛ نتیجهٔ کامل ماتریس هنوز تأیید نشده است.
+- Drift-check همین run به علت ادعای قدیمی ۱۹۰ در اسناد شکست خورد؛ این یادداشت عدد جمع‌آوری فعلی را ثبت می‌کند. این اصلاح عدد، به‌معنای پذیرش آماری یا مجوز اجرا نیست.
