@@ -81,7 +81,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
                 problems.append(f"{eid}: VERIFIED entry without pin_file")
             elif pin_value != observed:
                 hint = " (pin equals CRLF rendering of canonical)" if pin_value == sha256_bytes(crlf_of(data)) else ""
-                problems.append(f"{eid}: pin {pin_value[:16]} != sha256(canonical) {observed[:16]}{hint}")
+                problems.append(f"{eid}: pin {str(pin_value)[:16]} != sha256(canonical) {observed[:16]}{hint}")
         elif status.startswith("BLOCKED"):
             if not e.get("errors"):
                 problems.append(f"{eid}: BLOCKED entry must reference its error ids")

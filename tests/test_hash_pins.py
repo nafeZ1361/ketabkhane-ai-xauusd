@@ -95,7 +95,7 @@ class HashPinTests(unittest.TestCase):
         for row in rows:
             if row["id"] == "ERR-0012":
                 row["status"] = "FIXED"
-        ledger.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+        ledger.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         manifest_path = self.root / "validation/PIN_MANIFEST.json"
         m = json.loads(manifest_path.read_text(encoding="utf-8"))
         entry = next(e for e in m["entries"] if e["id"] == "PREREG-GAP-SENSITIVITY")
