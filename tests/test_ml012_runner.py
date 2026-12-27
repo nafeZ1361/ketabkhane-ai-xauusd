@@ -150,6 +150,36 @@ class RunnerEndToEndTests(unittest.TestCase):
                 self.assertEqual(Path(a[key]).read_bytes(), Path(b[key]).read_bytes(), key)
             self.assertEqual(a["result"]["model_version"], b["result"]["model_version"])
 
+    def test_existing_empty_output_directory_is_published(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            out.mkdir()
+            outcome = run_experiment_file(FIXTURE, out, SMALL_CFG)
+            self.assertTrue(outcome["manifest_path"].is_file())
+            self.assertEqual(len(list(out.iterdir())), 3)
+
+    def test_existing_publication_lock_is_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            lock = Path(tmp) / ".run.ml012-publication.lock"
+            lock.write_text("owned by another process", encoding="utf-8")
+            with self.assertRaisesRegex(RunnerError, "another ML-012 publication"):
+                run_experiment_file(FIXTURE, out, SMALL_CFG)
+            self.assertEqual(lock.read_text(encoding="utf-8"), "owned by another process")
+            self.assertFalse(out.exists())
+
+    def test_failed_publication_restores_preexisting_empty_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            out.mkdir()
+            with mock.patch("xauusd_research.ml_engine.runner.os.rename",
+                            side_effect=OSError("injected directory publication failure")):
+                with self.assertRaisesRegex(OSError, "injected directory publication failure"):
+                    run_experiment_file(FIXTURE, out, SMALL_CFG)
+            self.assertTrue(out.is_dir())
+            self.assertEqual(list(out.iterdir()), [])
+            self.assertFalse((Path(tmp) / ".run.ml012-publication.lock").exists())
+
     def test_overwrite_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "run"
@@ -165,6 +195,24 @@ class RunnerEndToEndTests(unittest.TestCase):
             rows = [[0.1, 0.02, 0.3, 1.2], [-0.2, -0.01, -0.1, 0.8]]
             self.assertEqual(predict_model(loaded, rows), predict_model(outcome["model_path"], rows))
             self.assertEqual(len(predict_model(loaded, rows)), 2)
+
+    def test_load_model_checks_externally_pinned_file_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model_path = Path(run_experiment_file(FIXTURE, Path(tmp) / "run", SMALL_CFG)["model_path"])
+            digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
+            loaded = load_model(model_path, expected_sha256=digest)
+            self.assertEqual(loaded["execution_authority"], "NONE")
+            with self.assertRaisesRegex(RunnerError, "does not match expected_sha256"):
+                load_model(model_path, expected_sha256="0" * 64)
+
+    def test_load_model_rejects_malformed_external_sha256(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model_path = Path(run_experiment_file(FIXTURE, Path(tmp) / "run", SMALL_CFG)["model_path"])
+            for bad in ("not-a-hash", "A" * 64, 123, True):
+                with self.subTest(expected_sha256=bad), self.assertRaisesRegex(
+                    RunnerError, "lowercase SHA-256 hex digest"
+                ):
+                    load_model(model_path, expected_sha256=bad)
 
     def test_model_tampering_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

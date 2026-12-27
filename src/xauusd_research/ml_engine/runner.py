@@ -514,17 +514,34 @@ def validate_model_payload(payload: dict) -> dict:
     return payload
 
 
-def load_model(path) -> dict:
-    """Load and verify a saved model before it can be used for inference."""
+def load_model(path, *, expected_sha256: str | None = None) -> dict:
+    """Load a saved model, optionally checking an externally pinned file digest.
+
+    The embedded model_version detects accidental content changes. Callers
+    requiring an external integrity anchor should supply expected_sha256 from
+    a trusted source; a manifest stored beside the model is not itself a
+    signature or trust anchor.
+    """
     path = Path(path)
     if not path.is_file():
         raise RunnerError(f"model file not found: {path}")
     try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise RunnerError(f"model file cannot be read: {path}: {exc}") from exc
+    if expected_sha256 is not None:
+        if (not isinstance(expected_sha256, str) or len(expected_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in expected_sha256)):
+            raise RunnerError("expected_sha256 must be a lowercase SHA-256 hex digest")
+        actual_sha256 = hashlib.sha256(raw).hexdigest()
+        if actual_sha256 != expected_sha256:
+            raise RunnerError("model file SHA-256 does not match expected_sha256")
+    try:
         payload = json.loads(
-            path.read_text(encoding="utf-8"),
+            raw.decode("utf-8"),
             parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
-    except (json.JSONDecodeError, ValueError) as exc:
-        raise RunnerError(f"model file is not strict JSON: {exc}") from exc
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise RunnerError(f"model file is not strict UTF-8 JSON: {exc}") from exc
     return validate_model_payload(payload)
 
 
