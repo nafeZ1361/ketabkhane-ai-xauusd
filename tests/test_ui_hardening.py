@@ -74,6 +74,38 @@ class UiHardeningTests(unittest.TestCase):
                            headers={"Content-Type": "application/json"})
         self.assertEqual(status, 429)
 
+    def test_post_rejects_foreign_host(self):
+        status, data = raw(self.server, "POST", "/runs", body={"dataset":"sample.csv","strategy":"ma_5_20"},
+                           headers={"Content-Type":"application/json"}, host="evil.example:8000")
+        self.assertEqual(status, 403)
+        self.assertEqual(json.loads(data)["error"]["code"], "BAD_HOST")
+
+    def test_post_rejects_non_object_json(self):
+        status, data = raw(self.server, "POST", "/runs", body=["not", "an", "object"],
+                           headers={"Content-Type":"application/json"})
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(data)["error"]["code"], "BAD_BODY")
+
+    def test_post_rejects_oversized_body(self):
+        status, data = raw(self.server, "POST", "/runs", body={"padding":"x" * (srv.MAX_BODY_BYTES + 1)},
+                           headers={"Content-Type":"application/json"})
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(data)["error"]["code"], "BAD_BODY")
+
+    def test_post_unknown_route_returns_not_found(self):
+        status, data = raw(self.server, "POST", "/unknown", body={},
+                           headers={"Content-Type":"application/json"})
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(data)["error"]["code"], "NOT_FOUND")
+
+    def test_put_delete_and_patch_are_rejected(self):
+        for method in ("PUT", "DELETE", "PATCH"):
+            with self.subTest(method=method):
+                status, data = raw(self.server, method, "/health")
+                self.assertEqual(status, 405)
+                self.assertEqual(json.loads(data)["error"]["code"], "METHOD_NOT_ALLOWED")
+
+
 
 class UiTypeStrictnessTests(unittest.TestCase):
     """Master Mission: non-string/non-integer JSON types must yield a clean
@@ -107,10 +139,6 @@ class UiTypeStrictnessTests(unittest.TestCase):
     def test_bool_trend_window_rejected_400(self):
         status, _ = self.post({"dataset": "sample.csv", "strategy": "ma_5_20", "trend_window": True})
         self.assertEqual(status, 400)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class UiHelperCoverageTests(unittest.TestCase):
@@ -221,3 +249,52 @@ class UiHelperCoverageTests(unittest.TestCase):
         self.assertEqual(srv.RUNS[run_id]["status"], "FAILED")
         self.assertEqual(srv.RUNS[run_id]["error"]["code"], "RuntimeError")
         self.assertEqual(srv.RUNS[run_id]["error"]["message"], "injected")
+
+    def test_dataset_resolution_rejects_non_string_and_unsupported_suffix(self):
+        data = self.root / "data"
+        data.mkdir()
+        (data / "secret.json").write_text("{}", encoding="utf-8")
+        for value in (None, 42, "secret.json"):
+            with self.subTest(value=value), self.assertRaises(srv.ApiError) as caught:
+                srv.resolve_dataset(self.root, value)
+            self.assertEqual(caught.exception.code, "BAD_DATASET")
+
+    def test_create_server_rejects_non_loopback_bind(self):
+        with self.assertRaisesRegex(ValueError, "127.0.0.1"):
+            srv.create_server(root=self.root, host="0.0.0.0", port=0)
+
+    def test_start_run_rejects_non_mapping_body(self):
+        with self.assertRaises(srv.ApiError) as caught:
+            srv.start_run(self.root, [])
+        self.assertEqual(caught.exception.status, 400)
+        self.assertEqual(caught.exception.code, "BAD_BODY")
+
+    def test_start_run_rolls_back_state_when_worker_start_fails(self):
+        data = self.root / "data"
+        data.mkdir()
+        (data / "sample.csv").write_text("fixture", encoding="utf-8")
+        before = set(srv.RUNS)
+        with mock.patch.object(srv.threading, "Thread") as thread_class:
+            thread_class.return_value.start.side_effect = RuntimeError("thread unavailable")
+            with self.assertRaises(srv.ApiError) as caught:
+                srv.start_run(self.root, {"dataset": "sample.csv", "strategy": "ma_5_20"})
+        self.assertEqual(caught.exception.status, 503)
+        self.assertEqual(caught.exception.code, "RUN_START_FAILED")
+        self.assertEqual(set(srv.RUNS), before)
+
+    def test_render_page_escapes_untrusted_dataset_and_profile_names(self):
+        data = self.root / "data"
+        config = self.root / "config"
+        data.mkdir()
+        config.mkdir()
+        (data / "<img src=x onerror=alert(1)>.csv").write_text("x", encoding="utf-8")
+        (config / "<script>.json").write_text("{}", encoding="utf-8")
+        page = srv.render_page(self.root)
+        self.assertNotIn("<img src=x", page)
+        self.assertNotIn("<script>", page)
+        self.assertIn("&lt;img", page)
+        self.assertIn("&lt;script&gt;", page)
+
+if __name__ == "__main__":
+    unittest.main()
+

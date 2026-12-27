@@ -85,8 +85,10 @@ def list_profiles(root: Path) -> list[dict]:
 
 
 def resolve_dataset(root: Path, name: str) -> Path:
-    if not name or not SAFE_TOKEN.match(name):
+    if not isinstance(name, str) or not name or not SAFE_TOKEN.fullmatch(name):
         raise ApiError(400, "BAD_DATASET", "dataset name must be a plain file name")
+    if Path(name).suffix.lower() not in DATA_SUFFIXES:
+        raise ApiError(400, "BAD_DATASET", "dataset must use a supported data suffix")
     data_dir = (Path(root) / "data").resolve()
     path = (data_dir / name).resolve()
     if path.parent != data_dir:
@@ -185,6 +187,8 @@ def _execute_run(root: Path, run_id: str, dataset: Path, strategy: str, profile,
 
 
 def start_run(root: Path, body: dict) -> dict:
+    if not isinstance(body, dict):
+        raise ApiError(400, "BAD_BODY", "body must be a JSON object")
     dataset_name = str(body.get("dataset") or "")
     strategy = str(body.get("strategy") or "")
     profile_name = body.get("profile", "none")
@@ -219,8 +223,14 @@ def start_run(root: Path, body: dict) -> dict:
         finished = [k for k, r in RUNS.items() if r["status"] not in ("QUEUED", "RUNNING")]
         for k in finished[: max(0, len(finished) - MAX_RETAINED_RUNS)]:
             RUNS.pop(k, None)
-    threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
-                     daemon=True).start()
+    try:
+        worker = threading.Thread(target=_execute_run, args=(root, run_id, dataset, strategy, profile, trend),
+                                  daemon=True)
+        worker.start()
+    except Exception as exc:
+        with RUNS_LOCK:
+            RUNS.pop(run_id, None)
+        raise ApiError(503, "RUN_START_FAILED", "run worker could not be started") from exc
     return state
 
 
@@ -362,5 +372,7 @@ def make_handler(root: Path):
 
 
 def create_server(root=None, host="127.0.0.1", port=0) -> ThreadingHTTPServer:
+    if host != "127.0.0.1":
+        raise ValueError("UI server must bind to 127.0.0.1 only")
     root = Path(root) if root is not None else DEFAULT_ROOT
     return ThreadingHTTPServer((host, port), make_handler(root))
