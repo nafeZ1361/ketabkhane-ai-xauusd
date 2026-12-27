@@ -25,7 +25,7 @@ class CoverageThreadTracingRegression(unittest.TestCase):
     def test_threaded_project_lines_are_recorded(self):
         filename = str(ROOT / "src" / "xauusd_research" / "ui" / "server.py")
         namespace = {}
-        source = "def worker():\\n    marker = 1\\n    return marker\\n"
+        source = "def worker():\n    marker = 1\n    return marker\n"
         exec(compile(source, filename, "exec"), namespace)
         key = quality._key(filename)
         quality.HITS.pop(key, None)
