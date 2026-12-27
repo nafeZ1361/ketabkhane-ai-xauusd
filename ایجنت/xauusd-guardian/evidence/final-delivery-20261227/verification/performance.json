@@ -1,0 +1,27 @@
+{
+  "implementation_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+  "python": "3.11.2",
+  "platform": "linux",
+  "fixture": "tests/fixtures/synthetic_500.csv",
+  "fixture_sha256": "962b2726b23be1119d8bba1edaf6a8deecbf42471c4f2f87fc521a5de3090736",
+  "fixture_rows": 500,
+  "trades_per_run": 17,
+  "iterations_per_mode": 20,
+  "results": {
+    "memory": {
+      "iterations": 20,
+      "median_seconds": 0.005382,
+      "min_seconds": 0.004993,
+      "max_seconds": 0.006338
+    },
+    "stream": {
+      "iterations": 20,
+      "median_seconds": 0.005976,
+      "min_seconds": 0.00576,
+      "max_seconds": 0.008195
+    }
+  },
+  "max_rss_kib": 19932,
+  "scope": "Synthetic 500-row fixture; not a large-data benchmark.",
+  "reproduction_command": "python \"ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification/reproduce_synthetic.py\" --output-dir <evidence/verification>"
+}

@@ -1,0 +1,23 @@
+{
+  "implementation_sha": "f47db536d45384c937cc3085e8f6117a10a25bdf",
+  "python": "3.11.2",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "fixture_rows": 500,
+  "trades_per_run": 17,
+  "results": {
+    "memory": {
+      "iterations": 20,
+      "median_seconds": 0.004749,
+      "min_seconds": 0.004216,
+      "max_seconds": 0.013925
+    },
+    "stream": {
+      "iterations": 20,
+      "median_seconds": 0.005683,
+      "min_seconds": 0.004817,
+      "max_seconds": 0.008687
+    }
+  },
+  "max_rss_kib": 19832,
+  "scope": "Synthetic 500-row fixture; not a large-data benchmark."
+}

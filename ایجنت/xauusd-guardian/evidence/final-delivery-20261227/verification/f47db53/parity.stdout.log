@@ -1,0 +1,4 @@
+strategy ma_5_20
+batch_trades 18 stream_trades 18
+same_count True same_metrics True same_trades True
+PARITY PASS

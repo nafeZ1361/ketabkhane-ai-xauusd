@@ -1,0 +1,128 @@
+{
+  "implementation_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+  "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "commands": [
+    {
+      "name": "quality",
+      "command": "python scripts/quality.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "quality.stdout.log",
+      "stderr_log": "quality.stderr.log"
+    },
+    {
+      "name": "unittest",
+      "command": "PYTHONPATH=src python -m unittest discover -s tests -t .",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "unittest.stdout.log",
+      "stderr_log": "unittest.stderr.log"
+    },
+    {
+      "name": "compileall",
+      "command": "python -m compileall -q src validation scripts tests quick_run.py run_mvp.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "compileall.stdout.log",
+      "stderr_log": "compileall.stderr.log"
+    },
+    {
+      "name": "encoding",
+      "command": "python scripts/check_encoding.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "encoding.stdout.log",
+      "stderr_log": "encoding.stderr.log"
+    },
+    {
+      "name": "hygiene",
+      "command": "python scripts/check_repo_hygiene.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "hygiene.stdout.log",
+      "stderr_log": "hygiene.stderr.log"
+    },
+    {
+      "name": "parity_all",
+      "command": "set -o pipefail; for strategy in ma_5_20 ma_10_50 ma_20_100 ma_50_200 ma_100_400; do PYTHONPATH=src python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv --strategy \"$strategy\" || exit $?; done",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "parity_all.log",
+      "stderr_log": "parity_all.stderr.log"
+    },
+    {
+      "name": "integrity",
+      "command": "python scripts/check_integrity.py",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "expected_blocked": true,
+      "stdout_log": "integrity.stdout.log",
+      "stderr_log": "integrity.stderr.log"
+    },
+    {
+      "name": "quick_run",
+      "command": "python quick_run.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "quick_run.stdout.log",
+      "stderr_log": "quick_run.stderr.log"
+    },
+    {
+      "name": "reproduce_synthetic",
+      "command": "python ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification/reproduce_synthetic.py --output-dir ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "reproduce_synthetic.stdout.log",
+      "stderr_log": "reproduce_synthetic.stderr.log"
+    },
+    {
+      "name": "ci_evidence_regression",
+      "command": "python ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification/check_ci_evidence.py",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "ci_evidence_regression.stdout.log",
+      "stderr_log": "ci_evidence_regression.stderr.log"
+    },
+    {
+      "name": "diffcheck",
+      "command": "git diff --check",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "expected_blocked": false,
+      "stdout_log": "diffcheck.stdout.log",
+      "stderr_log": "diffcheck.stderr.log"
+    }
+  ],
+  "not_run": [
+    {
+      "name": "pytest_local",
+      "reason": "pytest is not installed locally; no unauthorized installation performed. CI pytest steps are recorded separately."
+    },
+    {
+      "name": "windows",
+      "reason": "Windows ledger locking and Windows CI are not verified."
+    },
+    {
+      "name": "clean_room_venv",
+      "reason": "A fresh clone/venv was not executed in this sandbox."
+    },
+    {
+      "name": "real_market_backtest",
+      "reason": "Authoritative real data and timezone provenance are absent."
+    },
+    {
+      "name": "ml_training_oos",
+      "reason": "No authoritative dataset or complete trained ML pipeline."
+    }
+  ]
+}

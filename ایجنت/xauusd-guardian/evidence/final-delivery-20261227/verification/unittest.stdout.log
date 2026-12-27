@@ -1,0 +1,10 @@
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.007s
+config_hash d36c2b23f5722d2042601cdc3b842b42e9c1db797e8d09cb527fc1e4da991f56
+HASH_PIN_MISMATCH: recorded pin does not match config/gates.yaml
+config_hash d36c2b23f5722d2042601cdc3b842b42e9c1db797e8d09cb527fc1e4da991f56
+HASH_PIN_WRITTEN /tmp/tmpb1p3elkb/validation/gates.sha256
+config_hash d36c2b23f5722d2042601cdc3b842b42e9c1db797e8d09cb527fc1e4da991f56
+REFUSING_TO_WRITE: --write requires an exact existing DEC heading via --dec
+config_hash d36c2b23f5722d2042601cdc3b842b42e9c1db797e8d09cb527fc1e4da991f56
+REFUSING_TO_WRITE: --write requires an exact existing DEC heading via --dec

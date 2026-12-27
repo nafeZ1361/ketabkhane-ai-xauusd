@@ -1,0 +1,5 @@
+case 1: status=PASS passed=155 skipped=0
+case 2: status=FAIL passed=154 skipped=1
+case 3: status=FAIL passed=154 skipped=0
+case 4: status=FAIL passed=0 skipped=0
+CI evidence regression: PASS (4 cases)

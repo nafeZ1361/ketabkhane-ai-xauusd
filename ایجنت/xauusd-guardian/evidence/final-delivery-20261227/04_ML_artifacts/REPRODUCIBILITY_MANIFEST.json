@@ -1,0 +1,28 @@
+{
+  "implementation_sha": "3058c17fcab7adfb993c960a6db608d70ee86772",
+  "fixture": "tests/fixtures/synthetic_500.csv",
+  "fixture_sha256": "962b2726b23be1119d8bba1edaf6a8deecbf42471c4f2f87fc521a5de3090736",
+  "fixture_rows": 500,
+  "strategy_sampling_seeds_not_ml_training": [11, 13],
+  "commands": [
+    "PYTHONPATH=src python -m unittest discover -s tests -t .",
+    "python scripts/quality.py",
+    "PYTHONPATH=src python scripts/check_parity.py --csv tests/fixtures/synthetic_500.csv --strategy ma_5_20",
+    "python quick_run.py",
+    "python \"ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification/reproduce_synthetic.py\" --output-dir \"ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification\"",
+    "python \"ایجنت/xauusd-guardian/evidence/final-delivery-20261227/verification/check_ci_evidence.py\""
+  ],
+  "quickstart": {"trades": 17, "label": "SYNTHETIC_FIXTURE_ONLY", "broker_connection": false, "order_submission": false},
+  "reproduction_scripts": [
+    "verification/reproduce_synthetic.py",
+    "verification/check_ci_evidence.py"
+  ],
+  "tests": {"collected": 155, "passed": 155, "failed": 0, "errors": 0, "skipped": 0},
+  "coverage_recursive": 0.8655,
+  "trained_model_artifact": null,
+  "training_status": "NOT_RUN",
+  "statistical_acceptance": "BLOCKED",
+  "timezone_state": "UNVERIFIED",
+  "reference_backtest": "BLOCKED",
+  "execution_authorization": "NONE"
+}
