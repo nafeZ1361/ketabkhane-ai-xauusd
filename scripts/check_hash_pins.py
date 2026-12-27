@@ -114,8 +114,11 @@ def main(argv=None) -> int:
             print(" -", p)
         return 1
     mismatched = sum(1 for n in notes if "matches=NO" in n)
-    print(f"HASH PINS: PASS against registered known state "
-          f"({len(notes)} entries BLOCKED, {mismatched} pin(s) do NOT match their canonical file; 0 VERIFIED)")
+    entries = json.loads((args.root / MANIFEST).read_text(encoding="utf-8")).get("entries", [])
+    blocked = sum(1 for entry in entries if str(entry.get("status", "")).startswith("BLOCKED"))
+    verified = sum(1 for entry in entries if entry.get("status") == "VERIFIED")
+    print(f"HASH PINS: PASS ({blocked} BLOCKED, {verified} VERIFIED, "
+          f"{mismatched} pin(s) do NOT match their canonical file)")
     return 0
 
 

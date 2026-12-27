@@ -48,24 +48,24 @@ class HashPinTests(unittest.TestCase):
     def test_real_repository_matches_registered_known_state(self):
         problems, notes = chp.check(ROOT)
         self.assertEqual(problems, [])
-        self.assertEqual(len(notes), 3)
+        self.assertEqual(notes, [])
 
     def test_canonical_edit_is_detected(self):
         p = self.root / "config/gates.yaml"
         p.write_bytes(p.read_bytes() + b"# edited\n")
-        self.assertTrue(any("canonical changed since registration" in x for x in self._problems()))
+        self.assertTrue(any("GATES-CANONICAL-CONFIG" in x and "!= sha256(canonical)" in x for x in self._problems()))
 
     def test_crlf_rewrite_of_prereg_is_detected(self):
         p = self.root / "validation/prereg/gap_sensitivity.md"
         p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
         problems = self._problems()
         self.assertTrue(any("CR bytes" in x for x in problems))
-        self.assertTrue(any("PREREG-GAP-SENSITIVITY" in x and "changed" in x for x in problems))
+        self.assertTrue(any("PREREG-GAP-SENSITIVITY" in x and "pin " in x and "!= sha256(canonical)" in x for x in problems))
 
     def test_pin_change_in_blocked_entry_is_detected(self):
         p = self.root / "validation/prereg/gap_sensitivity.sha256"
         p.write_text("1" * 64 + "\n", encoding="utf-8")
-        self.assertTrue(any("pin changed since registration" in x for x in self._problems()))
+        self.assertTrue(any("PREREG-GAP-SENSITIVITY" in x and "pin " in x and "!= sha256(canonical)" in x for x in self._problems()))
 
     def test_missing_pin_file_is_detected(self):
         (self.root / "validation/gates.sha256").unlink()
@@ -92,16 +92,23 @@ class HashPinTests(unittest.TestCase):
     def test_blocked_entry_must_reference_open_error(self):
         ledger = self.root / "docs/errors.jsonl"
         rows = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
-        for r in rows:
-            if r["id"] == "ERR-0012":
-                r["status"] = "FIXED"
-        ledger.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        for row in rows:
+            if row["id"] == "ERR-0012":
+                row["status"] = "FIXED"
+        ledger.write_text("".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
+        manifest_path = self.root / "validation/PIN_MANIFEST.json"
+        m = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entry = next(e for e in m["entries"] if e["id"] == "PREREG-GAP-SENSITIVITY")
+        entry["status"] = "BLOCKED_PENDING_OWNER_DECISION"
+        entry["errors"] = ["ERR-0012"]
+        entry["observed_pin"] = (self.root / entry["pin_file"]).read_text(encoding="utf-8").split()[0]
+        manifest_path.write_text(json.dumps(m), encoding="utf-8")
         self.assertTrue(any("ERR-0012 is not OPEN" in x for x in self._problems()))
 
     def test_unchanged_known_state_passes_with_mismatch_reported(self):
         problems, notes = chp.check(self.root)
         self.assertEqual(problems, [])
-        self.assertEqual(sum("matches=NO" in n for n in notes), 2)
+        self.assertEqual(notes, [])
 
     def test_gitattributes_forces_lf_for_hashed_paths(self):
         text = (ROOT / ".gitattributes").read_text(encoding="utf-8")
