@@ -3,14 +3,14 @@
 ## Verified CI snapshot
 
 - PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
-- PR head SHA: `31abde499e709dd0f5ba20303c795d042f489a3e`
-- GitHub Actions run: `52133616228`
+- PR head SHA: `629457e2def0d88d100647f8499538c0888d108a`
+- GitHub Actions run: `52134527803`
 - All four matrix jobs and the drift check: PASS.
-- Linux Python 3.10: 190 passed, 0 skipped; coverage 89.49%.
+- Linux Python 3.10: 194 passed, 0 skipped; coverage 89.49%.
 - Linux Python 3.11: 190 passed, 0 skipped; coverage 89.49%.
 - Linux Python 3.12: 190 passed, 0 skipped; coverage 89.56%.
-- Windows Python 3.11: 189 passed, 1 skipped; coverage 89.49%.
-- Every matrix entry collected 190 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
+- Windows Python 3.11: 193 passed, 1 skipped; coverage 89.49%.
+- Every matrix entry collected 194 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
 - The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test now runs in all environments because CI fetches its pinned ancestor commit.
 
 ## Windows Python 3.11 module coverage
