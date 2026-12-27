@@ -130,10 +130,15 @@ class HashGatesTests(unittest.TestCase):
         self.assertTrue(hg.decision_exists("DEC-2026-031", self.log))
         self.assertFalse(hg.decision_exists("DEC-2026-999", self.log))
         self.assertFalse(hg.decision_exists("not-a-ref", self.log))
+        mention = self.log.parent / "MENTION.md"
+        mention.write_text("background only: see DEC-2026-031 for context\\n", encoding="utf-8")
+        self.assertFalse(hg.decision_exists("DEC-2026-031", mention))
 
     def test_default_run_writes_nothing(self):
         before = (ROOT / "validation/gates.sha256").read_bytes()
         self.assertEqual(hg.main([]), 0)
+        self.assertEqual((ROOT / "validation/gates.sha256").read_bytes(), before)
+        self.assertEqual(hg.main(["--write", "--decision", "DEC-2026-033"]), 0)
         self.assertEqual((ROOT / "validation/gates.sha256").read_bytes(), before)
 
     def test_canonical_is_config_gates_yaml(self):
