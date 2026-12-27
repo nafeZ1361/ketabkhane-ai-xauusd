@@ -7,8 +7,8 @@
 - GitHub Actions run: `52134527803`
 - All four matrix jobs and the drift check: PASS.
 - Linux Python 3.10: 194 passed, 0 skipped; coverage 89.49%.
-- Linux Python 3.11: 190 passed, 0 skipped; coverage 89.49%.
-- Linux Python 3.12: 190 passed, 0 skipped; coverage 89.56%.
+- Linux Python 3.11: 194 passed, 0 skipped; coverage 89.49%.
+- Linux Python 3.12: 194 passed, 0 skipped; coverage 89.56%.
 - Windows Python 3.11: 193 passed, 1 skipped; coverage 89.49%.
 - Every matrix entry collected 194 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
 - The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test now runs in all environments because CI fetches its pinned ancestor commit.
@@ -46,5 +46,5 @@
 - Linux Python 3.10 and 3.11 coverage: 89.49%.
 - Linux Python 3.12 coverage: 89.56%.
 - Threshold: 80%.
-- Test suite: 190 collected; Linux 190 passed; Windows 189 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
-- Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger integrity PASS; encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
+- Test suite: 194 collected; Linux 194 passed in each Python version; Windows 193 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
+- Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger PASS (19 issues, 15 fixed/resolved, 4 open; 3 append-only resolutions); encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
