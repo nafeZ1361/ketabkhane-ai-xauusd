@@ -3,32 +3,31 @@
 ## Verified CI snapshot
 
 - PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
-- PR head SHA: `629457e2def0d88d100647f8499538c0888d108a`
-- GitHub Actions run: `52134527803`
-- All four matrix jobs and the drift check: PASS.
-- Linux Python 3.10: 194 passed, 0 skipped; coverage 89.49%.
-- Linux Python 3.11: 194 passed, 0 skipped; coverage 89.49%.
-- Linux Python 3.12: 194 passed, 0 skipped; coverage 89.56%.
-- Windows Python 3.11: 193 passed, 1 skipped; coverage 89.49%.
-- Every matrix entry collected 194 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
-- The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test now runs in all environments because CI fetches its pinned ancestor commit.
+- PR head SHA: `ac171e3cd6712ec4eb03e335630f6de3094b65a8`
+- GitHub Actions run: `52135483270` (test matrix; drift sentinel is rerun after this documentation refresh).
+- Linux Python 3.10: 195 passed, 0 skipped; coverage 95.38%.
+- Linux Python 3.11: 195 passed, 0 skipped; coverage 95.38%.
+- Linux Python 3.12: 195 passed, 0 skipped; coverage 95.41%.
+- Windows Python 3.11: 194 passed, 1 intentional platform-specific skip; coverage 95.38%.
+- Every matrix entry collected 195 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
+- The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test runs in all environments because CI fetches its pinned ancestor commit.
 
-## Windows Python 3.11 module coverage
+## Linux Python 3.12 module coverage
 
 | module | covered | statements | missing lines |
 |---|---:|---:|---|
 | __init__.py | 2 | 2 | |
 | backtest.py | 74 | 74 | |
-| cli.py | 77 | 88 | 45, 51, 52, 53, 54, 55, 56, 57, 95, 96, 97 |
-| costs.py | 75 | 90 | 58, 68, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 |
+| cli.py | 84 | 88 | 45, 95, 96, 97 |
+| costs.py | 88 | 90 | 58, 68 |
 | fracdiff.py | 16 | 16 | |
 | indicators/__init__.py | 4 | 4 | |
 | indicators/catalog.py | 373 | 373 | |
-| indicators/tv_indicators.py | 313 | 350 | 79, 85, 86, 98, 108, 132, 183, 184, 188, 189, 190, 192 |
+| indicators/tv_indicators.py | 325 | 362 | 79, 85, 86, 98, 108, 132, 183, 184, 188, 189, 190, 192 |
 | meta_labeling.py | 41 | 41 | |
 | ml_engine/__init__.py | 4 | 4 | |
 | ml_engine/feedback_loop.py | 116 | 123 | 65, 132, 133, 134, 135, 136, 137 |
-| ml_engine/regime_tree.py | 100 | 116 | 82, 106, 129, 130, 131, 132, 133, 134, 135, 138, 139, 140 |
+| ml_engine/regime_tree.py | 101 | 117 | 82, 106, 129, 130, 131, 132, 133, 134, 135, 138, 139, 140 |
 | regime.py | 18 | 19 | 11 |
 | report.py | 55 | 55 | |
 | schema.py | 107 | 107 | |
@@ -38,13 +37,13 @@
 | timezones.py | 48 | 49 | 58 |
 | ui/__init__.py | 1 | 1 | |
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
-| ui/server.py | 168 | 272 | 95, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126 |
+| ui/server.py | 268 | 272 | 95, 204, 205, 225 |
 | validation.py | 71 | 72 | 72 |
-| **total** | **1822** | **2036** | |
+| **total** | **1955** | **2049** | |
 
-- Windows Python 3.11 coverage: 89.49%.
-- Linux Python 3.10 and 3.11 coverage: 89.49%.
-- Linux Python 3.12 coverage: 89.56%.
+- Linux Python 3.12 total coverage: 95.41%.
+- Linux Python 3.10 and 3.11 total coverage: 95.38%.
+- Windows Python 3.11 total coverage: 95.38%; `ui/server.py` is 268/272 executable lines (98.53%).
 - Threshold: 80%.
-- Test suite: 194 collected; Linux 194 passed in each Python version; Windows 193 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
-- Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger PASS (19 issues, 15 fixed/resolved, 4 open; 3 append-only resolutions); encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
+- Test suite: 195 collected; Linux 195 passed per runtime; Windows 194 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
+- Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger PASS (19 issues, 16 fixed/resolved, 3 open; 4 append-only resolutions); encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
