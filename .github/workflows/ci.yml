@@ -38,6 +38,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The historical CRLF pin regression test inspects this exact ancestor.
+      # Fetch only that commit rather than cloning the full large-file history.
+      - name: Fetch legacy hash-provenance commit
+        run: git fetch --no-tags --depth=1 origin d9d79140a3dbcec0bf7592ad25b04a3c6c9ed74d
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
