@@ -11,6 +11,6 @@
 تکمیل ماژول اعتبارسنجی آماری A2.5 (ledger/metrics) و تست با سد DSR/PBO بر پایه فیلترهای ML.
 
 ## ثبت CI جاری — ۲۰۲۶-۱۲-۲۷ (PR #44)
-- شمارش واقعی collection در run `52134527803` برابر **۱۹۴ تست** است؛ Linux Python 3.12 با **۱۹۴ passed / ۰ failed / ۰ errors** موفق شد.
+- شمارش واقعی collection در run `52134527803` برابر **۱۹۴ آزمون** است؛ Linux Python 3.12 با **۱۹۴ passed / ۰ failed / ۰ errors** موفق شد.
 - jobهای Linux Python 3.10، Linux Python 3.11 و Windows Python 3.11 هنگام ثبت هنوز در حال اجرا بودند؛ نتیجهٔ کامل ماتریس را تا تکمیل jobها PASS اعلام نکن.
 - این شمارش فنی، وضعیت تحقیق را تغییر نمی‌دهد: `STATISTICAL_ACCEPTANCE=BLOCKED` و `EXECUTION_AUTHORIZATION=NONE`.
