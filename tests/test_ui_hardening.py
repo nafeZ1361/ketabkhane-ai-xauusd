@@ -191,6 +191,58 @@ class UiHelperCoverageTests(unittest.TestCase):
         self.assertEqual(caught.exception.status, 404)
         self.assertEqual(caught.exception.code, "DATASET_NOT_FOUND")
 
+    def test_dataset_resolution_rejects_resolved_path_escape(self):
+        data = self.root / "data"
+        data.mkdir()
+        outside = self.root.parent / "escape.csv"
+        original_resolve = Path.resolve
+
+        def resolve_with_escape(path, *args, **kwargs):
+            if path.name == "escape.csv":
+                return outside
+            return original_resolve(path, *args, **kwargs)
+
+        with mock.patch.object(Path, "resolve", new=resolve_with_escape):
+            with self.assertRaises(srv.ApiError) as caught:
+                srv.resolve_dataset(self.root, "escape.csv")
+        self.assertEqual(caught.exception.code, "BAD_DATASET")
+
+    def test_trend_window_integer_bounds_are_enforced(self):
+        data = self.root / "data"
+        data.mkdir()
+        (data / "sample.csv").write_text("fixture", encoding="utf-8")
+        for value in (1, 100001):
+            with self.subTest(trend_window=value), self.assertRaises(srv.ApiError) as caught:
+                srv.start_run(self.root, {
+                    "dataset": "sample.csv",
+                    "strategy": "ma_5_20",
+                    "trend_window": value,
+                })
+            self.assertEqual(caught.exception.code, "BAD_TREND")
+            self.assertEqual(caught.exception.status, 400)
+
+    def test_start_run_prunes_oldest_finished_run(self):
+        data = self.root / "data"
+        data.mkdir()
+        (data / "sample.csv").write_text("fixture", encoding="utf-8")
+        runs = {
+            "oldest": {"status": "COMPLETED"},
+            "newer": {"status": "FAILED"},
+        }
+        with (
+            mock.patch.object(srv, "RUNS", runs),
+            mock.patch.object(srv, "MAX_RETAINED_RUNS", 1),
+            mock.patch.object(srv.threading, "Thread") as thread_class,
+        ):
+            state = srv.start_run(self.root, {
+                "dataset": "sample.csv",
+                "strategy": "ma_5_20",
+            })
+        self.assertNotIn("oldest", runs)
+        self.assertIn("newer", runs)
+        self.assertIn(state["run_id"], runs)
+        thread_class.return_value.start.assert_called_once()
+
     def test_profile_resolution_defaults_and_rejects_invalid_paths(self):
         config = self.root / "config"
         config.mkdir()
