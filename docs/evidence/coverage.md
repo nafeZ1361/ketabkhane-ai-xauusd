@@ -3,15 +3,15 @@
 ## Verified CI snapshot
 
 - PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
-- PR head SHA: `8dee1dfa06f34acaf6a40ce243b3873f3872ff47`
-- GitHub Actions run: `52132961028`
-- Quality gate: PASS on all four matrix entries.
-- Linux Python 3.10: 189 passed, 1 skipped; coverage 89.49%.
-- Linux Python 3.11: 189 passed, 1 skipped; coverage 89.49%.
-- Linux Python 3.12: 189 passed, 1 skipped; coverage 89.56%.
-- Windows Python 3.11: 188 passed, 2 skipped; coverage 89.49%.
+- PR head SHA: `31abde499e709dd0f5ba20303c795d042f489a3e`
+- GitHub Actions run: `52133616228`
+- All four matrix jobs and the drift check: PASS.
+- Linux Python 3.10: 190 passed, 0 skipped; coverage 89.49%.
+- Linux Python 3.11: 190 passed, 0 skipped; coverage 89.49%.
+- Linux Python 3.12: 190 passed, 0 skipped; coverage 89.56%.
+- Windows Python 3.11: 189 passed, 1 skipped; coverage 89.49%.
 - Every matrix entry collected 190 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
-- The initial matrix invocation did not print skip reasons. CI now uses `pytest -rs` so future evidence records those reasons explicitly. Skipped tests are not counted as passed.
+- The only remaining skip is intentional: `tests/test_regressions_tooling.py:24`, "guard only applies off Windows". The historical Git-blob test now runs in all environments because CI fetches its pinned ancestor commit.
 
 ## Windows Python 3.11 module coverage
 
@@ -43,7 +43,8 @@
 | **total** | **1822** | **2036** | |
 
 - Windows Python 3.11 coverage: 89.49%.
-- Linux Python 3.12 coverage: 89.56% (1822/2036 statements).
+- Linux Python 3.10 and 3.11 coverage: 89.49%.
+- Linux Python 3.12 coverage: 89.56%.
 - Threshold: 80%.
-- Test suite: 190 collected, 188 passed, 2 skipped, 0 failed, 0 errors on Windows Python 3.11.
+- Test suite: 190 collected; Linux 190 passed; Windows 189 passed and 1 intentional platform-specific skip; 0 failures and 0 errors.
 - Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger integrity PASS; encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
