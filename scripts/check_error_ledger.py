@@ -34,6 +34,15 @@ def load(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def effective_counts(rows: list[dict]) -> tuple[int, int, int, int]:
+    """Return issue count, effective fixed count, open count, and resolution-event count."""
+    issues = [row for row in rows if not row.get("resolves")]
+    resolved = {row["resolves"] for row in rows if row.get("resolves")}
+    fixed = sum(1 for row in issues if row.get("status") == "FIXED") + len(resolved)
+    opened = sum(1 for row in issues if row.get("status") == "OPEN" and row.get("id") not in resolved)
+    return len(issues), fixed, opened, len(resolved)
+
+
 def check(path: Path = LEDGER, root: Path = ROOT) -> list[str]:
     problems: list[str] = []
     try:
@@ -42,7 +51,12 @@ def check(path: Path = LEDGER, root: Path = ROOT) -> list[str]:
         return [f"cannot parse ledger: {exc}"]
     prev = GENESIS
     seen: set[str] = set()
+    records: dict[str, dict] = {}
+    resolved: set[str] = set()
     for n, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            problems.append(f"#{n}: record must be a JSON object")
+            continue
         rid = row.get("id", f"#{n}")
         missing = [k for k in REQUIRED if k not in row]
         if missing:
@@ -59,6 +73,20 @@ def check(path: Path = LEDGER, root: Path = ROOT) -> list[str]:
         prev = row.get("record_hash", "")
         if row["status"] not in STATUSES:
             problems.append(f"{rid}: unknown status {row['status']!r}")
+        target_id = row.get("resolves")
+        if target_id is not None:
+            if row["status"] != "FIXED":
+                problems.append(f"{rid}: resolution event must have FIXED status")
+            if not isinstance(target_id, str) or not target_id:
+                problems.append(f"{rid}: resolves must be a non-empty earlier issue id")
+            elif target_id not in records:
+                problems.append(f"{rid}: resolves must reference an earlier OPEN issue: {target_id}")
+            elif records[target_id]["status"] != "OPEN":
+                problems.append(f"{rid}: resolves target is not OPEN: {target_id}")
+            elif target_id in resolved:
+                problems.append(f"{rid}: issue already resolved: {target_id}")
+            else:
+                resolved.add(target_id)
         if not (root / row["component"]).exists():
             problems.append(f"{rid}: component path does not exist: {row['component']}")
         if row["status"] == "FIXED":
@@ -69,8 +97,8 @@ def check(path: Path = LEDGER, root: Path = ROOT) -> list[str]:
         else:
             if not row.get("open_reason"):
                 problems.append(f"{rid}: OPEN without open_reason")
+        records[row["id"]] = row
     return problems
-
 
 def append(record: dict, path: Path = LEDGER) -> dict:
     rows = load(path)
@@ -107,8 +135,8 @@ def main(argv=None) -> int:
         for p in problems:
             print(" -", p)
         return 1
-    fixed = sum(1 for r in rows if r.get("status") == "FIXED")
-    print(f"ERROR LEDGER: PASS ({len(rows)} records, {fixed} fixed, {len(rows) - fixed} open)")
+    issues, fixed, opened, resolutions = effective_counts(rows)
+    print(f"ERROR LEDGER: PASS ({issues} issues, {fixed} fixed/resolved, {opened} open; {resolutions} append-only resolutions)")
     return 0
 
 
