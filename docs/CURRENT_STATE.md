@@ -42,3 +42,11 @@
 - رفع باگ collect در pytest 9: `pytest.ini` با `-p no:libtmux` (پلاگین bundled مخرب؛ پروژه هیچ استفاده‌ای از libtmux ندارد).
 - شواهد: PR #1 (`a22ae23`) + PR #2 (`229a65d`)؛ run نهایی main: test-gate ✅ (هر دو پایتون 3.10/3.12)، sentinel ✅ «No document/repo drift detected»؛ evidence: passed=109, failed=0.
 - تگ rollback: `checkpoint/pre-ci-gate-main` (روی `a0c67bd`).
+
+## به‌روزرسانی ۲۰۲۶-۱۲-۲۷ (arena/5ff2f2d8 — remediation و delivery evidence)
+- اجرای محلی: Linux / Python 3.11.2؛ `python scripts/quality.py` → **155 tests passed، 0 failed/errors/skipped، پوشش recursive 86.55٪**.
+- اصلاح‌های تأییدشده: رد fail-closed ردیف‌های ناقص/اضافی و هدرهای تکراری، رد NaN/Infinity، strict JSON، حساب یکسان PnL در batch/stream، causal Supertrend و FracDiff، stop-first barriers، denominator صحیح feedback، non-overlapping walk-forward، verified/locked ledger و hardening UI.
+- `scripts/check_integrity.py`: ledger ۳۰ رکورد PASS؛ دو pin موجود mismatch و gate عمداً `FAIL/BLOCKED` است. هیچ pin یا preregistration بازنویسی نشد.
+- وضعیت علمی/عملیاتی: `STATISTICAL_ACCEPTANCE = BLOCKED`، `TIMEZONE_STATE = UNVERIFIED`، `REFERENCE_BACKTEST = BLOCKED`، `EXECUTION_AUTHORIZATION = NONE`.
+- Guardian و Phase 6 در این snapshot پیاده‌سازی/acceptance نشده‌اند؛ `PHASE6_PLAN.md` همچنان waiting for Phase 5 acceptance است.
+- شواهد کامل: `ایجنت/xauusd-guardian/evidence/final-delivery-20261227/`.

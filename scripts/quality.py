@@ -26,6 +26,11 @@ def _tracer(frame, event, arg):
     return _tracer
 
 
+def source_files() -> list[Path]:
+    """Return every Python module in the package, including subpackages."""
+    return sorted((SRC / "xauusd_research").rglob("*.py"))
+
+
 def executable_lines(path: Path) -> set[int]:
     code = compile(path.read_text(encoding="utf-8"), str(path), "exec")
     lines: set[int] = set()
@@ -42,6 +47,7 @@ def executable_lines(path: Path) -> set[int]:
 
 
 def main() -> int:
+    HITS.clear()
     sys.settrace(_tracer)
     try:
         suite = unittest.TestLoader().discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
@@ -51,14 +57,15 @@ def main() -> int:
 
     rows = []
     total_hit = total_lines = 0
-    for path in sorted((SRC / "xauusd_research").glob("*.py")):
+    for path in source_files():
         lines = executable_lines(path)
         hit = HITS.get(_key(str(path)), set())
         covered = len(lines & hit)
         missing = sorted(lines - hit)
         total_hit += covered
         total_lines += len(lines)
-        rows.append((path.name, covered, len(lines), missing))
+        name = path.relative_to(SRC / "xauusd_research").as_posix()
+        rows.append((name, covered, len(lines), missing))
 
     total = total_hit / total_lines if total_lines else 1.0
     report = ["# Coverage report (line coverage, stdlib tracer)", "",

@@ -51,6 +51,12 @@ jobs:
       - name: Encoding guard (no mojibake, project rule)
         run: python scripts/check_encoding.py
 
+      # Read-only integrity gate. A known pin mismatch must remain visible;
+      # never rewrite a pin from CI to obtain a green run.
+      - name: Verify repository integrity pins and ledger
+        if: always()
+        run: python scripts/check_integrity.py
+
       - name: Emit machine-checkable evidence JSON
         if: always()
         run: |

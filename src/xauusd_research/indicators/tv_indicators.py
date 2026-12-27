@@ -74,22 +74,25 @@ def _calculate_tr(candles: Sequence[Candle]) -> list[float]:
 
 
 def _rma(values: Sequence[float], length: int) -> list[float]:
-    """Wilders smoothing / RMA used by Pine Script ATR."""
+    """Causal Wilder smoothing with an expanding, past-only warm-up.
+
+    During warm-up each value is the mean of values available at that index;
+    at ``length - 1`` this becomes the initial SMA. No later observation is
+    used to fill an earlier result.
+    """
     if not values:
         return []
+    if isinstance(length, bool) or not isinstance(length, int) or length <= 0:
+        raise ValueError("length must be a positive integer")
     alpha = 1.0 / length
-    res = [0.0] * len(values)
-    # initial SMA
-    if len(values) < length:
-        # fallback simple average
-        run_sum = sum(values)
-        return [run_sum / len(values)] * len(values)
-    initial_sum = sum(values[:length])
-    res[length - 1] = initial_sum / length
-    for i in range(length):
-        res[i] = initial_sum / length
-    for i in range(length, len(values)):
-        res[i] = alpha * values[i] + (1.0 - alpha) * res[i - 1]
+    res: list[float] = []
+    running_sum = 0.0
+    for i, value in enumerate(values):
+        running_sum += value
+        if i < length:
+            res.append(running_sum / (i + 1))
+        else:
+            res.append(alpha * value + (1.0 - alpha) * res[i - 1])
     return res
 
 

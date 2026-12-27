@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import json
 from pathlib import Path
+
+from .jsonutil import strict_dumps
 
 
 def sha256_file(path):
@@ -43,7 +44,7 @@ def write_summary(result, report, path, input_path, server_tz="eu-dst", profile=
         "metrics": result.metrics,
         "input_sha256": sha256_file(input_path),
     }
-    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(path).write_text(strict_dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return Path(path)
 
 
@@ -52,5 +53,5 @@ def write_manifest(inputs, outputs, path):
         "inputs": [{"path": str(p), "sha256": sha256_file(p)} for p in inputs],
         "outputs": [{"path": str(p), "sha256": sha256_file(p)} for p in outputs],
     }
-    Path(path).write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    Path(path).write_text(strict_dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return Path(path)

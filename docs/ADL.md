@@ -14,3 +14,9 @@
 
 ## ADL-005 — دفتر آزمایش append-only با زنجیرهٔ هش
 تصمیم: هر آزمایش با `prev_hash`/`record_hash` ثبت شود. وضعیت: طراحی، پیاده‌سازی در A2.5.
+
+## ADL-006 — strict JSON و causal feature windows
+تصمیم: غیر-finite floats در خروجی به `null` تبدیل می‌شوند و window Supertrend/FracDiff فقط از مشاهدات گذشته ساخته می‌شود. دلیل: جلوگیری از JSON غیراستاندارد و look-ahead هنگام افزودن دادهٔ آینده.
+
+## ADL-007 — transaction lock برای ledger
+تصمیم: read/verify/append دفتر آزمایش داخل یک lock OS انجام می‌شود؛ race condition و chain corruption به جای ادامهٔ کار رد می‌شوند. Windows در این محیط NOT_RUN است.

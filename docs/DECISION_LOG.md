@@ -143,3 +143,10 @@ Contract 100، digits 2، min/step 0.01، کمیسیون 0 (از تاریخچه�
 - `pbo.status` به `INACTIVE_M_LESS_THAN_2` بازگردانده شد؛ آستانهٔ `pbo.max_allowed` بدون تغییر ماند.
 - `validation/gates.yaml` منبع فعلی است؛ نسخهٔ `config/gates.yaml` برای هم‌راستایی با قاعدهٔ پوشه ساخته شد (منبع یگانه در چرخهٔ بعد یکدست می‌شود).
 - DSR با N=23 همچنان `ACTIVE` است (N≥10).
+
+## DEC-2026-035 — remediation fail-closed و تحویل evidence در branch arena/5ff2f2d8
+- مبنای تصمیم: نقص‌های قابل بازتولید در schema، numeric validation، causal features، accounting، ledger concurrency، UI validation و coverage accounting اصلاح شدند؛ هیچ threshold علمی یا وضعیت پذیرش تغییر نکرد.
+- تصمیم: `155 tests` با `0` failure/error/skip و پوشش recursive `86.55٪` پذیرفته‌شد؛ `scripts/check_integrity.py` برای آشکارسازی pin mismatch در CI اضافه شد.
+- محدودیت عمدی: دو pin موجود و content preregistration بازنویسی نشدند؛ re-pin نیازمند DEC جداگانه و تصمیم مالک است. این DEC مجوز re-pin نیست.
+- وضعیت حفظ‌شده: `STATISTICAL_ACCEPTANCE = BLOCKED`، `TIMEZONE_STATE = UNVERIFIED`، `REFERENCE_BACKTEST = BLOCKED`، `EXECUTION_AUTHORIZATION = NONE`.
+- شواهد: `ایجنت/xauusd-guardian/evidence/final-delivery-20261227/` و `docs/evidence/coverage.md`.
