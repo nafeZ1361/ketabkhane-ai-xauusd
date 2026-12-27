@@ -1,32 +1,49 @@
 # Coverage report (line coverage, stdlib tracer)
 
+## Verified CI snapshot
+
+- PR: #44, branch `arena/32cb9841-ketabkhane-ai-xauusd`
+- PR head SHA: `8dee1dfa06f34acaf6a40ce243b3873f3872ff47`
+- GitHub Actions run: `52132961028`
+- Quality gate: PASS on all four matrix entries.
+- Linux Python 3.10: 189 passed, 1 skipped; coverage 89.49%.
+- Linux Python 3.11: 189 passed, 1 skipped; coverage 89.49%.
+- Linux Python 3.12: 189 passed, 1 skipped; coverage 89.56%.
+- Windows Python 3.11: 188 passed, 2 skipped; coverage 89.49%.
+- Every matrix entry collected 190 tests, had 0 failures and 0 errors, and passed the project's 80% coverage threshold.
+- The initial matrix invocation did not print skip reasons. CI now uses `pytest -rs` so future evidence records those reasons explicitly. Skipped tests are not counted as passed.
+
+## Windows Python 3.11 module coverage
+
 | module | covered | statements | missing lines |
-|---|---|---|---|
-| __init__.py | 2 | 2 |  |
-| backtest.py | 74 | 74 |  |
+|---|---:|---:|---|
+| __init__.py | 2 | 2 | |
+| backtest.py | 74 | 74 | |
 | cli.py | 77 | 88 | 45, 51, 52, 53, 54, 55, 56, 57, 95, 96, 97 |
 | costs.py | 75 | 90 | 58, 68, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 |
-| fracdiff.py | 16 | 16 |  |
-| indicators/__init__.py | 4 | 4 |  |
-| indicators/catalog.py | 373 | 373 |  |
+| fracdiff.py | 16 | 16 | |
+| indicators/__init__.py | 4 | 4 | |
+| indicators/catalog.py | 373 | 373 | |
 | indicators/tv_indicators.py | 313 | 350 | 79, 85, 86, 98, 108, 132, 183, 184, 188, 189, 190, 192 |
-| meta_labeling.py | 41 | 41 |  |
-| ml_engine/__init__.py | 4 | 4 |  |
+| meta_labeling.py | 41 | 41 | |
+| ml_engine/__init__.py | 4 | 4 | |
 | ml_engine/feedback_loop.py | 116 | 123 | 65, 132, 133, 134, 135, 136, 137 |
 | ml_engine/regime_tree.py | 100 | 116 | 82, 106, 129, 130, 131, 132, 133, 134, 135, 138, 139, 140 |
 | regime.py | 18 | 19 | 11 |
-| report.py | 55 | 55 |  |
-| schema.py | 107 | 107 |  |
-| strategies.py | 42 | 42 |  |
+| report.py | 55 | 55 | |
+| schema.py | 107 | 107 | |
+| strategies.py | 42 | 42 | |
 | strategy_generator.py | 45 | 47 | 33, 57 |
-| stream.py | 72 | 72 |  |
+| stream.py | 72 | 72 | |
 | timezones.py | 48 | 49 | 58 |
-| ui/__init__.py | 1 | 1 |  |
+| ui/__init__.py | 1 | 1 | |
 | ui/__main__.py | 0 | 19 | 1, 3, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17 |
-| ui/server.py | 57 | 254 | 42, 43, 44, 45, 49, 53, 54, 55, 56, 57, 61, 62 |
+| ui/server.py | 168 | 272 | 95, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126 |
 | validation.py | 71 | 72 | 72 |
-| **total** | **1711** | **2018** | |
+| **total** | **1822** | **2036** | |
 
-- total coverage: 84.79%
-- threshold: 80%
-- tests: 151, failures: 0, errors: 0
+- Windows Python 3.11 coverage: 89.49%.
+- Linux Python 3.12 coverage: 89.56% (1822/2036 statements).
+- Threshold: 80%.
+- Test suite: 190 collected, 188 passed, 2 skipped, 0 failed, 0 errors on Windows Python 3.11.
+- Additional platform validation: batch/stream parity PASS; hash pins PASS (2 VERIFIED, 0 BLOCKED, 0 mismatches); error ledger integrity PASS; encoding guard PASS; repo hygiene PASS; legacy transfer check PASS.
