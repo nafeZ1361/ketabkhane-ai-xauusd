@@ -902,3 +902,21 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 5. Exact-head CI is evidence only. Independent Inspector review and formal acceptance remain separate.
 
 **Scope note:** This closes one documented API divergence only. It does not complete the Pine port or authorize use of the draft indicators in production.
+
+## D-060 — Preserve complete bar revision identity and batch atomicity (2026-12-29)
+
+**Status:** PRE-REGISTERED IMPLEMENTATION CANDIDATE. This is an engineering/data-integrity change, not phase acceptance and not a market-data validation claim.
+
+**Decision:** Keep the delivery branch's canonical MarketBar v2 digest and strengthen MarketStore around it. The persisted current bar and every new revision must retain the full data identity, including spread_points and real_volume. The revision ledger receives an additive payload sidecar; legacy revision payloads are marked LEGACY_UNKNOWN because their values cannot be reconstructed safely. Repeated timestamps within one input batch are reconciled in input order and must not produce duplicate primary-key inserts. Bars, revision rows, and revision payload rows are one transaction and roll back together.
+
+**Pre-registered acceptance criteria**
+1. A spread-only change updates the current bars.spread_points value and creates a captured revision payload.
+2. A real-volume-only change updates the current bars.real_volume value and creates a captured revision payload.
+3. Identical duplicate timestamps in one batch produce one insert and one unchanged result; differing payloads for the same key are applied in input order and recorded as revisions.
+4. Existing legacy revision rows migrate to LEGACY_UNKNOWN; no historical spread or real-volume values are invented.
+5. A legacy digest is upgraded only when every persisted payload field matches the incoming bar; this is not counted as a market-data revision.
+6. Failure while writing the payload sidecar rolls back the bars and revision writes from the same batch.
+7. Focused migration/storage tests, full Guardian tests, and compileall pass on the exact candidate; Windows CPython 3.11.8 CI evidence is required.
+8. No changes to broker access, account data, signals, risk policy, firewall authority, MT5 execution, or DEMO/LIVE permission.
+
+**Scope:** additive migration 0005_bar_revision_payloads.sql; MarketStore.upsert_bars; focused regression tests. Historical migrations 0001–0004 remain untouched.
