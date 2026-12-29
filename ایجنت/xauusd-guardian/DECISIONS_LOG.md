@@ -902,3 +902,11 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 5. Exact-head CI is evidence only. Independent Inspector review and formal acceptance remain separate.
 
 **Scope note:** This closes one documented API divergence only. It does not complete the Pine port or authorize use of the draft indicators in production.
+
+## D-060 — Missing F5 sidecar is ambiguous and fail-closed
+
+**Decision:** A canonical `CLEAR` record is trusted only when the persistent sidecar exists and matches it exactly. If the sidecar is missing, the effective state is `ACTIVE`; readers must not fall back to a standalone canonical record. This closes the restart path where deleting the sidecar could expose an old `CLEAR` state.
+
+**Regression:** `test_missing_marker_after_clear_fails_closed_in_fresh_store` activates and explicitly recovers the switch, deletes the sidecar, then verifies that a newly constructed store reports `ACTIVE`.
+
+**Boundary:** No automatic recovery, MT5/broker access, account read, order construction/submission, DEMO/LIVE permission, approval change, or merge is included. This is a fail-closed safety correction only. Exact-head CI and independent inspection remain required before acceptance.
