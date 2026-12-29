@@ -760,3 +760,10 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Added a fresh-store regression that deletes the CLEAR marker after recovery and verifies the state fails closed after restart.
 - Guardian CI run `52581419418`: SUCCESS; Windows CPython 3.11.8; 1,262 passed, 0 failed, 0 skipped; compileall passed. Evidence: `evidence/d064_killswitch_marker_loss_ci_20261229.md` and SHA-256 sidecar.
 - This is not independent F5 Inspector acceptance. Total persistence failure remains an explicit limitation; no global guarantee is claimed.
+
+## D-066 — Persisted kill-switch provenance at the integration boundary (2026-12-29)
+
+- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- Replaced caller-supplied `KillSwitchState` with a `KillSwitchStore` input; `run_integration` reads persistent state on entry and rechecks it after backtest computation.
+- Bumped `INTEGRATION_SCHEMA_VERSION` from 1 to 2 and added regressions for forged CLEAR state, activation after request construction, and activation during backtest.
+- This is not a distributed execution lock, Phase 8 re-acceptance, F5 Inspector PASS, or trading authorization.

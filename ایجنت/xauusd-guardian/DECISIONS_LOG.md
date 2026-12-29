@@ -968,3 +968,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,262 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
 - Evidence: `evidence/d064_killswitch_marker_loss_ci_20261229.md`; SHA-256 `88de7b66089aab619d4de027469ad4ffead08bbe584167da20ff432f97237c7d`.
 - This does not resolve or conceal the separately reproduced total-persistence-failure limitation and is not an independent Inspector PASS.
+
+## D-066 — Bind Phase 8 integration to persisted kill-switch state (2026-12-29)
+
+**Status:** IMPLEMENTATION CANDIDATE / CI PENDING; Phase 8 historical acceptance is not silently rewritten.
+
+**Decision:** IntegrationRequest must carry the exact KillSwitchStore, not a caller-supplied KillSwitchState value. run_integration reads the persistent state at invocation, validates the expected generation, and re-reads after backtest computation. A caller-constructed CLEAR state is rejected; a state that changes during the backtest produces BLOCKED rather than a stale RESEARCH_READY envelope. INTEGRATION_SCHEMA_VERSION is bumped to 2 because the request contract changed.
+
+**Regression:** reject a forged CLEAR state, observe an activation made after request construction, and block when activation occurs during the backtest.
+
+**Limit:** this improves provenance and stale-state detection in the research integration boundary. It is not a distributed execution lock and does not resolve total storage failure across processes. No trading capability is added.

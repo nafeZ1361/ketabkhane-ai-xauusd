@@ -24,11 +24,11 @@ from guardian.contracts.firewall import (
 from guardian.contracts.market import MarketBar
 from guardian.contracts.schemas import SCHEMA_VERSION
 from guardian.domain.backtest import BacktestError, BacktestSpec, run_backtest
-from guardian.firewall.kill_switch import KillSwitchState
+from guardian.firewall.kill_switch import KillSwitchState, KillSwitchStore
 from guardian.firewall.policy import PolicyContext, authorize_request
 from guardian.monitoring import MonitoringReport, SCHEMA_VERSION as MONITORING_SCHEMA_VERSION
 
-INTEGRATION_SCHEMA_VERSION = 1
+INTEGRATION_SCHEMA_VERSION = 2
 CONFIG_SCHEMA_VERSION = 1
 EXPECTED_COMPONENT_VERSIONS = {
     "guardian": SCHEMA_VERSION,
@@ -62,7 +62,7 @@ class IntegrationRequest:
     monitoring_report: MonitoringReport
     firewall_request: FirewallRequest
     policy_context: PolicyContext
-    kill_switch_state: KillSwitchState
+    kill_switch_store: KillSwitchStore
     expected_kill_switch_generation: int
     software_revision: str
     component_versions: Mapping[str, int]
@@ -318,9 +318,14 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
         ):
             return _blocked("MONITORING_CONTEXT_MISMATCH")
 
-        if type(request.kill_switch_state) is not KillSwitchState:
+        if type(request.kill_switch_store) is not KillSwitchStore:
+            return _blocked("KILL_SWITCH_STORE_INVALID")
+        try:
+            ks = request.kill_switch_store.read()
+        except Exception:
+            return _blocked("KILL_SWITCH_STORE_READ_FAILED")
+        if type(ks) is not KillSwitchState:
             return _blocked("KILL_SWITCH_STATE_INVALID")
-        ks = request.kill_switch_state
         if (
             type(ks.version) is not int or ks.version != 1
             or type(ks.generation) is not int or ks.generation < 1
@@ -356,6 +361,15 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
             return _blocked("FIREWALL_STATUS_POLICY_DENIED")
 
         backtest = run_backtest(request.bars, request.backtest_spec)
+        # The store, not a caller-supplied state object, is authoritative. Re-read
+        # after the potentially long backtest so a concurrent activation or
+        # recovery cannot yield a stale RESEARCH_READY envelope.
+        try:
+            latest_ks = request.kill_switch_store.read()
+        except Exception:
+            return _blocked("KILL_SWITCH_STORE_READ_FAILED")
+        if type(latest_ks) is not KillSwitchState or latest_ks != ks or latest_ks.active:
+            return _blocked("KILL_SWITCH_STATE_CHANGED_DURING_INTEGRATION")
         observed = request.observed_at_utc.astimezone(timezone.utc).isoformat()
         runtime = {
             "python_implementation": sys.implementation.name,

@@ -141,7 +141,7 @@ def integration_request(tmp_path: Path, project_root: Path) -> IntegrationReques
         monitoring_report=report,
         firewall_request=firewall_request,
         policy_context=PolicyContext(phase=5, account_mode="DEMO"),
-        kill_switch_state=clear_state,
+        kill_switch_store=switch,
         expected_kill_switch_generation=clear_state.generation,
         software_revision="a" * 40,
         component_versions=VERSIONS,
@@ -288,7 +288,7 @@ def test_missing_or_nonpositive_monitoring_age_limit_blocks(integration_request)
 def test_active_kill_switch_blocks_and_is_never_cleared(integration_request, tmp_path):
     store = KillSwitchStore(tmp_path / "active-switch.json")
     active = store.activate()
-    result = run_integration(replace(integration_request, kill_switch_state=active, expected_kill_switch_generation=active.generation))
+    result = run_integration(replace(integration_request, kill_switch_store=store, expected_kill_switch_generation=active.generation))
     assert result.state == "BLOCKED"
     assert result.reason_codes == ("KILL_SWITCH_ACTIVE",)
     assert store.read().active is True
@@ -389,3 +389,32 @@ def test_integration_module_has_no_broker_network_or_order_surface():
     }
     assert not (forbidden & names)
     assert not (forbidden & imports)
+
+def test_integration_rejects_caller_constructed_clear_state(integration_request):
+    forged = KillSwitchState(1, "CLEAR", integration_request.expected_kill_switch_generation, "2026-11-25T13:01:00Z")
+    result = run_integration(replace(integration_request, kill_switch_store=forged))
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("KILL_SWITCH_STORE_INVALID",)
+
+
+def test_integration_reads_persistent_kill_switch_at_call_time(integration_request):
+    integration_request.kill_switch_store.activate()
+    result = run_integration(integration_request)
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("KILL_SWITCH_ACTIVE",)
+
+
+def test_integration_rechecks_kill_switch_after_backtest(monkeypatch, integration_request):
+    from guardian import integration as integration_module
+
+    original = integration_module.run_backtest
+
+    def activate_after_backtest(*args, **kwargs):
+        result = original(*args, **kwargs)
+        integration_request.kill_switch_store.activate()
+        return result
+
+    monkeypatch.setattr(integration_module, "run_backtest", activate_after_backtest)
+    result = run_integration(integration_request)
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("KILL_SWITCH_STATE_CHANGED_DURING_INTEGRATION",)
