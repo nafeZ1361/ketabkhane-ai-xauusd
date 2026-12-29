@@ -1,0 +1,5 @@
+1 after recover   : CLEAR | canonical: CLEAR | marker: CLEAR
+2 activate raised : sidecar and direct ACTIVE fallback both failed; stop required
+3 same store read : ACTIVE (latched)
+4 fresh store read: CLEAR | is_active: False
+   canonical: CLEAR | marker: CLEAR

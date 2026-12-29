@@ -65,3 +65,25 @@
 
 ## حکم
 `PARTIAL / DELIVERY_NOT_ACCEPTED` — گزارش «مرحله دوم» در بیشتر موارد دقیق است، اما چند ادعای CI و هش منسوخ یا نادرست بود و G-01 جدید است. هیچ وضعیت معاملاتی تأیید نمی‌شود؛ `EXECUTION_AUTHORITY = NONE`.
+
+---
+
+## اصلاح نتیجهٔ PR #40 (بازبینی تکمیلی 2026-12-29)
+نتیجهٔ بخش «PR #40» بالاتر **بیش‌ازحد کلی** بود. آن بررسی فقط حالت «marker گم‌شده» را پوشش داد. حالت «شکست کامل ذخیره‌سازی پس از CLEAR» بازتولید و تأیید شد:
+
+- شاهد: `docs/evidence/proposals/f5_total_failure_repro.py` و خروجی `…output.txt` (روی head `b7672d9f`).
+- مراحل: پس از recover، هر دو فایل CLEAR هستند → `activate()` با شکست marker و fallback مستقیم → `KillSwitchError` → store فعلی ACTIVE (latched) → store تازه از دیسک **CLEAR** و `is_active=False`.
+- ریشه: `activate()` در حالت شکست کامل فایل CLEAR قبلی را دست‌نخورده می‌گذارد. latch فقط در حافظهٔ همان store است و بین فرایندها منتقل نمی‌شود.
+- تست موجود (`test_total_activation_storage_failure_latches_current_store_active`) قبل از شبیه‌سازی شکست، marker را **حذف** می‌کند؛ بنابراین این سناریو را پوشش نمی‌دهد.
+- وضعیت: **CONFIRMED**. این مورد ISSUE-2026-0024 است.
+
+## مرز اعتماد `integration.py` (ISSUE-2026-0025)
+- `run_integration` فقط نوع، فیلدها و generation یک `KillSwitchState` ورودی را بررسی می‌کند (`integration.py` خطوط ~321–340).
+- هیچ فراخوانی به `KillSwitchStore` ندارد. تست `test_integration.py` خط ~144 یک `clear_state` را دستی می‌سازد.
+- نتیجه: هنوز اثبات نشده که وضعیت پایدار مرجع واحد مصرف‌کنندگان است. **CONFIRMED (از روی کد).**
+
+## بازبینی ادعاهای تکمیلی کاربر
+- commit `b553e45` روی شاخهٔ فعلی است (`merge-base --is-ancestor` = yes). شاخه اکنون **۲ commit** جلوتر از `main` است (`b553e45` و `e9e50ba`).
+- شمارش محلی `HEAD..origin/delivery` برابر **۱۱۳۲** است، نه ۱۰۹۴. ریشهٔ دو شاخه متفاوت است و merge-base وجود ندارد.
+- PR #41: Draft، ۲ فایل، BLOCKED. هنوز بازرسی نشده.
+- **تصحیح خودم:** در جریان قبلی قبول کردم که تست A4 با fixture ۵۰۰ ردیفی جایگزین شد؛ این باعث شد مسیر ۲۰هزار کندلی تست اصلی حذف شود. پوشش ۹۵٫۷۷٪ فقط بستهٔ `src/xauusd_research` را می‌سنجد، نه `validation/` یا `scripts/`.
