@@ -1,0 +1,40 @@
+# =============================================================================
+# 22_RELEASE_CANDIDATE.patch
+# Mission 22 — REJECTED CANDIDATE REMEDIATION AND NEW RELEASE CANDIDATE
+# =============================================================================
+#
+# STATUS:  BLOCKED  (reason: EVIDENCE_MISSING)
+# HUNKS:   0 (zero)
+# FILES CHANGED: 0 (zero)
+#
+# THIS PATCH CONTAINS NO CODE CHANGE.
+#
+# Reason (see 22_REMEDIATION_REPORT.md §1–§2):
+#   The Mission 21 source of truth — `21_INDEPENDENT_RELEASE_CANDIDATE_AUDIT.md`
+#   with its 28 dispositions — does not exist anywhere: not in this worktree,
+#   not in local git history, not in any of the 91 remote branches, not in any
+#   of the 46 pull requests, and not anywhere on this filesystem.
+#   Recovered dispositions: 0 of 28.
+#
+#   Without an identified defect there is nothing to remediate. Writing hunks
+#   here would mean inventing defects, which the mission explicitly forbids
+#   ("اگر گزارش یا patch قبلی موجود نیست، حدس نزن") and which would violate the
+#   repository's hard rule against unfounded claims.
+#
+# Verification that the candidate tree is untouched:
+#   $ git diff --stat c667cdb5ed3ad2707a6205bb2c672c93f409c00e..HEAD -- src tests validation config
+#   (no output — empty)
+#
+# Verification that this file carries no applicable diff (observed output):
+#   $ git apply --stat 22_RELEASE_CANDIDATE.patch
+#   error: No valid patches in input (allow with "--allow-empty")
+#   exit 128 — expected and intentional: applying it is meaningless.
+#
+# PRESERVED INVARIANTS
+#   EXECUTION_AUTHORIZATION = NONE
+#   main: unchanged at c667cdb5ed3ad2707a6205bb2c672c93f409c00e
+#   No merge, no pin/threshold/preregistration change, no dependency installed,
+#   no MT5/broker connection, no account read, no order submission.
+#
+# RELEASE-READY: NO
+# =============================================================================

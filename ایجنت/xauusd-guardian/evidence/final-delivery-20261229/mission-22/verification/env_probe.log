@@ -1,0 +1,40 @@
+# ENV_PROBE — local environment capability probe (NOT candidate validation)
+# date: 2026-12-29T16:14:00Z
+# host python: Python 3.11.2
+# HEAD: c667cdb5ed3ad2707a6205bb2c672c93f409c00e
+# branch: arena/6b394740-ketabkhane-ai-xauusd
+# command: PYTHONPATH=src python3 -m unittest discover -s tests -t .
+# NOTE: pytest is NOT installed; installing it is not authorized by the mission.
+# NOTE: this snapshot is main (research core); the Guardian candidate code is NOT on this branch.
+----- output -----
+EE......schema error: missing required columns: DATE, TIME, OPEN, HIGH, LOW, CLOSE
+................................................................................................................
+======================================================================
+ERROR: test_at_a4_03_ten_recorded (tests.test_a4_pipeline.A4PipelineTests.test_at_a4_03_ten_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ketabkhane-ai-xauusd/tests/test_a4_pipeline.py", line 15, in test_at_a4_03_ten_recorded
+    candles = list(islice(iter_candles(DATA), 20000))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ketabkhane-ai-xauusd/src/xauusd_research/schema.py", line 109, in iter_candles
+    raise SchemaError(f"input file not found: {path}")
+xauusd_research.schema.SchemaError: input file not found: data/sample_300k.tsv
+
+======================================================================
+ERROR: test_at_a4_04_verdict_never_none (tests.test_a4_pipeline.A4PipelineTests.test_at_a4_04_verdict_never_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ketabkhane-ai-xauusd/tests/test_a4_pipeline.py", line 22, in test_at_a4_04_verdict_never_none
+    candles = list(islice(iter_candles(DATA), 20000))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ketabkhane-ai-xauusd/src/xauusd_research/schema.py", line 109, in iter_candles
+    raise SchemaError(f"input file not found: {path}")
+xauusd_research.schema.SchemaError: input file not found: data/sample_300k.tsv
+
+----------------------------------------------------------------------
+Ran 120 tests in 5.844s
+
+FAILED (errors=2)
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.007s
+----- exit_code=1 -----
