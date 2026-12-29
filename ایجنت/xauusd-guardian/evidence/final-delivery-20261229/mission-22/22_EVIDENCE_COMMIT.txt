@@ -1,0 +1,36 @@
+# 22_EVIDENCE_COMMIT — ثبت غیرچرخه‌ای SHA کامیت محتوا
+
+این فایل عمداً **بیرون** از `22_SHA256SUMS.txt` نگه داشته شده است، چون SHA کامیت را ثبت می‌کند و
+اگر داخل فایل‌های هش‌شده می‌آمد، هش‌ها بی‌اعتبار می‌شدند.
+
+| مورد | مقدار |
+|---|---|
+| کامیت محتوای بسته (۵ فایل + لاگ کاوش) | `4b691ce89efbf1619ea9742912bb31fbe8a62518` |
+| SHA پایه (`main` / fork point) | `c667cdb5ed3ad2707a6205bb2c672c93f409c00e` |
+| شاخه | `arena/6b394740-ketabkhane-ai-xauusd` |
+| تاریخ کامیت | 2026-12-29 |
+| تعداد فایل افزوده در کامیت محتوا | ۶ (`502 insertions(+)`) |
+| تعداد فایل تغییریافته در `src/ tests/ validation/ config/ docs/` | **۰** |
+
+## بررسی‌های پس از کامیت (خروجی واقعی)
+
+| بررسی | فرمان | خروجی | exit |
+|---|---|---|---|
+| repository hygiene (با فایل‌های ردیابی‌شده) | `PYTHONPATH=src python3 scripts/check_repo_hygiene.py` | `tracked files: 152 violations: 0` | 0 |
+| encoding | `PYTHONPATH=src python3 scripts/check_encoding.py` | `files with mojibake: 0` | 0 |
+| دست‌نخوردگی کد/پیکربندی/اسناد نسبت به پایه | `git diff --stat c667cdb..HEAD -- src tests validation config docs` | خالی (۰ خط) | 0 |
+| صحت هش‌های بسته | `sha256sum -c 22_SHA256SUMS.txt` | همهٔ ۵ فایل `OK` | 0 |
+| اعمال‌پذیری patch | `git apply --stat 22_RELEASE_CANDIDATE.patch` | `error: No valid patches in input (allow with "--allow-empty")` | 128 (به‌عمد) |
+
+> تعداد ۱۵۲ فایل ردیابی‌شده = ۱۴۶ فایل `main` + ۶ فایل این بستهٔ شاهد.
+> هیچ‌کدام از این بررسی‌ها اعتبارسنجی Candidate نیست؛ و Candidate‌ای وجود ندارد.
+
+## وضعیت
+
+```
+MISSION_22              = BLOCKED
+BLOCKING_REASON         = EVIDENCE_MISSING
+DISPOSITIONS_RECOVERED  = 0 / 28
+RELEASE_CANDIDATE       = NOT RELEASE-READY
+EXECUTION_AUTHORIZATION = NONE
+```
