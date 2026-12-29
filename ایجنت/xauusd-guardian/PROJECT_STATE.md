@@ -745,9 +745,9 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 ## D-060 — Market revision payload integrity (2026-12-29)
 
 - Status: **IMPLEMENTATION CANDIDATE / CI PENDING**. No phase acceptance is claimed.
-- Candidate branch: `delivery/guardian-audit-20261229`; current head at this update: `39bcbd63568e1b6a2d8efcc7a277c40cd59e8873`.
+- Candidate branch: `delivery/guardian-audit-20261229`; exact tested implementation commit: `2aa8a11f4c2c4861c8e614ba1f09965f65ff3e48`.
 - Added additive migration `0005_bar_revision_payloads.sql`; historical migration files 0001–0004 remain unchanged.
 - `MarketStore.upsert_bars` now records full revision payloads, handles duplicate timestamps within one batch, recognizes only exact legacy-payload matches for digest upgrade, and rolls back bar/revision/payload writes together.
 - Regression tests added for spread-only and real-volume-only changes, duplicate-batch rejection/rollback, legacy digest upgrade, and rollback on payload-sidecar failure. Migration test covers legacy rows as `LEGACY_UNKNOWN` and the inert reverse script.
-- Guardian CI run `52579242808` is currently in progress on the exact head above. Until it completes successfully and its logs are inspected, the implementation remains **NOT_VERIFIED**.
+- Guardian CI run `52580369903` completed **SUCCESS** on the exact commit above (Windows `windows-latest`, CPython 3.11.8; 1,261 tests passed, 0 failed, 0 skipped; compileall passed). Evidence: `evidence/d060_storage_ci_20261229.md` and SHA-256 sidecar. The implementation remains an engineering candidate pending independent Inspector review; this CI result is not phase acceptance.
 - No broker, MT5, account, signal, risk-policy, firewall, DEMO or LIVE capability changed. No merge to `main` occurred.

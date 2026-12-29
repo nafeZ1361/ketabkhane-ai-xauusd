@@ -938,3 +938,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Reason:** The pre-migration current bars row stores spread and real volume, but bar_revisions did not. This permits recovery of exactly one known revision per candle without fabricating historical values.
 
 **Verification requirement:** migration tests must prove exact-current-revision recovery and preservation of unknown older revisions, with no mutation of bars or bar_revisions.
+
+## D-063 — D-060 candidate CI evidence (2026-12-29)
+
+**Status:** CI PASS; independent Inspector acceptance pending.
+
+- Exact tested commit: `2aa8a11f4c2c4861c8e614ba1f09965f65ff3e48` on `delivery/guardian-audit-20261229`.
+- Guardian CI run `52580369903`, job `162695436420`: SUCCESS.
+- Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,261 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
+- Evidence: `evidence/d060_storage_ci_20261229.md`; SHA-256 `08449f6aea32889f5385b72afd4b01e7f2b9ada687cd2848491b750a6776b552`.
+- This is not independent Inspector acceptance, market-data validation, phase acceptance, profitability evidence, or execution authorization.
