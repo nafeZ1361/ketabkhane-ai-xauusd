@@ -948,3 +948,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,261 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
 - Evidence: `evidence/d060_storage_ci_20261229.md`; SHA-256 `08449f6aea32889f5385b72afd4b01e7f2b9ada687cd2848491b750a6776b552`.
 - This is not independent Inspector acceptance, market-data validation, phase acceptance, profitability evidence, or execution authorization.
+
+## D-064 — Reject standalone CLEAR after kill-switch marker loss (2026-12-29)
+
+**Status:** IMPLEMENTATION CANDIDATE / CI PENDING; independent F5 Inspector acceptance remains pending.
+
+**Decision:** When the active/CLEAR marker is absent, a canonical ACTIVE record may still be honored because it only denies. A canonical CLEAR record without its matching marker is ambiguous and must be treated as ACTIVE. This prevents marker deletion or loss from silently clearing the persistent kill switch in a fresh store/process.
+
+**Regression:** after a valid ACTIVE→CLEAR recovery, delete only the marker and construct a fresh store. Both `read().active` and `is_active()` must return true.
+
+**Scope:** `src/guardian/firewall/kill_switch.py` and its focused unit test only. No execution capability, MT5 access, account access, DEMO/LIVE permission, or approval state is added.

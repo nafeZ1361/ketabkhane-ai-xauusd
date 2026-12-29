@@ -751,3 +751,10 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Regression tests added for spread-only and real-volume-only changes, duplicate-batch rejection/rollback, legacy digest upgrade, and rollback on payload-sidecar failure. Migration test covers legacy rows as `LEGACY_UNKNOWN` and the inert reverse script.
 - Guardian CI run `52580369903` completed **SUCCESS** on the exact commit above (Windows `windows-latest`, CPython 3.11.8; 1,261 tests passed, 0 failed, 0 skipped; compileall passed). Evidence: `evidence/d060_storage_ci_20261229.md` and SHA-256 sidecar. The implementation remains an engineering candidate pending independent Inspector review; this CI result is not phase acceptance.
 - No broker, MT5, account, signal, risk-policy, firewall, DEMO or LIVE capability changed. No merge to `main` occurred.
+
+## D-064 — Kill-switch marker-loss hardening (2026-12-29)
+
+- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- On a missing sidecar marker, canonical ACTIVE remains denying; canonical CLEAR is now treated as invalid/ACTIVE.
+- Added a fresh-store regression that deletes the CLEAR marker after recovery and verifies the state fails closed after restart.
+- Exact candidate commit and CI evidence will be recorded after the run completes. No F5 independent acceptance is claimed.

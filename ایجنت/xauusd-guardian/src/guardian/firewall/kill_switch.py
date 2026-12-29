@@ -148,7 +148,11 @@ class KillSwitchStore:
         try:
             marker = self._marker_path.read_bytes()
         except FileNotFoundError:
-            return _safe_read(self.path)
+            # A standalone canonical ACTIVE record is safe to honor because it
+            # can only deny. A standalone CLEAR record is ambiguous and must
+            # never be trusted after sidecar loss, including after restart.
+            canonical = _safe_read(self.path)
+            return canonical if canonical.active else _invalid()
         except Exception:
             return _invalid()
         marker_state = _parse(marker)
