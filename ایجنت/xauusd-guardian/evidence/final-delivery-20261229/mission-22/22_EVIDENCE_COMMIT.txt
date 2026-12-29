@@ -5,7 +5,9 @@
 
 | مورد | مقدار |
 |---|---|
-| کامیت محتوای بسته (۵ فایل + لاگ کاوش) | `4b691ce89efbf1619ea9742912bb31fbe8a62518` |
+| کامیت محتوای بسته — نسخهٔ اول (۵ فایل + لاگ کاوش) | `4b691ce89efbf1619ea9742912bb31fbe8a62518` |
+| کامیت اصلاح (بازشماری ref + بازتولید هش‌ها) | `1d31e711b504e0a18f003b156488dd94103a4aef` |
+| SHA نهایی بسته (HEAD این شاخه پس از ثبت همین فایل) | در پیام تحویل نشست ثبت شده است |
 | SHA پایه (`main` / fork point) | `c667cdb5ed3ad2707a6205bb2c672c93f409c00e` |
 | شاخه | `arena/6b394740-ketabkhane-ai-xauusd` |
 | تاریخ کامیت | 2026-12-29 |
@@ -16,13 +18,13 @@
 
 | بررسی | فرمان | خروجی | exit |
 |---|---|---|---|
-| repository hygiene (با فایل‌های ردیابی‌شده) | `PYTHONPATH=src python3 scripts/check_repo_hygiene.py` | `tracked files: 152 violations: 0` | 0 |
+| repository hygiene (با فایل‌های ردیابی‌شده) | `PYTHONPATH=src python3 scripts/check_repo_hygiene.py` | `tracked files: 153 violations: 0` | 0 |
 | encoding | `PYTHONPATH=src python3 scripts/check_encoding.py` | `files with mojibake: 0` | 0 |
 | دست‌نخوردگی کد/پیکربندی/اسناد نسبت به پایه | `git diff --stat c667cdb..HEAD -- src tests validation config docs` | خالی (۰ خط) | 0 |
 | صحت هش‌های بسته | `sha256sum -c 22_SHA256SUMS.txt` | همهٔ ۵ فایل `OK` | 0 |
 | اعمال‌پذیری patch | `git apply --stat 22_RELEASE_CANDIDATE.patch` | `error: No valid patches in input (allow with "--allow-empty")` | 128 (به‌عمد) |
 
-> تعداد ۱۵۲ فایل ردیابی‌شده = ۱۴۶ فایل `main` + ۶ فایل این بستهٔ شاهد.
+> تعداد ۱۵۳ فایل ردیابی‌شده = ۱۴۶ فایل `main` + ۶ فایل بستهٔ شاهد + همین فایل ثبت.
 > هیچ‌کدام از این بررسی‌ها اعتبارسنجی Candidate نیست؛ و Candidate‌ای وجود ندارد.
 
 ## وضعیت
