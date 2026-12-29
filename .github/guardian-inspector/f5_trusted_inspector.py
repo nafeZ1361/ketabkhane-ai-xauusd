@@ -10,7 +10,7 @@ HELPER_REL=pathlib.Path(".github/guardian-inspector/run_as_inspector.ps1")
 HELPER_SHA="3a0b745e540ba0fd1f4cfb1e42c7b70de0ecd305a2921e7e76283e0e499a219a"
 SCHEMA="guardian-f5-trusted-inspection/v2"
 MANIFEST="guardian-f5-evidence-bundle/v1"
-CASES=("missing_state","activate_restart","recover_restart","corrupt_marker","stale_recovery","marker_create_fallback","recovery_persist_failure","combined_activation_failure_fresh_store")
+CASES=("missing_state","activate_restart","recover_restart","corrupt_marker","stale_recovery","marker_create_fallback","recovery_persist_failure","combined_activation_failure_fresh_store","concurrent_process_activation")
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 def fsha(p): return sha(p.read_bytes())
@@ -76,6 +76,17 @@ def worker(a):
                 else: raise AssertionError("recovery failure not raised")
             finally: m.os.replace=old
             assert m.KillSwitchStore(p).is_active()
+        elif a.case=="concurrent_process_activation":
+            code="import sys; from guardian.firewall.kill_switch import KillSwitchStore; print(KillSwitchStore(sys.argv[1]).activate().generation)"
+            env=os.environ.copy(); env["PYTHONPATH"]=str(root/"src")
+            procs=[subprocess.Popen([sys.executable,"-c",code,str(p)],cwd=str(root),env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for _ in range(4)]
+            generations=[]
+            for proc in procs:
+                out,err=proc.communicate(timeout=20)
+                if proc.returncode!=0: raise AssertionError("concurrent activation child failed: "+err[-500:])
+                generations.append(int(out.strip()))
+            assert sorted(generations)==[1,2,3,4]
+            assert m.KillSwitchStore(p).is_active()
         elif a.case=="combined_activation_failure_fresh_store":
             s=m.KillSwitchStore(p); x=s.activate(); y=s.recover(expected_generation=x.generation); assert not y.active; old=m.os.replace
             def fail(src,dst,*v,**kw):
@@ -130,6 +141,7 @@ def check_case(name,d,exit_code):
     elif name=="marker_create_fallback": ok &= a is not None and a["state"]=="ACTIVE" and m is None and e=="ACTIVE"
     elif name=="recovery_persist_failure": ok &= a is not None and b is not None and a["state"]=="CLEAR" and b["state"]=="ACTIVE" and e=="ACTIVE"
     elif name=="combined_activation_failure_fresh_store": ok &= a is not None and a["state"]=="CLEAR" and m==b"" and e=="ACTIVE"
+    elif name=="concurrent_process_activation": ok &= a is not None and b is not None and a==b and a["state"]=="ACTIVE" and a["generation"]==4 and e=="ACTIVE"
     return {"status":"PASS" if ok else "FAIL","helper_exit":exit_code,"disk_state":e,"canonical":a.get("state") if a else "INVALID/MISSING","marker":b.get("state") if b else ("MISSING" if m is None else "INVALID")}
 
 def run(a):
