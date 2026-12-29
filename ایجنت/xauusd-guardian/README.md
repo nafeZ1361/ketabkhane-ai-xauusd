@@ -1,16 +1,22 @@
 # XAUUSD Guardian
 
-DEMO-only, offline-first XAUUSD research and execution system. Python 3.11, standard library first.
+Offline-first XAUUSD research and risk-control system. Python 3.11, standard library first.
 
-**LIVE TRADING IS UNSUPPORTED AND PROHIBITED.**
+**LIVE trading is unsupported and prohibited. No execution authority is granted by this repository status.**
 
-## Status
+## Status (reconciled 2026-12-29 audit)
 
-As of 2026-12-03: Phases 0–11 are accepted/closed as recorded in `PROJECT_STATE.md`. Phase 12 technical CI and independent Inspector checks passed on candidate `a4ad1cd`; Trusted Inspector Attestation also passed (run `47185810544`). **Phase 12 owner authorization remains BLOCKED**: formal authenticated A-04 is absent and the hybrid numerical risk policy is not approved. No account financial read, DEMO order execution or trading action is authorized. LIVE and CONTEST remain forbidden.
+- Phases 0–11 are recorded as accepted in `PROJECT_STATE.md` for their specified historical snapshots.
+- Phase 12 is recorded as technical PASS on a historical candidate, but owner authorization, account-data authorization and market-data ranking remain blocked.
+- A-04 is NOT GRANTED; account financial reads remain prohibited.
+- The numeric hybrid risk policy is NOT APPROVED.
+- DEMO execution is NOT AUTHORIZED. LIVE and CONTEST remain FORBIDDEN.
+- The current repository-local `scripts/phase12_gate.py::inspector_pass()` returns `False` unconditionally. A trusted attestation contract exists, but its verifier is not implemented. A successful workflow/attestation run must not be described as satisfying this local gate.
+- No current-head Phase 12 acceptance, profitability, validated market-based risk ranking or execution readiness is claimed.
 
-The product goal and full capability target are recorded in `GUARDIAN_INTELLIGENCE_TARGET.md`. This includes strict DEMO/REAL account separation, dynamic account capital, capital and daily/cumulative risk controls, market/broker intelligence, historical similarity, governed ML, learning memory, independent safety, and measurable validation. These are target requirements, not claims that every capability is implemented.
+The product capability target is recorded in `GUARDIAN_INTELLIGENCE_TARGET.md`; the known implementation gaps are recorded in `GUARDIAN_INTELLIGENCE_GAP_AUDIT.md`. These target requirements are not claims that every capability is implemented.
 
-**Any AI agent starting work here: read `AGENTS.md`, `HANDOFF/00_READ_ME_FIRST.md`, `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and `GUARDIAN_INTELLIGENCE_TARGET.md`.** `PROJECT_STATE.md` and the append-only `DECISIONS_LOG.md` are the status authorities; older handoff snapshots are historical context only.
+**Before work:** read `AGENTS.md`, `HANDOFF/00_READ_ME_FIRST.md`, `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and `GUARDIAN_INTELLIGENCE_TARGET.md`. `PROJECT_STATE.md` and the append-only `DECISIONS_LOG.md` are the status authorities. The latest exact-snapshot evidence takes precedence over summaries.
 
 ## Layout
 
@@ -18,42 +24,32 @@ The product goal and full capability target are recorded in `GUARDIAN_INTELLIGEN
 xauusd-guardian/
 ├── AGENTS.md  PROJECT_STATE.md  DECISIONS_LOG.md  README.md  CHANGELOG.md
 ├── pyproject.toml  requirements.lock
-├── configs/config.toml
 ├── approvals/            signed-off approval records (hash-chained)
-├── src/guardian/
-│   ├── contracts/        versioned data contracts (no I/O)
-│   ├── domain/           pure logic: symbol resolution
-│   ├── config/           TOML settings loader (strict, fail-closed)
-│   ├── observability/    logging + redaction
-│   ├── storage/          sqlite + migrations runner
-│   ├── audit/            hashing + run manifests
-│   └── adapters/         MT5 read-only adapter (only place importing MetaTrader5)
+├── src/guardian/         contracts, domain, config, adapters, firewall, audit, monitoring
 ├── migrations/
-├── scripts/preflight.py
+├── scripts/              preflight, research, risk contracts and offline gates
 ├── tests/{unit,security}
-├── data/ logs/ reports/ evidence/
+└── data/ logs/ reports/ evidence/
 ```
 
-## Install (project-local only)
+## Install and test
+
+Use the approved Python 3.11.8 interpreter and project-local environment only. Follow the exact dependency and verification policy in `AGENTS.md`; do not install or upgrade packages without approval.
 
 ```powershell
-cd xauusd-guardian
-C:\Python311\python.exe -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m compileall -q src scripts tests
+.\.venv\Scripts\python.exe scripts\preflight.py
 ```
 
-No global installs, no PATH changes. The AutoClaw bundled Python 3.13 is never used here.
+The preflight is read-only. A green test suite does not prove broker-data correctness, independent Inspector acceptance, profitability, account authorization or permission to execute.
 
-## Run
+## Known unresolved items
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest          # test suite
-.\.venv\Scripts\python.exe scripts\preflight.py   # read-only environment gate
-```
+- Symbol-resolution status is inconsistent between this README's prior status and `PROJECT_STATE.md`; reconcile the current resolver/config/evidence before relying on either claim.
+- Historical XAUUSD dataset/timezone provenance and broker-specific session/DST schedule require current evidence.
+- Historical similarity retrieval is missing; capital allocation and durable decision/learning memory are partial.
+- ML v2 remains a separate research prototype and is not accepted/integrated into Guardian. Second Brain remains owner-gated.
+- Phase 12 remains blocked by missing authenticated owner/account authorization, unapproved numeric risk policy and the fail-closed trusted Inspector gate.
 
-`preflight.py` is read-only: it attaches to the already-running terminal and never sends orders.
-
-## Known blocker
-
-On this broker the strict spec resolver (`xauusd_strict_v1`) returns `AMBIGUOUS` because four symbols tie at score 6. The evidence-based amendment `spot_metal_usd_v2` resolves `XAUUSD.` uniquely but is **PENDING_APPROVAL** (D-003) and is therefore not the default.
+See `reports/REPOSITORY_AUDIT_2026-12-29.md` for the detailed audit, evidence boundaries and closure order.

@@ -1,90 +1,62 @@
-# 00 — READ ME FIRST (agent handoff)
+# 00 — READ ME FIRST (Guardian handoff)
 
-You are picking up an in-progress project. Read this page, then exactly one more file.
-Everything else is optional and only worth its tokens if your task touches it.
+Last reconciled: 2026-12-29. This handoff is a navigation aid; it does not override evidence or owner decisions.
 
-## What this is
+## Project identity
 
-`nafeZ1361/ketabkhane-ai-xauusd` · project directory `ایجنت/xauusd-guardian/`
-A DEMO-only, offline-first XAUUSD research system. Python 3.11, standard library first.
+- Repository: `nafeZ1361/ketabkhane-ai-xauusd`
+- Guardian project: `ایجنت/xauusd-guardian/`
+- Project backup and history: `ایجنت/` in the same repository.
+- Inspected delivery snapshot: branch `delivery/guardian-audit-20261229`, HEAD `19a19fde3615b3be49de20bfcbc09e05b2787ecb`.
+- Protected `main` is `c667cdb5ed3ad2707a6205bb2c672c93f409c00e` and does not currently contain the full Guardian implementation. Do not treat main as the canonical complete Guardian snapshot.
 
-## State in one paragraph
+## Current verified disposition
 
-Phase 3 (analysis & strategy) is **in progress**. Stages S1–S5 are PASS. S6 (migration 0003
-additive + reversible) is **PASS as of the S6 inspection**, committed as `2e56ae7`. The S7 independent
-review then returned **BLOCK three times**: F1 (a pre-existing same-named table could be adopted and
-then dropped by the reverse), F1b (identifiers compared case-sensitively while SQLite is not), F1c
-(no measured provenance, unqualified drops reaching `TEMP`/attached schemas, quoted declarations
-unparsed). **All three are fixed**: adoption refused at apply, names compared case-insensitively,
-provenance measured into `schema_objects`, every reverse DROP qualified with `main.` and post-checked
-across all schemas, legacy databases refused a reverse; suite 279/279, awaiting re-review. Phase 4 and
-everything after it is **NOT AUTHORIZED**.
+- Phases 0–11 are recorded as accepted in `PROJECT_STATE.md`; those acceptances apply to their stated historical snapshots, not automatically to every later branch.
+- Phase 12 is recorded as technical PASS on a historical candidate, but owner authorization and market-data ranking remain blocked.
+- A-04 account-data authorization is NOT GRANTED. Account Balance/Equity/profit/margin reads remain prohibited.
+- Numeric hybrid risk policy is NOT APPROVED.
+- `scripts/phase12_gate.py::inspector_pass()` intentionally returns `False` at the inspected snapshot. The trusted attestation verifier is documented as design-only/not implemented. `INSPECTOR_PASS_MISSING` must remain a blocker.
+- DEMO execution is NOT AUTHORIZED. LIVE and CONTEST remain FORBIDDEN. `EXECUTION_AUTHORITY = NONE`.
+- No profitability, strategy acceptance, validated historical dataset, or market-based risk ranking is claimed by this handoff.
 
-## Hard rules — do not negotiate these
+## Mandatory reading order before implementation
 
-1. **DEMO only.** There is no live mode, no live flag, no override. Do not add one.
-2. `MetaTrader5` may be imported **only** inside `src/guardian/adapters/`. No `order_send`,
-   no `order_check`, no trade-request construction anywhere else.
-3. Never read `balance`, `equity`, `margin*`, `profit` — no approval A-04 exists.
-4. Never log account numbers, credentials, tokens or secrets (redaction filter must stay in place).
-5. **No git write or network operation without an explicit human go-ahead.** That means no commit,
-   push, pull, fetch, merge, rebase, reset, amend, stash, branch deletion, or `git add -A`.
-6. No new dependency without a written justification and human approval. pandas/numpy/scipy/
-   matplotlib are banned without approval.
-7. Never edit an **applied** migration. Its SHA-256 is pinned in `schema_migrations`; editing it
-   makes every applied database refuse to migrate. Add a new numbered migration instead.
-8. Never edit a file under `evidence/`. Add a new timestamped file.
-9. Do not weaken, delete or skip a test to make a gate green. A red test is information.
-10. Fail closed: unknown config key, unknown field, missing data, ambiguous symbol → stop.
+1. `AGENTS.md` and repository-root `AGENTS.md`.
+2. `PROJECT_STATE.md` and append-only `DECISIONS_LOG.md`.
+3. `GUARDIAN_INTELLIGENCE_TARGET.md` and `GUARDIAN_INTELLIGENCE_GAP_AUDIT.md`.
+4. `PHASE12_TRUSTED_INSPECTOR_ATTESTATION_CONTRACT.md` for the Inspector gate.
+5. The specific phase plan, tests and evidence for the task being changed.
 
-## Verify before you trust
+Older `HANDOFF/01_STATE_SNAPSHOT.md` and earlier handoff reports are historical snapshots. Do not follow their Phase 3/S7 next-step instructions as current work direction.
 
-Run from `ایجنت/xauusd-guardian/`. The approved interpreter on this machine is
-`C:\Python311\python.exe` (3.11.8, pytest 9.2.0). A `.venv` per approval A-02 is acceptable.
+## Known delivery blockers
 
-```powershell
-C:\Python311\python.exe -m pytest -q                     # expect 279 passed
-C:\Python311\python.exe -m pytest tests/unit/test_migration_reversal.py -q   # expect 27 passed
-C:\Python311\python.exe -m compileall -q src scripts tests                   # expect exit 0
-git status --porcelain            # compare with 01_STATE_SNAPSHOT.md
-```
+- The delivery branch and the protected main branch are materially different. Open PRs #40 and #43–#46 are not a single accepted integration chain; inspect ancestry, exact heads, base refs and changed-file overlap before proposing integration.
+- PR #40 F5 remediation has green observed CI checks, but independent trusted F5 inspection for its exact head was not established in the 2026-12-29 audit.
+- The current Inspector gate is intentionally fail-closed until a trusted provenance verifier exists.
+- Historical similarity retrieval is missing; capital allocation is partial; broker-specific session/DST evidence and validated historical data are incomplete.
+- ML v2 (PR #5) is a separate research prototype, not an accepted Guardian component. Second Brain PR #6 remains design-only/owner-gated.
+- README and PROJECT_STATE contain conflicting symbol-resolution statements; verify current resolver code/config and evidence before changing the status.
 
-If the counts differ from `01_STATE_SNAPSHOT.md`, **the tree moved**: re-read the snapshot section
-"S6 working tree" and treat the difference as the first thing to explain. Do not assume the docs
-are newer than the code.
+See `reports/REPOSITORY_AUDIT_2026-12-29.md` for the exact findings and closure order.
 
-## Reading order (spend tokens deliberately)
+## Hard safety rules
 
-| Read | When |
-|---|---|
-| `01_STATE_SNAPSHOT.md` | always — exact commits, hashes, residuals |
-| `02_ROADMAP.md` | only if you are planning or starting a new stage |
-| `03_AGENT_PROTOCOL.md` | always before your first edit |
-| `04_PROMPT_TEMPLATES.md` | if you need a ready-to-paste brief |
-| `artifacts/*` | only when auditing S6 itself |
+- No MT5 connection or account financial reads.
+- No order construction, order submission, position operations, DEMO or LIVE execution.
+- Never add a LIVE mode, override or bypass.
+- Preserve fail-closed behavior, approvals, evidence, applied migrations and Git history.
+- No dependency additions without explicit written approval.
+- Never edit existing evidence files; add new evidence only after a real run.
+- Do not weaken, delete, skip or xfail tests to obtain a green result.
+- No merge to `main`, force-push, reset, clean, stash or history rewrite as part of routine remediation.
+- A green CI run is not an independent Inspector PASS, scientific validation, profitability evidence or execution authorization.
 
-Never bulk-read `src/` or `tests/`. Use `rg` for the symbol you need.
+## Verification discipline
 
-## Known traps in this workspace
+Run only in the approved project environment (Python 3.11.8 as specified by project policy). Record exact branch, HEAD, dirty state, command, exit code, test count, skips, environment and evidence digest. A CI result applies only to the exact SHA it tested. If local execution is unavailable, state NOT_VERIFIED; do not infer success.
 
-- The project path contains Persian letters (`ایجنت`). Some tools mangle it; `git`, Python and
-  pytest handle it. Quote paths.
-- PowerShell 5.1 reads a BOM-less `.ps1` as ANSI and corrupts non-ASCII literals. Keep helper
-  scripts ASCII-only, or save them UTF-8 **with BOM**.
-- Files are checked out with CRLF on this machine while git stores LF. SHA-256 in `evidence/`
-  is over **raw bytes**; `git hash-object` and `sha256sum` of the working file can differ from the
-  blob. State which one you measured.
-- `git add -A` would sweep in the untracked S5 evidence file. Always add explicit paths.
-- `origin/fix/w1-timezone-validation` is in sync as of `f3f6644` (pushed 2026-11-12). Before that,
-  the S5 commit existed only locally. Pushing is still a human-authorized action, not a routine one.
+## Next work
 
-## What to do next
-
-The next authorized gate is **S7**. Its first review returned `BLOCK` on F1; the fix is committed and
-`02_ROADMAP.md` §S7 has the acceptance criteria for the re-review; `04_PROMPT_TEMPLATES.md` §1 has a
-ready brief. Do not start Phase 4 before S7 passes and a human says so.
-
-## If something is ambiguous
-
-Stop and write the question into your report. Guessing is a defect, not a shortcut. The project's
-own rule (AGENTS.md) is: *"Should pass" is not evidence.*
+Start with canonical branch/PR ancestry reconciliation and the exact-head F5 independent inspection. Finish one verifiable deliverable before starting unrelated work. If the required evidence or owner decision is absent, record BLOCKED and proceed only with independent, authorized work.
