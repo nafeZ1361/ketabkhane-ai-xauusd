@@ -117,6 +117,18 @@ class MarketStore:
             self._conn.commit()
             return UpsertResult(inserted=0, revised=0, unchanged=0)
 
+        # MarketDataService deduplicates source candles before persistence.
+        # The store boundary remains strict: a direct duplicate batch is a
+        # caller integrity error and must not partially persist any rows.
+        batch_keys: set[tuple[str, str, str]] = set()
+        for bar in bars:
+            batch_key = (bar.symbol, bar.timeframe.value, _iso(bar.time_utc))
+            if batch_key in batch_keys:
+                raise sqlite3.IntegrityError(
+                    "UNIQUE constraint failed: duplicate bar identity in input batch"
+                )
+            batch_keys.add(batch_key)
+
         # One range read per (symbol, timeframe); retain the complete persisted
         # payload so digest changes and batch-local duplicates are classified
         # against the actual row, not just its previous hash.

@@ -167,6 +167,7 @@ def test_store_upsert_duplicate_timestamps_rolls_back(store):
 
     assert store._conn.execute("SELECT COUNT(*) AS c FROM bars").fetchone()["c"] == 0
     assert store._conn.execute("SELECT COUNT(*) AS c FROM bar_revisions").fetchone()["c"] == 0
+    assert store._conn.execute("SELECT COUNT(*) AS c FROM bar_revision_payloads").fetchone()["c"] == 0
     assert store._conn.in_transaction is False
 
 

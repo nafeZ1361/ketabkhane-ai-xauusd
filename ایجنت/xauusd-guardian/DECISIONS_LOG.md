@@ -920,3 +920,11 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 8. No changes to broker access, account data, signals, risk policy, firewall authority, MT5 execution, or DEMO/LIVE permission.
 
 **Scope:** additive migration 0005_bar_revision_payloads.sql; MarketStore.upsert_bars; focused regression tests. Historical migrations 0001–0004 remain untouched.
+
+## D-061 — Preserve strict duplicate-batch rejection at the storage boundary (2026-12-29)
+
+**Status:** ACCEPTED implementation clarification for D-060; no phase acceptance is implied.
+
+**Decision:** A direct call to MarketStore.upsert_bars containing duplicate (symbol, timeframe, UTC timestamp) identities must raise sqlite3.IntegrityError before persistence and leave bars, bar_revisions, and bar_revision_payloads unchanged. MarketDataService remains responsible for classifying/deduplicating duplicate source candles before calling the store. This preserves the existing fail-closed storage contract and existing regression test; D-060's proposed input-order deduplication criterion is withdrawn.
+
+**Verification requirement:** the duplicate-batch regression must prove zero partial rows across all three tables and no open transaction. The new revision-payload functionality must not weaken that boundary.

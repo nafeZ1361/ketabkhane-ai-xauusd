@@ -141,23 +141,17 @@ def test_real_volume_only_revision_updates_persisted_bar(store):
     ]
 
 
-def test_duplicate_timestamp_in_same_batch_is_not_inserted_twice(store):
+def test_duplicate_timestamp_batch_is_rejected_without_partial_payload_writes(store):
+    import sqlite3
+
     s, conn = store
-    result = s.upsert_bars("run-1", [bar(0), bar(0)])
-    assert (result.inserted, result.revised, result.unchanged) == (1, 0, 1)
-    assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 1
-    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 1
-    assert conn.execute("SELECT COUNT(*) FROM bar_revision_payloads").fetchone()[0] == 1
+    with pytest.raises(sqlite3.IntegrityError, match="duplicate bar identity"):
+        s.upsert_bars("run-1", [bar(0), bar(0)])
 
-
-def test_duplicate_timestamp_with_revision_in_same_batch_is_serialized(store):
-    s, conn = store
-    result = s.upsert_bars("run-1", [bar(0, spread=10), bar(0, spread=12)])
-    assert (result.inserted, result.revised, result.unchanged) == (1, 1, 0)
-    assert conn.execute("SELECT spread_points FROM bars").fetchone()[0] == 12
-    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 2
-    assert conn.execute("SELECT COUNT(*) FROM bar_revision_payloads").fetchone()[0] == 2
-
+    assert conn.execute("SELECT COUNT(*) FROM bars").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM bar_revisions").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM bar_revision_payloads").fetchone()[0] == 0
+    assert conn.in_transaction is False
 
 def test_legacy_digest_is_upgraded_without_false_market_revision(store):
     import hashlib
