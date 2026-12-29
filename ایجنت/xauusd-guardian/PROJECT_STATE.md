@@ -775,3 +775,12 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Status: **IMPLEMENTATION CANDIDATE / CI PASS**.
 - Integration now reports `KILL_SWITCH_ACTIVE` before evaluating stale expected-generation metadata; CLEAR states still require exact generation match.
 - Verified in CI run `52582537594` on commit `fb2f11d1b4460685a58c90eaef4d3163279d7695`.
+
+## D-069 — PR #41 Trusted Inspector trust boundary (2026-12-29)
+
+- Status: **BLOCKED / NOT AN INDEPENDENT INSPECTOR PASS**.
+- PR #41 is an open draft based on `main` (`34c87fc49bd56063f47c22e4af555cade6a848fd`); its two observed test checks fail in the root A2.5 suite because `data/sample_300k.tsv` is absent (118 passed, 2 failed in each Python 3.10/3.12 job). These are not Inspector results.
+- The custom `workflow_dispatch` Inspector workflow has no recorded run/artifact for the exact Guardian delivery SHA.
+- The trusted script imports candidate `kill_switch.py` into the same Python process; separate checkout directories do not provide OS identity/ACL isolation. Candidate code can tamper with the inspector process and writable runner paths.
+- Remediation report: `reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md` plus SHA-256 sidecar.
+- Root-level `.github` edits are outside the nested Guardian scope and were not made. Explicit owner approval is required before changing the two PR41 root-level files. No merge to `main` occurred.

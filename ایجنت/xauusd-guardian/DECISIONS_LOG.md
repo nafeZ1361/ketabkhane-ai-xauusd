@@ -996,3 +996,15 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 - Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,265 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
 - Evidence: `evidence/d066_persisted_killswitch_integration_ci_20261229.md`; SHA-256 `859f8ead0608d5debbebd4b2c57f3b83baa24c573365eca5007ddc35952fffd1`.
 - This does not resolve total persistence failure, establish a distributed execution lock, re-accept Phase 8, or grant execution authority.
+
+## D-069 — Keep PR #41 Inspector blocked pending process isolation (2026-12-29)
+
+**Status:** BLOCKED; owner approval required for root-level workflow changes.
+
+**Finding:** PR #41's trusted inspector imports candidate code into the same Python process. Separate checkout directories do not isolate the candidate from the trusted process, user token, environment, or writable runner filesystem. The custom workflow is manual-dispatch only and has no exact-SHA Inspector artifact. The two ordinary PR checks are root A2.5 tests, both failing because `data/sample_300k.tsv` is absent (118 passed / 2 failed on each of Python 3.10 and 3.12); they are not Inspector evidence.
+
+**Required remediation:** execute candidate behavior in a distinct restricted process identity or disposable isolated environment; make trusted code and candidate source read-only to the child; allow writes only to a scratch state directory; remove secrets and network access; have the trusted parent validate process identity, exact target commit/tree, state files and output; and let only the parent write the attestation artifact. Add adversarial tamper tests.
+
+**Scope:** the required workflow files are at repository root (`.github/guardian-inspector/f5_trusted_inspector.py` and `.github/workflows/guardian-f5-trusted-inspector.yml`). The nested Guardian rules prohibit editing outside `ایجنت/xauusd-guardian/` without a specific owner-approved task. No such root-level edits or merge were made.
+
+**Evidence:** `reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md`; SHA-256 `fbf4592b33e71464a69a4d2f3716daf75472784e79f1503a464232a881cac581`.
