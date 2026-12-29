@@ -1,0 +1,8 @@
+........schema error: missing required columns: DATE, TIME, OPEN, HIGH, LOW, CLOSE
+................................................................................................................
+----------------------------------------------------------------------
+Ran 120 tests in 5.885s
+
+OK
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.006s

@@ -1,0 +1,37 @@
+........schema error: missing required columns: DATE, TIME, OPEN, HIGH, LOW, CLOSE
+............................schema error: input file is not valid UTF-8 text: /tmp/tmpi7boe2ws/bad.csv ('utf-8' codec can't decode byte 0xff in position 61: invalid start byte)
+.........................................FsFF..............................................................................................................................................................................
+======================================================================
+FAIL: test_canonical_gates_blob_matches_registered_observed_digest (tests.test_git_blob_hashes.GitBlobHashTests.test_canonical_gates_blob_matches_registered_observed_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/PR45/tests/test_git_blob_hashes.py", line 58, in test_canonical_gates_blob_matches_registered_observed_digest
+    self.assertIsNotNone(blob, "config/gates.yaml not readable from Git HEAD")
+AssertionError: unexpectedly None : config/gates.yaml not readable from Git HEAD
+
+======================================================================
+FAIL: test_prereg_blob_lf_digest_matches_registered_observed_digest (tests.test_git_blob_hashes.GitBlobHashTests.test_prereg_blob_lf_digest_matches_registered_observed_digest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/PR45/tests/test_git_blob_hashes.py", line 64, in test_prereg_blob_lf_digest_matches_registered_observed_digest
+    self.assertIsNotNone(blob, "prereg file not readable from Git HEAD")
+AssertionError: unexpectedly None : prereg file not readable from Git HEAD
+
+======================================================================
+FAIL: test_prereg_sidecar_is_crlf_rendering_of_blob_known_blocked_state (tests.test_git_blob_hashes.GitBlobHashTests.test_prereg_sidecar_is_crlf_rendering_of_blob_known_blocked_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/PR45/tests/test_git_blob_hashes.py", line 72, in test_prereg_sidecar_is_crlf_rendering_of_blob_known_blocked_state
+    self.assertIsNotNone(blob, "prereg file not readable from Git HEAD")
+AssertionError: unexpectedly None : prereg file not readable from Git HEAD
+
+----------------------------------------------------------------------
+Ran 255 tests in 12.088s
+
+FAILED (failures=3, skipped=1)
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.006s
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+WARNING pin file holds 26413711fe144ca3... != canonical 4d268cf57f24f3cf... (BLOCKED known state ERR-0011; see validation/PIN_MANIFEST.json)
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+REFUSED: --write needs --decision DEC-YYYY-NNN that exists in docs/DECISION_LOG.md

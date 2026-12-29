@@ -1,0 +1,19 @@
+# TRIAL MERGE — throwaway detached worktree (nothing pushed, no branch created)
+# date: 2026-12-29T16:25:30Z
+# base: research 5d8060b (PR45)  |  merge target: guardian 19a19fd (f5-clear-state)
+# command: git merge --no-commit --no-ff 19a19fd
+
+Auto-merging tests/test_a4_pipeline.py
+CONFLICT (content): Merge conflict in tests/test_a4_pipeline.py
+Auto-merging ایجنت/xauusd-guardian/PHASE6_PLAN.md
+CONFLICT (add/add): Merge conflict in ایجنت/xauusd-guardian/PHASE6_PLAN.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+## conflicts:
+tests/test_a4_pipeline.py
+"\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/PHASE6_PLAN.md"
+## merge-base: 1dad9588083f210fca868f49358aff44826e6f2f
+## ahead/behind (5d8060b...19a19fd): 46	1090
+## resolution: --ours for both conflicts (tests/test_a4_pipeline.py, PHASE6_PLAN.md)
+## merged tree: 820 files | research py 24 | guardian py 55
+## merge commit (throwaway): fd95ea4

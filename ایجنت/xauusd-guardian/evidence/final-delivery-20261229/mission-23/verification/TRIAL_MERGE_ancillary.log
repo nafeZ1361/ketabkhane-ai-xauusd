@@ -1,0 +1,14 @@
+# TRIAL MERGE — ancillary verification
+# tree: merge of 5d8060b (ours) + 19a19fd, conflicts resolved --ours
+# merged commit: bc0fbd4   date: 2026-12-29T16:27:03Z
+
+## dual-package import:
+xauusd_research -> /tmp/trial2/src/xauusd_research/__init__.py
+guardian        -> /tmp/trial2/ایجنت/xauusd-guardian/src/guardian/__init__.py
+
+## encoding check (merged tree):
+files with mojibake: 0
+   exit=0
+
+## nan/inf behaviour (merged tree):
+nan = SchemaError | inf = SchemaError

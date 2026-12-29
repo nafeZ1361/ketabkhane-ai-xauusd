@@ -1,0 +1,6 @@
+# TRIAL MERGE — compileall evidence
+# merged commit: 443d2093eab16b22fef0206c1856fe3058889f39   date: 2026-12-29T16:27:12Z
+# command: python3 -m compileall -q src validation ایجنت/xauusd-guardian/src ایجنت/xauusd-guardian/tests
+# exit_code=0
+# python_files_compiled=162
+# result=PASS

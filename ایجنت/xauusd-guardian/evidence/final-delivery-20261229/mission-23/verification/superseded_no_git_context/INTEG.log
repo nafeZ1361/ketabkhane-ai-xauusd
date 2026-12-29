@@ -1,0 +1,95 @@
+........schema error: missing required columns: DATE, TIME, OPEN, HIGH, LOW, CLOSE
+.................................FsF.EEE.......................FFF......................................E..........................................................................................................................
+======================================================================
+ERROR: test_read_only_check_does_not_rewrite_a_mismatch (tests.test_hash_gates.HashGateTests.test_read_only_check_does_not_rewrite_a_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_hash_gates.py", line 44, in test_read_only_check_does_not_rewrite_a_mismatch
+    self.assertNotEqual(main([], root=root), 0)
+                        ^^^^^^^^^^^^^^^^^^^
+TypeError: main() got an unexpected keyword argument 'root'
+
+======================================================================
+ERROR: test_write_hashes_canonical_config (tests.test_hash_gates.HashGateTests.test_write_hashes_canonical_config)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_hash_gates.py", line 35, in test_write_hashes_canonical_config
+    self.assertEqual(main(["--write", "--dec", "DEC-TEST"], root=root), 0)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: main() got an unexpected keyword argument 'root'
+
+======================================================================
+ERROR: test_write_requires_an_exact_decision_heading (tests.test_hash_gates.HashGateTests.test_write_requires_an_exact_decision_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_hash_gates.py", line 27, in test_write_requires_an_exact_decision_heading
+    self.assertNotEqual(main(["--write"], root=root), 0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: main() got an unexpected keyword argument 'root'
+
+======================================================================
+ERROR: tests.test_quality_tool (unittest.loader._FailedTest.tests.test_quality_tool)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_quality_tool
+Traceback (most recent call last):
+  File "/usr/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/tmp/snaps/INTEG/tests/test_quality_tool.py", line 3, in <module>
+    from scripts.quality import SRC, quality_passed, source_files
+ImportError: cannot import name 'quality_passed' from 'scripts.quality' (/tmp/snaps/INTEG/scripts/quality.py)
+
+
+======================================================================
+FAIL: test_canonical_gates_pin_matches_config_git_blob (tests.test_git_blob_hashes.GitBlobHashTests.test_canonical_gates_pin_matches_config_git_blob)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_git_blob_hashes.py", line 39, in test_canonical_gates_pin_matches_config_git_blob
+    self.assertIsNotNone(blob, "config/gates.yaml not readable from Git HEAD")
+AssertionError: unexpectedly None : config/gates.yaml not readable from Git HEAD
+
+======================================================================
+FAIL: test_prereg_sidecar_matches_lf_committed_blob_without_content_change (tests.test_git_blob_hashes.GitBlobHashTests.test_prereg_sidecar_matches_lf_committed_blob_without_content_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_git_blob_hashes.py", line 46, in test_prereg_sidecar_matches_lf_committed_blob_without_content_change
+    self.assertIsNotNone(blob, "prereg file not readable from Git HEAD")
+AssertionError: unexpectedly None : prereg file not readable from Git HEAD
+
+======================================================================
+FAIL: test_non_finite_csv_numbers_are_rejected (tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='nan')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_integrity_regressions.py", line 63, in test_non_finite_csv_numbers_are_rejected
+    with self.assertRaises(SchemaError):
+AssertionError: SchemaError not raised
+
+======================================================================
+FAIL: test_non_finite_csv_numbers_are_rejected (tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='inf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_integrity_regressions.py", line 63, in test_non_finite_csv_numbers_are_rejected
+    with self.assertRaises(SchemaError):
+AssertionError: SchemaError not raised
+
+======================================================================
+FAIL: test_non_finite_csv_numbers_are_rejected (tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='-inf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/INTEG/tests/test_integrity_regressions.py", line 63, in test_non_finite_csv_numbers_are_rejected
+    with self.assertRaises(SchemaError):
+AssertionError: SchemaError not raised
+
+----------------------------------------------------------------------
+Ran 233 tests in 15.241s
+
+FAILED (failures=5, errors=4, skipped=1)
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.006s
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+pin written to validation/gates.sha256 under DEC-2026-033
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+REFUSED: --write needs --decision DEC-YYYY-NNN that exists in docs/DECISION_LOG.md

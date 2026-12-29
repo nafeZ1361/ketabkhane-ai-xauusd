@@ -1,0 +1,23 @@
+# SHA-256 of the Mission 23 delivery package (generated 2026-12-29)
+# Scope: five documents + all raw verification logs.
+# Self (23_SHA256SUMS.txt) is excluded to avoid circularity.
+# Excluded by design: verification/superseded_no_git_context/* (invalid runs, kept for honesty;
+#   see its README.md — they are NOT evidence of code defects).
+# Verify with: sha256sum -c 23_SHA256SUMS.txt
+
+1e08347377c4fd7807d1c218943e42eb6f0c6455735ae0b3d6a3ead66f5e462a  23_SOURCE_MAP.md
+d2cd6619fc2e88d439ac8b5b08f1c70480a362f058316dd64f8ec35c802c8218  23_INTEGRATION_PLAN.md
+09d0e9903237ec467bd6440981cdd6b4b008897c2865e0cbe472cc299f57ecc7  23_MERGE_MAP.csv
+f29e1a7fe5818be3807102378d8711062ebe5147bc444c5eec086edc1a43542c  23_TEST_EVIDENCE.md
+6af6d8a7ae51a20b3692a81a74d0f755e844c84ed9aaa95f2709910002351bed  23_FINAL_STATUS.md
+5389f2a43cbba9987f244253aaa87fefefd7230eace16438b787a18cf50b5313  verification/GUARDIAN_PYTEST_BLOCKER.log
+a4f78d7c55e25fe2e876f7926666c887c169285225d364c79c392a200f1a1ac0  verification/TRIAL_MERGE.log
+44a30c68a8e13b437a8b818b39808c1ba788e0db0deb5dfe55c7b0d34685a3ba  verification/TRIAL_MERGE_ancillary.log
+645540566d9b57875916d1d742e84a006f2310db587fe696522ed2bf312d5f65  verification/TRIAL_MERGE_compileall.log
+67d21fbe811877911ad11c27a9d83dcf8208ee2409d2bd567bcf227c4f1df8d4  verification/TRIAL_MERGE_guardian_suite.log
+d88ce6a6d2e2e6c1ad22836ddce2d11286fca9d8a8c85a9311475723a2afcf6e  verification/TRIAL_MERGE_research_suite.log
+027fffe4d1c079f95095e2f8eb2a7890f68dee02f18c11c435ba2ba1c65722f6  verification/WT_GUARDf5.log
+c95965a08c0512308a91339e4379a2ee6642bf939e27bc5d9dfa0fad60e81ba8  verification/WT_INTEG.log
+ea0a67d97346586cb87ff52ab2960a085ddc7d986ab79d309378371b3a883086  verification/WT_PR44.log
+d142f732f4175266159ad2da6c34517380456cc8e6d4684bb7c15bf0f67d2aa2  verification/WT_PR45.log
+f1c0e412c810e726327fac290a1f2dca6533d2e4a4ba9b55c93cdc360c45db97  verification/WT_PR46.log

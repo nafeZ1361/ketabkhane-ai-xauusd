@@ -1,0 +1,17 @@
+# GUARDIAN SUITE BLOCKER — evidence
+# date: 2026-12-29T16:25:47Z
+# python: Python 3.11.2
+
+## 1) test module importing pytest directly:
+  File "/tmp/trial-m23/ایجنت/xauusd-guardian/tests/unit/test_firewall_kill_switch.py", line 9, in <module>
+    import pytest
+ModuleNotFoundError: No module named 'pytest'
+
+## 2) pytest availability:
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'pytest'
+
+## 3) test-module statistics:
+   guardian test modules: 78   (recount: git -c core.quotepath=false ls-tree -r --name-only 19a19fd | grep -c 'xauusd-guardian/tests/.*\.py$')
+   modules importing pytest: 59
+   third-party imports in production src/: none (numpy/pandas appear only in tests)

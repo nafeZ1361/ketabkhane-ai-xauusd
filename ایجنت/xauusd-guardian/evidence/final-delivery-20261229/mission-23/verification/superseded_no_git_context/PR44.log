@@ -1,0 +1,29 @@
+........schema error: missing required columns: DATE, TIME, OPEN, HIGH, LOW, CLOSE
+.................................FsF..........................................................................................................................................................
+======================================================================
+FAIL: test_canonical_gates_pin_matches_config_git_blob (tests.test_git_blob_hashes.GitBlobHashTests.test_canonical_gates_pin_matches_config_git_blob)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/PR44/tests/test_git_blob_hashes.py", line 39, in test_canonical_gates_pin_matches_config_git_blob
+    self.assertIsNotNone(blob, "config/gates.yaml not readable from Git HEAD")
+AssertionError: unexpectedly None : config/gates.yaml not readable from Git HEAD
+
+======================================================================
+FAIL: test_prereg_sidecar_matches_lf_committed_blob_without_content_change (tests.test_git_blob_hashes.GitBlobHashTests.test_prereg_sidecar_matches_lf_committed_blob_without_content_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/snaps/PR44/tests/test_git_blob_hashes.py", line 46, in test_prereg_sidecar_matches_lf_committed_blob_without_content_change
+    self.assertIsNotNone(blob, "prereg file not readable from Git HEAD")
+AssertionError: unexpectedly None : prereg file not readable from Git HEAD
+
+----------------------------------------------------------------------
+Ran 198 tests in 14.030s
+
+FAILED (failures=2, skipped=1)
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.006s
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+pin written to validation/gates.sha256 under DEC-2026-033
+config_hash 4d268cf57f24f3cf615407ca226a5637c563fe98d978889a2a58849f06e28761 canonical config/gates.yaml
+REFUSED: --write needs --decision DEC-YYYY-NNN that exists in docs/DECISION_LOG.md
