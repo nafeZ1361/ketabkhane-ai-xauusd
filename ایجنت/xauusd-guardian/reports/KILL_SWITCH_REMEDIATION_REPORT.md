@@ -31,3 +31,13 @@ The fallback remains a secondary path. If invalidating the marker itself fails b
 - Reference backtest, timezone/data validation, profitability, DEMO/LIVE authorization: **BLOCKED / NOT AUTHORIZED**.
 
 `EXECUTION_AUTHORITY = NONE`. No MT5 connection, account read, order function, DEMO/LIVE execution, merge to `main`, or data/threshold modification was performed.
+
+
+## Exact-head Guardian CI follow-up
+
+- Tested commit: `957bfca734d3bcd3573c9a02695972d4ea9667fe`.
+- Workflow: [guardian-ci run 52603263785](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52603263785), job `162774360675`.
+- Runner: Windows Server 2025; CPython 3.11.8 x64.
+- Tests step: **SUCCESS**. Compile step: **SUCCESS** (`python -m compileall -q src scripts tests`).
+- The job log does not preserve the numeric pytest summary and the run emitted no artifacts. Exact full-suite test count is **NOT_VERIFIED**; no count is inferred from progress output.
+- This is ordinary CI, not an independent F5 Inspector PASS. Phase 5/8 re-acceptance remains pending.

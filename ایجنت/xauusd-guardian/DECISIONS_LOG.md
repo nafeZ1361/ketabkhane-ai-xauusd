@@ -1008,3 +1008,18 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Scope:** the required workflow files are at repository root (`.github/guardian-inspector/f5_trusted_inspector.py` and `.github/workflows/guardian-f5-trusted-inspector.yml`). The nested Guardian rules prohibit editing outside `ایجنت/xauusd-guardian/` without a specific owner-approved task. No such root-level edits or merge were made.
 
 **Evidence:** `reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md`; SHA-256 `fbf4592b33e71464a69a4d2f3716daf75472784e79f1503a464232a881cac581`.
+
+
+## D-070 — Combined Kill Switch activation-failure remediation CI evidence (2026-12-29)
+
+**Status:** IMPLEMENTATION CANDIDATE / GUARDIAN CI PASS / INDEPENDENT F5 INSPECTOR PENDING.
+
+- Exact tested commit: `957bfca734d3bcd3573c9a02695972d4ea9667fe` on `delivery/guardian-audit-20261229`.
+- Remediation: invalidate and flush a pre-existing CLEAR marker before attempting atomic ACTIVE replacement; add a regression for marker replacement failure plus canonical fallback failure, with a fresh-store ACTIVE assertion.
+- Integration regression: an ACTIVE persisted Kill Switch must return BLOCKED before `run_backtest` is called.
+- Guardian CI run `52603263785`, job `162774360675`: SUCCESS; Windows Server 2025 runner, CPython 3.11.8 x64; Tests step SUCCESS; Compile step SUCCESS (`python -m compileall -q src scripts tests`).
+- The retained job log does not expose a numeric pytest summary and the run produced no artifacts; therefore the exact full-suite test count is **NOT_VERIFIED**. The report's 25/25 focused isolated test claim is not independent Inspector evidence.
+- The total durable-write-failure limitation remains explicit. The patch does not establish a distributed execution lock or an independent trust boundary.
+- No merge to `main`, MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
+
+Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52603263785).

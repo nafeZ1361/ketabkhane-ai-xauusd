@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-29 (Phases 0–11 retain historical snapshot acceptances; Phase 12 remains blocked. D-060 storage integrity, D-064 kill-switch marker-loss and D-066 integration provenance candidates have Windows/Python 3.11.8 CI PASS; independent Inspector acceptance remains pending. Total persistence failure, timezone/data provenance, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
+Last updated: 2026-12-29 (Phases 0–11 retain historical snapshot acceptances; Phase 12 remains blocked. D-060 storage integrity, D-064 marker-loss, D-066/D-067 integration provenance and D-070 combined Kill Switch remediation have Windows/Python 3.11.8 Guardian CI PASS; independent F5 Inspector acceptance remains pending. Total persistence failure, timezone/data provenance, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
 
 
 ## Phase status
@@ -784,3 +784,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - The trusted script imports candidate `kill_switch.py` into the same Python process; separate checkout directories do not provide OS identity/ACL isolation. Candidate code can tamper with the inspector process and writable runner paths.
 - Remediation report: `reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md` plus SHA-256 sidecar.
 - Root-level `.github` edits are outside the nested Guardian scope and were not made. Explicit owner approval is required before changing the two PR41 root-level files. No merge to `main` occurred.
+
+
+## D-070 — Combined Kill Switch activation-failure remediation (2026-12-29)
+
+- Status: **IMPLEMENTATION CANDIDATE / GUARDIAN CI PASS / INDEPENDENT F5 INSPECTOR PENDING**.
+- Exact tested commit: `957bfca734d3bcd3573c9a02695972d4ea9667fe`.
+- The activation path invalidates and flushes an existing CLEAR marker before attempting ACTIVE marker replacement. A combined-failure regression verifies a fresh Store reads ACTIVE after marker replacement and canonical fallback both fail.
+- Phase 8 regression verifies an ACTIVE persisted switch blocks before `run_backtest`.
+- Guardian CI run `52603263785`, job `162774360675`: SUCCESS; Windows Server 2025, CPython 3.11.8 x64; Tests and Compile steps SUCCESS.
+- Numeric full-suite test count: **NOT_VERIFIED** because the workflow log did not retain the pytest summary and no artifact was emitted. Focused 25/25 is reported as an isolated-package run, not independent acceptance.
+- Total durable-write failure remains a fundamental persistence limitation. F5 independent Inspector and Phase 8 re-acceptance remain pending.
+- No MT5/account/order/DEMO/LIVE operation or authority change.
