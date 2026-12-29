@@ -1,0 +1,24 @@
+--- a/src/guardian/firewall/worker_security.py
++++ b/src/guardian/firewall/worker_security.py
+@@ -32,6 +32,21 @@
+ 
+     def is_launched_worker(launched_pid: int, reported_pid: int) -> bool:
+         return launched_pid == reported_pid
++
++    class PROCESS_INFORMATION:  # placeholder so non-Windows imports succeed (fail-closed)
++        pass
++
++    def wait_process(handle, timeout_ms: int) -> bool:
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def exit_code(handle) -> int:
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def terminate_process(handle) -> None:
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def close_process_handles(handle) -> None:
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
+ else:
+     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)

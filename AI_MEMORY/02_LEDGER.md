@@ -19,6 +19,7 @@
 | 13 | سند مادر ۲.۰ + AI_MEMORY | DONE | PROJECT_CHARTER_V3.md, AI_MEMORY |
 | 14 | ارتقای نهادی: Meta-Labeling + FracDiff + Regime | DONE | docs/evidence/institutional_enhancements.md |
 | 15 | اندیکاتورهای TradingView + حلقه بازخورد یادگیری ماشین (DEC-2026-029) | DONE | docs/evidence/tv_indicators_ml_feedback.md |
+| 16 | بازبینی مستقل گزارش مرحلهٔ دوم (F-01..F-11، G-01، PR #40) | DONE | docs/evidence/guardian_delivery_verification_2026-12-29.md؛ ISSUE-2026-0021..0023 |
 
 ## بعدی
 1) `ADL.md` بساز (سند پنجم الزامی).
