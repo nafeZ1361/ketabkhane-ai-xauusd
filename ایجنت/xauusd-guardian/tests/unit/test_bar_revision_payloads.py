@@ -52,9 +52,9 @@ def _seed_legacy_revisions(conn):
     conn.commit()
 
 
-def test_0004_marks_unrecoverable_legacy_payloads_unknown_and_reverses_safely(tmp_path, project_root):
+def test_0005_marks_unrecoverable_legacy_payloads_unknown_and_reverses_safely(tmp_path, project_root):
     conn = connect(tmp_path / "legacy.sqlite3")
-    assert apply_migrations(conn, migrations_through_0003(tmp_path, project_root)) == [1, 2, 3]
+    assert apply_migrations(conn, migrations_through_0004(tmp_path, project_root)) == [1, 2, 3, 4]
     _seed_legacy_revisions(conn)
     before_bars = [tuple(row) for row in conn.execute("SELECT * FROM bars")]
     before_revisions = [tuple(row) for row in conn.execute("SELECT * FROM bar_revisions")]
