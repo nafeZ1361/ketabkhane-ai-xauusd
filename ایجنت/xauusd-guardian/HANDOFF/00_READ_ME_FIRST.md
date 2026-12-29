@@ -7,7 +7,7 @@ Last reconciled: 2026-12-29. This handoff is a navigation aid; it does not overr
 - Repository: `nafeZ1361/ketabkhane-ai-xauusd`
 - Guardian project: `ایجنت/xauusd-guardian/`
 - Project backup and history: `ایجنت/` in the same repository.
-- Inspected delivery snapshot: branch `delivery/guardian-audit-20261229`, HEAD `19a19fde3615b3be49de20bfcbc09e05b2787ecb`.
+- Inspected code snapshot: branch `delivery/guardian-audit-20261229`, HEAD `19a19fde3615b3be49de20bfcbc09e05b2787ecb`.
 - Protected `main` is `c667cdb5ed3ad2707a6205bb2c672c93f409c00e` and does not currently contain the full Guardian implementation. Do not treat main as the canonical complete Guardian snapshot.
 
 ## Current verified disposition
@@ -16,7 +16,7 @@ Last reconciled: 2026-12-29. This handoff is a navigation aid; it does not overr
 - Phase 12 is recorded as technical PASS on a historical candidate, but owner authorization and market-data ranking remain blocked.
 - A-04 account-data authorization is NOT GRANTED. Account Balance/Equity/profit/margin reads remain prohibited.
 - Numeric hybrid risk policy is NOT APPROVED.
-- `scripts/phase12_gate.py::inspector_pass()` intentionally returns `False` at the inspected snapshot. The trusted attestation verifier is documented as design-only/not implemented. `INSPECTOR_PASS_MISSING` must remain a blocker.
+- `scripts/phase12_gate.py::inspector_pass()` intentionally returns `False` at the inspected code snapshot. The trusted attestation verifier is documented as design-only/not implemented. `INSPECTOR_PASS_MISSING` must remain a blocker.
 - DEMO execution is NOT AUTHORIZED. LIVE and CONTEST remain FORBIDDEN. `EXECUTION_AUTHORITY = NONE`.
 - No profitability, strategy acceptance, validated historical dataset, or market-based risk ranking is claimed by this handoff.
 
@@ -37,7 +37,7 @@ Older `HANDOFF/01_STATE_SNAPSHOT.md` and earlier handoff reports are historical 
 - The current Inspector gate is intentionally fail-closed until a trusted provenance verifier exists.
 - Historical similarity retrieval is missing; capital allocation is partial; broker-specific session/DST evidence and validated historical data are incomplete.
 - ML v2 (PR #5) is a separate research prototype, not an accepted Guardian component. Second Brain PR #6 remains design-only/owner-gated.
-- README and PROJECT_STATE contain conflicting symbol-resolution statements; verify current resolver code/config and evidence before changing the status.
+- Current `configs/config.toml` selects `xauusd_identity_v3` with exact `XAUUSD.` identity and metadata checks. A fresh broker probe was not run in this audit.
 
 See `reports/REPOSITORY_AUDIT_2026-12-29.md` for the exact findings and closure order.
 

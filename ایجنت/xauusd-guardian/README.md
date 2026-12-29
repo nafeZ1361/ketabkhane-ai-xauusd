@@ -14,6 +14,8 @@ Offline-first XAUUSD research and risk-control system. Python 3.11, standard lib
 - The current repository-local `scripts/phase12_gate.py::inspector_pass()` returns `False` unconditionally. A trusted attestation contract exists, but its verifier is not implemented. A successful workflow/attestation run must not be described as satisfying this local gate.
 - No current-head Phase 12 acceptance, profitability, validated market-based risk ranking or execution readiness is claimed.
 
+The configured symbol policy is `xauusd_identity_v3` (D-003): exact configured alias `XAUUSD.` followed by broker-metadata corroboration. The historical four-way tie belongs to the retained `xauusd_strict_v1` scoring policy, not the current configured production policy. This audit verified the configuration, resolver implementation and recorded decision; it did not run a fresh broker probe.
+
 The product capability target is recorded in `GUARDIAN_INTELLIGENCE_TARGET.md`; the known implementation gaps are recorded in `GUARDIAN_INTELLIGENCE_GAP_AUDIT.md`. These target requirements are not claims that every capability is implemented.
 
 **Before work:** read `AGENTS.md`, `HANDOFF/00_READ_ME_FIRST.md`, `PROJECT_STATE.md`, `DECISIONS_LOG.md`, and `GUARDIAN_INTELLIGENCE_TARGET.md`. `PROJECT_STATE.md` and the append-only `DECISIONS_LOG.md` are the status authorities. The latest exact-snapshot evidence takes precedence over summaries.
@@ -46,7 +48,6 @@ The preflight is read-only. A green test suite does not prove broker-data correc
 
 ## Known unresolved items
 
-- Symbol-resolution status is inconsistent between this README's prior status and `PROJECT_STATE.md`; reconcile the current resolver/config/evidence before relying on either claim.
 - Historical XAUUSD dataset/timezone provenance and broker-specific session/DST schedule require current evidence.
 - Historical similarity retrieval is missing; capital allocation and durable decision/learning memory are partial.
 - ML v2 remains a separate research prototype and is not accepted/integrated into Guardian. Second Brain remains owner-gated.
