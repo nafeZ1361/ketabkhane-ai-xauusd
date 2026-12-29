@@ -13,7 +13,7 @@
 
 ## وضعیت موتور
 - بک‌تست حافظه‌ای و جریانی (هم‌ارزی اثبات‌شده)، بارگذار CSV/TSV با تبدیل زمان، اعتبارسنجی، مدل هزینه، خروجی و manifest.
-- آزمون‌ها: ۸۶ آزمون، پوشش ۹۵٫۵۸٪.
+- آزمون‌ها: ۱۲۰ آزمون، پوشش ۹۵٫۷۷٪ (`scripts/quality.py`، `docs/evidence/coverage.md`).
 
 ## فاز A2 — رابط کاربری
 - A2.1: `/health` و `/quality` (read-only، localhost) — `docs/evidence/a2_1_ui_skeleton.md`.

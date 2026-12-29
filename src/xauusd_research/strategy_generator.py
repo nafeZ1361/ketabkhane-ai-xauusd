@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 from .strategies import StrategySpec
 
@@ -47,8 +48,12 @@ def generate(count: int = 5, seed: int = 0) -> list[GeneratedStrategy]:
     return out
 
 
-def generate_and_evaluate(n: int = 10, seed: int = 0, candles=None):
-    """Generate n strategies, backtest them, record in ledger and return verdicts."""
+def generate_and_evaluate(n: int = 10, seed: int = 0, candles=None, ledger_path: Path | None = None):
+    """Generate n strategies, backtest them, record in ledger and return verdicts.
+
+    ledger_path=None writes to the production append-only ledger. Tests MUST pass
+    a temporary path: every record here counts as a trial for DSR/PBO (N).
+    """
     from .backtest import run_backtest
     from validation.ledger import append
     from validation.verdict import evaluate
@@ -63,6 +68,6 @@ def generate_and_evaluate(n: int = 10, seed: int = 0, candles=None):
         result = run_backtest(candles, item.spec)
         verdict = evaluate(result.metrics)
         append({"spec": item.spec.name, "family": item.family,
-                "metrics": result.metrics, "verdict": verdict})
+                "metrics": result.metrics, "verdict": verdict}, path=ledger_path)
         results.append({"spec": item.spec, "metrics": result.metrics, "verdict": verdict})
     return results

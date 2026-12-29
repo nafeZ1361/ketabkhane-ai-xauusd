@@ -32,7 +32,7 @@ def main():
     print(f'  Profit Factor: {m["profit_factor"]:.2f}')
     print(f'  Max Drawdown : {m["max_drawdown"]} USD')
     print('=' * 60)
-    print('Execution completed smoothly with ZERO errors!')
+    print('Quickstart finished (no exception raised). Results are research output, not evidence of profitability.')
     return 0
 
 if __name__ == '__main__':
