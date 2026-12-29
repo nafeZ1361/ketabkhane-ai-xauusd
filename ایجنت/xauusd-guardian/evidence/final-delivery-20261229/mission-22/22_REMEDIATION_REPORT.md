@@ -46,9 +46,9 @@
 | # | لایه | فرمان/روش | نتیجهٔ واقعی |
 |---|---|---|---|
 | L1 | درخت کاری محلی | `find . -name "*INDEPENDENT_RELEASE_CANDIDATE_AUDIT*"`، `grep -rl` روی کل مخزن | **۰ مورد**. پوشهٔ `ایجنت/xauusd-guardian/` فقط شامل `PHASE6_PLAN.md` است (۱ فایل) |
-| L2 | history محلی git | `git log --all --oneline`، `git reflog --all`، `git stash list`، `git fsck --lost-found --dangling`، `git worktree list` | history محلی **۱ کامیت** (`c667cdb`، کلون)؛ stash خالی؛ `fsck` هیچ object معلق برنگرداند؛ **۱ worktree**؛ هیچ شاخهٔ محلی دیگر |
+| L2 | history محلی git | `git log --all --oneline`، `git reflog --all`، `git stash list`، `git fsck --lost-found --dangling`، `git worktree list` | history محلی **۱ کامیت** (`c667cdb`، کلون)؛ stash خالی؛ `fsck` هیچ object معلق برنگرداند؛ **۱ worktree**؛ شاخه‌های محلی: فقط `main` و شاخهٔ این نشست |
 | L3 | کل فایل‌سیستم محیط | `find /home/user …`، `find / …` برای نام گزارش و پوشهٔ `*guardian*` | **۰ مورد**. تنها مسیر guardian: همان `ایجنت/xauusd-guardian` مخزن |
-| L4 | تمام refهای ریموت | `git ls-remote origin` → **۱۷۳ ref** = ۹۱ head + ۸۲ `refs/pull/*` + HEAD؛ سپس `git fetch --depth=1 --filter=blob:none origin '+refs/heads/*:refs/tmp/all/*'` و `git ls-tree -r --name-only` روی **هر ۹۱ شاخه** | **۰ مورد** برای `21_INDEPENDENT_RELEASE_CANDIDATE_AUDIT.md`. هیچ مسیری با الگوی `/2[0-9]_`، `RELEASE_CANDIDATE`، `MISSION-2x`، `final-delivery-20261228` یا `mission-21` یافت نشد |
+| L4 | تمام refهای ریموت | `git ls-remote origin` → **۱۷۳ ref** = ۹۱ `refs/heads/*` + ۸۱ `refs/pull/*` + `HEAD` (بازشمارش پس از push این شاخه: ۱۷۴ = ۹۲ head + ۸۱ pull + HEAD)؛ سپس `git fetch --depth=1 --filter=blob:none origin '+refs/heads/*:refs/tmp/all/*'` و `git ls-tree -r --name-only` روی **هر ۹۱ شاخه** | **۰ مورد** برای `21_INDEPENDENT_RELEASE_CANDIDATE_AUDIT.md`. هیچ مسیری با الگوی `/2[0-9]_`، `RELEASE_CANDIDATE`، `MISSION-2x`، `final-delivery-20261228` یا `mission-21` یافت نشد |
 | L5 | GitHub API | `gh api -X GET search/code -f q="21_INDEPENDENT_RELEASE_CANDIDATE_AUDIT repo:nafeZ1361/ketabkhane-ai-xauusd"` | `total_count = 0` (با احتیاط: code search گیت‌هاب پیش‌فرض فقط شاخهٔ default را ایندکس می‌کند؛ به همین دلیل L4 به‌عنوان شاهد قوی‌تر تلقی می‌شود) |
 
 ### ۲.۲ شواهد مکمل: هیچ رجیستری با ۲۸ disposition وجود ندارد
