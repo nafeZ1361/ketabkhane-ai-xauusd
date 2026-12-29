@@ -181,7 +181,7 @@
 | تست متمرکز هر گروه (G1..G6) | `NOT_RUN` | گروه‌ها شناسایی نشده‌اند | — |
 | سازگاری Windows | `NOT_RUN` | محیط Linux؛ هیچ تغییری برای آزمودن نیست | — |
 | Python 3.11 | `RAN` (محیط) | `Python 3.11.2` | `verification/env_probe.log` |
-| CI روی SHA نهایی | `NOT_RUN` | پس از کامیت شاهد می‌توان اجرا کرد؛ اما Candidate‌ای برای گیت وجود ندارد | — |
+| CI روی SHA نهایی | `NOT_RUN` | `gh run list --branch arena/6b394740-ketabkhane-ai-xauusd` → `[]`؛ هیچ runی برای این شاخه ساخته نشد (workflowها روی PR/`main` فعال‌اند) | — |
 
 ---
 

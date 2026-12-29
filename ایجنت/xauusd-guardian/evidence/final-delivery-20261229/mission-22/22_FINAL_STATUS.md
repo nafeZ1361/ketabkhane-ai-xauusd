@@ -58,7 +58,7 @@ MAIN_CHANGED            = NO (c667cdb5ed3ad2707a6205bb2c672c93f409c00e)
 | `check_encoding.py` | `RAN` — `files with mojibake: 0`, `exit=0` |
 | `check_repo_hygiene.py` | `RAN` — `tracked files: 146 violations: 0`, `exit=0` (اجرای پس از کامیت در `22_EVIDENCE_COMMIT.txt`) |
 | سازگاری Windows | `NOT_RUN` |
-| CI روی SHA نهایی | `NOT_RUN` |
+| CI روی SHA نهایی | `NOT_RUN` — `gh run list --branch arena/6b394740-…` خروجی `[]` داد؛ هیچ workflow runی برای این شاخه ساخته نشد |
 
 ## ۴) محدودیت‌های غیرقابل‌تغییر — بازبینی
 
