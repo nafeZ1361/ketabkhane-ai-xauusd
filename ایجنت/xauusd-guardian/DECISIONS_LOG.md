@@ -958,3 +958,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Regression:** after a valid ACTIVE→CLEAR recovery, delete only the marker and construct a fresh store. Both `read().active` and `is_active()` must return true.
 
 **Scope:** `src/guardian/firewall/kill_switch.py` and its focused unit test only. No execution capability, MT5 access, account access, DEMO/LIVE permission, or approval state is added.
+
+## D-065 — D-064 kill-switch marker-loss CI evidence (2026-12-29)
+
+**Status:** CI PASS; independent F5 Inspector acceptance pending.
+
+- Exact tested commit: `0e8cc753cde8b79cb4af76d968d346a270e5f7b8` on `delivery/guardian-audit-20261229`.
+- Guardian CI run `52581419418`, job `162699039347`: SUCCESS.
+- Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,262 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
+- Evidence: `evidence/d064_killswitch_marker_loss_ci_20261229.md`; SHA-256 `88de7b66089aab619d4de027469ad4ffead08bbe584167da20ff432f97237c7d`.
+- This does not resolve or conceal the separately reproduced total-persistence-failure limitation and is not an independent Inspector PASS.

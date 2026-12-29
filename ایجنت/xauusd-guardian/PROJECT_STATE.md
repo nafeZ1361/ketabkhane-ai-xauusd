@@ -744,17 +744,19 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 
 ## D-060 — Market revision payload integrity (2026-12-29)
 
-- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**. No phase acceptance is claimed.
+- Status: **IMPLEMENTATION CANDIDATE / CI PASS / INDEPENDENT INSPECTOR PENDING**. No phase acceptance is claimed.
 - Candidate branch: `delivery/guardian-audit-20261229`; exact tested implementation commit: `2aa8a11f4c2c4861c8e614ba1f09965f65ff3e48`.
 - Added additive migration `0005_bar_revision_payloads.sql`; historical migration files 0001–0004 remain unchanged.
-- `MarketStore.upsert_bars` now records full revision payloads, handles duplicate timestamps within one batch, recognizes only exact legacy-payload matches for digest upgrade, and rolls back bar/revision/payload writes together.
+- `MarketStore.upsert_bars` now records full revision payloads, rejects duplicate identities passed directly to the store (the collector deduplicates source batches upstream), recognizes only exact legacy-payload matches for digest upgrade, and rolls back bar/revision/payload writes together.
 - Regression tests added for spread-only and real-volume-only changes, duplicate-batch rejection/rollback, legacy digest upgrade, and rollback on payload-sidecar failure. Migration test covers legacy rows as `LEGACY_UNKNOWN` and the inert reverse script.
 - Guardian CI run `52580369903` completed **SUCCESS** on the exact commit above (Windows `windows-latest`, CPython 3.11.8; 1,261 tests passed, 0 failed, 0 skipped; compileall passed). Evidence: `evidence/d060_storage_ci_20261229.md` and SHA-256 sidecar. The implementation remains an engineering candidate pending independent Inspector review; this CI result is not phase acceptance.
 - No broker, MT5, account, signal, risk-policy, firewall, DEMO or LIVE capability changed. No merge to `main` occurred.
 
 ## D-064 — Kill-switch marker-loss hardening (2026-12-29)
 
-- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- Status: **IMPLEMENTATION CANDIDATE / CI PASS / INDEPENDENT F5 INSPECTOR PENDING**.
+- Exact tested commit: `0e8cc753cde8b79cb4af76d968d346a270e5f7b8`.
 - On a missing sidecar marker, canonical ACTIVE remains denying; canonical CLEAR is now treated as invalid/ACTIVE.
 - Added a fresh-store regression that deletes the CLEAR marker after recovery and verifies the state fails closed after restart.
-- Exact candidate commit and CI evidence will be recorded after the run completes. No F5 independent acceptance is claimed.
+- Guardian CI run `52581419418`: SUCCESS; Windows CPython 3.11.8; 1,262 passed, 0 failed, 0 skipped; compileall passed. Evidence: `evidence/d064_killswitch_marker_loss_ci_20261229.md` and SHA-256 sidecar.
+- This is not independent F5 Inspector acceptance. Total persistence failure remains an explicit limitation; no global guarantee is claimed.
