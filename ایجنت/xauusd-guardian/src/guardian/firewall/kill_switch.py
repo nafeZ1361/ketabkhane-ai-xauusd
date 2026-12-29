@@ -220,8 +220,20 @@ class KillSwitchStore:
                 # mere presence is fail-closed for every subsequent reader.
                 raise
         except FileExistsError:
-            # An earlier interrupted transition left a deny marker. Updating it
-            # atomically is safe: the previous marker remains ACTIVE on failure.
+            # A pre-existing marker may be a valid CLEAR decision. Invalidate it
+            # durably before attempting atomic replacement, so a failed replace
+            # cannot leave the old CLEAR marker paired with the old CLEAR record.
+            # Readers treat an empty/malformed marker as ACTIVE during this window.
+            try:
+                with self._marker_path.open("wb") as handle:
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                _fsync_parent(self._marker_path)
+            except Exception as exc:
+                self._latched_active = True
+                raise KillSwitchError(
+                    "cannot invalidate prior marker before ACTIVE transition"
+                ) from exc
             self._persist(self._marker_path, state)
         except Exception as exc:
             self._latched_active = True

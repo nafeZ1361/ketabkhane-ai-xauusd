@@ -306,3 +306,40 @@ def test_missing_marker_after_clear_fails_closed_in_fresh_store(tmp_path: Path):
     fresh = KillSwitchStore(path)
     assert fresh.read().active is True
     assert fresh.is_active() is True
+
+
+def test_failed_marker_replace_and_fallback_cannot_retain_clear_for_fresh_store(
+    tmp_path: Path, monkeypatch
+):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    cleared = store.recover(expected_generation=active.generation)
+    assert cleared.active is False
+
+    marker_path = path.with_name(f".{path.name}.active")
+    assert KillSwitchStore(path).read() == cleared
+    original_replace = __import__("os").replace
+
+    def fail_marker_replace(source, destination, *args, **kwargs):
+        if Path(destination) == marker_path:
+            raise OSError("simulated ACTIVE marker replacement failure")
+        return original_replace(source, destination, *args, **kwargs)
+
+    monkeypatch.setattr("guardian.firewall.kill_switch.os.replace", fail_marker_replace)
+    monkeypatch.setattr(
+        store,
+        "_persist_active_fallback",
+        lambda state: (_ for _ in ()).throw(KillSwitchError("simulated fallback failure")),
+    )
+
+    with pytest.raises(KillSwitchError, match="both failed"):
+        store.activate()
+
+    # The old CLEAR marker must have been durably invalidated before replacement.
+    assert marker_path.exists()
+    assert marker_path.read_bytes() == b""
+    assert store.is_active() is True
+    fresh = KillSwitchStore(path)
+    assert fresh.read().active is True
+    assert fresh.is_active() is True

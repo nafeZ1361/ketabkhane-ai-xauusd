@@ -418,3 +418,21 @@ def test_integration_rechecks_kill_switch_after_backtest(monkeypatch, integratio
     result = run_integration(integration_request)
     assert result.state == "BLOCKED"
     assert result.reason_codes == ("KILL_SWITCH_STATE_CHANGED_DURING_INTEGRATION",)
+
+
+def test_active_kill_switch_blocks_before_backtest(monkeypatch, integration_request):
+    """An ACTIVE persistent switch must deny before the backtest component runs."""
+    import guardian.integration as integration_module
+
+    active = integration_request.kill_switch_store.activate()
+    assert active.active is True
+
+    def forbidden_backtest(*args, **kwargs):
+        pytest.fail("backtest must not run while the persistent kill switch is ACTIVE")
+
+    monkeypatch.setattr(integration_module, "run_backtest", forbidden_backtest)
+    result = run_integration(integration_request)
+
+    assert result.state == "BLOCKED"
+    assert result.reason_codes == ("KILL_SWITCH_ACTIVE",)
+    assert result.backtest is None
