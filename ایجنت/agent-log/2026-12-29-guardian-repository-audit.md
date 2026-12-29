@@ -1,46 +1,38 @@
 # Guardian repository audit and documentation remediation — 2026-12-29
 
-## Scope and baseline
+## Scope and commits
 
 - Repository: `nafeZ1361/ketabkhane-ai-xauusd`
 - Project: `ایجنت/xauusd-guardian/`
 - Code audit baseline: `19a19fde3615b3be49de20bfcbc09e05b2787ecb`
-- Documentation correction: `1a3704809ae0c5cfee35806d0088e64fa2e52b6c`
-- Symbol-policy documentation correction: `400d79b539a4b4cd326a6f078ff216e11275a4e4`
-- Protected main: `c667cdb5ed3ad2707a6205bb2c672c93f409c00e` (does not contain the full Guardian project tree).
+- Documentation commits: `1a3704809ae0c5cfee35806d0088e64fa2e52b6c`, `400d79b539a4b4cd326a6f078ff216e11275a4e4`
+- Mirrored log commit: `0b88c9533cde9bb40ac8a4d33f51d97dc00e944e`
+- Current branch head at audit update: `0b88c9533cde9bb40ac8a4d33f51d97dc00e944e`
 
-## Verified findings
+## Findings
 
-1. Nested handoff incorrectly described Phase 3/S7 as the current next task. Replaced with current phase and blocker navigation.
-2. Phase 12 local gate deliberately remains fail-closed: `inspector_pass()` returns False; trusted provenance verifier is design-only. Do not equate a workflow attestation with local gate acceptance.
-3. `PROJECT_STATE.md` is dated 2026-12-12 and current-head Phase 12 attestation is not established. It was not edited without exact-snapshot acceptance evidence.
-4. Root-level Strategy Quant/A2.5 handoff documents are stale for nested Guardian and were left unchanged under scope restrictions.
-5. PRs #40 and #43–#46 remain separate, open/unmerged work. PR #40 checks observed green, but exact-head independent trusted F5 inspection was not established.
-6. Delivery code snapshot `19a19fde...` had Guardian CI run `50021269743` successful; the summary did not provide a numeric test count. This is not independent Inspector or scientific/market validation.
-7. Capability gaps remain: historical similarity retrieval missing; capital allocation and decision/learning memory partial; historical data/timezone and broker session validation incomplete; A-04 and numerical risk policy not approved.
-8. ML v2 remains a separate research prototype with previously documented validation/artifact/inference defects; not integrated into Guardian. Second Brain remains design-only/owner-gated.
-9. README's old strict-v1 four-symbol tie warning was stale. Current config selects `xauusd_identity_v3`; resolver source and D-003 record exact `XAUUSD.` identity plus metadata corroboration. Fresh broker runtime probe was not run.
+- Stale Phase 3/S7 handoff corrected.
+- Phase 12 `inspector_pass()` still deliberately returns False; trusted provenance verifier is design-only. Keep `INSPECTOR_PASS_MISSING`.
+- `PROJECT_STATE.md` last updated 2026-12-12; no current-head acceptance evidence, so it was not rewritten.
+- Root-level Strategy Quant/A2.5 documents are a different project context; left untouched.
+- PR #40 is Draft with green observed checks but lacks established exact-head independent trusted F5 inspection.
+- PR ancestry is materially divergent: delivery vs PR #40 diverges 2/3 commits with changes in kill_switch.py, its tests and DECISIONS_LOG; PR #45 vs PR #44 base diverges 40/33 commits with 58 changed files; integration/pr44-pr46 and mission23-build are separate diverged lines. delivery contains integration/mission23-unified plus three commits.
+- Delivery baseline CI run 50021269743 passed Tests/Compile. Documentation commit 1a370480 CI run 52571770622 passed Tests/Compile on Windows CPython 3.11.8; numeric test total not exposed. Run 52572056200 for later docs commit 400d79b was still in progress at last check; final current HEAD has no confirmed completed CI run.
+- Product gaps remain: similarity retrieval missing; capital ledger and learning memory partial; broker session/timezone and validated market data incomplete; A-04 and numerical risk policy not approved.
+- ML v2 is a separate research prototype, not integrated. Brain2 remains owner-gated.
+- README symbol warning was stale: config/source/D-003 show `xauusd_identity_v3`; fresh broker runtime probe not performed.
 
 ## Documentation changes
 
-- `README.md`: corrected status, symbol policy, attestation/gate distinction and remaining blockers.
-- `HANDOFF/00_READ_ME_FIRST.md`: removed obsolete Phase 3/S7 instructions and documented current blocker order.
-- `reports/REPOSITORY_AUDIT_2026-12-29.md`: full findings and closure sequence.
+- `README.md`: corrected gate/attestation status and configured symbol policy.
+- `HANDOFF/00_READ_ME_FIRST.md`: replaced obsolete Phase 3/S7 instructions with current blockers.
+- `reports/REPOSITORY_AUDIT_2026-12-29.md`: detailed audit, ancestry table and closure order.
+- Added identical log copy to `docs/agent-log/` and `ایجنت/agent-log/`. Post-commit Git blob SHA parity verified: `94bdaebe354d474b2815e9c70a508b1752fefaba`.
 
-No runtime source, tests, dependencies, approvals, migrations, thresholds, evidence files, market data or execution controls were changed. No PR was merged or closed. `main` was not changed.
-
-## CI status for documentation commits
-
-- Run `52571770622` for commit `1a370480...` was still running its Tests step at the last observation; result PENDING.
-- Run `52572056200` for commit `400d79b...` was still starting; result PENDING.
-- No local Python 3.11.8 test run was performed in this remote-only audit.
-
-## Backup log mirror
-
-Before adding this entry, the existing `docs/agent-log/` and `ایجنت/agent-log/` listings had matching file names and matching Git blob SHAs. This new entry is being added to both locations with identical content. Verify the new blob SHA matches in both locations after commit.
+No runtime source, tests, dependencies, approvals, migrations, thresholds, existing evidence, market data or execution controls changed. No PR merged/closed. `main` unchanged.
 
 ## Disposition
 
 `PARTIAL / DELIVERY_NOT_ACCEPTED / PHASE12_BLOCKED`
 
-Next: reconcile canonical branch ancestry and PR overlap, then obtain exact-head independent F5 inspection. Keep `EXECUTION_AUTHORITY = NONE`; no MT5, account financial read, order, DEMO or LIVE action.
+Next: exact PR #40 independent F5 inspection and branch-level reconciliation. Keep `EXECUTION_AUTHORITY = NONE`; no MT5, account reads, orders, DEMO or LIVE action.
