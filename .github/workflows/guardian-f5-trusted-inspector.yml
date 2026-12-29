@@ -118,7 +118,7 @@ jobs:
             if ($LASTEXITCODE -ne 0 -or ($r -join [Environment]::NewLine) -notmatch "Failed processing 0 files") { throw "ACL inheritance removal failed: $Path" }
             $r = & icacls $Path /grant:r "*S-1-5-18:(OI)(CI)(F)" "*S-1-5-32-544:(OI)(CI)(F)" "*$($runnerSid):(OI)(CI)(F)" "*$($sid):(OI)(CI)(RX)" /T 2>&1
             if ($LASTEXITCODE -ne 0 -or ($r -join [Environment]::NewLine) -notmatch "Failed processing 0 files") { throw "Read-only ACL assignment failed: $Path" }
-            $mask = [int]([System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::WriteExtendedAttributes -bor [System.Security.AccessControl.FileSystemRights]::WriteAttributes -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles -bor [System.Security.AccessControl.FileSystemRights]::ChangePermissions -bor [System.Security.AccessControl.FileSystemRights]::TakeOwnership)
+            $mask = [int]([System.Security.AccessControl.FileSystemRights]::Write -bor [System.Security.AccessControl.FileSystemRights]::Modify -bor [System.Security.AccessControl.FileSystemRights]::FullControl -bor [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::WriteExtendedAttributes -bor [System.Security.AccessControl.FileSystemRights]::WriteAttributes -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::DeleteSubdirectoriesAndFiles -bor [System.Security.AccessControl.FileSystemRights]::ChangePermissions -bor [System.Security.AccessControl.FileSystemRights]::TakeOwnership)
             foreach ($item in @((Get-Item -LiteralPath $Path)) + @(Get-ChildItem -LiteralPath $Path -Recurse -Force)) {
               foreach ($rule in @(Get-Acl -LiteralPath $item.FullName).Access) {
                 $rs = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
@@ -130,6 +130,12 @@ jobs:
           function Grant-Traverse([string]$Path) {
             & icacls $Path /grant "*$($sid):(RX)" | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "Traversal ACL failed: $Path" }
+            $mask = [int]([System.Security.AccessControl.FileSystemRights]::Write -bor [System.Security.AccessControl.FileSystemRights]::Modify -bor [System.Security.AccessControl.FileSystemRights]::FullControl -bor [System.Security.AccessControl.FileSystemRights]::WriteData -bor [System.Security.AccessControl.FileSystemRights]::AppendData -bor [System.Security.AccessControl.FileSystemRights]::Delete -bor [System.Security.AccessControl.FileSystemRights]::ChangePermissions -bor [System.Security.AccessControl.FileSystemRights]::TakeOwnership)
+            foreach ($rule in @(Get-Acl -LiteralPath $Path).Access) {
+              $rs = $rule.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value
+              if ($rs -eq $sid -and $rule.AccessControlType -eq 'Allow' -and ([int]$rule.FileSystemRights -band $mask) -ne 0) { throw "Inspector write access on traversal parent: $Path" }
+              if (@("S-1-5-32-545","S-1-5-11","S-1-1-0") -contains $rs -and $rule.AccessControlType -eq 'Allow' -and ([int]$rule.FileSystemRights -band $mask) -ne 0) { throw "Broad write access on traversal parent: $Path" }
+            }
           }
           Set-ReadOnlyTree $env:CANDIDATE_ROOT
           Set-ReadOnlyTree (Join-Path $env:GITHUB_WORKSPACE "trusted")
