@@ -288,3 +288,19 @@ def test_total_activation_storage_failure_latches_current_store_active(
     with pytest.raises(KillSwitchError, match="both failed"):
         store.activate()
     assert store.is_active()
+
+def test_missing_marker_after_clear_fails_closed_in_fresh_store(tmp_path: Path):
+    path = tmp_path / "kill-switch.json"
+    store = KillSwitchStore(path)
+    active = store.activate()
+    cleared = store.recover(expected_generation=active.generation)
+    assert cleared.active is False
+
+    marker = path.with_name(f".{path.name}.active")
+    assert marker.exists()
+    marker.unlink()
+
+    # A fresh process/store must not infer CLEAR from the canonical file alone.
+    fresh = KillSwitchStore(path)
+    assert fresh.read().active is True
+    assert fresh.is_active() is True

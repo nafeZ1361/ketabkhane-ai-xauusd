@@ -148,7 +148,10 @@ class KillSwitchStore:
         try:
             marker = self._marker_path.read_bytes()
         except FileNotFoundError:
-            return _safe_read(self.path)
+            # The sidecar is part of the durable state protocol. A canonical
+            # CLEAR record without its matching marker is ambiguous and must
+            # never be trusted, including by a fresh process after marker loss.
+            return _invalid()
         except Exception:
             return _invalid()
         marker_state = _parse(marker)
