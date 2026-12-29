@@ -928,3 +928,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Decision:** A direct call to MarketStore.upsert_bars containing duplicate (symbol, timeframe, UTC timestamp) identities must raise sqlite3.IntegrityError before persistence and leave bars, bar_revisions, and bar_revision_payloads unchanged. MarketDataService remains responsible for classifying/deduplicating duplicate source candles before calling the store. This preserves the existing fail-closed storage contract and existing regression test; D-060's proposed input-order deduplication criterion is withdrawn.
 
 **Verification requirement:** the duplicate-batch regression must prove zero partial rows across all three tables and no open transaction. The new revision-payload functionality must not weaken that boundary.
+
+## D-062 — Recover payload only for the exact current revision during migration (2026-12-29)
+
+**Status:** ACCEPTED implementation clarification for D-060; no phase acceptance is implied.
+
+**Decision:** During migration 0005, a historical revision may be marked CAPTURED only when its complete revision identity (symbol, timeframe, UTC timestamp, content digest) exactly matches the current bars row. In that case the current row supplies the recorded spread_points and real_volume. All older/non-current revisions remain LEGACY_UNKNOWN. Do not infer missing values from adjacent revisions, defaults, or broker assumptions.
+
+**Reason:** The pre-migration current bars row stores spread and real volume, but bar_revisions did not. This permits recovery of exactly one known revision per candle without fabricating historical values.
+
+**Verification requirement:** migration tests must prove exact-current-revision recovery and preservation of unknown older revisions, with no mutation of bars or bar_revisions.

@@ -68,7 +68,7 @@ def test_0005_marks_unrecoverable_legacy_payloads_unknown_and_reverses_safely(tm
     ).fetchall()
     assert [(r["spread_points"], r["real_volume"], r["payload_status"]) for r in rows] == [
         (None, None, "LEGACY_UNKNOWN"),
-        (None, None, "LEGACY_UNKNOWN"),
+        (19, 25.0, "CAPTURED"),
     ]
     assert [tuple(row) for row in conn.execute("SELECT * FROM bars")] == before_bars
     assert [tuple(row) for row in conn.execute("SELECT * FROM bar_revisions")] == before_revisions

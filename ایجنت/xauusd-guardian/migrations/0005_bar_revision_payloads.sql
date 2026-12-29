@@ -24,6 +24,19 @@ INSERT INTO bar_revision_payloads (
     spread_points, real_volume, payload_status
 )
 SELECT
-    symbol, timeframe, time_utc, content_sha256,
-    NULL, NULL, 'LEGACY_UNKNOWN'
-FROM bar_revisions;
+    r.symbol,
+    r.timeframe,
+    r.time_utc,
+    r.content_sha256,
+    b.spread_points,
+    b.real_volume,
+    CASE
+        WHEN b.content_sha256 IS NOT NULL THEN 'CAPTURED'
+        ELSE 'LEGACY_UNKNOWN'
+    END
+FROM bar_revisions AS r
+LEFT JOIN bars AS b
+    ON b.symbol = r.symbol
+    AND b.timeframe = r.timeframe
+    AND b.time_utc = r.time_utc
+    AND b.content_sha256 = r.content_sha256;
