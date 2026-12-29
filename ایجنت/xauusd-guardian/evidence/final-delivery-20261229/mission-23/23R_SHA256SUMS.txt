@@ -1,0 +1,11 @@
+# SHA-256 of the Mission 23 REVIEW set (2026-12-29)
+# Scope: the two review documents + raw logs of the independent verification
+#   of integration/mission23-build-20261229 (da0f6d2c).
+# The original mission-23 package hashes remain in 23_SHA256SUMS.txt (unchanged).
+# Verify with: sha256sum -c 23R_SHA256SUMS.txt
+
+186f0941b610691fd8ec65426a2d9da34b0f35680869ea047f228c78701581bd  23R_BUILD_BRANCH_VERIFICATION.md
+4c5fd23b7f968cbe093275e7aca9cb6b16a6bee23299ebe9a2e241c42e1d12f8  23R_BASE_DECISION.md
+d978d0a06ff4f4f27ac975ada292929b43d9575b113d6ffa6e21fb592a300cca  verification/review-20261229/BUILD_full_suite.log
+573d6c9e8b3062e8ab0f5d117f7a5f4b940a8f28478328c11222b19ce919144e  verification/review-20261229/BUILD_ml012_suite.log
+d93ceceb9395b6bf74204621e8beb5bee6b0b6e7138049b6fe8e66b51c43835c  verification/review-20261229/STRICTNESS_PROBE.log

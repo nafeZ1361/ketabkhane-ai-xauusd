@@ -1,0 +1,7 @@
+# REVIEW — ML-012 subset on build branch, Python 3.11.2
+# HEAD: da0f6d2c1f9080cced5d06c2ad499901eb49710a
+# command: PYTHONPATH=src python3 -m unittest tests.test_ml012_runner
+# exit_code=0
+
+Ran 27 tests in 1.324s
+OK

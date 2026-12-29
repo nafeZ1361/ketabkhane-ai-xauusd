@@ -1,0 +1,19 @@
+# REVIEW — independent verification of integration/mission23-build-20261229
+# date: 2026-12-29T16:29:52Z   python: Python 3.11.2
+# HEAD: da0f6d2c1f9080cced5d06c2ad499901eb49710a  (base 7c4e7b8c4010072a2d60d58ad66630ba859fcde2)
+# command: PYTHONPATH=src python3 -m unittest discover -s tests -t .
+# exit_code=1
+
+## failures and errors:
+ERROR: test_read_only_check_does_not_rewrite_a_mismatch [tests.test_hash_gates.HashGateTests.test_read_only_check_does_not_rewrite_a_mismatch)
+ERROR: test_write_hashes_canonical_config [tests.test_hash_gates.HashGateTests.test_write_hashes_canonical_config)
+ERROR: test_write_requires_an_exact_decision_heading [tests.test_hash_gates.HashGateTests.test_write_requires_an_exact_decision_heading)
+ERROR: tests.test_quality_tool (unittest.loader._FailedTest.tests.test_quality_tool)
+FAIL: test_non_finite_csv_numbers_are_rejected [tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='nan')
+FAIL: test_non_finite_csv_numbers_are_rejected [tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='inf')
+FAIL: test_non_finite_csv_numbers_are_rejected [tests.test_integrity_regressions.SchemaFailClosedTests.test_non_finite_csv_numbers_are_rejected) (value='-inf')
+
+## summary:
+Ran 260 tests in 16.097s
+FAILED (failures=3, errors=4)
+OK
