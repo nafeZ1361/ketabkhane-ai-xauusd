@@ -986,3 +986,13 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Decision:** In the integration gate, a persisted ACTIVE state is the primary deny reason and must be evaluated before the caller's expected-generation comparison. A concurrent activation necessarily advances the generation; returning only GENERATION_MISMATCH would obscure the actual active deny state. CLEAR states still require a valid positive expected generation and exact generation match.
 
 **Regression:** the activation-after-request test expects `KILL_SWITCH_ACTIVE`; the separate stale-generation test continues to expect `KILL_SWITCH_GENERATION_MISMATCH` for a CLEAR state.
+
+## D-068 — D-066/D-067 persisted kill-switch integration CI evidence (2026-12-29)
+
+**Status:** CI PASS; Phase 8 re-acceptance and independent Inspector review pending.
+
+- Exact tested commit: `fb2f11d1b4460685a58c90eaef4d3163279d7695` on `delivery/guardian-audit-20261229`.
+- Guardian CI run `52582537594`, job `162702915382`: SUCCESS.
+- Windows `windows-latest`, CPython 3.11.8 x64; pytest progress confirms 1,265 passed, 0 failed, 0 skipped; `python -m compileall -q src scripts tests` succeeded.
+- Evidence: `evidence/d066_persisted_killswitch_integration_ci_20261229.md`; SHA-256 `859f8ead0608d5debbebd4b2c57f3b83baa24c573365eca5007ddc35952fffd1`.
+- This does not resolve total persistence failure, establish a distributed execution lock, re-accept Phase 8, or grant execution authority.

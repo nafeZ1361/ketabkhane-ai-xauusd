@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-12 (Phase 11 **ACCEPTED — D-056**; Phase 12 remains technical-pass / owner-authorization-blocked; D-059 range-filter parity candidate in progress; current-head Trusted Attestation not rerun; A-04 and numeric risk policy remain blocked; DEMO remains disabled.)
+Last updated: 2026-12-29 (Phases 0–11 retain historical snapshot acceptances; Phase 12 remains blocked. D-060 storage integrity, D-064 kill-switch marker-loss and D-066 integration provenance candidates have Windows/Python 3.11.8 CI PASS; independent Inspector acceptance remains pending. Total persistence failure, timezone/data provenance, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
 
 
 ## Phase status
@@ -763,13 +763,15 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 
 ## D-066 — Persisted kill-switch provenance at the integration boundary (2026-12-29)
 
-- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- Status: **IMPLEMENTATION CANDIDATE / CI PASS / PHASE 8 RE-ACCEPTANCE PENDING**.
+- Exact tested commit: `fb2f11d1b4460685a58c90eaef4d3163279d7695`.
 - Replaced caller-supplied `KillSwitchState` with a `KillSwitchStore` input; `run_integration` reads persistent state on entry and rechecks it after backtest computation.
 - Bumped `INTEGRATION_SCHEMA_VERSION` from 1 to 2 and added regressions for forged CLEAR state, activation after request construction, and activation during backtest.
+- Guardian CI run `52582537594`: SUCCESS; Windows CPython 3.11.8; 1,265 passed, 0 failed, 0 skipped; compileall passed. Evidence: `evidence/d066_persisted_killswitch_integration_ci_20261229.md` and SHA-256 sidecar.
 - This is not a distributed execution lock, Phase 8 re-acceptance, F5 Inspector PASS, or trading authorization.
 
 ## D-067 — Kill-switch deny-reason precedence (2026-12-29)
 
-- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- Status: **IMPLEMENTATION CANDIDATE / CI PASS**.
 - Integration now reports `KILL_SWITCH_ACTIVE` before evaluating stale expected-generation metadata; CLEAR states still require exact generation match.
-- Added after CI exposed a reason-precedence mismatch in D-066's activation-after-request regression.
+- Verified in CI run `52582537594` on commit `fb2f11d1b4460685a58c90eaef4d3163279d7695`.
