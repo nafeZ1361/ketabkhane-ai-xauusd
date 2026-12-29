@@ -16,12 +16,12 @@ def test_fresh_database_applies_all_migrations(tmp_path, project_root):
     conn = connect(tmp_path / "fresh.sqlite3")
     applied = apply_migrations(conn, project_root / "migrations")
 
-    assert applied == [1, 2, 3, 4], applied
+    assert applied == [1, 2, 3, 4, 5], applied
     tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"signal_runs", "signals", "signal_states"} <= tables
     history = migration_history(conn)
-    assert [m.version for m in history] == [1, 2, 3, 4]
-    assert history[-1].filename == "0004_signal_lifecycle.sql"
+    assert [m.version for m in history] == [1, 2, 3, 4, 5]
+    assert history[-1].filename == "0005_bar_revision_payloads.sql"
     assert history[-1].sha256.startswith("sha256:")
 
 
@@ -72,11 +72,11 @@ def test_migration_is_additive_and_keeps_existing_rows(tmp_path, project_root):
     )
     conn.commit()
 
-    assert apply_migrations(conn, project_root / "migrations") == [3, 4]
+    assert apply_migrations(conn, project_root / "migrations") == [3, 4, 5]
     assert conn.execute("SELECT COUNT(*) AS c FROM bars").fetchone()["c"] == 1
     assert conn.execute("SELECT COUNT(*) AS c FROM feed_runs").fetchone()["c"] == 1
     assert conn.execute("SELECT close FROM bars").fetchone()["close"] == 1.5
-    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4]
+    assert [m.version for m in migration_history(conn)] == [1, 2, 3, 4, 5]
 
 
 def test_lifecycle_migration_seeds_existing_signals_without_changing_history(tmp_path, project_root):
@@ -99,7 +99,7 @@ def test_lifecycle_migration_seeds_existing_signals_without_changing_history(tmp
     )
     conn.commit()
 
-    assert apply_migrations(conn, project_root / "migrations") == [4]
+    assert apply_migrations(conn, project_root / "migrations") == [4, 5]
     signal = conn.execute("SELECT direction FROM signals").fetchone()
     state = conn.execute("SELECT status, retracted_utc FROM signal_states").fetchone()
     assert signal["direction"] == "LONG"
