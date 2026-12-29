@@ -767,3 +767,9 @@ Phase 1 is **ACCEPTED** based on `reports/AUDIT-PHASE1-F7F8.md`: all seven check
 - Replaced caller-supplied `KillSwitchState` with a `KillSwitchStore` input; `run_integration` reads persistent state on entry and rechecks it after backtest computation.
 - Bumped `INTEGRATION_SCHEMA_VERSION` from 1 to 2 and added regressions for forged CLEAR state, activation after request construction, and activation during backtest.
 - This is not a distributed execution lock, Phase 8 re-acceptance, F5 Inspector PASS, or trading authorization.
+
+## D-067 — Kill-switch deny-reason precedence (2026-12-29)
+
+- Status: **IMPLEMENTATION CANDIDATE / CI PENDING**.
+- Integration now reports `KILL_SWITCH_ACTIVE` before evaluating stale expected-generation metadata; CLEAR states still require exact generation match.
+- Added after CI exposed a reason-precedence mismatch in D-066's activation-after-request regression.

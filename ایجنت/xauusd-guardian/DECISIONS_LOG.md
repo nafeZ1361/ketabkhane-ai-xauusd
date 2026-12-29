@@ -978,3 +978,11 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 **Regression:** reject a forged CLEAR state, observe an activation made after request construction, and block when activation occurs during the backtest.
 
 **Limit:** this improves provenance and stale-state detection in the research integration boundary. It is not a distributed execution lock and does not resolve total storage failure across processes. No trading capability is added.
+
+## D-067 — Active kill-switch state dominates stale generation diagnostics (2026-12-29)
+
+**Status:** IMPLEMENTATION CANDIDATE / CI PENDING.
+
+**Decision:** In the integration gate, a persisted ACTIVE state is the primary deny reason and must be evaluated before the caller's expected-generation comparison. A concurrent activation necessarily advances the generation; returning only GENERATION_MISMATCH would obscure the actual active deny state. CLEAR states still require a valid positive expected generation and exact generation match.
+
+**Regression:** the activation-after-request test expects `KILL_SWITCH_ACTIVE`; the separate stale-generation test continues to expect `KILL_SWITCH_GENERATION_MISMATCH` for a CLEAR state.

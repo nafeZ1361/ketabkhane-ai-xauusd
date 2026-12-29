@@ -339,12 +339,14 @@ def run_integration(request: IntegrationRequest) -> IntegrationResult:
                 return _blocked("KILL_SWITCH_STATE_INVALID")
         except (TypeError, ValueError):
             return _blocked("KILL_SWITCH_STATE_INVALID")
+        # ACTIVE is the dominant deny condition, even when the caller's
+        # expected generation is stale relative to the activated store.
+        if ks.state != "CLEAR":
+            return _blocked("KILL_SWITCH_ACTIVE")
         if type(request.expected_kill_switch_generation) is not int or request.expected_kill_switch_generation < 1:
             return _blocked("KILL_SWITCH_GENERATION_INVALID")
         if ks.generation != request.expected_kill_switch_generation:
             return _blocked("KILL_SWITCH_GENERATION_MISMATCH")
-        if ks.state != "CLEAR":
-            return _blocked("KILL_SWITCH_ACTIVE")
 
         if type(request.firewall_request) is not FirewallRequest or type(request.policy_context) is not PolicyContext:
             return _blocked("FIREWALL_STATUS_INPUT_INVALID")
