@@ -72,3 +72,9 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 - Numeric pytest summary is absent from the retained log; full-suite count NOT_VERIFIED.
 - Evidence: \`evidence/d074_d072_exact_head_windows_ci_20261231.md\`. Independent Inspector remains NOT_VERIFIED; D1 remains BLOCKED.
 
+## Broker clock DST ambiguity remediation 2026-12-31 (D-075)
+- G-009 / timezone provenance: **IN_PROGRESS / BLOCKED for historical conversion completeness**. Synthetic reproduction showed the prior single-timestamp resolver silently mapped the first 03:30 occurrence at fall-back one hour late and accepted a nonexistent 03:30 server time during spring-forward.
+- Remediation: enumerate winter/summer UTC candidates; accept exactly one, raise \`AmbiguousServerTimeError\` for two and \`NonexistentServerTimeError\` for zero. No sequence inference or broker model selection is claimed.
+- Evidence: \`evidence/d075_broker_clock_dst_ambiguity_20261231.md\`; patch SHA-256 \`6dfaa62523d4fc7ce889dbc9ee65dd4c36e8e67258dbdea1fcd2ddf2c041c3fb\`.
+- Scratch verification: CPython 3.13.5/Linux; broker clock + server time rules + time sync tests **34 passed**, compileall exit 0. Exact-head Windows/Python 3.11.8 CI and independent review pending. Timezone/data provenance and D1 remain BLOCKED.
+

@@ -17,6 +17,17 @@ from datetime import date, datetime, timedelta, timezone
 WINTER_OFFSET_S = 2 * 3600
 SUMMER_OFFSET_S = 3 * 3600
 
+class BrokerClockError(ValueError):
+    """Base error for server wall-clock timestamps that cannot be resolved safely."""
+
+
+class AmbiguousServerTimeError(BrokerClockError):
+    """Raised when a repeated server wall-clock time maps to two valid UTC instants."""
+
+
+class NonexistentServerTimeError(BrokerClockError):
+    """Raised when a server wall-clock time falls inside a DST spring-forward gap."""
+
 
 def _last_weekday(year: int, month: int, weekday: int) -> date:
     if month == 12:
@@ -51,15 +62,29 @@ class BrokerClock:
         return self.summer_offset_s if start <= moment < end else self.winter_offset_s
 
     def to_utc(self, server_epoch_s: float) -> datetime:
-        """Convert a server-time epoch to UTC, resolving the offset it was stored with."""
-        naive = datetime.fromtimestamp(server_epoch_s, tz=timezone.utc)
-        first = naive - timedelta(seconds=self.offset_for(naive))
-        offset = self.offset_for(first)
-        result = datetime.fromtimestamp(server_epoch_s - offset, tz=timezone.utc)
-        refined = self.offset_for(result)
-        if refined != offset:
-            result = datetime.fromtimestamp(server_epoch_s - refined, tz=timezone.utc)
-        return result
+        """Convert an unambiguous server wall-clock epoch to UTC.
+
+        A repeated fall-back hour has two valid UTC interpretations and a
+        spring-forward gap has none. A single timestamp cannot disambiguate
+        either case, so both are rejected rather than silently guessed. A
+        sequence-aware resolver may use neighbouring bars/ticks in a separate
+        layer when that context is available.
+        """
+        candidates: list[datetime] = []
+        for offset in dict.fromkeys((self.winter_offset_s, self.summer_offset_s)):
+            candidate = datetime.fromtimestamp(server_epoch_s - offset, tz=timezone.utc)
+            if self.offset_for(candidate) == offset:
+                candidates.append(candidate)
+        if len(candidates) == 1:
+            return candidates[0]
+        wall_time = datetime.fromtimestamp(server_epoch_s, tz=timezone.utc).isoformat()
+        if not candidates:
+            raise NonexistentServerTimeError(
+                f"server wall time {wall_time} falls in a DST transition gap"
+            )
+        raise AmbiguousServerTimeError(
+            f"server wall time {wall_time} occurs twice at the DST fall-back transition"
+        )
 
     def matches(self, measured_offset_s: int, now_utc: datetime, tolerance_s: int = 90) -> bool:
         return abs(self.offset_for(now_utc) - measured_offset_s) <= tolerance_s

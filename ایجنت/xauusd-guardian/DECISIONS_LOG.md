@@ -1074,3 +1074,18 @@ Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-
 - The retained log contains pytest progress and duration output but no numeric summary line; full-suite count is NOT_VERIFIED.
 - This is engineering CI evidence only. It does not provide independent Inspector acceptance, validate market-data timezone/provenance, establish profitability, or grant DEMO/LIVE authority.
 - No merge to \`main\`, MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
+
+## D-075 — Reject ambiguous and nonexistent broker wall-clock timestamps (2026-12-31)
+
+**Status:** IMPLEMENTATION CANDIDATE; local clock/regression tests PASS; exact-head Windows CI and independent review PENDING.
+
+**Finding:** The previous single-timestamp EU-DST conversion selected one offset by iterative guessing. At fall-back, a repeated server wall time such as 03:30 can represent two UTC instants (00:30 at UTC+3 or 01:30 at UTC+2); the old implementation silently chose winter time and shifted the first occurrence by one hour. At spring-forward, a server wall time such as 03:30 does not exist, but the old implementation still returned a UTC value.
+
+**Decision:** Enumerate the configured winter and summer offset candidates. Return a UTC instant only when exactly one candidate is self-consistent with the broker calendar. Raise \`AmbiguousServerTimeError\` when two candidates are valid and \`NonexistentServerTimeError\` when none are valid. A future sequence-aware resolver may use neighbouring bars/ticks; until that exists, ambiguous/nonexistent timestamps block the conversion rather than being guessed.
+
+**Regression coverage:** reject the repeated fall-back hour; reject the skipped spring-forward hour; confirm timestamps after both transitions remain unambiguous.
+
+**Verification:** CPython 3.13.5/Linux, pytest 9.0.2. Combined \`test_broker_clock.py\`, \`test_server_time_rules.py\`, and \`test_time_sync.py\`: **34 passed**, exit 0. \`python -m compileall -q src tests\`: exit 0. Patch SHA-256: \`6dfaa62523d4fc7ce889dbc9ee65dd4c36e8e67258dbdea1fcd2ddf2c041c3fb\`.
+
+**Limits:** This does not infer the broker's actual timezone rule, establish the absolute UTC offset, implement sequence-aware disambiguation, or validate historical market data. Phase 2 historical acceptance remains historical evidence only; current timezone/data provenance gate remains BLOCKED. No MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
+

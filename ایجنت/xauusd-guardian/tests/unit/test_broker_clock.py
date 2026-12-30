@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from guardian.domain.market.broker_clock import BrokerClock, eu_dst_bounds
+import pytest
+
+from guardian.domain.market.broker_clock import (
+    AmbiguousServerTimeError,
+    BrokerClock,
+    NonexistentServerTimeError,
+    eu_dst_bounds,
+)
 
 
 def utc(*args) -> datetime:
@@ -36,7 +43,25 @@ def test_winter_bar_converts_with_two_hours():
     assert CLOCK.to_utc(epoch) == utc(2026, 12, 1, 10, 0)
 
 
-def test_switch_day_is_resolved_on_the_utc_side():
-    # 2026-10-25 01:00 UTC is the switch; 03:30 server is +2 (winter) → 01:30 UTC
-    after = utc(2026, 10, 25, 3, 30).timestamp()
-    assert CLOCK.to_utc(after) == utc(2026, 10, 25, 1, 30)
+def test_fall_back_repeated_server_wall_time_is_rejected_without_sequence_context():
+    # 03:30 server occurs twice: 00:30 UTC at +3 and 01:30 UTC at +2.
+    repeated = utc(2026, 10, 25, 3, 30).timestamp()
+    with pytest.raises(AmbiguousServerTimeError):
+        CLOCK.to_utc(repeated)
+
+
+def test_spring_forward_nonexistent_server_wall_time_is_rejected():
+    # Server clock jumps from 02:59 to 04:00; 03:30 never occurs.
+    missing = utc(2026, 3, 29, 3, 30).timestamp()
+    with pytest.raises(NonexistentServerTimeError):
+        CLOCK.to_utc(missing)
+
+
+def test_fall_back_after_repeated_hour_is_unambiguous():
+    after = utc(2026, 10, 25, 4, 30).timestamp()
+    assert CLOCK.to_utc(after) == utc(2026, 10, 25, 2, 30)
+
+
+def test_spring_forward_after_skipped_hour_is_unambiguous():
+    after = utc(2026, 3, 29, 4, 30).timestamp()
+    assert CLOCK.to_utc(after) == utc(2026, 3, 29, 1, 30)
