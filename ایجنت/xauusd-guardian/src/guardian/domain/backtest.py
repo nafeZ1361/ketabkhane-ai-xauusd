@@ -473,7 +473,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         ))
         position = None
 
-    def close_position(bar: MarketBar, field: str, reason: str) -> None:
+    def close_position(bar: MarketBar, field: str, reason: str, bar_index: int) -> None:
         if position is None:
             return
         side = position["side"]
@@ -481,8 +481,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         exit_time = bar.time_utc.astimezone(timezone.utc) + (
             timedelta(minutes=M5.minutes) if field == "close" else timedelta(0)
         )
-        index = int(position["entry_index"])
-        record_exit(exit_price, exit_time, index, reason)
+        record_exit(exit_price, exit_time, bar_index, reason)
 
     def stop_or_target(bar: MarketBar) -> tuple[str, Decimal] | None:
         """Intrabar stop/target resolution for the open position.
@@ -536,11 +535,11 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         return result
 
     for index, bar in enumerate(bars):
-        # 1. Manage the open position against this bar's range. The entry bar
-        #    itself is skipped: a position cannot be stopped out by the range
-        #    that created it, and pretending otherwise would require intrabar
-        #    tick ordering the data does not have.
-        if position is not None and index > int(position["entry_index"]):
+        # 1. Manage the open position against this bar's range. Entry fills at
+        #    the bar open, so the entry bar's open and subsequent OHLC range
+        #    are eligible for stop/target handling. If both levels are touched,
+        #    stop_or_target() conservatively selects the stop.
+        if position is not None and index >= int(position["entry_index"]):
             hit = stop_or_target(bar)
             if hit is not None:
                 reason, exit_price = hit
@@ -554,7 +553,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         if position is not None:
             if position["side"] is direction:
                 continue
-            close_position(next_bar, "open", "OPPOSITE_SIGNAL")
+            close_position(next_bar, "open", "OPPOSITE_SIGNAL", index + 1)
         entry_price = buy_fill(next_bar, "open") if direction is Direction.LONG else sell_fill(next_bar, "open")
         stop_price: Decimal | None = None
         target_price: Decimal | None = None
@@ -582,7 +581,7 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         }
 
     if position is not None:
-        close_position(bars[-1], "close", "END_OF_DATA")
+        close_position(bars[-1], "close", "END_OF_DATA", len(bars) - 1)
 
     if spec.contract_size is not None:
         multiplier = spec.contract_size * spec.lots

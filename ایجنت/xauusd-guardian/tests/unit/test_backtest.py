@@ -271,3 +271,123 @@ def test_cli_query_is_read_only_and_excludes_quarantined_runs() -> None:
         with pytest.raises(sqlite3.OperationalError):
             readonly.execute("UPDATE bars SET close = 101")
         readonly.close()
+
+def _forced_signal(bar: MarketBar, direction: Direction):
+    from types import SimpleNamespace
+    return SimpleNamespace(bar_time_utc=bar.time_utc, direction=direction)
+
+
+def test_entry_bar_gap_through_stop_is_not_ignored(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars([100.0] * 70)
+    entry = bars[51]
+    bars[51] = MarketBar(
+        symbol=entry.symbol, timeframe=entry.timeframe, time_utc=entry.time_utc,
+        open=97.0, high=101.0, low=96.0, close=100.0,
+        spread_points=entry.spread_points, tick_volume=entry.tick_volume,
+        real_volume=entry.real_volume,
+    )
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.LONG)
+    ])
+    result = backtest.run_backtest(
+        bars,
+        make_spec(
+            stop_atr_period=14,
+            stop_atr_multiple=Decimal("1"),
+            take_profit_atr_multiple=Decimal("2"),
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.stop_price == Decimal("98.0")
+    assert trade.exit_reason == "STOP_LOSS"
+    assert trade.exit_price == Decimal("96.99")
+    assert trade.exit_time_utc == bars[51].time_utc
+    assert trade.bars_held == 0
+
+
+def test_entry_bar_intrabar_stop_after_open_is_not_ignored(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars([100.0] * 70)
+    entry = bars[51]
+    bars[51] = MarketBar(
+        symbol=entry.symbol, timeframe=entry.timeframe, time_utc=entry.time_utc,
+        open=100.0, high=101.0, low=97.0, close=99.0,
+        spread_points=entry.spread_points, tick_volume=entry.tick_volume,
+        real_volume=entry.real_volume,
+    )
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.LONG)
+    ])
+    result = backtest.run_backtest(
+        bars,
+        make_spec(
+            stop_atr_period=14,
+            stop_atr_multiple=Decimal("1"),
+            take_profit_atr_multiple=Decimal("2"),
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.stop_price == Decimal("98.0")
+    assert trade.exit_reason == "STOP_LOSS"
+    assert trade.exit_price == Decimal("97.99")
+    assert trade.exit_time_utc == bars[51].time_utc
+    assert trade.bars_held == 0
+
+
+def test_short_entry_bar_gap_through_stop_is_not_ignored(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars([100.0] * 70)
+    entry = bars[51]
+    bars[51] = MarketBar(
+        symbol=entry.symbol, timeframe=entry.timeframe, time_utc=entry.time_utc,
+        open=103.0, high=104.0, low=101.0, close=102.0,
+        spread_points=entry.spread_points, tick_volume=entry.tick_volume,
+        real_volume=entry.real_volume,
+    )
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.SHORT)
+    ])
+    result = backtest.run_backtest(
+        bars,
+        make_spec(
+            stop_atr_period=14,
+            stop_atr_multiple=Decimal("1"),
+            take_profit_atr_multiple=Decimal("2"),
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.stop_price == Decimal("102.0")
+    assert trade.exit_reason == "STOP_LOSS"
+    assert trade.exit_price == Decimal("103.01")
+    assert trade.exit_time_utc == bars[51].time_utc
+    assert trade.bars_held == 0
+
+
+def test_opposite_signal_exit_records_actual_bars_held(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars()
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.LONG),
+        _forced_signal(data[60], Direction.SHORT),
+    ])
+    result = backtest.run_backtest(bars, make_spec())
+    trade = next(t for t in result.trades if t.exit_reason == "OPPOSITE_SIGNAL")
+    assert trade.bars_held == 10
+
+
+def test_end_of_data_exit_records_actual_bars_held(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars()
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.LONG)
+    ])
+    result = backtest.run_backtest(bars, make_spec())
+    trade = next(t for t in result.trades if t.exit_reason == "END_OF_DATA")
+    assert trade.bars_held == len(bars) - 1 - 51
+

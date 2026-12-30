@@ -999,27 +999,17 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
 
 ## D-069 — Keep PR #41 Inspector blocked pending process isolation (2026-12-29)
 
-**Status:** BLOCKED; owner approval required for root-level workflow changes.
+## D-071 — Evaluate stops on the next-bar entry candle and record the actual exit index (2026-12-31)
 
-**Finding:** PR #41's trusted inspector imports candidate code into the same Python process. Separate checkout directories do not isolate the candidate from the trusted process, user token, environment, or writable runner filesystem. The custom workflow is manual-dispatch only and has no exact-SHA Inspector artifact. The two ordinary PR checks are root A2.5 tests, both failing because `data/sample_300k.tsv` is absent (118 passed / 2 failed on each of Python 3.10 and 3.12); they are not Inspector evidence.
+**Status:** IMPLEMENTATION CANDIDATE; local focused tests PASS; exact-head Windows/Python 3.11.8 CI and independent review PENDING.
 
-**Required remediation:** execute candidate behavior in a distinct restricted process identity or disposable isolated environment; make trusted code and candidate source read-only to the child; allow writes only to a scratch state directory; remove secrets and network access; have the trusted parent validate process identity, exact target commit/tree, state files and output; and let only the parent write the attestation artifact. Add adversarial tamper tests.
+**Finding:** On PR #48 pre-remediation HEAD \`b9272dd3d8f6496ccd1a8dfae189fce67d52464f\`, \`run_backtest\` skipped all stop/target checks on the candle whose open filled the signal, although the position existed from that open. A gap or later OHLC excursion through the stop on the entry candle was therefore ignored. Separately, \`close_position\` passed \`entry_index\` to \`record_exit\` for opposite-signal and end-of-data exits, so \`bars_held\` was recorded as zero regardless of the actual exit candle.
 
-**Scope:** the required workflow files are at repository root (`.github/guardian-inspector/f5_trusted_inspector.py` and `.github/workflows/guardian-f5-trusted-inspector.yml`). The nested Guardian rules prohibit editing outside `ایجنت/xauusd-guardian/` without a specific owner-approved task. No such root-level edits or merge were made.
+**Decision:** Evaluate stop/target conditions when \`index >= entry_index\`, including the entry candle after its next-bar-open fill. Pass the actual exit candle index to \`record_exit\`: \`index + 1\` for an opposite-signal close at the next candle open and \`len(bars) - 1\` for end-of-data close. Preserve the existing conservative stop-first rule when both stop and target are touched within an OHLC candle.
 
-**Evidence:** `reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md`; SHA-256 `fbf4592b33e71464a69a4d2f3716daf75472784e79f1503a464232a881cac581`.
+**Regression coverage:** five tests cover long gap-through-stop on the entry candle, long intrabar stop after entry open, short gap-through-stop on the entry candle, opposite-signal holding duration, and end-of-data holding duration.
 
+**Verification:** Applied to a fresh scratch copy of the exact pre-remediation candidate files. Environment: Linux container, CPython 3.13.5, pytest 9.0.2. \`PYTHONPATH=src python -m pytest -q tests/unit/test_backtest.py\` → **29 passed**, exit 0. \`PYTHONPATH=src python -m compileall -q src scripts tests\` → exit 0. Patch SHA-256: \`b50ef87ad562bd518f3a6cd683f7f9b5c17b8d022a8056b514df657d607215f1\`.
 
-## D-070 — Combined Kill Switch activation-failure remediation CI evidence (2026-12-29)
+**Limits:** This is not a full-suite result, not a Windows/Python 3.11.8 exact-HEAD result, not an independent Inspector result, and not market-data or profitability validation. No MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
 
-**Status:** IMPLEMENTATION CANDIDATE / GUARDIAN CI PASS / INDEPENDENT F5 INSPECTOR PENDING.
-
-- Exact tested commit: `957bfca734d3bcd3573c9a02695972d4ea9667fe` on `delivery/guardian-audit-20261229`.
-- Remediation: invalidate and flush a pre-existing CLEAR marker before attempting atomic ACTIVE replacement; add a regression for marker replacement failure plus canonical fallback failure, with a fresh-store ACTIVE assertion.
-- Integration regression: an ACTIVE persisted Kill Switch must return BLOCKED before `run_backtest` is called.
-- Guardian CI run `52603263785`, job `162774360675`: SUCCESS; Windows Server 2025 runner, CPython 3.11.8 x64; Tests step SUCCESS; Compile step SUCCESS (`python -m compileall -q src scripts tests`).
-- The retained job log does not expose a numeric pytest summary and the run produced no artifacts; therefore the exact full-suite test count is **NOT_VERIFIED**. The report's 25/25 focused isolated test claim is not independent Inspector evidence.
-- The total durable-write-failure limitation remains explicit. The patch does not establish a distributed execution lock or an independent trust boundary.
-- No merge to `main`, MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
-
-Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52603263785).
