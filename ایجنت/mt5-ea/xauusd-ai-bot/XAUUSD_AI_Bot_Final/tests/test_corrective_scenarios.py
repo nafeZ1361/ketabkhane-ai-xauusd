@@ -183,11 +183,27 @@ def test_partial_close_advances_only_on_verified_actual_volume():
 
 
 def reconcile_stage(init_vol, current_vol, frac1=0.5, frac2=0.5, step=0.01, stored=0):
-    after1 = init_vol * (1 - frac1)
-    after2 = init_vol * (1 - frac1) * (1 - frac2)
-    if current_vol <= after2 + step:
+    # Round-3 corrected mirror: EXACT planned remaining (floored planned
+    # closes), epsilon tolerance only -- NO +step tolerance (see
+    # test_corrective_round3.py for the mandatory 0.04 case).
+    def _planned_close(cur, target):
+        close = round(math.floor(target / step + 1e-9) * step, 8)
+        if close < 0.01:
+            return -1.0
+        rem = round(cur - close, 8)
+        return close if rem >= 0.01 - 1e-9 else -1.0
+    if current_vol > init_vol + 1e-9:
+        return stored
+    c1 = _planned_close(init_vol, init_vol * frac1)
+    rem1 = -1.0 if c1 < 0 else round(init_vol - c1, 8)
+    rem2 = -1.0
+    if rem1 >= 0:
+        desired = init_vol * (frac1 + (1 - frac1) * frac2)
+        c2 = _planned_close(rem1, desired - (init_vol - rem1))
+        rem2 = -1.0 if c2 < 0 else round(rem1 - c2, 8)
+    if rem2 >= 0 and current_vol <= rem2 + 1e-9:
         inferred = 2
-    elif current_vol <= after1 + step:
+    elif rem1 >= 0 and current_vol <= rem1 + 1e-9:
         inferred = max(stored, 1)
     else:
         inferred = stored

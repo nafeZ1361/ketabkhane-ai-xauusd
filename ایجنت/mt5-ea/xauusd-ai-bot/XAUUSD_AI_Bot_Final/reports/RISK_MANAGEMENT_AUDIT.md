@@ -31,7 +31,7 @@
 - چک حاشیه با `OrderCalcMargin` (حداکثر ۹۰٪ Free Margin برای ورود بازار)؛
 - انتخاب Filling Mode از `SYMBOL_FILLING_MODE` بروکر (FOK→IOC→Return)؛
 - رعایت Stop Level و Freeze Level در SL/TP و اصلاح‌ها؛
-- حالت Hedging/Netting در `OnInit` لاگ می‌شود؛ مدیریت بر اساس Ticket پوزیشن است.
+- حالت Hedging/Netting در `OnInit` لاگ می‌شود؛ هویت پوزیشن `POSITION_IDENTIFIER` است. در Netting پیش‌فرض ورود و مدیریت **مسدود** است؛ حالت انحصاری نماد (`InpNettingExclusiveSymbolMode`) فقط بدون فعالیت خارجی لحظه‌ای مجاز است و Circuit Breaker تاریخچه دارای Deal خارجی را شمارش نمی‌کند (رند سوم؛ race باقی‌مانده مستند است).
 
 ## Fail-Closed — PASS (ایستا)
 

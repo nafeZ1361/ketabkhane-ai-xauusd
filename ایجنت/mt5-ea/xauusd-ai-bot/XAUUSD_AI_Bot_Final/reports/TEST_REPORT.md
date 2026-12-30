@@ -13,8 +13,8 @@
 
 ```
 $ python -m pytest tests/
-63 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — شامل ۲۸ تست اصلاحی PR #47؛ جزئیات در CORRECTIVE_FIXES_PR47.md
-کل سوئیت مخزن لوکال: 120 passed (شامل تست A4 اصلاح‌شده CI)
+92 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — ۶۳ تست رندهای قبل + ۲۹ تست رند سوم؛ جزئیات در CORRECTIVE_FIXES_PR47.md و CORRECTIVE_ROUND3.md
+سوئیت کامل از ریشه مخزن (پس از افزودن مسیر EA به testpaths): 212 passed = 120 تست Guardian + 92 تست EA
 ```
 
 اجرا در ابتدا ۲ شکست واقعی در تست مرجع آشکار کرد (Tick Value اشتباه در سناریو و جمع خالص اشتباه) که اصلاح و دوباره اجرا شدند؛ هر دو اصلاح در changelog ثبت شده‌اند.
@@ -33,7 +33,7 @@ $ python -m pytest tests/
 | 8 | Tick Value صفر | مدل مرجع | PASS | `loss_per_lot_tick` → None |
 | 9 | Tick Size صفر | مدل مرجع | PASS | `loss_per_lot_tick` → None |
 | 10 | خطای OrderCheck | ایستا | PASS (حضور کنترل) / اجرای زنده BLOCKED | `CheckTradeRequest` قبل از هر `OrderSend` |
-| 11 | رد سفارش | ایستا | PASS (حضور کنترل) / BLOCKED زنده | `VerifySendResult`؛ retcode مبهم ≠ موفقیت |
+| 11 | رد سفارش | ایستا | PASS (حضور کنترل) / BLOCKED زنده | `InterpretSendResult` به‌ازای نوع عملیات؛ PLACED/صفر/Timeout ≠ موفقیت بازار |
 | 12 | سفارش تکراری | منطق کندل جدید | PASS (مدل) / BLOCKED زنده | `IsNewClosedBar` + پایداری LastSignalBar |
 | 13 | Pending و محدودیت تعداد | مدل + ایستا | PASS (مدل) | شمارش `pendingOrders` در `CountOurBook` |
 | 14 | ریسک تجمیعی چند پوزیشن | مدل مرجع | PASS | `test_aggregate_risk_*` (باز+Pending+جدید ≤ سقف) |
@@ -42,7 +42,7 @@ $ python -m pytest tests/
 | 17 | Partial Close حجم 0.03 | مدل مرجع | PASS | بستن 0.01 (floor)، باقی 0.02 |
 | 18 | شکست Partial Close | منطق مرحله | PASS (مدل) / BLOCKED زنده | مرحله فقط پس از موفقیت تأییدشده جلو می‌رود |
 | 19 | Restart با پوزیشن باز | پایدارسازی GV | PASS (ایستا) / BLOCKED ترمینال | بازیابی InitRisk/InitVol/Stage از GlobalVariables |
-| 20 | بازیابی مرحله خروج جزئی | پایدارسازی | PASS (ایستا) / BLOCKED ترمینال | کلید `POS<ticket>_Stage` |
+| 20 | بازیابی مرحله خروج جزئی | پایدارسازی | PASS (ایستا) / BLOCKED ترمینال | کلید `POS<identifier>_Stage` در namespace نمونه |
 | 21 | بازیابی Peak Equity | پایدارسازی | PASS (ایستا) / BLOCKED ترمینال | کلید `PeakEquity` |
 | 22 | بازیابی Daily Start Equity | پایدارسازی | PASS (ایستا) / BLOCKED ترمینال | کلید `DayStartEquity` + DayKey |
 | 23 | زنجیره زیان | مدل مرجع | PASS | فقط زیان نهایی (معامله کاملاً بسته) می‌شمارد |

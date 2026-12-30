@@ -76,3 +76,7 @@ OnTradeTransaction ── فقط معامله نهایی پوزیشن ── Net
 ## الحاقیه PR #47 (اصلاحات بحرانی)
 
 چهار ایراد بحرانی این دور (جهت OrderCalcProfit، تفسیر PLACED/DONE_PARTIAL به‌ازای عملیات، هویت POSITION_IDENTIFIER در Circuit Breaker، و وضعیت NOT_VERIFIED فیلتر خبر) اصلاح و با ۲۸ تست رگرسیون جدید قفل شدند؛ همچنین علت CI پایه main و راه‌حل فیکسچر مستند شد. متن کامل: `CORRECTIVE_FIXES_PR47.md`. با وجود اصلاحات، `COMPILE_STATUS = NOT_VERIFIED` و `TRADING_READINESS = NOT_READY` بدون تغییر باقی است.
+
+## الحاقیه رند سوم (ممیزی مستقل)
+
+Reconcile بدون تلورانس Step و بر اساس باقی‌مانده دقیق برنامه؛ Namespace کلیدها شامل Login/Server/Symbol/Timeframe/Magic(+Suffix) با مهاجرت غیرمخرب از کلیدهای legacy؛ Netting پیش‌فرض Fail-Closed (حالت انحصاری صریح + عدم شمارش تاریخچه خارجی در Circuit Breaker)؛ Initial Risk ناشناخته هرگز از SL جاری حدس زده نمی‌شود. تست‌ها: ۹۲ تست بسته EA و ۲۱۲ تست سوئیت کامل. جزئیات: `CORRECTIVE_ROUND3.md`. وضعیت کامپایل/آمادگی معامله بدون تغییر: NOT_VERIFIED / NOT_READY.

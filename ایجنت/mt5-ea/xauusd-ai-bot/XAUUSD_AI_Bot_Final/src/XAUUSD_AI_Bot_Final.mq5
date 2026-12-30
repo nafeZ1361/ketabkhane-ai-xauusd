@@ -41,7 +41,9 @@
 input group "=== MASTER SWITCH (keep OFF until separately validated) ==="
 input bool     InpEnableLiveTrading      = false;  // Enable live order sending (DEFAULT OFF)
 input bool     InpAllowPendingOrders     = false;  // Allow pending stop orders in addition to market orders
+input bool     InpNettingExclusiveSymbolMode = false; // NETTING only: allow entries ONLY if no foreign activity exists on this symbol (default OFF = netting entries blocked; magic alone never proves ownership on netting)
 input long     InpMagicNumber            = 20261230; // Magic number (this EA only)
+input string   InpInstanceSuffix         = "";       // OPTIONAL extra instance discriminator (see namespace policy in OnInit)
 
 input group "=== SIGNAL MODEL (closed bars only, shift>=1) ==="
 input ENUM_TIMEFRAMES InpSignalTimeframe = PERIOD_CURRENT; // Signal timeframe
@@ -112,6 +114,7 @@ int      g_lossStreak;
 datetime g_haltUntil;         // 0 = not halted
 datetime g_lastSignalBarTime; // last closed-bar time that produced an entry decision
 bool     g_stateLoaded;
+bool     g_nettingBlockedLogged;
 int      g_emaFastH, g_emaSlowH, g_rsiH, g_atrH;
 double   g_spreadAvgPoints;   // simple running average (informational)
 int      g_spreadSamples;
@@ -119,6 +122,71 @@ int      g_spreadSamples;
 //+------------------------------------------------------------------+
 //| Small helpers                                                    |
 //+------------------------------------------------------------------+
+//--- Persisted-state namespace -------------------------------------------------
+// Policy: g_prefix = TAG_Login_Server_Symbol_Timeframe_Magic[_InstanceSuffix]_
+// Two instances differing in ANY of login/server/symbol/timeframe/magic (or the
+// optional suffix) NEVER share state. Two instances with ALL components equal
+// are indistinguishable by the terminal and therefore share a namespace BY
+// DESIGN: concurrent instances on the same symbol+timeframe MUST use different
+// magic numbers (or different InpInstanceSuffix values).
+string GVSegment(const string text)
+  {
+   string out = "";
+   for(int i = 0; i < StringLen(text); i++)
+     {
+      ushort ch = StringGetCharacter(text, i);
+      bool ok = (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) ||
+                (ch >= 48 && ch <= 57) || ch == 95;
+      out += ok ? ShortToString(ch) : "_";
+     }
+   if(out == "") out = "NA";
+   return out;
+  }
+
+string BuildNamespacePrefix()
+  {
+   string pf = TAG + "_" + (string)AccountInfoInteger(ACCOUNT_LOGIN) + "_" +
+               GVSegment(AccountInfoString(ACCOUNT_SERVER)) + "_" +
+               GVSegment(_Symbol) + "_" +
+               GVSegment(EnumToString(InpSignalTimeframe)) + "_" +
+               (string)InpMagicNumber;
+   if(InpInstanceSuffix != "") pf += "_" + GVSegment(InpInstanceSuffix);
+   return pf + "_";
+  }
+
+string LegacyPrefix() { return TAG + "_" + (string)InpMagicNumber + "_"; } // pre-corrective-round-3 keys
+
+// Copy legacy keys into the new namespace. Legacy keys are NEVER deleted
+// (rollback/compat check); a new key is written only if it does not exist.
+void MigrateLegacyGVKeys()
+  {
+   string leg = LegacyPrefix();
+   if(leg == g_prefix) return;
+   string names[];
+   int n = 0;
+   for(int i = 0; i < GlobalVariablesTotal(); i++)
+     {
+      string nm = GlobalVariableName(i);
+      if(StringFind(nm, leg) != 0) continue;
+      ArrayResize(names, n + 1);
+      names[n] = nm;
+      n++;
+     }
+   int migrated = 0;
+   for(int i = 0; i < n; i++)
+     {
+      string suffix = StringSubstr(names[i], StringLen(leg));
+      string newName = g_prefix + suffix;
+      if(!GlobalVariableCheck(newName))
+        {
+         if(GlobalVariableSet(newName, GlobalVariableGet(names[i]))) migrated++;
+        }
+     }
+   if(migrated > 0)
+      Print(TAG, " migrated ", migrated, " legacy GV keys into namespace ", g_prefix,
+            " (legacy keys retained, not deleted)");
+  }
+
 string GVKey(const string name) { return g_prefix + name; }
 
 bool GVSet(const string name, const double value)
@@ -391,6 +459,32 @@ bool IsOurPending(const ulong ticket)
            OrderGetString(ORDER_SYMBOL) == _Symbol);
   }
 
+bool IsNettingAccount()
+  {
+   return (AccountInfoInteger(ACCOUNT_MARGIN_MODE) == ACCOUNT_MARGIN_MODE_RETAIL_NETTING);
+  }
+
+// Any position/order on THIS symbol whose magic is not this EA's
+// (manual trading has magic 0 and counts as foreign).
+bool HasForeignSymbolActivity()
+  {
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong t = PositionGetTicket(i);
+      if(t == 0 || !PositionSelectByTicket(t)) continue;
+      if(PositionGetString(POSITION_SYMBOL) == _Symbol &&
+         PositionGetInteger(POSITION_MAGIC) != InpMagicNumber) return true;
+     }
+   for(int i = OrdersTotal() - 1; i >= 0; i--)
+     {
+      ulong t = OrderGetTicket(i);
+      if(t == 0 || !OrderSelect(t)) continue;
+      if(OrderGetString(ORDER_SYMBOL) == _Symbol &&
+         OrderGetInteger(ORDER_MAGIC) != InpMagicNumber) return true;
+     }
+   return false;
+  }
+
 struct BookCount
   {
    int openPositions;
@@ -535,68 +629,114 @@ bool PosGVGet(const ulong identifier, const string suffix, double &v)      { ret
 
 void ReconcileStageFromVolume(const ulong identifier); // fwd decl
 
-void RegisterPositionIfNew(const ulong identifier) // POSITION_IDENTIFIER
+// Initial risk/volume are recorded ONLY from trusted evidence: the EA's own
+// just-executed open (caller passes the requested SL distance and actual
+// filled volume in the same tick). A recovered position whose keys are absent
+// gets UNKNOWN (0) -- the CURRENT SL may already have been moved (BE/trailing/
+// manual) and must never be guessed as the initial SL. UNKNOWN disables every
+// R-dependent action (partial/BE/trailing) for that position.
+void RegisterPositionIfNew(const ulong identifier, // POSITION_IDENTIFIER
+                           const double trustedInitRiskDist = -1.0,
+                           const double trustedInitVol = -1.0)
   {
    if(!SelectPositionByIdentifier(identifier)) return;
-   double initRisk, initVol, stage;
-   bool knownRisk = PosGVGet(identifier, "InitRisk", initRisk);
-   bool knownVol  = PosGVGet(identifier, "InitVol", initVol);
-   bool knownStg  = PosGVGet(identifier, "Stage", stage);
-   if(knownRisk && knownVol && knownStg)
+   double initRisk = 0.0, initVol = 0.0, stage = 0.0;
+   bool hasRiskKey = PosGVGet(identifier, "InitRisk", initRisk); // 0 stored = UNKNOWN sentinel
+   bool hasVolKey  = PosGVGet(identifier, "InitVol", initVol);
+   bool hasStgKey  = PosGVGet(identifier, "Stage", stage);
+   if(hasRiskKey && hasVolKey && hasStgKey)
      {
-      ReconcileStageFromVolume(identifier); // restart: trust terminal volume too
+      if(initRisk > 0.0 && initVol > 0.0) ReconcileStageFromVolume(identifier);
       return;
      }
-
-   double vol   = PositionGetDouble(POSITION_VOLUME);
-   double openP = PositionGetDouble(POSITION_PRICE_OPEN);
-   double sl    = PositionGetDouble(POSITION_SL);
-   ENUM_POSITION_TYPE ptype = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
-   double riskDist = MathAbs(openP - sl);
-   if(!knownVol)  { initVol = vol; PosGVSet(identifier, "InitVol", initVol); }
-   if(!knownRisk)
+   if(!hasVolKey)
      {
-      // Recovered after restart: derive risk distance from current SL.
-      // If SL is absent the risk distance stays UNKNOWN (0) and R-based
-      // actions (BE/trailing/partial) are skipped for this position;
-      // only a protective SL derived from ATR may be set by caller.
-      PosGVSet(identifier, "InitRisk", riskDist);
-      initRisk = riskDist;
+      initVol = (trustedInitVol > 0.0) ? trustedInitVol : 0.0; // 0 = UNKNOWN
+      PosGVSet(identifier, "InitVol", initVol);
      }
-   if(!knownStg) PosGVSet(identifier, "Stage", 0.0);
-   Print(TAG, " position registered identifier=", identifier, " vol=", vol,
-         " initRiskDist=", initRisk, " recovered=", (!knownRisk || !knownVol));
-   ReconcileStageFromVolume(identifier);
+   if(!hasRiskKey)
+     {
+      initRisk = (trustedInitRiskDist > 0.0) ? trustedInitRiskDist : 0.0; // 0 = UNKNOWN, never guessed from current SL
+      PosGVSet(identifier, "InitRisk", initRisk);
+     }
+   if(!hasStgKey) PosGVSet(identifier, "Stage", 0.0);
+   Print(TAG, " position registered identifier=", identifier,
+         " initRiskDist=", initRisk, " riskKnown=", (initRisk > 0.0),
+         " initVol=", initVol, " volKnown=", (initVol > 0.0),
+         " trustedEvidence=", (trustedInitRiskDist > 0.0 || trustedInitVol > 0.0));
+   if(initRisk > 0.0 && initVol > 0.0) ReconcileStageFromVolume(identifier);
+  }
+
+// Planned close volume for one stage increment (same validity rules as
+// PlanPartialClose, computed from early helpers). -1 => stage not plannable.
+double PlannedCloseVolume(const double curVol, const double targetClose, const SymSpec &spec)
+  {
+   if(curVol <= 0.0 || targetClose <= 0.0) return -1.0;
+   double closeVol = FloorToVolumeStep(targetClose, spec.volStep, spec.volMin);
+   if(closeVol <= 0.0) return -1.0;
+   double remainder = NormalizeDouble(curVol - closeVol, VolumeDigits(spec.volStep));
+   if(remainder < spec.volMin - 1e-9) return -1.0;
+   double steps = remainder / spec.volStep;
+   if(MathAbs(steps - MathRound(steps)) > 1e-6) return -1.0;
+   return closeVol;
+  }
+
+// Remaining volume expected after `stage` cumulative planned partial closes,
+// or -1 if that stage is not plannable at all (e.g. initial volume 0.01).
+double PlannedRemainingAfterStage(const double initVol, const int stage, const SymSpec &spec)
+  {
+   double f1 = MathMax(0.0, MathMin(1.0, InpPartial1Fraction));
+   double f2 = MathMax(0.0, MathMin(1.0, InpPartial2Fraction));
+   double cur = initVol;
+   if(stage >= 1)
+     {
+      double c1 = PlannedCloseVolume(cur, initVol * f1, spec);
+      if(c1 < 0.0) return -1.0;
+      cur = NormalizeDouble(cur - c1, VolumeDigits(spec.volStep));
+     }
+   if(stage >= 2)
+     {
+      double desiredCum = initVol * (f1 + (1.0 - f1) * f2);
+      double incremental = desiredCum - (initVol - cur);
+      double c2 = PlannedCloseVolume(cur, incremental, spec);
+      if(c2 < 0.0) return -1.0;
+      cur = NormalizeDouble(cur - c2, VolumeDigits(spec.volStep));
+     }
+   return cur;
   }
 
 // After a restart (or an ambiguous/partial send), infer how many partial
 // stages the TERMINAL volume proves have happened, and never move the
-// persisted stage backwards. Volume is the ground truth; the stage flag
-// alone is not trusted.
+// persisted stage backwards.
+// Tolerance is ONLY float epsilon (1e-9) against the EXACT planned
+// remaining volume -- deliberately NOT one volume step. (Mandatory case:
+// initVol=0.04, step=0.01, fractions 0.5/0.5: after stage 1 remaining is
+// 0.02, planned-after-stage-2 is 0.01; a +step tolerance would falsely
+// record stage 2.) A volume INCREASE (external add/merge) proves nothing
+// and never advances the stage. An external DECREASE landing exactly on a
+// planned remaining volume is indistinguishable from our own partial --
+// a documented limitation (see KNOWN_LIMITATIONS.md).
 void ReconcileStageFromVolume(const ulong identifier)
   {
    if(!SelectPositionByIdentifier(identifier)) return;
    double initVol = 0.0, stageD = 0.0;
-   if(!PosGVGet(identifier, "InitVol", initVol) || initVol <= 0.0) return;
+   if(!PosGVGet(identifier, "InitVol", initVol) || initVol <= 0.0) return; // UNKNOWN init vol: no inference
    if(!PosGVGet(identifier, "Stage", stageD)) stageD = 0.0;
    int stage = (int)MathRound(stageD);
    SymSpec spec;
-   double step = 0.01;
-   if(GetSymSpec(spec)) step = spec.volStep;
+   if(!GetSymSpec(spec)) return;
    double curVol = PositionGetDouble(POSITION_VOLUME);
-   double frac1 = MathMax(0.0, MathMin(1.0, InpPartial1Fraction));
-   double frac2 = MathMax(0.0, MathMin(1.0, InpPartial2Fraction));
-   double after1 = initVol * (1.0 - frac1);
-   double after2 = initVol * (1.0 - frac1) * (1.0 - frac2);
-   if(after2 < 0.0) after2 = 0.0;
+   if(curVol > initVol + 1e-9) return; // volume grew externally: proves no stage
+   double rem2 = PlannedRemainingAfterStage(initVol, 2, spec);
+   double rem1 = PlannedRemainingAfterStage(initVol, 1, spec);
    int inferred = stage;
-   if(curVol <= after2 + step) inferred = 2;
-   else if(curVol <= after1 + step) inferred = MathMax(inferred, 1);
+   if(rem2 >= 0.0 && curVol <= rem2 + 1e-9) inferred = 2;
+   else if(rem1 >= 0.0 && curVol <= rem1 + 1e-9) inferred = MathMax(inferred, 1);
    if(inferred > stage)
      {
       PosGVSet(identifier, "Stage", (double)inferred);
       Print(TAG, " stage RECONCILED identifier=", identifier, " ", stage, "->", inferred,
-            " (terminalVol=", curVol, " initVol=", initVol, ")");
+            " (terminalVol=", curVol, " initVol=", initVol, ", exact planned remaining)");
      }
   }
 
@@ -945,7 +1085,7 @@ bool OpenMarketPosition(const ENUM_ORDER_TYPE type, const double entryRef,
       ulong t = PositionGetTicket(i);
       if(t == 0 || !IsOurPosition(t)) continue;
       ulong ident = (ulong)PositionGetInteger(POSITION_IDENTIFIER);
-      if(ident != 0) RegisterPositionIfNew(ident);
+      if(ident != 0) RegisterPositionIfNew(ident, MathAbs(price - slPrice), actualVol); // trusted own-open evidence
      }
    return true;
   }
@@ -1077,6 +1217,20 @@ bool ModifySLTP(const ulong identifier, const double newSL, const double newTP)
 //+------------------------------------------------------------------+
 void ManageOpenPositions()
   {
+   // On netting without provable exclusive ownership, position management
+   // (partial/BE/trailing) could act on merged foreign volume: do not manage.
+   if(IsNettingAccount() && !InpNettingExclusiveSymbolMode)
+     {
+      if(!g_nettingBlockedLogged)
+        { Print(TAG, " NETTING: management BLOCKED (exclusive-symbol mode OFF; merged ownership unprovable)"); g_nettingBlockedLogged = true; }
+      return;
+     }
+   if(IsNettingAccount() && InpNettingExclusiveSymbolMode && HasForeignSymbolActivity())
+     {
+      if(!g_nettingBlockedLogged)
+        { Print(TAG, " NETTING: management BLOCKED (foreign symbol activity present)"); g_nettingBlockedLogged = true; }
+      return;
+     }
    SymSpec spec;
    if(!GetSymSpec(spec)) return; // cannot manage safely without specs; log in caller paths
    MqlTick tick;
@@ -1117,7 +1271,7 @@ void ManageOpenPositions()
       // request is never retried blindly on the next tick; after the
       // cooldown, ReconcileStageFromVolume re-derives the stage from the
       // real remaining volume before any new request is planned.
-      if(InpUsePartialClose && riskKnown && haveATR && atr > 0.0)
+      if(InpUsePartialClose && riskKnown && initVol > 0.0 && haveATR && atr > 0.0)
         {
          double cooldownD = 0.0;
          PosGVGet(identifier, "PartialCooldownUntil", cooldownD);
@@ -1238,6 +1392,19 @@ void EvaluateEntry()
 
    string haltReason;
    if(IsHalted(haltReason)) { Print(TAG, " ENTRY BLOCKED: halted (", haltReason, ")"); return; }
+
+   // NETTING ownership: on netting accounts positions of several sources merge
+   // into ONE symbol position; magic alone cannot prove this EA owns it, and
+   // aggregate-risk / circuit-breaker attribution would be invalid. Default:
+   // block ALL new entries. Exclusive-symbol mode (explicit opt-in) still
+   // blocks whenever any foreign activity exists on this symbol right now.
+   if(IsNettingAccount())
+     {
+      if(!InpNettingExclusiveSymbolMode)
+        { Print(TAG, " ENTRY BLOCKED: NETTING account and exclusive-symbol mode OFF (ownership unprovable; fail-closed)"); return; }
+      if(HasForeignSymbolActivity())
+        { Print(TAG, " ENTRY BLOCKED: NETTING exclusive mode but foreign symbol activity exists (ownership unprovable)"); return; }
+     }
 
    // fail-closed protective filters
    if(SpreadFilter(spec) == FILTER_BLOCK)   { Print(TAG, " ENTRY BLOCKED: spread filter"); return; }
@@ -1395,20 +1562,30 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
    // never test PositionSelectByTicket(posId) here.
    if(SelectPositionByIdentifier(posId)) return; // still open (e.g. partial) -> NOT final
 
-   // final net P/L across every deal of this position
+   // final net P/L across every deal of this position -- but ONLY if every
+   // deal belongs to this EA. On netting accounts a merged position's history
+   // can contain foreign deals; counting them would corrupt the loss streak.
    if(!HistorySelectByPosition(posId)) return;
    double net = 0.0, gross = 0.0, comm = 0.0, swap = 0.0, fee = 0.0;
+   bool allDealsOurs = true;
    for(int i = 0; i < HistoryDealsTotal(); i++)
      {
       ulong d = HistoryDealGetTicket(i);
       if(d == 0) continue;
+      if(HistoryDealGetInteger(d, DEAL_MAGIC) != InpMagicNumber) allDealsOurs = false;
       gross += HistoryDealGetDouble(d, DEAL_PROFIT);
       comm  += HistoryDealGetDouble(d, DEAL_COMMISSION);
       swap  += HistoryDealGetDouble(d, DEAL_SWAP);
       fee   += HistoryDealGetDouble(d, DEAL_FEE);
      }
+   GVSet("Closed" + (string)posId, 1.0); // guard against replays either way
+   if(!allDealsOurs)
+     {
+      Print(TAG, " CB NOT COUNTED positionIdentifier=", posId,
+            ": history contains foreign-magic deals (possible netting merge); ownership unverified");
+      return;
+     }
    net = gross + comm + swap + fee;
-   GVSet("Closed" + (string)posId, 1.0);
 
    Print(TAG, " FINAL position result positionIdentifier=", posId,
          " gross=", DoubleToString(gross, 2),
@@ -1440,10 +1617,11 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
 //+------------------------------------------------------------------+
 int OnInit()
   {
-   g_prefix = TAG + "_" + (string)InpMagicNumber + "_";
+   g_prefix = BuildNamespacePrefix(); // TAG_Login_Server_Symbol_Timeframe_Magic[_Suffix]_
+   MigrateLegacyGVKeys();             // copies (never deletes) pre-existing legacy keys
    g_peakEquity = 0; g_dayStartEquity = 0; g_dayKey = 0;
    g_lossStreak = 0; g_haltUntil = 0; g_lastSignalBarTime = 0;
-   g_spreadAvgPoints = 0; g_spreadSamples = 0;
+   g_spreadAvgPoints = 0; g_spreadSamples = 0; g_nettingBlockedLogged = false;
 
    //--- input sanity: refuse to start with nonsense risk geometry
    if(InpRiskPercentPerTrade <= 0.0 || InpMaxTotalRiskPercent <= 0.0 ||
@@ -1466,6 +1644,11 @@ int OnInit()
    // hedging vs netting is logged; management keys positions by POSITION_IDENTIFIER so both work,
    // but netting accounts merge same-symbol positions (documented).
    long marginMode = AccountInfoInteger(ACCOUNT_MARGIN_MODE);
+   if(IsNettingAccount())
+      Print(TAG, " NETTING account: entries/management ", InpNettingExclusiveSymbolMode ?
+            "allowed ONLY in exclusive-symbol mode (blocked while foreign activity exists)" :
+            "BLOCKED (exclusive-symbol mode OFF) -- magic alone never proves ownership on netting");
+   Print(TAG, " GV namespace=", g_prefix);
    Print(TAG, " OnInit symbol=", _Symbol,
          " accountMarginMode=", marginMode,
          " (RETAIL_HEDGING=", ACCOUNT_MARGIN_MODE_RETAIL_HEDGING,

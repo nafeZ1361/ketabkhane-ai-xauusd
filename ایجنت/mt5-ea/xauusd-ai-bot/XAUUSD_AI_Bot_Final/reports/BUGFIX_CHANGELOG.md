@@ -34,3 +34,11 @@
 - Circuit Breaker و همه کلیدهای پایدار از Ticket به POSITION_IDENTIFIER مهاجرت کردند.
 - News Filter: پاسخ صفر تقویم هنگام فعال بودن ⇒ FILTER_NOT_VERIFIED (مسدودی ورود، بدون ادعای Fail-Closed کامل).
 - CI: تست A4 هنگام نبود داده بازار (وضعیت پیش‌موجود در main) از فیکسچر ردیابی‌شده استفاده می‌کند؛ بدون Skip/حذف/داده جعلی. جزئیات در CORRECTIVE_FIXES_PR47.md.
+
+## اصلاحات رند سوم ممیزی مستقل
+
+- Reconcile: حذف تلورانس یک Volume Step؛ مقایسه با باقی‌مانده دقیق برنامه تجمیعی (سناریوی اجباری 0.04 درست شد).
+- Namespace: کلیدها به Login/Server/Symbol/Timeframe/Magic(+InstanceSuffix) توسعه یافت + مهاجرت کپی‌محور از legacy بدون حذف.
+- Netting: پیش‌فرض مسدودی ورود/مدیریت؛ Exclusive Mode صریح؛ Circuit Breaker با Deal خارجی شمارش نمی‌کند.
+- Initial Risk: فقط شاهد مطمئنِ بازشدن خود EA؛ در نبود آن UNKNOWN و قفل R-ops.
+- CI: افزودن مسیر تست EA به testpaths (اجرای ریشه اکنون ۲۱۲ تست) و اصلاح ادعای نادرست رند قبل.

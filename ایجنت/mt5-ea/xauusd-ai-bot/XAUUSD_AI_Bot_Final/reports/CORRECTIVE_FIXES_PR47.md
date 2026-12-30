@@ -83,7 +83,7 @@ MetaEditor/Strategy Tester در این محیط موجود نیست (`which meta
   (ساخته‌شده با `scripts/make_fixture.py`) استفاده می‌شود تا همان مسیرهای
   pipeline/ledger/verdict روی مقیاس فیکسچر پوشش داده شوند. رفتار مقیاس ۲۰هزار در CI
   **NOT_VERIFIED** باقی می‌ماند (نیازمند فایل بازار واقعی، که نباید وارد Git شود).
-- نتیجه محلی این دور: کل سوئیت مخزن **۱۲۰ تست PASS** (شامل ۶۳ تست بسته EA و ۲ تست A4).
+- نتیجه محلی آن دور: سوئیت ریشه Guardian **۱۲۰ تست PASS**؛ تست‌های EA (۶۳) جدا اجرا می‌شدند و هنوز در collect ریشه نبودند (این نقص در رند سوم اصلاح و در CORRECTIVE_ROUND3.md شفاف شد).
 - **نتیجه CI روی GitHub: PASS در Python 3.10 و 3.12** (run 52795264455 روی کامیت اصلاحی)
   — علت شکست قبلی (نبود فایل بازار gitignored در checkout) با فیکسچر ردیابی‌شده رفع شد؛
   این شکست در پایه main نیز وجود داشت (همان ارجاع بدون قید در `main:tests/test_a4_pipeline.py`).
@@ -101,5 +101,5 @@ MetaEditor/Strategy Tester در این محیط موجود نیست (`which meta
 ## وضعیت نهایی پس از این اصلاحات
 
 - `ENGINEERING_COMPLETION`: قوی‌تر شد (۴ ایراد بحرانی رفع + رگرسیون)، هنوز مشروط به کامپایل MetaEditor.
-- `TEST_VALIDATION`: ۶۳/۶۳ تست بسته + ۱۲۰/۱۲۰ سوئیت کل مخزن لوکال PASS؛ اجرای MQL5 واقعی BLOCKED.
+- `TEST_VALIDATION` (آن دور): ۶۳/۶۳ تست بسته + ۱۲۰/۱۲۰ سوئیت ریشه لوکال PASS؛ اجرای MQL5 واقعی BLOCKED. (به‌روزرسانی رند سوم در CORRECTIVE_ROUND3.md)
 - `TRADING_READINESS`: **NOT_READY** (بدون تغییر).
