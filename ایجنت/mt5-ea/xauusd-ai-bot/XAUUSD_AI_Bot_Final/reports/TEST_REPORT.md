@@ -13,8 +13,8 @@
 
 ```
 $ python -m pytest tests/
-107 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — +۱۳ تست تحلیل شکاف رند چهارم (test_gap_round4.py)؛ جزئیات در GAP_ANALYSIS_ROUND4.md
-سوئیت کامل ریشه مخزن پس از اصلاحات این شاخه در این دور دوباره اجرا نشده است؛ عدد ۲۲۶ فقط در صورت PASS ماندن ۱۲۰ تست Guardian و ۱۰۷ تست EA انتظار می‌رود (ROOT_SUITE = NOT_VERIFIED).
+109 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — +۱۵ تست تحلیل شکاف رند چهارم (test_gap_round4.py)؛ جزئیات در GAP_ANALYSIS_ROUND4.md
+سوئیت کامل ریشه مخزن پس از اصلاحات این شاخه در این دور دوباره اجرا نشده است؛ عدد ۲۲۶ فقط در صورت PASS ماندن ۱۲۰ تست Guardian و ۱۰۹ تست EA انتظار می‌رود (ROOT_SUITE = NOT_VERIFIED).
 ```
 
 اجرا در ابتدا ۲ شکست واقعی در تست مرجع آشکار کرد (Tick Value اشتباه در سناریو و جمع خالص اشتباه) که اصلاح و دوباره اجرا شدند؛ هر دو اصلاح در changelog ثبت شده‌اند.
