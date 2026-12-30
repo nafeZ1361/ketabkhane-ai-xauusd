@@ -79,4 +79,4 @@ OnTradeTransaction ── فقط معامله نهایی پوزیشن ── Net
 
 ## الحاقیه رند سوم (ممیزی مستقل)
 
-Reconcile بدون تلورانس Step و بر اساس باقی‌مانده دقیق برنامه؛ Namespace کلیدها شامل Login/Server/Symbol/Timeframe/Magic(+Suffix) با مهاجرت غیرمخرب از کلیدهای legacy؛ Netting پیش‌فرض Fail-Closed (حالت انحصاری صریح + عدم شمارش تاریخچه خارجی در Circuit Breaker)؛ Initial Risk ناشناخته هرگز از SL جاری حدس زده نمی‌شود. تست‌ها: ۹۲ تست بسته EA و ۲۱۲ تست سوئیت کامل. جزئیات: `CORRECTIVE_ROUND3.md`. وضعیت کامپایل/آمادگی معامله بدون تغییر: NOT_VERIFIED / NOT_READY.
+Reconcile بدون تلورانس Step و بر اساس باقی‌مانده دقیق برنامه؛ Namespace کلیدها شامل Login/Server/Symbol/Timeframe/Magic(+Suffix) با مهاجرت غیرمخرب از کلیدهای legacy؛ Netting پیش‌فرض Fail-Closed (حالت انحصاری صریح + عدم شمارش تاریخچه خارجی در Circuit Breaker)؛ Initial Risk ناشناخته هرگز از SL جاری حدس زده نمی‌شود. تست‌ها: پس از رند چهارم ۱۰۵ تست بسته EA و ۲۲۵ تست سوئیت کامل (رند سوم: ۹۲ و ۲۱۲). جزئیات: `CORRECTIVE_ROUND3.md`. وضعیت کامپایل/آمادگی معامله بدون تغییر: NOT_VERIFIED / NOT_READY.

@@ -13,8 +13,8 @@
 
 ```
 $ python -m pytest tests/
-92 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — ۶۳ تست رندهای قبل + ۲۹ تست رند سوم؛ جزئیات در CORRECTIVE_FIXES_PR47.md و CORRECTIVE_ROUND3.md
-سوئیت کامل از ریشه مخزن (پس از افزودن مسیر EA به testpaths): 212 passed = 120 تست Guardian + 92 تست EA
+105 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — +۱۳ تست تحلیل شکاف رند چهارم (test_gap_round4.py)؛ جزئیات در GAP_ANALYSIS_ROUND4.md
+سوئیت کامل از ریشه مخزن: 225 passed = 120 تست Guardian + 105 تست EA
 ```
 
 اجرا در ابتدا ۲ شکست واقعی در تست مرجع آشکار کرد (Tick Value اشتباه در سناریو و جمع خالص اشتباه) که اصلاح و دوباره اجرا شدند؛ هر دو اصلاح در changelog ثبت شده‌اند.
@@ -84,3 +84,7 @@ $ python -m pytest tests/
 | 12 | News بدون دسترسی تقویم | شبیه‌سازی سه‌حالته: خطا/صفر/رویداد | منطق فیلتر | PASS (NOT_VERIFIED برای صفر) |
 
 اجرای واقعی هر ۱۲ سناریو در MetaEditor/Strategy Tester: **BLOCKED** (محیط موجود نیست).
+
+## تحلیل شکاف رند چهارم
+
+۱۳ تست جدید در `tests/test_gap_round4.py`: هم‌ترازی زمانی همبستگی (نه اندکسی)، رویداد خبری خوانا‌نشده ⇒ NOT_VERIFIED، OrderCheck فقط DONE، انتقال مطمئن Pending به پوزیشن، Prune به‌روش collect-first (با اثبات پرش روش قدیمی)، و برابری کامل SHA256SUMS با درخت فایل‌ها. جزئیات و محدودیت‌ها: `GAP_ANALYSIS_ROUND4.md`.

@@ -17,7 +17,7 @@
 
 ```
 XAUUSD_AI_Bot_Final/
-├── src/XAUUSD_AI_Bot_Final.mq5     # independent EA source (1,336 lines)
+├── src/XAUUSD_AI_Bot_Final.mq5     # independent EA source (1,782 lines)
 ├── compiled/                       # .ex5 goes here ONLY after a real MetaEditor build
 ├── reports/
 │   ├── PROVENANCE.md               # search evidence: originals not in repo/input
@@ -27,7 +27,8 @@ XAUUSD_AI_Bot_Final/
 │   ├── TEST_REPORT.md              # all 34 mandated scenarios with honest statuses
 │   ├── STRATEGY_VALIDATION.md      # NOT_VERIFIED: no tester/data here; protocol to run
 │   └── KNOWN_LIMITATIONS.md
-├── tests/                          # python reference-model + static source tests (92, all PASS)
+├── tools/check_sha256sums.py  # verify SHA256SUMS.txt (drift check)
+├── tests/                          # python reference-model + static source tests (105, all PASS)
 ├── SHA256SUMS.txt
 └── README.md
 ```
@@ -48,7 +49,7 @@ All signals use **closed bars only**; the breakout range excludes the signal bar
 1. Open MetaEditor (MT5), compile `src/XAUUSD_AI_Bot_Final.mq5`, fix any errors/warnings,
    archive the compile log, and place the produced `.ex5` in `compiled/`.
 2. Run the Python tests (reference model + static checks — they do **not** execute MQL5):
-   `python -m pytest tests/ -q` → expect `92 passed`.
+   `python -m pytest tests/ -q` → expect `105 passed`.
 3. In Strategy Tester: use real-tick modelling, realistic spread/commission/swap, symbol
    XAUUSD, and record the full report — separate engineering correctness from profitability.
 4. Only then consider enabling `InpEnableLiveTrading` — and only on an account/environment
@@ -65,5 +66,5 @@ optional filters **OFF by default** (turning one on makes it fail-closed when da
 
 - `ENGINEERING_COMPLETION`: complete independent source + docs + passing reference/static
   tests; **conditional on successful MetaEditor compilation** (currently NOT_VERIFIED).
-- `TEST_VALIDATION`: 92/92 PASS in declared scope; MQL5 execution/Tester = BLOCKED here.
+- `TEST_VALIDATION`: 105/105 PASS in declared scope; MQL5 execution/Tester = BLOCKED here.
 - `TRADING_READINESS`: **NOT_READY** — no compile, no valid backtest, no profitability proof.

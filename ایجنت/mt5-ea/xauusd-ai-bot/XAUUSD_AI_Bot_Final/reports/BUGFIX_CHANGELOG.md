@@ -42,3 +42,12 @@
 - Netting: پیش‌فرض مسدودی ورود/مدیریت؛ Exclusive Mode صریح؛ Circuit Breaker با Deal خارجی شمارش نمی‌کند.
 - Initial Risk: فقط شاهد مطمئنِ بازشدن خود EA؛ در نبود آن UNKNOWN و قفل R-ops.
 - CI: افزودن مسیر تست EA به testpaths (اجرای ریشه اکنون ۲۱۲ تست) و اصلاح ادعای نادرست رند قبل.
+
+## تحلیل شکاف رند چهارم
+
+- Correlation: هم‌ترازی زمانی کندل‌ها (CopyTime) به‌جای جفت‌کردن اندکسی.
+- News: رویداد خوانا‌نشده ⇒ NOT_VERIFIED (نه PASS خاموش).
+- Pending: انتقال Initial Risk/Volume مطمئن از سفارش به پوزیشن هنگام اجرا (DEAL_ORDER) + پاک‌سازی رکوردهای بلااستفاده.
+- Prune: collect-first (رفع پرش اندیس هنگام حذف).
+- OrderCheck: فقط DONE.
+- SHA256SUMS: ابزار tools/check_sha256sums.py + تست رگرسیون پوشش کامل؛ شمارش خطوط سورس به‌روز (۱۷۸۲).

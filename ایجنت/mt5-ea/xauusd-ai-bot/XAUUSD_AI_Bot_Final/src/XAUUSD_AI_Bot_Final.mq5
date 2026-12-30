@@ -207,6 +207,7 @@ bool GVGet(const string name, double &value)
    return true;
   }
 
+bool GVDel(const string name) { return GlobalVariableDel(GVKey(name)); }
 bool GVSetInt(const string name, const long value) { return GVSet(name, (double)value); }
 bool GVGetInt(const string name, long &value)
   {
@@ -742,20 +743,33 @@ void ReconcileStageFromVolume(const ulong identifier)
 
 void PruneBookkeeping()
   {
-   // Delete persisted keys for positions that no longer exist.
-   // GlobalVariable enumeration is best-effort cleanup only.
-   string name;
+   // Delete persisted keys for positions/orders that no longer exist.
+   // Names are COLLECTED FIRST: deleting while enumerating shifts indices
+   // and silently skips entries. Best-effort cleanup only.
+   string names[];
+   int n = 0;
    for(int i = 0; i < GlobalVariablesTotal(); i++)
      {
-      name = GlobalVariableName(i);
-      if(StringFind(name, g_prefix + "POS") != 0) continue;
-      string rest = StringSubstr(name, StringLen(g_prefix) + 3); // after POS
+      string nm = GlobalVariableName(i);
+      if(StringFind(nm, g_prefix + "POS") == 0 || StringFind(nm, g_prefix + "PEND") == 0)
+        {
+         ArrayResize(names, n + 1);
+         names[n] = nm;
+         n++;
+        }
+     }
+   for(int i = 0; i < n; i++)
+     {
+      string name = names[i];
+      bool isPend = (StringFind(name, g_prefix + "PEND") == 0);
+      int skip = StringLen(g_prefix) + (isPend ? 4 : 3); // after PEND / POS
+      string rest = StringSubstr(name, skip);
       int us = StringFind(rest, "_");
       if(us <= 0) continue;
-      ulong identifier = (ulong)StringToInteger(StringSubstr(rest, 0, us));
-      if(identifier == 0) continue;
-      if(!SelectPositionByIdentifier(identifier))
-         GlobalVariableDel(name);
+      ulong id = (ulong)StringToInteger(StringSubstr(rest, 0, us));
+      if(id == 0) continue;
+      bool alive = isPend ? OrderSelect(id) : SelectPositionByIdentifier(id);
+      if(!alive) GlobalVariableDel(name);
      }
   }
 
@@ -812,18 +826,42 @@ FilterResult CorrelationFilter()
    if(InpCorrelationSymbol == "" || InpCorrelationSymbol == _Symbol) return FILTER_BLOCK;
    if(!SymbolSelect(InpCorrelationSymbol, true)) return FILTER_BLOCK;
    int period = MathMax(InpCorrelationPeriod, 10);
-   double a[], b[];
-   ArraySetAsSeries(a, true); ArraySetAsSeries(b, true);
-   // closed bars only: shift 1
-   if(CopyClose(_Symbol, InpSignalTimeframe, 1, period, a) < period) return FILTER_BLOCK;
-   if(CopyClose(InpCorrelationSymbol, InpSignalTimeframe, 1, period, b) < period) return FILTER_BLOCK;
-   double ma = 0, mb = 0;
-   for(int i = 0; i < period; i++) { ma += a[i]; mb += b[i]; }
-   ma /= period; mb /= period;
-   double cov = 0, va = 0, vb = 0;
-   for(int i = 0; i < period; i++)
+   int need = period * 2; // extra history so aligned pairs survive symbol gaps
+   double closesA[], closesB[];
+   datetime timesA[], timesB[];
+   ArraySetAsSeries(closesA, true); ArraySetAsSeries(closesB, true);
+   ArraySetAsSeries(timesA, true); ArraySetAsSeries(timesB, true);
+   // closed bars only: shift 1. Pairing is by BAR-OPEN TIMESTAMP below,
+   // never by array index: two symbols can have different bar sets
+   // (holidays/sessions), and index pairing would correlate wrong bars.
+   int na = CopyClose(_Symbol, InpSignalTimeframe, 1, need, closesA);
+   int nb = CopyClose(InpCorrelationSymbol, InpSignalTimeframe, 1, need, closesB);
+   if(na < period || nb < period) return FILTER_BLOCK;
+   if(CopyTime(_Symbol, InpSignalTimeframe, 1, need, timesA) < period) return FILTER_BLOCK;
+   if(CopyTime(InpCorrelationSymbol, InpSignalTimeframe, 1, need, timesB) < period) return FILTER_BLOCK;
+   na = MathMin(na, ArraySize(timesA));
+   nb = MathMin(nb, ArraySize(timesB));
+   double pairedA[], pairedB[];
+   int ia = 0, ib = 0, pairs = 0;
+   while(ia < na && ib < nb && pairs < period)
      {
-      double da = a[i] - ma, db = b[i] - mb;
+      if(timesA[ia] == timesB[ib])
+        {
+         ArrayResize(pairedA, pairs + 1); ArrayResize(pairedB, pairs + 1);
+         pairedA[pairs] = closesA[ia]; pairedB[pairs] = closesB[ib];
+         pairs++; ia++; ib++;
+        }
+      else if(timesA[ia] > timesB[ib]) ia++; // A has a newer unmatched bar
+      else ib++;
+     }
+   if(pairs < period) return FILTER_BLOCK; // insufficient ALIGNED pairs
+   double ma = 0, mb = 0;
+   for(int i = 0; i < pairs; i++) { ma += pairedA[i]; mb += pairedB[i]; }
+   ma /= pairs; mb /= pairs;
+   double cov = 0, va = 0, vb = 0;
+   for(int i = 0; i < pairs; i++)
+     {
+      double da = pairedA[i] - ma, db = pairedB[i] - mb;
       cov += da * db; va += da * da; vb += db * db;
      }
    if(va <= 0.0 || vb <= 0.0) return FILTER_BLOCK;
@@ -857,9 +895,15 @@ FilterResult NewsFilter()
    for(int i = 0; i < count; i++)
      {
       MqlCalendarEvent ev;
-      if(!CalendarEventById(values[i].event_id, ev)) continue; // unreadable event: ignore single bad record
+      if(!CalendarEventById(values[i].event_id, ev))
+        {
+         // An unreadable event inside the queried window cannot be proven
+         // unimportant: NOT_VERIFIED (entry blocked), never silently PASS.
+         Print(TAG, " NEWS FILTER NOT_VERIFIED: unreadable calendar event id=", values[i].event_id);
+         return FILTER_NOT_VERIFIED;
+        }
       if(InpNewsHighImportanceOnly && ev.importance != CALENDAR_IMPORTANCE_HIGH) continue;
-      if(ev.date_time <= to && ev.date_time >= from) return FILTER_BLOCK;
+      return FILTER_BLOCK; // CalendarValueHistory already restricted values to [from,to]
      }
    return FILTER_PASS;
   }
@@ -967,7 +1011,7 @@ bool CheckTradeRequest(const MqlTradeRequest &req, const string what)
       Print(TAG, " OrderCheck API FAILED for ", what, " err=", GetLastError());
       return false;
      }
-   if(chk.retcode != TRADE_RETCODE_DONE && chk.retcode != TRADE_RETCODE_PLACED)
+   if(chk.retcode != TRADE_RETCODE_DONE) // OrderCheck passes only on DONE
      {
       Print(TAG, " OrderCheck REJECTED ", what, " retcode=", chk.retcode,
             " comment=", chk.comment, " margin=", chk.margin,
@@ -1112,6 +1156,15 @@ bool OpenPendingOrder(const ENUM_ORDER_TYPE type, const double triggerPrice,
      { Print(TAG, " Pending NOT placed/confirmed retcode=", res.retcode); return false; }
    Print(TAG, " PENDING placed ", EnumToString(type), " vol=", lots,
          " trigger=", triggerPrice, " order=", res.order);
+   if(res.order > 0)
+     {
+      // Trusted evidence for the position this order will create: transferred
+      // to POSITION_IDENTIFIER keys in OnTradeTransaction (DEAL_ENTRY_IN via
+      // DEAL_ORDER) and deleted there. Without this, pending-origin positions
+      // would register UNKNOWN initial risk and lose all R-based management.
+      GVSet("PEND" + (string)res.order + "_InitRisk", MathAbs(triggerPrice - slPrice));
+      GVSet("PEND" + (string)res.order + "_InitVol", lots);
+     }
    return true;
   }
 
@@ -1548,6 +1601,28 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
    ulong deal = trans.deal;
    if(deal == 0 || !HistoryDealSelect(deal)) return;
    long entry = HistoryDealGetInteger(deal, DEAL_ENTRY);
+   if(entry == DEAL_ENTRY_IN)
+     {
+      // Pending-origin (or any) position creation: if a PEND trusted record
+      // exists for DEAL_ORDER, transfer it to this position identifier.
+      if(HistoryDealGetInteger(deal, DEAL_MAGIC) != InpMagicNumber) return;
+      ulong identIn = (ulong)HistoryDealGetInteger(deal, DEAL_POSITION_ID);
+      ulong ordIn = (ulong)HistoryDealGetInteger(deal, DEAL_ORDER);
+      double pRisk = 0.0, pVol = 0.0;
+      if(identIn != 0 && ordIn != 0 &&
+         GVGet("PEND" + (string)ordIn + "_InitRisk", pRisk) &&
+         GVGet("PEND" + (string)ordIn + "_InitVol", pVol))
+        {
+         double existing;
+         if(!PosGVGet(identIn, "InitRisk", existing)) PosGVSet(identIn, "InitRisk", pRisk);
+         if(!PosGVGet(identIn, "InitVol", existing)) PosGVSet(identIn, "InitVol", pVol);
+         GVDel("PEND" + (string)ordIn + "_InitRisk");
+         GVDel("PEND" + (string)ordIn + "_InitVol");
+         Print(TAG, " pending-origin trusted risk transferred identifier=", identIn,
+               " order=", ordIn, " initRiskDist=", pRisk, " initVol=", pVol);
+        }
+      return;
+     }
    if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_OUT_BY) return;
    ulong posId = (ulong)HistoryDealGetInteger(deal, DEAL_POSITION_ID);
    if(posId == 0) return;
