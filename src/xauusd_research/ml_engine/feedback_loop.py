@@ -6,7 +6,7 @@ risk weights and ATR multipliers to improve subsequent model iterations.
 """
 from __future__ import annotations
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Sequence
 from .regime_tree import MarketRegime, RegimeClassification
@@ -75,9 +75,20 @@ class FeedbackLedger:
 class AdaptiveFeedbackLoop:
     """Feedback Loop Engine that diagnoses trades and retrains parameter boundaries."""
 
+    # Adaptation thresholds (named constants; audit F13).
+    CHOP_ERROR_FRACTION = 0.25
+    PREMATURE_ERROR_FRACTION = 0.20
+    MAX_MIN_TREND_CONFIDENCE = 0.85
+    MIN_CHOP_SIZE_REDUCTION = 0.2
+    MAX_ATR_STOP_MULTIPLIER = 4.5
+
     def __init__(self, ledger: FeedbackLedger | None = None) -> None:
         self.ledger = ledger or FeedbackLedger()
         self.params = AdaptiveParameters()
+        # Immutable base snapshot: adapt_parameters() always recomputes from
+        # here, so repeated calls with unchanged evidence are idempotent
+        # instead of ratcheting parameters on every call (audit F13).
+        self._base_params = replace(self.params)
 
     def diagnose_trade(self, trade: TradeRecord) -> TradeOutcomeDiagnosis:
         if trade.pnl > 0:
@@ -141,28 +152,42 @@ class AdaptiveFeedbackLoop:
         return diag
 
     def adapt_parameters(self) -> AdaptiveParameters:
-        """Dynamically tunes parameters based on diagnosed failure frequencies."""
+        """Dynamically tunes parameters based on diagnosed failure frequencies.
+
+        Idempotent for unchanged evidence: the result is recomputed from the
+        base snapshot taken at construction, never incremented in place, so
+        calling this repeatedly cannot ratchet the parameters.
+        """
+        candidate = replace(self._base_params)
         stats = self.ledger.summary_stats()
         breakdown = stats.get("error_breakdown", {})
         total = stats.get("total_trades", 0)
         if total == 0:
+            self.params = candidate
             return self.params
 
         chop_errors = breakdown.get("CHOP_WHIPSAW", 0)
         premature_errors = breakdown.get("PREMATURE_EXIT", 0)
         vol_errors = breakdown.get("VOL_SHOCK_LOSS", 0)
 
-        # If more than 25% of losses are due to chop whipsaws, raise trend confidence requirement
-        if chop_errors / total >= 0.25:
-            self.params.min_trend_confidence = min(0.85, self.params.min_trend_confidence + 0.05)
-            self.params.chop_size_reduction = max(0.2, self.params.chop_size_reduction - 0.1)
+        # If >=25% of diagnoses are chop whipsaws, raise trend confidence requirement
+        if chop_errors / total >= self.CHOP_ERROR_FRACTION:
+            candidate.min_trend_confidence = min(
+                self.MAX_MIN_TREND_CONFIDENCE, candidate.min_trend_confidence + 0.05
+            )
+            candidate.chop_size_reduction = max(
+                self.MIN_CHOP_SIZE_REDUCTION, candidate.chop_size_reduction - 0.1
+            )
 
         # If premature stopouts occur frequently, widen ATR stop
-        if premature_errors / total >= 0.20:
-            self.params.atr_stop_multiplier = min(4.5, self.params.atr_stop_multiplier + 0.25)
+        if premature_errors / total >= self.PREMATURE_ERROR_FRACTION:
+            candidate.atr_stop_multiplier = min(
+                self.MAX_ATR_STOP_MULTIPLIER, candidate.atr_stop_multiplier + 0.25
+            )
 
         # If volatility shock losses occur, enforce lockout
         if vol_errors > 0:
-            self.params.lockout_in_shock = True
+            candidate.lockout_in_shock = True
 
+        self.params = candidate
         return self.params

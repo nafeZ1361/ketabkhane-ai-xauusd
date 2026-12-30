@@ -36,7 +36,11 @@ class CostTests(unittest.TestCase):
 
     def test_labels(self):
         self.assertEqual(self.profile().label, LABEL_PROVISIONAL)
-        self.assertEqual(self.profile(verified=True).label, LABEL_VERIFIED)
+        verified = self.profile(verified=True, verification_ref="ev-unit@sha256:" + "b" * 64)
+        self.assertEqual(verified.label, LABEL_VERIFIED)
+        # A bare self-declared flag is not provenance (audit F8).
+        with self.assertRaises(UnknownSpecError):
+            self.profile(verified=True)
 
     def test_missing_field_is_rejected(self):
         data = dict(BASE)

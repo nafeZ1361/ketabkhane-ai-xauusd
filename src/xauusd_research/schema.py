@@ -33,7 +33,9 @@ class Candle:
 
 def parse_date(text: str):
     text = text.strip()
-    if len(text) == 10 and text[7] == text[4] and text[4] in ".-/":
+    # Strict YYYY<sep>MM<sep>DD with the *same* separator twice; mixed
+    # separators such as 2024.01-01 are malformed, not silently accepted.
+    if len(text) == 10 and text[4] == text[7] and text[4] in ".-/":
         try:
             return date(int(text[0:4]), int(text[5:7]), int(text[8:10]))
         except ValueError:
@@ -117,8 +119,12 @@ def iter_candles(path, tz_policy="eu-dst", allow_ambiguous=False):
         positions = {name: headers.index(name) for name in REQUIRED_COLUMNS}
         optional = {name: headers.index(name) for name in OPTIONAL_COLUMNS if name in headers}
         for line_no, raw in enumerate(reader, start=2):
-            if not raw or len(raw) < len(headers):
-                continue
+            if not raw:
+                continue  # blank lines only; malformed rows below are fatal
+            if len(raw) != len(headers):
+                raise SchemaError(
+                    f"line {line_no}: expected {len(headers)} fields, got {len(raw)}"
+                )
             yield _build_candle(raw, positions, optional, line_no, tz_policy, allow_ambiguous)
 
 

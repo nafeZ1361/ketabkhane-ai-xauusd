@@ -30,7 +30,7 @@ class SqueezeResult:
 @dataclass(frozen=True)
 class HalfTrendResult:
     trend_line: float
-    trend: int  # 1 = Bullish, -1 = Bearish
+    trend: int  # 1 = Bullish, -1 = Bearish, 0 = Indeterminate (no trigger yet)
     buy_signal: bool
     sell_signal: bool
 
@@ -74,22 +74,30 @@ def _calculate_tr(candles: Sequence[Candle]) -> list[float]:
 
 
 def _rma(values: Sequence[float], length: int) -> list[float]:
-    """Wilders smoothing / RMA used by Pine Script ATR."""
+    """Wilders smoothing / RMA used by Pine Script ATR.
+
+    Causal warmup (audit F14): bars before the seed use the expanding mean
+    of values seen *so far*; the seed at ``length - 1`` is the SMA of the
+    first ``length`` values. The previous fallback filled every bar with
+    the whole-series mean — lookahead/repainting on short inputs.
+    """
+    if length <= 0:
+        raise ValueError("length must be positive")
     if not values:
         return []
     alpha = 1.0 / length
-    res = [0.0] * len(values)
-    # initial SMA
-    if len(values) < length:
-        # fallback simple average
-        run_sum = sum(values)
-        return [run_sum / len(values)] * len(values)
-    initial_sum = sum(values[:length])
-    res[length - 1] = initial_sum / length
-    for i in range(length):
-        res[i] = initial_sum / length
-    for i in range(length, len(values)):
-        res[i] = alpha * values[i] + (1.0 - alpha) * res[i - 1]
+    res: list[float] = []
+    running_sum = 0.0
+    for i, value in enumerate(values):
+        running_sum += value
+        if i >= length:
+            running_sum -= values[i - length]
+        if i < length - 1:
+            res.append(running_sum / (i + 1))
+        elif i == length - 1:
+            res.append(running_sum / length)
+        else:
+            res.append(alpha * value + (1.0 - alpha) * res[-1])
     return res
 
 
@@ -104,6 +112,14 @@ def _ema(values: Sequence[float], length: int) -> list[float]:
 
 
 def _sma(values: Sequence[float], length: int) -> list[float]:
+    """Simple moving average.
+
+    Warmup bars (``i < length - 1``) use the causal expanding mean; this
+    diverges from Pine's ``ta.sma`` (naN before the window fills) and is
+    retained only where a float series is required (audit F15).
+    """
+    if length <= 0:
+        raise ValueError("length must be positive")
     if not values:
         return []
     res = [0.0] * len(values)
@@ -268,56 +284,78 @@ def calculate_squeeze_momentum(
 def calculate_halftrend(
     candles: Sequence[Candle],
     amplitude: int = 2,
-    channel_deviation: float = 2.0,
 ) -> list[HalfTrendResult]:
-    """Calculates Alex Orekhov / everget HalfTrend."""
+    """HalfTrend-style channel, adapted from ``legacy/source/module/indicators.py``.
+
+    Fixes vs. the previous implementation (audit F16):
+    - The ATR/deviation term was computed but never used; it is removed.
+    - Flip triggers compare the close against the *previous* bar's
+      extremes (gated by the rolling high/low means). Comparing against
+      the current window made flips unreachable: a valid close cannot
+      exceed a highest that includes its own bar's high.
+    - Before the first trigger the trend is indeterminate (0), not
+      bearish by construction.
+    """
+    if amplitude <= 0:
+        raise ValueError("amplitude must be positive")
     n = len(candles)
     if n == 0:
         return []
-    tr = _calculate_tr(candles)
-    atr = _sma(tr, 100)
 
     results: list[HalfTrendResult] = []
-    trend = 0
+    trend = 0  # internal: 1 = bullish side active, 0 = bearish side / seeking
     next_trend = 0
+    determined = False
     max_low = candles[0].low
     min_high = candles[0].high
+    up = max_low
+    down = min_high
     trend_line = (candles[0].high + candles[0].low) / 2.0
 
     for i in range(n):
         c = candles[i]
-        cur_atr = atr[i] / 2.0 if atr[i] > 0 else 1.0
-        dev = channel_deviation * cur_atr
-
-        sub_candles = candles[max(0, i - amplitude + 1): i + 1]
-        highest = max(sc.high for sc in sub_candles)
-        lowest = min(sc.low for sc in sub_candles)
+        window = candles[max(0, i - amplitude + 1): i + 1]
+        highest = max(sc.high for sc in window)
+        lowest = min(sc.low for sc in window)
+        high_ma = sum(sc.high for sc in window) / len(window)
+        low_ma = sum(sc.low for sc in window) / len(window)
+        prev_high = candles[i - 1].high if i > 0 else c.high
+        prev_low = candles[i - 1].low if i > 0 else c.low
 
         if next_trend == 1:
             max_low = max(lowest, max_low)
-            if (min_high < highest) and (c.close < lowest):
+            if high_ma < max_low and c.close < prev_low:
                 trend = 0
                 next_trend = 0
                 min_high = highest
+                determined = True
         else:
             min_high = min(highest, min_high)
-            if (max_low > lowest) and (c.close > highest):
+            if low_ma > min_high and c.close > prev_high:
                 trend = 1
                 next_trend = 1
                 max_low = lowest
+                determined = True
 
         buy_signal = False
         sell_signal = False
         if trend == 1:
-            trend_line = max_low
             if results and results[-1].trend == -1:
+                up = down
                 buy_signal = True
+            else:
+                up = max(up, max_low)
+            trend_line = up
+            out_trend = 1
         else:
-            trend_line = min_high
             if results and results[-1].trend == 1:
+                down = up
                 sell_signal = True
+            else:
+                down = min(down, min_high)
+            trend_line = down
+            out_trend = -1 if determined else 0
 
-        out_trend = 1 if trend == 1 else -1
         results.append(HalfTrendResult(
             trend_line=round(trend_line, 4),
             trend=out_trend,
@@ -451,7 +489,13 @@ def calculate_donchian_channel(
     candles: Sequence[Candle],
     length: int = 20,
 ) -> list[DonchianResult]:
-    """Calculates Donchian Channel High/Low and breakout signals."""
+    """Calculates Donchian Channel High/Low and breakout signals.
+
+    Deliberate deviation from Pine (audit F17): bounds are computed from
+    the ``length`` *preceding* bars only (current bar excluded), so a
+    breakout is a close beyond the prior channel. At bar 0 there is no
+    preceding bar and the bounds fall back to that bar's own high/low.
+    """
     n = len(candles)
     if n == 0:
         return []

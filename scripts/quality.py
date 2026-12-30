@@ -51,14 +51,20 @@ def main() -> int:
 
     rows = []
     total_hit = total_lines = 0
-    for path in sorted((SRC / "xauusd_research").glob("*.py")):
+    # Recursive scope (audit F27): subpackages (ml_engine/, indicators/,
+    # ui/) and validation/ are inside the denominator, not excluded.
+    files = sorted((SRC / "xauusd_research").rglob("*.py"))
+    files += sorted((ROOT / "validation").glob("*.py"))
+    for path in files:
+        if "__pycache__" in path.parts:
+            continue
         lines = executable_lines(path)
         hit = HITS.get(_key(str(path)), set())
         covered = len(lines & hit)
         missing = sorted(lines - hit)
         total_hit += covered
         total_lines += len(lines)
-        rows.append((path.name, covered, len(lines), missing))
+        rows.append((str(path.relative_to(ROOT)), covered, len(lines), missing))
 
     total = total_hit / total_lines if total_lines else 1.0
     report = ["# Coverage report (line coverage, stdlib tracer)", "",

@@ -11,6 +11,14 @@ class StrategySpec:
     fast: int
     slow: int
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.fast, int) or not isinstance(self.slow, int):
+            raise TypeError("fast and slow windows must be integers")
+        if self.fast <= 0 or self.slow <= 0:
+            raise ValueError("fast and slow windows must be positive")
+        if self.fast >= self.slow:
+            raise ValueError("fast window must be smaller than slow window")
+
 
 STRATEGIES = (
     StrategySpec("ma_5_20", 5, 20),
@@ -51,7 +59,9 @@ def signals(candles, spec, trend_window=None):
         if fast[i] is None or slow[i] is None or fast[i - 1] is None or slow[i - 1] is None:
             continue
         if fast[i - 1] <= slow[i - 1] and fast[i] > slow[i]:
-            if trend is None or trend[i] is None or closes[i] > trend[i]:
+            # Fail closed during trend warmup: if a trend window was requested
+            # but is not yet defined, no bullish entry is allowed.
+            if trend is None or (trend[i] is not None and closes[i] > trend[i]):
                 out[i] = 1
         elif fast[i - 1] >= slow[i - 1] and fast[i] < slow[i]:
             out[i] = -1

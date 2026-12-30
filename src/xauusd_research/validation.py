@@ -55,7 +55,9 @@ class StreamingValidator:
             elif delta < 0:
                 self.issues.append(Issue("OUT_OF_ORDER", "timestamp goes backwards", row))
             else:
-                self.deltas[int(delta)] += 1
+                # Keep sub-second resolution: int(delta) would collapse
+                # sub-second spacing to 0 and disable gap detection there.
+                self.deltas[delta] += 1
         self._prev = candle
 
     def _median_delta(self):

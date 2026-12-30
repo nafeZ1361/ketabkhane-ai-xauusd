@@ -40,11 +40,13 @@ INDICATOR_CATALOG: list[IndicatorMeta] = [
         author="KivancOzbilgic",
         name="AlphaTrend / Supertrend Suite",
         item_type="indicator",
-        status="VERIFIED_IMPLEMENTED",
+        # Audit F18: AlphaTrend has no faithful implementation here.
+        # calculate_supertrend is a different indicator, so claiming
+        # VERIFIED_IMPLEMENTED via it was false; downgraded honestly.
+        status="UNVERIFIED_PENDING_AUDIT",
         repainting_risk="NONE",
-        description="Momentum-filtered adaptive ATR trailing stop with MFI and RSI bias.",
+        description="Momentum-filtered adaptive ATR trailing stop with MFI and RSI bias. NOT implemented: calculate_supertrend is only a rough approximation, not AlphaTrend.",
         pine_reference="TradingView: KivancOzbilgic/AlphaTrend",
-        implementation_fn="calculate_supertrend",
     ),
     IndicatorMeta(
         id="tv_lazybear_squeeze",
