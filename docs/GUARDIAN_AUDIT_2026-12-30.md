@@ -300,3 +300,50 @@ Executed under explicit owner instruction ("fix the code on this branch, registe
 **Explicit API/behavior changes (implementers beware):** malformed CSV rows are now fatal instead of skipped; `StrategySpec` construction validates windows; `GeneratedStrategy.spec` may be `None`; `RegimeDecisionEngine.extract_features` may return `None`; `calculate_halftrend` drops `channel_deviation` and its outputs change where the old unreachable flips now fire; same-barrier labels are pessimistic; broker profiles with `verified=true` need a provenance ref and an inconsistent `tick_value` is rejected; `generate_and_evaluate` gained an optional `ledger_path`.
 
 **Deliberately NOT changed in this batch (still open, with reasons):** F3/F24/F33/F42/F43 (need real/provenanced market data — absent from the repo by design); F20/F21/F22 + R1/R2 (binding `verdict` to `config/gates.yaml`, regenerating the gates hash, and implementing DSR/PBO change pre-registered/locked artifacts — requires a DEC-level decision like PR #39's chain, not a silent code edit; `hash_gates.py` still targets the deprecated stub and the stored hash still matches neither file); F25 (`risk.yaml` remains unconsumed dead config), F26 (UI frozen; `create_server` still accepts any host), F28 (numeric Pine reference-value verification — no reference vectors exist in-repo), F31 (UI test coupled to one committed audit artifact), F35 (history rewrite needs explicit owner authorization), F36–F39/F41 (documentation sync of `vault/STATUS.md` etc. — documentation work, not code defects). None of these is claimed fixed by this batch.
+
+---
+
+## Part VI — Five open questions on batch 062e5b2: documented answers and follow-up fixes (2026-12-30)
+
+Each question was answered from code at `062e5b2` first; where the answer was "gap", the fix below was applied on this branch with regression tests. Line numbers are post-fix.
+
+### Q1 — F23 ledger: was `verify_chain` running in the append path?
+
+**At `062e5b2`: no — confirmed gap.** `verify_chain` existed (`validation/ledger.py:81`) but its only callers were the regression tests (`tests/test_audit_regressions_20261230.py:277,283` pre-fix). `append()` used only `_last_record_hash` (tail line), so a ledger with rewritten history but intact tail would have been extended happily.
+
+**Fixed:** `append()` now re-verifies the **full chain** before every write and refuses (`ValueError`, file untouched) on any break — `validation/ledger.py:59-74` (call at `:70-73`, refusal message `:72`), verifier at `:92`. Cost is O(n) per append by design (integrity over throughput at experiment-ledger scale, documented in the docstring). Test: `test_append_refuses_a_tampered_history` (`tests/test_audit_regressions_20261230.py:371`) — tampering row 0 (tail intact) blocks the next append and leaves the file byte-identical. The pre-existing tracked ledger (30 rows) still verifies under the new code path.
+
+### Q2 — F8: did `verification_ref` actually bind to evidence content?
+
+**At `062e5b2`: no — confirmed gap.** Validation was a regex only (`costs.py:84-91` pre-fix: any `<id>@sha256:<64 hex>` string passed; the tests themselves used fabricated refs like `"ev-1@sha256:" + "a"*64`).
+
+**Fixed:** `_validate_verification_ref` (`src/xauusd_research/costs.py:47-83`) now requires `<relative-evidence-path>@sha256:<digest>`, rejects absolute/traversal paths (`:67`), resolves the file under allowed roots (explicit `evidence_root`, profile directory on `load()`, repo root fallback — `from_dict` `:111`, call `:148`, `load` `:156`), recomputes SHA-256 over the file bytes, and rejects missing files (`:83`) and digest mismatches (`:79`). Negative tests: `test_verified_requires_real_evidence_content` (`tests/test_audit_regressions_20261230.py:324` — fabricated digest, missing file, `../` traversal, absolute path, then a real match) and updated `test_labels` (`tests/test_costs.py:39`). All seven shipped profiles (`verified=false`, no ref) still load as `PROVISIONAL_COST_SCENARIO`; the example profile is still rejected as incomplete. **Residual:** the digest binds content, but *who* produced the evidence file remains a process control (no signature registry) — content-binding is now real, authorship is not cryptographically established.
+
+### Q3 — F16: complete consumer list for `calculate_halftrend`; is `channel_deviation` really gone?
+
+Complete tracked `git grep` at `062e5b2` (post-fix line numbers may differ by a few):
+
+- **Definition:** `src/xauusd_research/indicators/tv_indicators.py:284`.
+- **Export:** `src/xauusd_research/indicators/__init__.py:6,27`.
+- **Catalog string:** `src/xauusd_research/indicators/catalog.py:82` (`implementation_fn="calculate_halftrend"`).
+- **Tests:** `tests/test_tv_indicators.py:15,77,107`; `tests/test_audit_regressions_20261230.py:29,216,224` (pre-fix numbering).
+- **Docs (historical):** `docs/evidence/tv_indicators_ml_feedback.md:18` (still describes the old ATR-based version — a historical evidence record, not updated); this audit report.
+- **Production callers:** none outside tests/export/catalog — consistent with F10–F14's "reachable only from tests".
+
+`channel_deviation` in tracked code: **zero occurrences in `src/`, `tests/`, `scripts/`, `validation/`** post-batch-062e5b2. Remaining occurrences are (a) this audit's own historical text, and (b) the **separate legacy-archive functions** `legacy/source/backtest/indicators.py:511` (`backtest_half_trend`), `legacy/source/module/indicators.py:1139` (`half_trend`), and `legacy/source/backtest/optimizer.py:45,110` — different functions in the byte-preserved legacy archive (`.gitattributes`: `legacy/source/** -text`), not consumers of `calculate_halftrend`, deliberately untouched. Compatibility pin added: `test_halftrend_signature_has_no_channel_deviation` (`tests/test_audit_regressions_20261230.py:279`) asserts the parameter is absent from the signature and that positional/keyword `amplitude` call shapes still work.
+
+### Q4 — F1: are existing fixtures / real MT5 samples compatible with the strict schema?
+
+**Fixture: yes, now explicitly tested.** The only tracked market-data-shaped file is `tests/fixtures/synthetic_500.csv` (500 data rows, generated by `scripts/make_fixture.py`); it is consumed by `tests/test_cli.py`, `tests/test_stream.py`, `tests/test_ui_runs.py`, and `tests/test_a4_pipeline.py` (fallback), all green. New pin: `test_tracked_synthetic_fixture_loads_under_strict_schema` (`tests/test_audit_regressions_20261230.py:78`) loads all 500 rows through the strict `len(raw) != len(headers)` check (`src/xauusd_research/schema.py:124-127`).
+
+**Real MT5 sample: NOT verified — migration risk, stated plainly.** `data/sample_300k.tsv` is gitignored and absent from this repo (`data/` contains only `.gitkeep`); ISSUE-2026-0017 remains **BLOCKED**. Strict field-count equality will reject real exports that carry trailing delimiters, ragged optional columns, or embedded blank-ish lines with separators. Before any production run on owner-held MT5 data, the file must be dry-run through `load_candles`/`scripts/audit_dataset.py`; if real exports trip the strict check, that is a deliberate fail-closed stop to resolve with a schema decision — not a reason to silently skip rows again.
+
+### Q5 — F12: can UNKNOWN fall back to CHOPPY_RANGE or vanish in records?
+
+**At `062e5b2`: partially confirmed gap.** `evaluate_series` emitted UNKNOWN correctly (`ml_engine/regime_tree.py:193-215`; test at `:167` pre-fix), so the classifier path never substituted CHOPPY_RANGE during warmup. But **downstream**, `AdaptiveFeedbackLoop.diagnose_trade` had no UNKNOWN handling: an UNKNOWN-regime trade fell through to `NONE`/`GENERIC_LOSS`/`SPREAD_OVERRUN` etc. and was recorded as such — the fail-closed state vanished in the ledger.
+
+**Fixed:** `diagnose_trade` now checks UNKNOWN first (`src/xauusd_research/ml_engine/feedback_loop.py:93-105`, category at `:101`, enum comment `:35`): any trade touching UNKNOWN on entry or exit is recorded as `UNKNOWN_REGIME` with recommendation `REJECT_ENTRIES_UNTIL_REGIME_KNOWN`, win or lose. Tests: `test_unknown_never_falls_back_to_another_regime` (`tests/test_audit_regressions_20261230.py:193` — first 20 bars all UNKNOWN, none CHOPPY_RANGE) and `test_unknown_regime_trade_is_recorded_explicitly` (`:225` — winning and losing UNKNOWN trades both land in the ledger breakdown as `UNKNOWN_REGIME`, with no `CHOP_WHIPSAW`/`GENERIC_LOSS` entries). **Residual:** a caller who hand-constructs `RegimeFeatures` equal to the old warmup defaults and calls `classify()` directly can still obtain CHOPPY_RANGE — the supported series path (`evaluate_series`/`extract_features is None`) is the fail-closed contract, and direct `classify()` on fabricated features is caller error, now documented at `regime_tree.py:73-83`.
+
+**Validation after this follow-up:** root tests **148 passed** (143 + 5 new Q1–Q5 tests; `tests/test_costs.py` label test rewritten in place), full configured suite **257 passed** (exit 0), `scripts/quality.py` **QUALITY_GATE PASS** at recursive-scope coverage **86.19% (1966/2281)**, tracked ledger `verify_chain` True, no ledger churn in `git status` after test runs.
+
+**Fixed in this follow-up:** Q1 (full-chain verification in `append`), Q2 (content-hash binding for `verification_ref`), Q5 (UNKNOWN explicitly diagnosed/recorded). **Closed by evidence + test:** Q3 (consumer inventory complete; parameter gone from all live code; legacy archive distinguished), Q4 fixture half. **Explicitly not fixed / still open:** Q4 real-MT5 half (no real data in repo; ISSUE-2026-0017 BLOCKED — migration risk documented above), Q2 authorship/signature registry (content binding done; signer identity remains a process control), Q5 direct-`classify()` caller-error residual (documented). No DEMO/LIVE readiness is claimed anywhere in this batch.

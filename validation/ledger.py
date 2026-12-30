@@ -57,9 +57,20 @@ def _last_record_hash(path: Path) -> str:
 
 
 def append(record: dict, path: Path | None = None) -> dict:
+    """Append one hash-chained record, failing closed on any tampering.
+
+    The *full* chain is re-verified before every append (audit F23/Q1):
+    a tail-only check would happily extend a ledger whose history had
+    been rewritten. This is O(n) per append by design — experiment
+    ledgers here are small, and integrity outranks append throughput.
+    """
     if not isinstance(record, dict):
         raise TypeError("ledger record must be a dict")
     path = path or PATH
+    if not verify_chain(path):
+        raise ValueError(
+            f"refusing to append to ledger with a broken hash chain: {path}"
+        )
     prev = _last_record_hash(path)
     body = dict(record, prev_hash=prev)
     body.pop("record_hash", None)

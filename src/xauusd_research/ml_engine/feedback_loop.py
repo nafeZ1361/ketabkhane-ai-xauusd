@@ -32,7 +32,7 @@ class TradeRecord:
 class TradeOutcomeDiagnosis:
     trade_id: str
     pnl: float
-    error_category: str  # "NONE" | "CHOP_WHIPSAW" | "VOL_SHOCK_LOSS" | "PREMATURE_EXIT" | "SPREAD_OVERRUN"
+    error_category: str  # "NONE" | "UNKNOWN_REGIME" | "CHOP_WHIPSAW" | "VOL_SHOCK_LOSS" | "PREMATURE_EXIT" | "SPREAD_OVERRUN"
     root_cause: str
     adaptive_recommendation: str
 
@@ -91,6 +91,20 @@ class AdaptiveFeedbackLoop:
         self._base_params = replace(self.params)
 
     def diagnose_trade(self, trade: TradeRecord) -> TradeOutcomeDiagnosis:
+        # UNKNOWN (insufficient-history warmup) is a data-quality state, not
+        # a market regime: it must never fall through to NONE/CHOPPY_RANGE/
+        # GENERIC_LOSS, win or lose (audit F12/Q5). Record it explicitly.
+        if trade.entry_regime == MarketRegime.UNKNOWN or trade.exit_regime == MarketRegime.UNKNOWN:
+            diag = TradeOutcomeDiagnosis(
+                trade_id=trade.trade_id,
+                pnl=trade.pnl,
+                error_category="UNKNOWN_REGIME",
+                root_cause="Trade touched the insufficient-history warmup where the regime is explicitly UNKNOWN (fail-closed); no regime-based diagnosis is valid.",
+                adaptive_recommendation="REJECT_ENTRIES_UNTIL_REGIME_KNOWN",
+            )
+            self.ledger.record(diag)
+            return diag
+
         if trade.pnl > 0:
             diag = TradeOutcomeDiagnosis(
                 trade_id=trade.trade_id,
