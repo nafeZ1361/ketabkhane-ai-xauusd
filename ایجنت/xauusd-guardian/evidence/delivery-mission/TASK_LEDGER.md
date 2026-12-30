@@ -60,3 +60,9 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 - Evidence: \`evidence/d072_backtest_gap_priority_20261231.md\`; patch SHA-256 \`fe9761a4ac6ed4a56c530bf5b519433ecd0fd66fbc81d148f5c1cc9a0282bbc6\`.
 - Scratch verification: CPython 3.13.5/Linux, focused tests **31 passed** (exit 0), compileall exit 0. Exact-head Windows/Python 3.11.8 CI and independent review remain pending. D1 remains BLOCKED.
 
+## D-072 PR merge-ref CI follow-up 2026-12-31 (D-073)
+- PR #48 source head: \`297166a1f3c0772a20e914e820ea40740e262490\`; tested merge ref: \`1f0ce1a49856804e56afa1eabbc91b17cac15221\`.
+- Guardian CI run \`52841068435\`, job \`163574572277\`: PASS, Windows Server 2025 / Python 3.11.8 x64; Tests and Compile steps success. Numeric Guardian test count NOT_VERIFIED because the retained log only emitted progress output.
+- Root CI run \`52841068518\`: Python 3.10 and 3.12 each 120 passed / 0 failed / 0 errors; these are root project tests, not Guardian tests.
+- Evidence: \`evidence/d073_d072_pr_merge_ci_20261231.md\`. Exact branch push run \`52841059372\` was still IN_PROGRESS; independent Inspector remains NOT_VERIFIED. D1 BLOCKED.
+

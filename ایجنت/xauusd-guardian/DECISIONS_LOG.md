@@ -1052,3 +1052,14 @@ Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-
 
 **Limits:** No full-suite result or Windows/Python 3.11.8 result is claimed for this commit yet. Independent review remains pending. This is a deterministic OHLC research-model correction, not market-data validation or profitability evidence. No MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
 
+## D-073 — D-072 PR merge-ref Windows CI evidence (2026-12-31)
+
+**Status:** PR merge-ref Guardian CI PASS; exact branch push run still IN_PROGRESS; independent review PENDING.
+
+- PR: #48, source head \`297166a1f3c0772a20e914e820ea40740e262490\`.
+- Tested merge ref: \`1f0ce1a49856804e56afa1eabbc91b17cac15221\` (merge of PR head into base \`c667cdb5ed3ad2707a6205bb2c672c93f409c00e\`).
+- Guardian CI run \`52841068435\`, job \`163574572277\`: SUCCESS on Windows Server 2025 / CPython 3.11.8 x64. Tests step SUCCESS; compile step \`python -m compileall -q src scripts tests\` SUCCESS. The workflow log does not expose a numeric pytest summary; count remains NOT_VERIFIED.
+- Root CI run \`52841068518\`: Python 3.10 and 3.12 each report 120 passed, 0 failed, 0 errors on the same merge ref. These are root-project checks, not Guardian test counts.
+- Exact branch push run \`52841059372\` on source head \`297166a...\` remained IN_PROGRESS at the time of this record.
+- No merge to \`main\`, no Inspector PASS, no market-data/profitability validation, and no execution authority change. D1 remains BLOCKED.
+
