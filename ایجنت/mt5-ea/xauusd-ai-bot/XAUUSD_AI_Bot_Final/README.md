@@ -17,7 +17,7 @@
 
 ```
 XAUUSD_AI_Bot_Final/
-├── src/XAUUSD_AI_Bot_Final.mq5     # independent EA source (1,782 lines)
+├── src/XAUUSD_AI_Bot_Final.mq5     # independent EA source (1,784 lines)
 ├── compiled/                       # .ex5 goes here ONLY after a real MetaEditor build
 ├── reports/
 │   ├── PROVENANCE.md               # search evidence: originals not in repo/input
