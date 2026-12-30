@@ -13,8 +13,8 @@
 
 ```
 $ python -m pytest tests/
-105 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — +۱۳ تست تحلیل شکاف رند چهارم (test_gap_round4.py)؛ جزئیات در GAP_ANALYSIS_ROUND4.md
-سوئیت کامل از ریشه مخزن: 225 passed = 120 تست Guardian + 105 تست EA
+106 passed   (python 3.11.2, pytest 9.2.0, venv ایزوله /tmp) — +۱۳ تست تحلیل شکاف رند چهارم (test_gap_round4.py)؛ جزئیات در GAP_ANALYSIS_ROUND4.md
+سوئیت کامل از ریشه مخزن: 226 passed = 120 تست Guardian + 106 تست EA
 ```
 
 اجرا در ابتدا ۲ شکست واقعی در تست مرجع آشکار کرد (Tick Value اشتباه در سناریو و جمع خالص اشتباه) که اصلاح و دوباره اجرا شدند؛ هر دو اصلاح در changelog ثبت شده‌اند.
