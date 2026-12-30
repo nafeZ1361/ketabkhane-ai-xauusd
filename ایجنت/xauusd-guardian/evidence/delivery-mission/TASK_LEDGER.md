@@ -49,7 +49,7 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 
 ## Backtest remediation 2026-12-31 (D-071)
 - G-006 / Stage 9: **IN_PROGRESS**. On PR #48 pre-remediation HEAD \`b9272dd3d8f6496ccd1a8dfae189fce67d52464f\`, reproduced two defects: entry-candle stop/target checks were skipped despite next-bar-open entry; opposite-signal/end-of-data exits recorded the entry index as the exit index.
-- Remediation changes the entry-candle stop/target gate and passes the actual exit index; five regression cases added.
+- Remediation commit: \`ce19d27ac9fa8f93689203e8dfc7c272626882b4\` on \`arena/0facbec5-ketabkhane-ai-xauusd\`; five regression tests added.
 - Evidence: \`evidence/d071_backtest_entry_bar_duration_20261231.md\`; patch SHA-256 \`b50ef87ad562bd518f3a6cd683f7f9b5c17b8d022a8056b514df657d607215f1\`.
 - Scratch verification: CPython 3.13.5/Linux, focused test file **29 passed** (exit 0), compileall exit 0. Exact-head Windows/Python 3.11.8 CI, full suite, and independent review remain pending. D1 remains BLOCKED.
 
