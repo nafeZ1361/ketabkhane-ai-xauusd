@@ -203,3 +203,18 @@ def test_static_prune_collect_first():
     s = src()
     assert "COLLECTED FIRST" in s
     assert '"PEND") == 0' in s  # stale pending records pruned too
+
+def test_static_netting_always_fails_closed():
+    s = src()
+    assert "if(IsNettingAccount())" in s
+    assert "NETTING account (unconditional fail-closed policy)" in s
+    assert "NETTING: management BLOCKED unconditionally" in s
+    assert "if(IsNettingAccount() && InpNettingExclusiveSymbolMode" not in s
+
+
+def test_static_legacy_state_is_quarantined_not_migrated():
+    s = src()
+    assert "bool DetectLegacyGVKeys()" in s
+    assert "MigrateLegacyGVKeys" not in s
+    assert "LEGACY STATE QUARANTINED" in s
+    assert "legacy persisted state has no symbol/timeframe identity" in s
