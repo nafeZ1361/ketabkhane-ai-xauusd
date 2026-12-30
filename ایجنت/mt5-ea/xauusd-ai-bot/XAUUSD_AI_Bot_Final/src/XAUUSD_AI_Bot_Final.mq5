@@ -41,7 +41,7 @@
 input group "=== MASTER SWITCH (keep OFF until separately validated) ==="
 input bool     InpEnableLiveTrading      = false;  // Enable live order sending (DEFAULT OFF)
 input bool     InpAllowPendingOrders     = false;  // Allow pending stop orders in addition to market orders
-input bool     InpNettingExclusiveSymbolMode = false; // NETTING only: allow entries ONLY if no foreign activity exists on this symbol (default OFF = netting entries blocked; magic alone never proves ownership on netting)
+input bool     InpNettingExclusiveSymbolMode = false; // DEPRECATED: netting entry/management is always blocked
 input long     InpMagicNumber            = 20261230; // Magic number (this EA only)
 input string   InpInstanceSuffix         = "";       // OPTIONAL extra instance discriminator (see namespace policy in OnInit)
 
@@ -115,6 +115,7 @@ datetime g_haltUntil;         // 0 = not halted
 datetime g_lastSignalBarTime; // last closed-bar time that produced an entry decision
 bool     g_stateLoaded;
 bool     g_nettingBlockedLogged;
+bool     g_legacyStateUnverified;
 int      g_emaFastH, g_emaSlowH, g_rsiH, g_atrH;
 double   g_spreadAvgPoints;   // simple running average (informational)
 int      g_spreadSamples;
@@ -156,35 +157,19 @@ string BuildNamespacePrefix()
 
 string LegacyPrefix() { return TAG + "_" + (string)InpMagicNumber + "_"; } // pre-corrective-round-3 keys
 
-// Copy legacy keys into the new namespace. Legacy keys are NEVER deleted
-// (rollback/compat check); a new key is written only if it does not exist.
-void MigrateLegacyGVKeys()
+// Legacy keys were scoped only by magic number, not account/server/symbol/timeframe.
+// Their ownership cannot be established safely. Never copy them into a new
+// namespace: quarantine the state and block entries while leaving old keys intact.
+bool DetectLegacyGVKeys()
   {
    string leg = LegacyPrefix();
-   if(leg == g_prefix) return;
-   string names[];
-   int n = 0;
+   if(leg == g_prefix) return false;
    for(int i = 0; i < GlobalVariablesTotal(); i++)
      {
       string nm = GlobalVariableName(i);
-      if(StringFind(nm, leg) != 0) continue;
-      ArrayResize(names, n + 1);
-      names[n] = nm;
-      n++;
+      if(StringFind(nm, leg) == 0) return true;
      }
-   int migrated = 0;
-   for(int i = 0; i < n; i++)
-     {
-      string suffix = StringSubstr(names[i], StringLen(leg));
-      string newName = g_prefix + suffix;
-      if(!GlobalVariableCheck(newName))
-        {
-         if(GlobalVariableSet(newName, GlobalVariableGet(names[i]))) migrated++;
-        }
-     }
-   if(migrated > 0)
-      Print(TAG, " migrated ", migrated, " legacy GV keys into namespace ", g_prefix,
-            " (legacy keys retained, not deleted)");
+   return false;
   }
 
 string GVKey(const string name) { return g_prefix + name; }
@@ -1272,18 +1257,13 @@ bool ModifySLTP(const ulong identifier, const double newSL, const double newTP)
 //+------------------------------------------------------------------+
 void ManageOpenPositions()
   {
-   // On netting without provable exclusive ownership, position management
-   // (partial/BE/trailing) could act on merged foreign volume: do not manage.
-   if(IsNettingAccount() && !InpNettingExclusiveSymbolMode)
+   // Netting ownership cannot be proven against historical merges and
+   // check-to-execution races. Block management unconditionally, including
+   // the former exclusive-symbol opt-in (input retained only for set-file compatibility).
+   if(IsNettingAccount())
      {
       if(!g_nettingBlockedLogged)
-        { Print(TAG, " NETTING: management BLOCKED (exclusive-symbol mode OFF; merged ownership unprovable)"); g_nettingBlockedLogged = true; }
-      return;
-     }
-   if(IsNettingAccount() && InpNettingExclusiveSymbolMode && HasForeignSymbolActivity())
-     {
-      if(!g_nettingBlockedLogged)
-        { Print(TAG, " NETTING: management BLOCKED (foreign symbol activity present)"); g_nettingBlockedLogged = true; }
+        { Print(TAG, " NETTING: management BLOCKED unconditionally (ownership/history cannot be proven)"); g_nettingBlockedLogged = true; }
       return;
      }
    SymSpec spec;
@@ -1448,18 +1428,14 @@ void EvaluateEntry()
    string haltReason;
    if(IsHalted(haltReason)) { Print(TAG, " ENTRY BLOCKED: halted (", haltReason, ")"); return; }
 
-   // NETTING ownership: on netting accounts positions of several sources merge
-   // into ONE symbol position; magic alone cannot prove this EA owns it, and
-   // aggregate-risk / circuit-breaker attribution would be invalid. Default:
-   // block ALL new entries. Exclusive-symbol mode (explicit opt-in) still
-   // blocks whenever any foreign activity exists on this symbol right now.
+   // Netting is disabled unconditionally. Current POSITION_MAGIC and a
+   // momentary empty order book cannot prove historical ownership or prevent
+   // a check-to-execution race; this also prevents EA-generated INOUT reversals.
    if(IsNettingAccount())
-     {
-      if(!InpNettingExclusiveSymbolMode)
-        { Print(TAG, " ENTRY BLOCKED: NETTING account and exclusive-symbol mode OFF (ownership unprovable; fail-closed)"); return; }
-      if(HasForeignSymbolActivity())
-        { Print(TAG, " ENTRY BLOCKED: NETTING exclusive mode but foreign symbol activity exists (ownership unprovable)"); return; }
-     }
+     { Print(TAG, " ENTRY BLOCKED: NETTING account (unconditional fail-closed policy)"); return; }
+
+   if(g_legacyStateUnverified)
+     { Print(TAG, " ENTRY BLOCKED: legacy persisted state has no symbol/timeframe identity; manual quarantine review required"); return; }
 
    // fail-closed protective filters
    if(SpreadFilter(spec) == FILTER_BLOCK)   { Print(TAG, " ENTRY BLOCKED: spread filter"); return; }
@@ -1695,7 +1671,9 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
 int OnInit()
   {
    g_prefix = BuildNamespacePrefix(); // TAG_Login_Server_Symbol_Timeframe_Magic[_Suffix]_
-   MigrateLegacyGVKeys();             // copies (never deletes) pre-existing legacy keys
+   g_legacyStateUnverified = DetectLegacyGVKeys(); // detect only; never migrate ambiguous legacy state
+   if(g_legacyStateUnverified)
+      Print(TAG, " LEGACY STATE QUARANTINED: old keys lack symbol/timeframe identity; new entries blocked; old keys retained");
    g_peakEquity = 0; g_dayStartEquity = 0; g_dayKey = 0;
    g_lossStreak = 0; g_haltUntil = 0; g_lastSignalBarTime = 0;
    g_spreadAvgPoints = 0; g_spreadSamples = 0; g_nettingBlockedLogged = false;
@@ -1722,9 +1700,7 @@ int OnInit()
    // but netting accounts merge same-symbol positions (documented).
    long marginMode = AccountInfoInteger(ACCOUNT_MARGIN_MODE);
    if(IsNettingAccount())
-      Print(TAG, " NETTING account: entries/management ", InpNettingExclusiveSymbolMode ?
-            "allowed ONLY in exclusive-symbol mode (blocked while foreign activity exists)" :
-            "BLOCKED (exclusive-symbol mode OFF) -- magic alone never proves ownership on netting");
+      Print(TAG, " NETTING account: entries and management are BLOCKED unconditionally; exclusive-symbol input is deprecated");
    Print(TAG, " GV namespace=", g_prefix);
    Print(TAG, " OnInit symbol=", _Symbol,
          " accountMarginMode=", marginMode,
