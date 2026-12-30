@@ -1,0 +1,41 @@
+{
+  "pr": 48,
+  "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/48",
+  "state": "open",
+  "head_sha": "4964dd042f974b1f31b5a0c9476b4c00364fb70f",
+  "mergeable": true,
+  "mergeable_state": "blocked",
+  "workflow_file": {
+    "path": ".github/workflows/guardian-ci.yml",
+    "blob_sha": "58d88a35d9a997697d1e18c4647bba5c725bc6ac",
+    "sha256": "95b98a2aab53e987593a66e7a191c595c315492069db4f2705e28cddbf59e9b2",
+    "bytes": 1525
+  },
+  "runs_on_head_4964dd0": [
+    {
+      "id": 52833690013,
+      "workflow": "guardian-ci",
+      "conclusion": "success"
+    },
+    {
+      "id": 52833677661,
+      "workflow": "guardian-ci",
+      "conclusion": "success"
+    },
+    {
+      "id": 52833690092,
+      "workflow": "CI \u2014 Test & Evidence Gate",
+      "conclusion": "success"
+    }
+  ],
+  "guardian_ci_steps": [
+    "Set up job",
+    "checkout",
+    "setup-python",
+    "Install dependencies",
+    "Tests",
+    "Compile",
+    "Complete job"
+  ],
+  "guardian_ci_steps_conclusion": "all success"
+}

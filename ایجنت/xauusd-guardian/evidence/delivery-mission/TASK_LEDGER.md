@@ -43,3 +43,6 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 
 ## Root fix 20261230T202642Z (run 20261230T202642Z/ROOT_FIX)
 - tests/test_a4_pipeline.py: synthetic deterministic data (PR#9 port), commit 6ff6b9e. Local pytest 120 passed, quality PASS 95.77%. GitHub run 52833294385 both jobs pass on PR #48; mergeState BLOCKED (reviews/owner merge authorization). D1 still BLOCKED (Windows Guardian exact-head + Inspector).
+
+## Guardian-CI transfer 20261230T203015Z (run 20261230T203015Z/GUARDIAN_CI)
+- guardian-ci.yml copied verbatim from candidate 409a5fcf (commit 4964dd0). On PR #48 head: guardian-ci runs 52833690013+52833677661 SUCCESS (windows-latest, Python 3.11.8, install+pytest+compileall steps all success); root CI 52833690092 success. PR mergeState BLOCKED by reviews/merge authorization only. Inspector harness not yet copied. D1 BLOCKED remains.
