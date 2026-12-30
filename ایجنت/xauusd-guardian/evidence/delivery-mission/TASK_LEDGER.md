@@ -37,3 +37,6 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 
 ## Registration 20261230T201629Z (run 20261230T201629Z/POST_PUSH)
 - Commit1 9cf650f35c3de1811b7f75710986b33d8040d9c8 (659 files) pushed to arena/0facbec5-ketabkhane-ai-xauusd; ls-remote + API recovery verified exact match. This verification bundle follows in commit2. D1 remains BLOCKED (Windows exact-head, Trusted Inspector, canonical-line PR).
+
+## PR created 20261230T201955Z (run 20261230T201955Z/POST_PR)
+- PR #48 arena/0facbec5 → main (review only, owner-confirmed; no merge). Head ea33782 checks: run 52832051735 both jobs FAILED at "Run test suite" (root workflow/mainline); logs EOF. D1 BLOCKED remains.
