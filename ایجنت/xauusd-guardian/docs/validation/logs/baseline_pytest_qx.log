@@ -1,0 +1,71 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................F
+================================== FAILURES ===================================
+_________________ test_non_step_aligned_broker_cap_is_denied __________________
+
+    def test_non_step_aligned_broker_cap_is_denied():
+        result = validate(
+            Decimal("0.50"),
+>           risk_spec=spec(max_lot=Decimal("0.505")),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests\unit\test_firewall_risk.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\test_firewall_risk.py:20: in spec
+    return RiskSpec(**values)
+           ^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RiskSpec(risk_fraction=Decimal('0.01'), value_per_point_lot=Decimal('1'), lot_step=Decimal('0.01'), min_lot=Decimal('0.01'), max_lot=Decimal('0.505'))
+
+    def __post_init__(self) -> None:
+        for name in ("risk_fraction", "value_per_point_lot", "lot_step", "min_lot", "max_lot"):
+            _require_decimal(name, getattr(self, name))
+    
+        if not (Decimal(0) < self.risk_fraction < Decimal(1)):
+            raise RiskError("risk_fraction must be strictly between 0 and 1")
+        if self.value_per_point_lot <= 0:
+            raise RiskError("value_per_point_lot must be positive")
+        if self.lot_step <= 0:
+            raise RiskError("lot_step must be positive")
+        if self.min_lot <= 0:
+            raise RiskError("min_lot must be positive")
+        if self.max_lot < self.min_lot:
+            raise RiskError("max_lot must be greater than or equal to min_lot")
+        if self.min_lot % self.lot_step != 0:
+            raise RiskError("min_lot must be a multiple of lot_step")
+        if self.max_lot % self.lot_step != 0:
+>           raise RiskError("max_lot must be a multiple of lot_step")
+E           guardian.domain.risk.sizing.RiskError: max_lot must be a multiple of lot_step
+
+src\guardian\domain\risk\sizing.py:70: RiskError
+============================ slowest 20 durations =============================
+15.45s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_build_is_byte_reproducible_and_check_passes
+13.35s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_check_detects_tracked_file_change
+12.56s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_non_ascii_paths_survive_ascii_console
+10.48s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_check_detects_manifest_tampering
+8.59s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_empty_tracked_set_is_blocked
+8.30s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_missing_manifest_is_blocked
+8.12s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_unexpected_tracked_file_fails_check
+7.73s call     tests/unit/test_build_release_manifest.py::ReleaseManifestTests::test_missing_tracked_file_is_blocked
+3.29s call     tests/security/test_boundaries.py::test_no_forbidden_trade_calls_anywhere
+3.29s call     tests/security/test_boundaries.py::test_metatrader5_import_is_confined_to_adapters
+2.77s call     tests/unit/test_firewall_execution_disabled.py::test_guardian_source_has_no_order_api_calls
+0.38s call     tests/unit/test_backtest.py::test_cli_query_is_read_only_and_excludes_quarantined_runs
+0.31s call     tests/unit/test_d008_wheelhouse.py::test_version_mismatch_is_reported
+0.30s call     tests/unit/test_d008_wheelhouse.py::test_valid_tree_verifies
+0.24s call     tests/unit/test_d008_wheelhouse.py::test_stale_bytes_are_reported
+0.24s call     tests/unit/test_d008_wheelhouse.py::test_duplicate_wheels_for_distribution_are_reported[pytest-9.2.0-1-py3-none-any.whl]
+0.19s call     tests/unit/test_audit_trail.py::test_append_refuses_to_extend_a_tampered_trail
+0.18s call     tests/unit/test_firewall_kill_switch.py::test_corrupt_or_ambiguous_state_fails_closed[{"version":2,"state":"CLEAR","generation":1,"updated_at_utc":"2026-01-01T00:00:00Z"}\n]
+0.18s call     tests/unit/test_audit_trail.py::test_seal_detects_tail_deletion
+0.17s call     tests/unit/test_firewall_kill_switch.py::test_corrupt_or_ambiguous_state_fails_closed[{"version":1,"state":"CLEAR","generation":1,"updated_at_utc":"2026-01-01T00:00:00Z","extra":1}\n]
+=========================== short test summary info ===========================
+FAILED tests/unit/test_firewall_risk.py::test_non_step_aligned_broker_cap_is_denied
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -1,0 +1,70 @@
+{
+  "approval_chain": {
+    "chain_digest": "sha256:8b82b2f3eb58aa2c7d668ec0891cd9539f9795f5de4dbdfb7e6d2380123fca01",
+    "chain_reason": "VALID",
+    "chain_valid": true,
+    "records": [
+      "A-01",
+      "A-02",
+      "A-03",
+      "A-06",
+      "A-07",
+      "A-08",
+      "A-09"
+    ]
+  },
+  "artifacts": {
+    "A04_MINIMUM_FIELD_PROPOSAL.md": "6d922d10450e8c52d00dbd9ddf104c25315181e9f461d44bbe8bb9d21d52d6ce",
+    "CAPITAL_MANAGEMENT_ARCHITECTURE.md": "aa97b5b6842656ce89c19a6add75c75e63b4aabf10aa259f5789a9e7329da4ca",
+    "GUARDIAN_INTELLIGENCE_GAP_AUDIT.md": "7208fc2bc4cf9dedc34b2697a21645cb3cb385494982d0ee76bb432c392ac971",
+    "PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md": "7b316d3d87db46ad078a2aa71f79a03901446b7103132ea68806b2207aa9de91",
+    "PHASE12_DEMO_EXECUTION_PLAN.md": "639351e63eb462d42860d21e861ce2443487b2e562365e74629cc37dcc3829a7",
+    "PHASE12_EVENT_LEDGER_DESIGN.md": "c54c27f3ade8d6b850d6267ec0e73b08cdf18ff2f72344ff23a76ef61ea01383",
+    "PHASE12_EXECUTION_BOUNDARY_CONTRACT.md": "14fe94f402263646ba0a4594935481bfa51072ac0194cf574ecf6be3a4600fb7",
+    "PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md": "c68d3aae15284245d20a01cb4547701847ee6e8b98ddf5bcd2c7c1c7d6e2c9b6",
+    "PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md": "e3fb9885c3c581e920ae9436a38d321be0147d1a2f10ef57c2caf200dbeddfbf",
+    "PHASE12_HYBRID_RISK_DECISION.md": "e088d81a5e4b9d6765bea7d2698845b6e6604aee045407e94ca4aa9f367c72ee",
+    "PHASE12_RISK_VALIDATOR_DESIGN.md": "657baa66eb0306385a3eec8fbc4f7dd4252fe4267d11743e6d5e28e2d03195c9",
+    "RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md": "75ed5996de1c9ddc6a15b1b3f464feff46e8f7130e63ce5117029c78bafa777c",
+    "RISK_EXPERIMENT_LAB.md": "47f07376fbf94417366967a80b37b08f00b36071c6b63e6c7170a0969b1ca969",
+    "RISK_MANIFEST_PHASE12.md": "d647c860153cb1af94636cbd1aaa6ac7cc5fe7ff0030adb691c3f6eea37badc0",
+    "scripts/phase12_account_snapshot_contract.py": "0ee2cb33b53f1a5e0b16f27887d6f6a6e78f79fc32139e1f1130b32dcc3218da",
+    "scripts/phase12_boundary.py": "1cc08aa221042dc2a0bd494785d9e235df5e077eb9f6c59202a8df4a9978ad72",
+    "scripts/phase12_capital_management.py": "95aabb01b678e2f53411d113dfb7e2f5b4bd8d67eb60679eccc77c962fa39cc8",
+    "scripts/phase12_event_ledger.py": "fb5cd385d7b577a2d9b66f3745f23d6093674b52fc6b6b070468c7992f5734a8",
+    "scripts/phase12_exposure_reconciliation.py": "b7c5b6553ae570f39f4d687c85a33202a101b3aa2c14accb60569a496bbb3b99",
+    "scripts/phase12_gate.py": "516c85de13e75fcab427ecb8a10166eb95ad30473734e18ced17b4cc6623bead",
+    "scripts/phase12_manifest.py": "5cdda0c380411c150be3d87807355f5a0bdea0e1415786f26642cad65aac54d0",
+    "scripts/phase12_records.py": "2c4f1b824ae4a442aa31cdade2366777155981fdc38a619cf4c64a41660ee6c8",
+    "scripts/phase12_risk_contract.py": "87f0fee12ad9442590df69c2ed8c131a3a873d66226009830e0e7e20abdc8997",
+    "src/guardian/domain/backtest_stops.py": "49db50f4483e8c7c1055ec6787f6c8d6e19562a12b3b89638642d643bd0ebf5b",
+    "src/guardian/domain/risk/experiment.py": "53b30bcee1a22940557ab5b548649fa3c0cc7b5b303faa5eab4fe8b36beee2ae",
+    "tests/unit/phase12_support.py": "38b209eb9486d971ee2ab6e64b009a0f7da7ac3051cc9ed4b7eb01fbcc36d566",
+    "tests/unit/test_backtest_stops.py": "7297d3cbb8a38c5316ee057e001fade258a8a0de2fceaeafd22002213547b26f",
+    "tests/unit/test_phase12_account_snapshot_contract.py": "42ad65393ba7807b8a1bd053e33a7c224d92fff021babec340e87f7b7cfff6a5",
+    "tests/unit/test_phase12_boundary.py": "d7dd4fcaccc53c0723ab754cf58c47a08b9a7caa205326f423c153e71e0a0a28",
+    "tests/unit/test_phase12_boundary_mutation.py": "c37e414aebc2c4e3094f1458a070c91cc01e46a03de44e964d96bb20e42d7e0f",
+    "tests/unit/test_phase12_capital_management.py": "2e2a6e747930f0142bba8453be44d4fb0527dfc09e07d7086d1a96405d536f35",
+    "tests/unit/test_phase12_event_ledger.py": "91b17531cf7e0be4d5c361f0f981b4a4d75acfdaf55237bfd28560f84009f4f2",
+    "tests/unit/test_phase12_exposure_reconciliation.py": "79d835f16ae358dcf342558d07752508f8e556c9f5ea3f6b9c9e603561145e3a",
+    "tests/unit/test_phase12_gate.py": "8a6aa2c2a92e2f5bc840bd406929605d201dd4bd5854997df86a2d9016eadfed",
+    "tests/unit/test_phase12_manifest.py": "f14fab6793eca47bd0804e58990af5aa567cb505f424171d4c48e94b578abe8a",
+    "tests/unit/test_phase12_records.py": "248e6839e712b1409f62b055196c1813bcadbc9ae002a63648ec77bd858ad532",
+    "tests/unit/test_phase12_risk_contract.py": "14807af665284a1ff0d4d4403d6d548220ade330c379243037861a14a863cdbe",
+    "tests/unit/test_risk_experiment.py": "63834abef1536098bc83cb20588674dcb985a88fb5be9c7317c2182c8a2f292b"
+  },
+  "contract": "phase12.execution_boundary.v2",
+  "notes": [
+    "Hashes are tamper evidence, not proof of human identity or of owner consent.",
+    "A missing artifact is recorded as MISSING and can never be read as verified.",
+    "Regenerate with: python scripts/phase12_manifest.py --write"
+  ],
+  "phase": 12,
+  "risk_path": {
+    "a04": "ABSENT",
+    "fixed_volume_contract": "NOT_ACCEPTED",
+    "status": "BLOCKED"
+  },
+  "schema": "phase12.artifact_manifest.v1",
+  "status": "BLOCKED"
+}

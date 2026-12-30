@@ -1,0 +1,5 @@
+XAUUSD Guardian — preflight (read-only)
+============================================================
+PASS     python = 3.11.2  (/tmp/gvenv/bin/python)
+PASS     config = schema=1 mode=DRY_RUN  (policy=xauusd_identity_v3)
+FAIL     terminal_exe = C:\Program Files\Aron Markets MT5\terminal64.exe  (approved executable missing)

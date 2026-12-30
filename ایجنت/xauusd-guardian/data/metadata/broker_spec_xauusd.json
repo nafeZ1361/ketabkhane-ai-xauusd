@@ -1,0 +1,520 @@
+{
+  "collected_utc": "2026-12-04T09:18:33Z",
+  "collector": "scripts/collect_broker_spec.py",
+  "commission_tiers": [],
+  "fields": {
+    "calc_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_calc_mode",
+          "value": 4
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 enum",
+      "value": 4
+    },
+    "commission": {
+      "reason": "not exposed by symbol_info(); commission is an account/server-level term that must come from the broker's specification dialog or official documentation",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "not_available",
+          "reference": "python MetaTrader5 API"
+        }
+      ],
+      "state": "UNKNOWN",
+      "unit": "account currency per lot",
+      "value": null
+    },
+    "contract_size": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_contract_size",
+          "value": 100.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "troy ounces per lot",
+      "value": 100.0
+    },
+    "currency_base": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.currency_base",
+          "value": "USD"
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "ISO code",
+      "value": "USD"
+    },
+    "currency_profit": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.currency_profit",
+          "value": "USD"
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "ISO code",
+      "value": "USD"
+    },
+    "digits": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.digits",
+          "value": 2
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "decimal places",
+      "value": 2
+    },
+    "execution_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_exemode",
+          "value": 2
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 enum",
+      "value": 2
+    },
+    "expiration_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.expiration_mode",
+          "value": 15
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 bitmask",
+      "value": 15
+    },
+    "filling_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.filling_mode",
+          "value": 1
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 bitmask",
+      "value": 1
+    },
+    "freeze_level": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_freeze_level",
+          "value": 0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "points",
+      "value": 0
+    },
+    "margin_initial": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.margin_initial",
+          "value": 0.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "percent or currency (see broker docs)",
+      "value": 0.0
+    },
+    "order_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.order_mode",
+          "value": 127
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 bitmask",
+      "value": 127
+    },
+    "point": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.point",
+          "value": 0.01
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "price units",
+      "value": 0.01
+    },
+    "server_clock_offset_now": {
+      "note": "instantaneous measurement, not a historical DST rule",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "symbol_info_tick().time compared with system UTC clock",
+          "value": 2.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "hours ahead of UTC, measured now",
+      "value": 2.0
+    },
+    "spread_current": {
+      "note": "instantaneous value at collection time; it varies with volatility and is not a constant, so a later read will legitimately differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.spread",
+          "value": 19
+        }
+      ],
+      "state": "UNVERIFIED",
+      "unit": "points",
+      "value": 19
+    },
+    "spread_float": {
+      "note": "instantaneous value at collection time; it varies with volatility and is not a constant, so a later read will legitimately differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.spread_float",
+          "value": true
+        }
+      ],
+      "state": "UNVERIFIED",
+      "unit": "boolean flag",
+      "value": true
+    },
+    "stops_level": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_stops_level",
+          "value": 10
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "points",
+      "value": 10
+    },
+    "swap_long": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.swap_long",
+          "value": -72.523
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "see swap_mode",
+      "value": -72.523
+    },
+    "swap_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.swap_mode",
+          "value": 0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 enum",
+      "value": 0
+    },
+    "swap_rollover3days": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.swap_rollover3days",
+          "value": 7
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 weekday enum",
+      "value": 7
+    },
+    "swap_short": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.swap_short",
+          "value": 22.83
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "see swap_mode",
+      "value": 22.83
+    },
+    "symbol_description": {
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo",
+          "value": "Gold vs US Dollar / Spot"
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "free text",
+      "value": "Gold vs US Dollar / Spot"
+    },
+    "symbol_name": {
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo",
+          "value": "XAUUSD."
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "identifier",
+      "value": "XAUUSD."
+    },
+    "symbol_path": {
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo",
+          "value": "Pure\\Spot Metals\\Gold\\XAUUSD."
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "broker tree path",
+      "value": "Pure\\Spot Metals\\Gold\\XAUUSD."
+    },
+    "tick_size": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_tick_size",
+          "value": 0.01
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "price units",
+      "value": 0.01
+    },
+    "tick_value": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_tick_value",
+          "value": 1.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "account currency per tick per lot",
+      "value": 1.0
+    },
+    "tick_value_loss": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_tick_value_loss",
+          "value": 1.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "account currency per tick per lot",
+      "value": 1.0
+    },
+    "tick_value_profit": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_tick_value_profit",
+          "value": 1.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "account currency per tick per lot",
+      "value": 1.0
+    },
+    "trade_mode": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.trade_mode",
+          "value": 4
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "MT5 enum",
+      "value": 4
+    },
+    "trading_sessions": {
+      "reason": "not exposed by the Python MetaTrader5 API; SymbolInfoSessionQuote/Trade are MQL5-only and executing an MQL5 script was not authorized for this collection",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "not_available",
+          "reference": "python MetaTrader5 API"
+        }
+      ],
+      "state": "UNKNOWN",
+      "unit": "quote/trade session table",
+      "value": null
+    },
+    "volume_limit": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.volume_limit",
+          "value": 50.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "lots (aggregate open volume)",
+      "value": 50.0
+    },
+    "volume_max": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.volume_max",
+          "value": 10.0
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "lots",
+      "value": 10.0
+    },
+    "volume_min": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.volume_min",
+          "value": 0.01
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "lots",
+      "value": 0.01
+    },
+    "volume_step": {
+      "note": "current DEMO server value; historical server configuration may differ",
+      "sources": [
+        {
+          "collected_utc": "2026-12-04T09:18:33Z",
+          "kind": "mt5_api",
+          "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo: symbol_info.volume_step",
+          "value": 0.01
+        }
+      ],
+      "state": "VERIFIED",
+      "unit": "lots",
+      "value": 0.01
+    }
+  },
+  "identity": {
+    "account_currency": "USD",
+    "company": "Aron Markets Ltd",
+    "server": "AronMarkets-Demo",
+    "symbol": "XAUUSD.",
+    "symbol_info_digest": "6056aa50a1ab6628fd131dccb3800b022e0a526dc671a0f82d28f64e7d6a1857",
+    "terminal_build": 6230,
+    "terminal_company": "Aron Markets Ltd",
+    "terminal_connected": true,
+    "terminal_path": "C:\\Program Files\\Aron Markets MT5",
+    "trade_mode": "DEMO"
+  },
+  "notes": [
+    "No order, position, balance, equity, margin or profit field was read.",
+    "Every API value describes the currently attached DEMO terminal; a different server or account may publish different values.",
+    "UNKNOWN means the value was not obtainable by the authorized method - it is not zero."
+  ],
+  "schema": "guardian.broker_spec.v1",
+  "server_time_probe": {
+    "offset_hours": 2.0,
+    "offset_seconds": 7200,
+    "probe_utc": "2026-12-04T09:18:34Z",
+    "raw_difference_seconds": 7199,
+    "server_epoch": 1796383113,
+    "symbol": "XAUUSD.",
+    "tick_ask": 3636.56,
+    "tick_bid": 3636.37,
+    "utc_epoch": 1796375914
+  },
+  "sessions": [],
+  "sources": [
+    {
+      "collected_utc": "2026-12-04T09:18:33Z",
+      "company": "Aron Markets Ltd",
+      "digest": "6056aa50a1ab6628fd131dccb3800b022e0a526dc671a0f82d28f64e7d6a1857",
+      "kind": "mt5_api",
+      "method": "read-only Python MetaTrader5 API (terminal_info, account_info identity fields only, symbol_info, symbol_info_tick)",
+      "reference": "mt5-python 5.0.6231 symbol_info('XAUUSD.') on AronMarkets-Demo",
+      "server": "AronMarkets-Demo",
+      "symbol": "XAUUSD."
+    }
+  ]
+}

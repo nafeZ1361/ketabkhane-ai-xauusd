@@ -1,0 +1,3 @@
+# COMMANDS_AND_RESULTS — 2026-12-30T20:12:06Z
+
+1. Live heads recheck — 0 — unchanged. 2. Typo/correct sha256 compare — agent-log identical; kill_switch/test stale variants. 3. `git apply --check pr40_vs_candidate.diff` on pristine copy — failed (already-integrated contexts) → wholesale replacement rejected with proof. 4. grep proofs (kill_switch:151-155, test:294, D-060×5). 5. DEF-EXEC-01 stub applied in cand_final only. 6. pytest 10 files cand_final — exit 0. 7. Materialize 472 files into repo working tree (typo path excluded). 8. pytest 10 files in repo tree — exit 0. 9. encoding/hygiene — 0 / 0 violations.

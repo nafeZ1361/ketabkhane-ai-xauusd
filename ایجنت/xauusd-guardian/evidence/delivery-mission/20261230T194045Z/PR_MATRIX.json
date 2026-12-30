@@ -1,0 +1,2532 @@
+{
+  "generated_utc": "2026-12-30T19:40:45Z",
+  "source": "live GitHub API /pulls?state=all, /commits/<head_sha>/check-runs, /pulls/<n>/reviews, /issues/<n>/comments",
+  "total_prs": 47,
+  "open_prs": 40,
+  "note": "mergeable/mergeable_state are null in pull-list API; individual PR endpoints not queried in Stage 0",
+  "prs": [
+    {
+      "number": 47,
+      "title": "mt5-ea: independent XAUUSD AI Bot engineering package (NOT a fix of missing originals; signal-only default)",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-30T16:41:46Z",
+      "updated_at": "2026-12-30T19:12:39Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/47",
+      "labels": [],
+      "head_sha": "5919177fd34e40bff9006ff50a6326908736735a",
+      "head_ref": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52820887262/job/163506057060",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52820887262/job/163506056625",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 2,
+        "success": 2,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-30T16:54:42Z"
+        }
+      ],
+      "issue_comments": 4
+    },
+    {
+      "number": 46,
+      "title": "fix: harden research integrity and validation",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-27T16:23:20Z",
+      "updated_at": "2026-12-27T16:31:00Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/46",
+      "labels": [],
+      "head_sha": "093f7a0bbd59c6c0b1437c2bdc9e2b830b0e737b",
+      "head_ref": "arena/5ff2f2d8-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "drift-check",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137893120/job/161219725565",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137893066/job/161219725178",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137893066/job/161219724768",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 0,
+        "failure": 3
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 45,
+      "title": "fix(pr44): Mission 2 remediation — honest hash-pin reporting, heading-anchored pin authorization, release-gate evidence",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-25T18:00:01Z",
+      "updated_at": "2026-12-27T16:34:59Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/45",
+      "labels": [],
+      "head_sha": "5d8060b974eb0d74e31f9fe7c3a9dc8fe59bd3df",
+      "head_ref": "arena/10bc6d84-ketabkhane-ai-xauusd",
+      "base_ref": "arena/32cb9841-ketabkhane-ai-xauusd",
+      "base_sha": "49a4624225431fd1139ccf09673a3344728fcf4a",
+      "check_runs": [],
+      "check_summary": {
+        "total": 0,
+        "success": 0,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 4
+    },
+    {
+      "number": 44,
+      "title": "fix: green CI on clean clone, fail-closed schema, strict JSON, UI hardening, honest docs",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-25T17:20:46Z",
+      "updated_at": "2026-12-27T16:30:45Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/44",
+      "labels": [],
+      "head_sha": "903ec736c2ba4619cf7cce2b25367365a4ad3ceb",
+      "head_ref": "arena/32cb9841-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (ubuntu-latest, 3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137781723/job/161219366321",
+          "run_id": null
+        },
+        {
+          "name": "test (windows-latest, 3.11)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137781723/job/161219366303",
+          "run_id": null
+        },
+        {
+          "name": "test (ubuntu-latest, 3.11)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137781723/job/161219366288",
+          "run_id": null
+        },
+        {
+          "name": "drift-check",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137781739/job/161219365895",
+          "run_id": null
+        },
+        {
+          "name": "test (ubuntu-latest, 3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52137781723/job/161219365875",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 3
+    },
+    {
+      "number": 43,
+      "title": "Codex/guardian ledger integrity 20261211",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-24T18:14:42Z",
+      "updated_at": "2026-12-25T20:07:51Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/43",
+      "labels": [],
+      "head_sha": "d338d4bf3f71836d804a2c263ce7aea1dd687c06",
+      "head_ref": "codex/guardian-ledger-integrity-20261211",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841154964/job/160271993735",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841155054/job/160271993637",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841154964/job/160271993554",
+          "run_id": null
+        },
+        {
+          "name": "drift-check",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841154963/job/160271993323",
+          "run_id": null
+        },
+        {
+          "name": "research-tests",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841154912/job/160271993175",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/51841150321/job/160271979535",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-24T18:46:57Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:07:51Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:07:53Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:07:54Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:07:56Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:07:58Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:00Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:01Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:03Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:05Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:07Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:08:08Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-24T21:36:20Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-25T17:15:38Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "nafeZ1361",
+          "submitted_at": "2026-12-25T20:05:56Z"
+        }
+      ],
+      "issue_comments": 7
+    },
+    {
+      "number": 42,
+      "title": "Add downloadable Windows broker diagnostics bundle",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-18T18:03:55Z",
+      "updated_at": "2026-12-24T21:40:46Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/42",
+      "labels": [],
+      "head_sha": "86d7f021acb01b5de13e04f616a0d23b7eedc7d8",
+      "head_ref": "arena/e57a7240-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/50356268828/job/155346318735",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/50356268828/job/155346318016",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 2,
+        "success": 0,
+        "failure": 2
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 41,
+      "title": "Draft: add trusted F5 independent inspector workflow",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-17T08:12:29Z",
+      "updated_at": "2026-12-30T16:14:23Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/41",
+      "labels": [],
+      "head_sha": "2ff93a7ec7bee7cf34a5c74013126341b71c6fe1",
+      "head_ref": "infra/guardian-f5-trusted-inspector-20261217",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52789248381/job/163397890704",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52789248381/job/163397890322",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 2,
+        "success": 2,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 40,
+      "title": "Draft: F5 fail-closed regression remediation",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-17T08:03:25Z",
+      "updated_at": "2026-12-29T16:44:20Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/40",
+      "labels": [],
+      "head_sha": "b7672d9f2148a5e0173838343ab27968e5f5760e",
+      "head_ref": "fix/guardian-f5-clear-state-failclosed-20261217",
+      "base_ref": "fix/guardian-f01-f06-remediation-20261215",
+      "base_sha": "c43d2c74cb630fdbc9c96112959f0fcde7d629b5",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52566860344/job/162648338598",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52566860277/job/162648338079",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52566860301/job/162648337957",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52566860344/job/162648337933",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/52566852496/job/162648312558",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 2
+    },
+    {
+      "number": 39,
+      "title": "Advisory remediation (H-01..H-06 + M-items): coverage, UI hardening, pinned gates/verdict/ledger, validation chain, CI & docs, breakout family + risk wiring",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-14T15:53:27Z",
+      "updated_at": "2026-12-14T16:25:45Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/39",
+      "labels": [],
+      "head_sha": "2d7d6fac931e85c3665f05dee029141b5a0fbde8",
+      "head_ref": "arena/69b433a7-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334604990/job/151812822007",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334604990/job/151812821073",
+          "run_id": null
+        },
+        {
+          "name": "test-linux",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334604901/job/151812819798",
+          "run_id": null
+        },
+        {
+          "name": "drift-check",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334605178/job/151812819552",
+          "run_id": null
+        },
+        {
+          "name": "test-windows",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334604901/job/151812819510",
+          "run_id": null
+        },
+        {
+          "name": "research-ci",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49334604901/job/151812818705",
+          "run_id": null
+        },
+        {
+          "name": "research-ci",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406522/job/151790505155",
+          "run_id": null
+        },
+        {
+          "name": "test-windows",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406522/job/151790505039",
+          "run_id": null
+        },
+        {
+          "name": "test-linux",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406522/job/151790504349",
+          "run_id": null
+        },
+        {
+          "name": "drift-check",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406495/job/151790502566",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406357/job/151790502439",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328406357/job/151790501595",
+          "run_id": null
+        },
+        {
+          "name": "test-windows",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328387703/job/151790435327",
+          "run_id": null
+        },
+        {
+          "name": "test-linux",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328387703/job/151790434672",
+          "run_id": null
+        },
+        {
+          "name": "research-ci",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49328387703/job/151790433822",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 15,
+        "success": 15,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 38,
+      "title": "Restore nested Guardian project + W1 remediation; A2.5 statistical layer; A3 report & locked prereg; governance tooling",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-13T16:46:09Z",
+      "updated_at": "2026-12-13T17:58:47Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/38",
+      "labels": [],
+      "head_sha": "6cb17dd9e74a1773d724de09accfbca52be2ec19",
+      "head_ref": "arena/2dba1a42-ketabkhane-ai-xauusd",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49143719723/job/151174365656",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49143719723/job/151174365388",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49143719651/job/151174365260",
+          "run_id": null
+        },
+        {
+          "name": "drift-check",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/49143719647/job/151174364986",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 4,
+        "success": 4,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-13T17:09:00Z"
+        }
+      ],
+      "issue_comments": 1
+    },
+    {
+      "number": 37,
+      "title": "Phase 12: harden Inspector trust boundary",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-10T11:22:17Z",
+      "updated_at": "2026-12-10T11:22:17Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/37",
+      "labels": [],
+      "head_sha": "e1527121cd89977a2882ed91b756cd3a04e3eb98",
+      "head_ref": "work/phase12-inspector-trust-boundary-20261210",
+      "base_ref": "work/guardian-phase11-demo-readiness-20261202",
+      "base_sha": "de756d3b8a8d028723527977af496ea652164ebd",
+      "check_runs": [
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701897/job/149111062821",
+          "run_id": null
+        },
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701899/job/149110998804",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701897/job/149110868143",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701531/job/149110867976",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701899/job/149110867744",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701536/job/149110866699",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701511/job/149110866592",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48534701536/job/149110866251",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 8,
+        "success": 8,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 36,
+      "title": "P0: AGENTS + guardian-auditor skill, conflict closure, merge readiness, evidence gate",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-06T14:58:04Z",
+      "updated_at": "2026-12-10T10:54:01Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/36",
+      "labels": [],
+      "head_sha": "3cced9c3cab84eb984840f2f2e9fcf40610b6af0",
+      "head_ref": "work/P0-5-agents-skill-20261206",
+      "base_ref": "docs/guardian-master-charter-20261205",
+      "base_sha": "d1ef6e350f8bfaf388f145e6642fc805a7696608",
+      "check_runs": [
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467957/job/146221006552",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467911/job/146221006522",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467948/job/146221006474",
+          "run_id": null
+        },
+        {
+          "name": "validate-charter-docs",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467918/job/146221006388",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467948/job/146221006188",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693463731/job/146220993924",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 35,
+      "title": "Work/p0 5 agents skill 20261206",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-06T14:28:54Z",
+      "updated_at": "2026-12-10T10:54:08Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/35",
+      "labels": [],
+      "head_sha": "3cced9c3cab84eb984840f2f2e9fcf40610b6af0",
+      "head_ref": "work/P0-5-agents-skill-20261206",
+      "base_ref": "main",
+      "base_sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "check_runs": [
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467957/job/146221006552",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467911/job/146221006522",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467948/job/146221006474",
+          "run_id": null
+        },
+        {
+          "name": "validate-charter-docs",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467918/job/146221006388",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693467948/job/146221006188",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47693463731/job/146220993924",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-06T14:46:39Z"
+        }
+      ],
+      "issue_comments": 1
+    },
+    {
+      "number": 34,
+      "title": "docs(guardian): add Persian master project charter and step-by-step roadmap",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-05T19:04:26Z",
+      "updated_at": "2026-12-05T20:29:37Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/34",
+      "labels": [],
+      "head_sha": "d1ef6e350f8bfaf388f145e6642fc805a7696608",
+      "head_ref": "docs/guardian-master-charter-20261205",
+      "base_ref": "work/guardian-dataset-aromarkets-20261204",
+      "base_sha": "d80e2a2c50bc4ef3dda98d870e69acda29a1a230",
+      "check_runs": [
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565680521/job/145816792608",
+          "run_id": null
+        },
+        {
+          "name": "validate-charter-docs",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565680447/job/145816792497",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565680474/job/145816792474",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565680396/job/145816792389",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565680396/job/145816791974",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565678673/job/145816786809",
+          "run_id": null
+        },
+        {
+          "name": "validate-charter-docs",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565678670/job/145816786157",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 7,
+        "success": 7,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 3
+    },
+    {
+      "number": 33,
+      "title": "Port short-side ATR ASK execution fix onto current research branch",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-04T19:58:59Z",
+      "updated_at": "2026-12-05T20:04:38Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/33",
+      "labels": [],
+      "head_sha": "5afffc2deace83a943aa7128e71806d9cc46f62c",
+      "head_ref": "fix/atr-short-ask-current-base-20261204",
+      "base_ref": "work/guardian-dataset-aromarkets-20261204",
+      "base_sha": "d80e2a2c50bc4ef3dda98d870e69acda29a1a230",
+      "check_runs": [
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47563061115/job/145808528123",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47563061117/job/145808527825",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47563061032/job/145808527670",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47563061032/job/145808527413",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47563055970/job/145808511905",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 32,
+      "title": "Harden experiment ledger malformed-input handling",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-04T19:25:17Z",
+      "updated_at": "2026-12-06T13:45:17Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/32",
+      "labels": [],
+      "head_sha": "b1962c0e32b3765bbed955d818a53973374dbe8f",
+      "head_ref": "fix/experiment-ledger-type-guards-20261204",
+      "base_ref": "work/guardian-dataset-aromarkets-20261204",
+      "base_sha": "ad2c7dde014e6a105cb23c85020491584c4ee5d2",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565254500/job/145815433986",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565254491/job/145815433806",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565254500/job/145815433699",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565254488/job/145815433581",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47565250070/job/145815419786",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 31,
+      "title": "Harden ML evaluation protocol validation",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-04T19:18:26Z",
+      "updated_at": "2026-12-06T13:41:50Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/31",
+      "labels": [],
+      "head_sha": "a4edf8ac31bb755da9ceb73e2628b1a6d625aaf8",
+      "head_ref": "fix/ml-evaluation-protocol-guards-20261204",
+      "base_ref": "work/guardian-dataset-aromarkets-20261204",
+      "base_sha": "ad2c7dde014e6a105cb23c85020491584c4ee5d2",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47564367202/job/145812653352",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47564367202/job/145812652999",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47564367222/job/145812652957",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47564367213/job/145812652585",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47564362635/job/145812638136",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 29,
+      "title": "Fix overlapping walk-forward OOS windows",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-04T19:00:32Z",
+      "updated_at": "2026-12-05T20:07:56Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/29",
+      "labels": [],
+      "head_sha": "1fc50b0b6ab076b7baf03a134a8f6efdaa481540",
+      "head_ref": "fix/walk-forward-oos-overlap-20261204",
+      "base_ref": "work/guardian-dataset-aromarkets-20261204",
+      "base_sha": "ad2c7dde014e6a105cb23c85020491584c4ee5d2",
+      "check_runs": [
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47403659793/job/145288441423",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 1,
+        "success": 1,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 27,
+      "title": "Phase 9: independent audit of accepted Phase 8",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-03T05:38:32Z",
+      "updated_at": "2026-12-09T05:49:08Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/27",
+      "labels": [],
+      "head_sha": "9f7dbc3ce34506b95e0d22154e09af400aa8dc99",
+      "head_ref": "work/guardian-phase9-independent-audit-20261203",
+      "base_ref": "work/guardian-phase8-integration-20261129",
+      "base_sha": "517e644e431da4e8489a437665f3393576285465",
+      "check_runs": [
+        {
+          "name": "Fresh independent Phase 9 audit",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48238912403/job/148080833069",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48238912331/job/148080832934",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48238912380/job/148080832630",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48238912331/job/148080832493",
+          "run_id": null
+        },
+        {
+          "name": "Fresh independent Phase 9 audit",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/48238906624/job/148080813913",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 3,
+        "failure": 2
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 26,
+      "title": "Phase 12: prepare controlled DEMO validation gates",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-02T16:11:50Z",
+      "updated_at": "2026-12-04T09:49:38Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/26",
+      "labels": [],
+      "head_sha": "56a9cb6f8fd9e2b1e57da70e4b6adaf4578a6c25",
+      "head_ref": "work/guardian-phase12-prep-20261202",
+      "base_ref": "work/guardian-phase11-demo-readiness-20261202",
+      "base_sha": "a977fa99849b80310f5f9f5d4f8656050e04bdd0",
+      "check_runs": [
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710663/job/144954967780",
+          "run_id": null
+        },
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307711217/job/144954959120",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307711217/job/144954843636",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710734/job/144954842826",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710964/job/144954842715",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710964/job/144954842466",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710703/job/144954841395",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307710663/job/144954841138",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47307700935/job/144954807694",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 9,
+        "success": 9,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-02T16:17:55Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-03T15:41:56Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-03T17:44:24Z"
+        },
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-03T18:02:24Z"
+        }
+      ],
+      "issue_comments": 31
+    },
+    {
+      "number": 25,
+      "title": "Phase 11: begin DEMO readiness assessment (execution remains disabled)",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-02T15:08:38Z",
+      "updated_at": "2026-12-06T13:38:21Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/25",
+      "labels": [],
+      "head_sha": "de756d3b8a8d028723527977af496ea652164ebd",
+      "head_ref": "work/guardian-phase11-demo-readiness-20261202",
+      "base_ref": "work/guardian-phase10-remediation-20261202",
+      "base_sha": "83509a0a01e38f054b2942b6fa666b68a0505f38",
+      "check_runs": [
+        {
+          "name": "trusted-inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47185810544/job/144553875694",
+          "run_id": null
+        },
+        {
+          "name": "readiness-fixtures",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47185819790/job/144537343343",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47185819854/job/144537341169",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47185819781/job/144537339102",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/47185819781/job/144537338508",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 2
+    },
+    {
+      "number": 24,
+      "title": "Phase 10: reconcile Phase 9 audit findings",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-02T14:47:43Z",
+      "updated_at": "2026-12-02T15:05:06Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/24",
+      "labels": [],
+      "head_sha": "83509a0a01e38f054b2942b6fa666b68a0505f38",
+      "head_ref": "work/guardian-phase10-remediation-20261202",
+      "base_ref": "work/guardian-phase9-independent-audit-20261202",
+      "base_sha": "9eadf40780161ddd43b88b74cb598a38f8a91257",
+      "check_runs": [
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908885005/job/143558813758",
+          "run_id": null
+        },
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908872545/job/143558723038",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908885005/job/143558577849",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908884583/job/143558552960",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908884583/job/143558552201",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908884680/job/143558551439",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908872545/job/143558516507",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46908872773/job/143558504913",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 8,
+        "success": 8,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 23,
+      "title": "Phase 9: independent read-only Guardian audit",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-12-02T13:44:05Z",
+      "updated_at": "2026-12-02T14:11:48Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/23",
+      "labels": [],
+      "head_sha": "9eadf40780161ddd43b88b74cb598a38f8a91257",
+      "head_ref": "work/guardian-phase9-independent-audit-20261202",
+      "base_ref": "work/guardian-phase8-integration-20261129",
+      "base_sha": "517e644e431da4e8489a437665f3393576285465",
+      "check_runs": [
+        {
+          "name": "inspect",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46899217027/job/143524103016",
+          "run_id": null
+        },
+        {
+          "name": "freeze",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46899217027/job/143523915319",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46899222592/job/143523881388",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46899222592/job/143523880836",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 4,
+        "success": 4,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 20,
+      "title": "Phase 6: add pinned read-only Inspector harness",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-30T19:37:51Z",
+      "updated_at": "2026-12-01T16:24:34Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/20",
+      "labels": [],
+      "head_sha": "a3bdcf0044007a6a2046ef6778034ff90441e541",
+      "head_ref": "work/guardian-phase6-inspector-20261130",
+      "base_ref": "work/guardian-phase6-backtest-20261130",
+      "base_sha": "cebb6e7566287c7371329d26e7475e3cc0c84239",
+      "check_runs": [
+        {
+          "name": "Technical snapshot verification — acceptance remains gated",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46679565678/job/142756979217",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46679580708/job/142756891234",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46679580708/job/142756890910",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 2,
+        "failure": 1
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-12-01T15:19:01Z"
+        }
+      ],
+      "issue_comments": 6
+    },
+    {
+      "number": 19,
+      "title": "Phase 6: deterministic offline backtest",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-30T17:25:29Z",
+      "updated_at": "2026-12-02T13:15:33Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/19",
+      "labels": [],
+      "head_sha": "cebb6e7566287c7371329d26e7475e3cc0c84239",
+      "head_ref": "work/guardian-phase6-backtest-20261130",
+      "base_ref": "work/guardian-phase5-final-closure-20261129",
+      "base_sha": "1e0c761e419acb1bad4ebe43d0eb01432f09d514",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492589010/job/142108834687",
+          "run_id": null
+        },
+        {
+          "name": "Phase 6 focused and full verification",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492589073/job/142108834341",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492589010/job/142108834029",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492589004/job/142108833383",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492576680/job/142108790469",
+          "run_id": null
+        },
+        {
+          "name": "Phase 6 focused and full verification",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46492576542/job/142108790085",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 18,
+      "title": "Phase 8: fail-closed Guardian integration",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T17:53:05Z",
+      "updated_at": "2026-12-02T13:29:23Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/18",
+      "labels": [],
+      "head_sha": "517e644e431da4e8489a437665f3393576285465",
+      "head_ref": "work/guardian-phase8-integration-20261129",
+      "base_ref": "work/guardian-phase7-monitoring-20261129",
+      "base_sha": "66509a1861744230e8b3034c3fcafea6119d8fc7",
+      "check_runs": [
+        {
+          "name": "Independent Phase 8 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431849/job/143496502289",
+          "run_id": null
+        },
+        {
+          "name": "Independent Phase 8 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891426762/job/143496459103",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact Phase 8 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431849/job/143496306785",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431852/job/143496284327",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431814/job/143496283993",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891431852/job/143496283789",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact Phase 8 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891426762/job/143496271384",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46891426980/job/143496266554",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 8,
+        "success": 8,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 17,
+      "title": "Phase 7: Read-only operational monitoring",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T17:13:24Z",
+      "updated_at": "2026-11-29T17:53:45Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/17",
+      "labels": [],
+      "head_sha": "66509a1861744230e8b3034c3fcafea6119d8fc7",
+      "head_ref": "work/guardian-phase7-monitoring-20261129",
+      "base_ref": "work/guardian-phase6-backtest-plan-20261129",
+      "base_sha": "dffddbab95e47909a3b08ad802dd81162f2a060e",
+      "check_runs": [
+        {
+          "name": "Independent Phase 7 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46291735254/job/141436705957",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46291739779/job/141436650183",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46291739779/job/141436649891",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46291739810/job/141436649722",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact Phase 7 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46291735254/job/141436636863",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 16,
+      "title": "Phase 6: Pre-register deterministic backtest scope",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T16:36:56Z",
+      "updated_at": "2026-11-29T17:01:35Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/16",
+      "labels": [],
+      "head_sha": "dffddbab95e47909a3b08ad802dd81162f2a060e",
+      "head_ref": "work/guardian-phase6-backtest-plan-20261129",
+      "base_ref": "work/guardian-phase5-final-closure-20261129",
+      "base_sha": "1e0c761e419acb1bad4ebe43d0eb01432f09d514",
+      "check_runs": [
+        {
+          "name": "Independent Phase 6 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287257060/job/141422914465",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact Phase 6 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287257060/job/141422839996",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287260126/job/141422606234",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287260126/job/141422606031",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287260021/job/141422605669",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46287257045/job/141422596150",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 15,
+      "title": "Phase 5: F8 final verification and closure",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T16:11:02Z",
+      "updated_at": "2026-11-29T16:13:33Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/15",
+      "labels": [],
+      "head_sha": "1e0c761e419acb1bad4ebe43d0eb01432f09d514",
+      "head_ref": "work/guardian-phase5-final-closure-20261129",
+      "base_ref": "work/guardian-phase5-f7-audit-redaction-20261129",
+      "base_sha": "9a0c1d31a9577101e579fbe6240029105a53a682",
+      "check_runs": [
+        {
+          "name": "Independent F8 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282791302/job/142016052134",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact F8 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282791302/job/142015862313",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282795367/job/141408558159",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282795387/job/141408557969",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282795367/job/141408557947",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 5,
+        "success": 5,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 14,
+      "title": "F8: final adversarial and regression verification",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T16:08:31Z",
+      "updated_at": "2026-11-29T16:11:03Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/14",
+      "labels": [],
+      "head_sha": "9507bdcc78cb490fb09bcc5f62da15dc163a772e",
+      "head_ref": "work/guardian-phase5-f8-final-verification-20261129",
+      "base_ref": "work/guardian-phase5-f7-audit-redaction-20261129",
+      "base_sha": "cbf367ae07dbf95d22619be9fca3c46a37f6f823",
+      "check_runs": [
+        {
+          "name": "Independent F8 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282555800/job/141408058689",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact F8 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282555800/job/141407976247",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282555875/job/141407802097",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 3,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 13,
+      "title": "F7: mandatory redaction and tamper-evident audit trail",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T15:49:11Z",
+      "updated_at": "2026-11-29T16:10:57Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/13",
+      "labels": [],
+      "head_sha": "9a0c1d31a9577101e579fbe6240029105a53a682",
+      "head_ref": "work/guardian-phase5-f7-audit-redaction-20261129",
+      "base_ref": "work/guardian-phase5-f6-execution-disabled-20261129",
+      "base_sha": "1e38d3824fdcb70d2e39b9cdf9229f9de227e9e6",
+      "check_runs": [
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282550921/job/141407787556",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282550899/job/141407787546",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46282550899/job/141407787384",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 3,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 12,
+      "title": "F6: disabled execution boundary",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-29T15:29:25Z",
+      "updated_at": "2026-11-29T15:43:30Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/12",
+      "labels": [],
+      "head_sha": "1e38d3824fdcb70d2e39b9cdf9229f9de227e9e6",
+      "head_ref": "work/guardian-phase5-f6-execution-disabled-20261129",
+      "base_ref": "work/guardian-phase5-f5-kill-switch-20261127",
+      "base_sha": "98225c12575042acbbaea874e62ad9ba9e624062",
+      "check_runs": [],
+      "check_summary": {
+        "total": 0,
+        "success": 0,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 11,
+      "title": "F5 — Persistent fail-safe kill switch and recovery semantics",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-27T20:06:08Z",
+      "updated_at": "2026-11-29T15:29:46Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/11",
+      "labels": [],
+      "head_sha": "43a3211c0c1d235ef97ab313c5b15d56e260064d",
+      "head_ref": "work/guardian-phase5-f5-kill-switch-20261127",
+      "base_ref": "work/guardian-phase5-f4-worker-20261127",
+      "base_sha": "c2bf2d455dc8ea7351260f3fdb88778404f2d274",
+      "check_runs": [
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46278722304/job/141395824425",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46278722286/job/141395824376",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46278722286/job/141395824162",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 3,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-11-27T20:19:35Z"
+        }
+      ],
+      "issue_comments": 1
+    },
+    {
+      "number": 10,
+      "title": "F4 — Restricted worker and authenticated replay-resistant IPC",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-26T22:07:04Z",
+      "updated_at": "2026-11-27T19:54:01Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/10",
+      "labels": [],
+      "head_sha": "c2bf2d455dc8ea7351260f3fdb88778404f2d274",
+      "head_ref": "work/guardian-phase5-f4-worker-20261127",
+      "base_ref": "work/guardian-phase5-f3-risk-20261127",
+      "base_sha": "9a4113be8a5b16ebd141c2b429f40f6946c0688f",
+      "check_runs": [
+        {
+          "name": "Independent F4 inspection",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059893081/job/140711401452",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059899567/job/140711347739",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059899565/job/140711347602",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059899567/job/140711347514",
+          "run_id": null
+        },
+        {
+          "name": "Freeze exact F4 source",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059893081/job/140711326527",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/46059892905/job/140711325834",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 6,
+        "success": 6,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-11-26T22:20:16Z"
+        }
+      ],
+      "issue_comments": 1
+    },
+    {
+      "number": 9,
+      "title": "test(ci): make A4 pipeline independent of local market data",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-26T13:39:53Z",
+      "updated_at": "2026-11-26T13:47:03Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/9",
+      "labels": [],
+      "head_sha": "29ba5fcc834eb669cbee62284daa0ccb02f71314",
+      "head_ref": "work/a4-synthetic-fixture-20261126",
+      "base_ref": "fix/w1-timezone-validation",
+      "base_sha": "dfa5c96b0ade253f8ab396e8376439fd53a9234b",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45831348599/job/139948631021",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45831348599/job/139948630532",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 2,
+        "success": 2,
+        "failure": 0
+      },
+      "reviews": [
+        {
+          "state": "COMMENTED",
+          "user": "chatgpt-codex-connector[bot]",
+          "submitted_at": "2026-11-26T13:47:01Z"
+        }
+      ],
+      "issue_comments": 1
+    },
+    {
+      "number": 8,
+      "title": "Draft: Guardian Phase 5 entry remediation and bounded Phase 12 DEMO plan",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-23T12:36:24Z",
+      "updated_at": "2026-11-26T17:04:12Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/8",
+      "labels": [],
+      "head_sha": "58878fd86af837f37a4c6e1947d1d6f94eee64ff",
+      "head_ref": "work/guardian-phase5-entry-20261123",
+      "base_ref": "integration/d008-offline-closure-20261122",
+      "base_sha": "cc106b557586e3e4cd867897c642ae7dc7d3fd16",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45475353792/job/138733989042",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45475353792/job/138733988555",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45475353649/job/138733988255",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45475339788/job/138733942882",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 4,
+        "success": 4,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 6
+    },
+    {
+      "number": 7,
+      "title": "Draft: carry D-008 offline dependency closure onto current Guardian branch",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-22T17:44:23Z",
+      "updated_at": "2026-11-22T20:00:04Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/7",
+      "labels": [],
+      "head_sha": "cc106b557586e3e4cd867897c642ae7dc7d3fd16",
+      "head_ref": "integration/d008-offline-closure-20261122",
+      "base_ref": "fix/w1-timezone-validation",
+      "base_sha": "dfa5c96b0ade253f8ab396e8376439fd53a9234b",
+      "check_runs": [
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45058032696/job/137317536864",
+          "run_id": null
+        },
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45058032696/job/137317536575",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/45058032660/job/137317536569",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 3,
+        "success": 3,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 1
+    },
+    {
+      "number": 6,
+      "title": "Guardian: risk controls, cost-aware backtest, robustness, monitoring and Second Brain design",
+      "state": "open",
+      "draft": true,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-11-21T17:48:51Z",
+      "updated_at": "2026-11-21T18:09:14Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/6",
+      "labels": [],
+      "head_sha": "04e95c4340783bb5d7c10cc283306cd75b4bb429",
+      "head_ref": "work/guardian-risk-research-second-brain-audit",
+      "base_ref": "fix/w1-timezone-validation",
+      "base_sha": "907f4e37ce63ce2b28a33cb5132d70831032a56e",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/44933910348/job/136936293095",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/44933910345/job/136936292935",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/44933910348/job/136936292746",
+          "run_id": null
+        },
+        {
+          "name": "test",
+          "conclusion": "success",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/44933903961/job/136936273737",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 4,
+        "success": 4,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 5,
+      "title": "feat(ml-v2): triple-barrier geometry + strong features + DNN (honest NOT-TRADABLE evidence)",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-10-28T16:06:12Z",
+      "updated_at": "2026-10-28T16:06:12Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/5",
+      "labels": [],
+      "head_sha": "5bb82d7d155b2efb5ef489f8ba9934ba9e8b6ba2",
+      "head_ref": "feat/ml-v2-geometry-features-dnn",
+      "base_ref": "main",
+      "base_sha": "880daab7917e7a4005af040b8ef2bd59e774dcb4",
+      "check_runs": [
+        {
+          "name": "test (3.10)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/40722643079/job/122937378745",
+          "run_id": null
+        },
+        {
+          "name": "test (3.12)",
+          "conclusion": "failure",
+          "status": "completed",
+          "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/actions/runs/40722643079/job/122937378190",
+          "run_id": null
+        }
+      ],
+      "check_summary": {
+        "total": 2,
+        "success": 0,
+        "failure": 2
+      },
+      "reviews": [],
+      "issue_comments": 0
+    },
+    {
+      "number": 4,
+      "title": "fix(a2.5): gate-level DSR/PBO computation + pytest.ini restoration on canonical branch",
+      "state": "open",
+      "draft": false,
+      "mergeable": null,
+      "mergeable_state": null,
+      "additions": null,
+      "deletions": null,
+      "changed_files": null,
+      "created_at": "2026-10-28T14:02:54Z",
+      "updated_at": "2026-10-28T14:02:54Z",
+      "html_url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/4",
+      "labels": [],
+      "head_sha": "27e54d4a07cdce68014e170fe4ec7491649146f2",
+      "head_ref": "feat/a2.5-ledger-metrics",
+      "base_ref": "main",
+      "base_sha": "880daab7917e7a4005af040b8ef2bd59e774dcb4",
+      "check_runs": [],
+      "check_summary": {
+        "total": 0,
+        "success": 0,
+        "failure": 0
+      },
+      "reviews": [],
+      "issue_comments": 0
+    }
+  ]
+}

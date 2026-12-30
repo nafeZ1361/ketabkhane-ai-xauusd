@@ -1,0 +1,17 @@
+{
+  "run_id": "20261230T195739Z",
+  "generated_utc": "2026-12-30T19:57:39Z",
+  "repo": "nafeZ1361/ketabkhane-ai-xauusd",
+  "mode": "read-only re-verification; no code/gate/threshold/migration change",
+  "execution_authority": "NONE",
+  "os": "Linux 6.1.158+ x86_64",
+  "python": "3.11.2",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "candidate_tree": "ff075936de58aeab848bf7f05fae55305b0effc2",
+  "active_branch": "arena/0facbec5-ketabkhane-ai-xauusd",
+  "active_head": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+  "stage": "STAGE_10",
+  "verdict": "NOT_VERIFIED",
+  "command": "gh api live reads + local file reads (see COMMANDS_AND_RESULTS.md)",
+  "exit_code": 0
+}

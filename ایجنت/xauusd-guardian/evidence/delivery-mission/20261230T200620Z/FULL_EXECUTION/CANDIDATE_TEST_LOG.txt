@@ -1,0 +1,24 @@
+--- targeted 9-file run (cand_tests2.log) ---
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 89%]
+.........................                                                [100%]
+
+--- worker collection error excerpt (cand_tests.log tail) ---
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/unit/test_firewall_worker.py ______________
+ImportError while importing test module '/tmp/candidate/ایجنت/xauusd-guardian/tests/unit/test_firewall_worker.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_firewall_worker.py:5: in <module>
+    from guardian.firewall.launcher import RestrictedWorkerLauncher, WorkerLaunchError
+src/guardian/firewall/launcher.py:14: in <module>
+    from guardian.firewall.worker_security import (
+E   ImportError: cannot import name 'PROCESS_INFORMATION' from 'guardian.firewall.worker_security' (/tmp/candidate/ایجنت/xauusd-guardian/src/guardian/firewall/worker_security.py)
+=========================== short test summary info ============================
+ERROR tests/unit/test_firewall_worker.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

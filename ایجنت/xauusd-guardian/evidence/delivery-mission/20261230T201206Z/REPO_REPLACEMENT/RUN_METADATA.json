@@ -1,0 +1,11 @@
+{
+  "run_id": "20261230T201206Z",
+  "generated_utc": "2026-12-30T20:12:06Z",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "owner_typo_response": "اصلاح عا را روی عمون مخزن جایگزین کن",
+  "interpreted": "اصلاح‌ها را روی همون مخزن جایگزین کن (replace the corrections on the same repository)",
+  "mode": "same-repo replacement in working tree on session branch; not committed/pushed",
+  "os": "Linux 6.1.158+ x86_64",
+  "python": "3.11.2",
+  "pytest": "9.2.0 (/tmp venv)"
+}

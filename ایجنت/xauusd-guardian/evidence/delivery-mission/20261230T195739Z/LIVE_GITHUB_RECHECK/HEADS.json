@@ -1,0 +1,23 @@
+{
+  "generated_utc": "2026-12-30T19:57:39Z",
+  "source": "live gh api branches (paginated)",
+  "heads": {
+    "docs/guardian-master-delivery-mission-20261230": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+    "fix/phase12-attestation-gate-20261230": "ee3e1314931d97d8af4233a8804b9175c45a2329",
+    "delivery/guardian-audit-20261229": "973901e653ed38ff7ea4f11f47eddd97b25d6ddd",
+    "work/guardian-phase12-prep-20261202": "56a9cb6f8fd9e2b1e57da70e4b6adaf4578a6c25",
+    "integration/mission23-unified-20261229": "19a19fde3615b3be49de20bfcbc09e05b2787ecb",
+    "fix/guardian-f5-clear-state-failclosed-20261217": "b7672d9f2148a5e0173838343ab27968e5f5760e",
+    "codex/guardian-ledger-integrity-20261211": "d338d4bf3f71836d804a2c263ce7aea1dd687c06",
+    "arena/32cb9841-ketabkhane-ai-xauusd": "903ec736c2ba4619cf7cce2b25367365a4ad3ceb",
+    "arena/10bc6d84-ketabkhane-ai-xauusd": "5d8060b974eb0d74e31f9fe7c3a9dc8fe59bd3df",
+    "arena/5ff2f2d8-ketabkhane-ai-xauusd": "093f7a0bbd59c6c0b1437c2bdc9e2b830b0e737b",
+    "arena/2dba1a42-ketabkhane-ai-xauusd": "6cb17dd9e74a1773d724de09accfbca52be2ec19",
+    "arena/76d86df6-ketabkhane-ai-xauusd": "5919177fd34e40bff9006ff50a6326908736735a",
+    "main": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e"
+  },
+  "reference_unchanged": {
+    "docs/guardian-master-delivery-mission-20261230": true,
+    "fix/phase12-attestation-gate-20261230": true
+  }
+}

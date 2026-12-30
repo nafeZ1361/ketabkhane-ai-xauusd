@@ -1,0 +1,1482 @@
+{
+  "generated_utc": "2026-12-30T19:40:45Z",
+  "source": "live GitHub API repos/nafeZ1361/ketabkhane-ai-xauusd/branches + /commits/<sha> + /git/trees/<tree>?recursive=1",
+  "total_remote_branches": 100,
+  "relevant_branches_queried": 86,
+  "fields_note": {
+    "ahead_behind": "only computed for main vs mission candidate via /compare",
+    "mergeable": "not queried at list level; see PR_MATRIX.json"
+  },
+  "branches": [
+    {
+      "name": "arena/e57a7240-ketabkhane-ai-xauusd",
+      "sha": "86d7f021acb01b5de13e04f616a0d23b7eedc7d8",
+      "tree_sha": "35ccde209055eee87d0bad91f8eeda98791e2568",
+      "parents": [
+        "c667cdb5ed3ad2707a6205bb2c672c93f409c00e"
+      ],
+      "date": "2026-12-18T18:03:35Z",
+      "message": "Add downloadable Windows broker diagnostics bundle",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/2dba1a42-ketabkhane-ai-xauusd",
+      "sha": "6cb17dd9e74a1773d724de09accfbca52be2ec19",
+      "tree_sha": "b9f1078e944c5097aff07933a1574dbb369b538d",
+      "parents": [
+        "6065d0a97283546c8336f2b93e4b955e85107d7b"
+      ],
+      "date": "2026-12-13T17:57:33Z",
+      "message": "docs(a3): grid report, locked re-run prereg, data blocker, LESSON rule, CI badges",
+      "guardian_files": 235,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/5ff2f2d8-ketabkhane-ai-xauusd",
+      "sha": "093f7a0bbd59c6c0b1437c2bdc9e2b830b0e737b",
+      "tree_sha": "f7d408e3a65025ae691e25c5f94e07f33f9fd752",
+      "parents": [
+        "3058c17fcab7adfb993c960a6db608d70ee86772"
+      ],
+      "date": "2026-12-27T16:29:33Z",
+      "message": "docs: add final delivery evidence",
+      "guardian_files": 72,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/6b394740-ketabkhane-ai-xauusd",
+      "sha": "18b510d376beb63e9e33e09a31b401c6465a0c79",
+      "tree_sha": "4605738a713bd2be9d5a4be8f90ff97a5b6799b9",
+      "parents": [
+        "df43c9742864fba6d10dc66cb76c69d2a09de24a"
+      ],
+      "date": "2026-12-29T16:30:22Z",
+      "message": "evidence(mission-23R): independent verification of the ML-012 build branch",
+      "guardian_files": 35,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "arena/8af582f3-ketabkhane-ai-xauusd",
+      "sha": "3e18df1df7e72652d62c72110d3f2a99eb0323e2",
+      "tree_sha": "4fe46d121f8750b5fffba25cd1996871ca28955a",
+      "parents": [
+        "e9e50ba671a8ef2fd586009c67522076200fd22d"
+      ],
+      "date": "2026-12-29T17:35:29Z",
+      "message": "verify(F5): reproduce total-storage-failure CLEAR pair on PR #40; record correction and integration trust boundary",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "arena/10bc6d84-ketabkhane-ai-xauusd",
+      "sha": "5d8060b974eb0d74e31f9fe7c3a9dc8fe59bd3df",
+      "tree_sha": "8f3b0b3e0000f5bf92a70b2b8da5c49ef32278aa",
+      "parents": [
+        "e568845fd05ae111ce761cccb1bd69a826679113"
+      ],
+      "date": "2026-12-27T16:34:57Z",
+      "message": "fix(ml012): verify external model hash and harden publication tests",
+      "guardian_files": 27,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/32cb9841-ketabkhane-ai-xauusd",
+      "sha": "903ec736c2ba4619cf7cce2b25367365a4ad3ceb",
+      "tree_sha": "cac58d42b141c3a3f42775816ee476a4a69bb356",
+      "parents": [
+        "7ac899456664e04b8865161405abbe1a35eba97d"
+      ],
+      "date": "2026-12-27T16:29:02Z",
+      "message": "docs: record final branch-head verification run",
+      "guardian_files": 8,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/69b433a7-ketabkhane-ai-xauusd",
+      "sha": "2d7d6fac931e85c3665f05dee029141b5a0fbde8",
+      "tree_sha": "0a8128952bda0b24516d6b118cddd4ff4fc35970",
+      "parents": [
+        "53748a9e26b7c7c44371b4a9a6f41e3f8b54c822"
+      ],
+      "date": "2026-12-14T15:57:16Z",
+      "message": "fix(ci): complete hash-pinned pytest closure for Python 3.10 and install test-linux via -r requirements file",
+      "guardian_files": 232,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "sha": "5919177fd34e40bff9006ff50a6326908736735a",
+      "tree_sha": "60a4a88dfe84e0ade56a5a04bdde58544e4210d8",
+      "parents": [
+        "062e5b244d176ee29597f45512a56cf7c250d4e5"
+      ],
+      "date": "2026-12-30T19:12:36Z",
+      "message": "fix(audit-q1-q5): full-chain ledger append verification, content-bound verification_ref, UNKNOWN regime recording + compat tests",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "codex/guardian-ledger-integrity-20261211",
+      "sha": "d338d4bf3f71836d804a2c263ce7aea1dd687c06",
+      "tree_sha": "832b56c8a184e9328bdda1451f3df11e389dcdb0",
+      "parents": [
+        "5911dd58830ab92770a3f4dbd9a72835d02ae004"
+      ],
+      "date": "2026-12-25T20:07:49Z",
+      "message": "docs(research): mark R43-01 review thread resolved",
+      "guardian_files": 290,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "codex/guardian-ml-education-20261211",
+      "sha": "dd44d0e25b51b92ad488733342fe38a3308dc62b",
+      "tree_sha": "5cbe6f522c557a469aed962b2b353c7e32ba7c29",
+      "parents": [
+        "c667cdb5ed3ad2707a6205bb2c672c93f409c00e"
+      ],
+      "date": "2026-12-27T16:33:59Z",
+      "message": "fix(ml012): verify external model hash and harden publication tests",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "delivery/guardian-audit-20261229",
+      "sha": "973901e653ed38ff7ea4f11f47eddd97b25d6ddd",
+      "tree_sha": "7b130be17596b449d15d01d9f26fbaa3d91a5fb9",
+      "parents": [
+        "957bfca734d3bcd3573c9a02695972d4ea9667fe"
+      ],
+      "date": "2026-12-29T20:12:37Z",
+      "message": "docs(guardian): record exact-head kill-switch CI evidence",
+      "guardian_files": 471,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "docs/ci-gate-state-sync",
+      "sha": "6b39011dc66ccb93bc32be3d54ea39536064281a",
+      "tree_sha": "c7076c5e76b3b74cee943c44b105c82763608284",
+      "parents": [
+        "229a65d95d23549d2142d319f1b8c53077f3702e"
+      ],
+      "date": "2026-10-28T13:18:37Z",
+      "message": "docs(state): register CI/gate infra as ISSUE-2026-0012 RESOLVED + CURRENT_STATE update 2026-10-28",
+      "guardian_files": 0,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "docs/guardian-indicator-inbox-20261210",
+      "sha": "6ea76c6ad848db9141099c604c801afc6f45ad80",
+      "tree_sha": "c7c9bd9e340b676248c3d6c7956cea3c96d491f3",
+      "parents": [
+        "3978a59ae8060f45f5f4df9dfe120d5c5c46b40f"
+      ],
+      "date": "2026-12-10T15:28:21Z",
+      "message": "Add files via upload",
+      "guardian_files": 3,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "docs/guardian-master-charter-20261205",
+      "sha": "d1ef6e350f8bfaf388f145e6642fc805a7696608",
+      "tree_sha": "23f9a9647a5193a3f2cf7aecc93c137323a1bb3d",
+      "parents": [
+        "5a26b690c39225b0a9ee0922982959ba5a724eb1"
+      ],
+      "date": "2026-12-05T20:29:15Z",
+      "message": "Document technical review findings for research PRs 29 through 33",
+      "guardian_files": 411,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "docs/guardian-master-delivery-mission-20261230",
+      "sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+      "tree_sha": "ff075936de58aeab848bf7f05fae55305b0effc2",
+      "parents": [
+        "973901e653ed38ff7ea4f11f47eddd97b25d6ddd"
+      ],
+      "date": "2026-12-30T19:36:36Z",
+      "message": "docs(guardian): add master staged delivery mission",
+      "guardian_files": 472,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "docs/guardianinspector-f1-readiness-20261126",
+      "sha": "5b6f1c71e6894c0ca3750513aae79e98b9ba3652",
+      "tree_sha": "ab536a8ddc255f6c2747a6c6d584b77b4ed4faf6",
+      "parents": [
+        "3d8a2e3a6501707be2d22c503149f9f7f3186804"
+      ],
+      "date": "2026-11-26T16:19:52Z",
+      "message": "docs(guardian): clarify local inspector setup remains blocked",
+      "guardian_files": 254,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "export/xauusd-guardian-phase2",
+      "sha": "78cd69d8f7ba92ad11f6e1d31c4d5cb31f6460a6",
+      "tree_sha": "ce06b30044bce8feb9654d9ca15b314f4cd4c58e",
+      "parents": [
+        "1dad9588083f210fca868f49358aff44826e6f2f"
+      ],
+      "date": "2026-11-08T17:20:06Z",
+      "message": "export: XAUUSD Guardian Phase 2 (ایجنت/xauusd-guardian)",
+      "guardian_files": 137,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "feat/a2.5-ledger-metrics",
+      "sha": "27e54d4a07cdce68014e170fe4ec7491649146f2",
+      "tree_sha": "2d0f3d95e9fad31aabb41b7375d16988ff351fa2",
+      "parents": [
+        "9b822c13fef2caec6a6ce2ade25a94ba9fd6a820"
+      ],
+      "date": "2026-10-28T14:02:37Z",
+      "message": "fix(validation): compute DSR/PBO at gate level from ledger evidence + restore pytest collection",
+      "guardian_files": 0,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "feat/ml-v2-geometry-features-dnn",
+      "sha": "5bb82d7d155b2efb5ef489f8ba9934ba9e8b6ba2",
+      "tree_sha": "f997813287ceea5a52252edad4029c9e40259b2e",
+      "parents": [
+        "aa58c685650f653fa5f0ab2498c516be82ef3249"
+      ],
+      "date": "2026-10-28T16:04:29Z",
+      "message": "feat(ml-v2): triple-barrier geometry, vectorized features, DNN trainer + inference (honest NOT-TRADABLE evidence)",
+      "guardian_files": 0,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "feat/stage8-validation-research",
+      "sha": "3176e4d7c6abd5a54cf06c3cbcc0aee26edb164e",
+      "tree_sha": "bb3003aeb69d7f28806069f38436957cbe76be7e",
+      "parents": [
+        "f1fb9f89537a94315b52a35207461d8dd7b86f38"
+      ],
+      "date": "2026-10-25T22:41:40Z",
+      "message": "chore(stage8): restore legacy research tree (stage7 pipeline, root ML modules, tests, frozen evidence) so Stage 8 validation layer runs in t",
+      "guardian_files": 0,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "fix/guardian-degraded-feed-signal-firewall-20261216",
+      "sha": "0398687db3eb2a3c990a5ddd1ee2e2699c58ca3b",
+      "tree_sha": "99285fe9cc81f8438258f7e6f33de2f7c7bea5ab",
+      "parents": [
+        "9c861253eeb86b5499868c638bd2ef4e0b772a29"
+      ],
+      "date": "2026-12-16T19:39:27Z",
+      "message": "docs(guardian): clarify nested agent authority and scope",
+      "guardian_files": 233,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "fix/guardian-f01-f06-remediation-20261215",
+      "sha": "c43d2c74cb630fdbc9c96112959f0fcde7d629b5",
+      "tree_sha": "0bb3ae64b2c939300e6d1bcd786b9558b34ede4e",
+      "parents": [
+        "d98c7ab0e234f8b7cf20cab1aa948225de80eea0"
+      ],
+      "date": "2026-12-16T21:02:44Z",
+      "message": "docs(agent-log): record post-push guardian-ci result for d98c7ab",
+      "guardian_files": 456,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "fix/guardian-f5-clear-state-failclosed-20261217",
+      "sha": "b7672d9f2148a5e0173838343ab27968e5f5760e",
+      "tree_sha": "b666de0c98d55d227a8ee717d99fd3e83d6d90d5",
+      "parents": [
+        "73775fadbc58490c450b71668df04f69091be7b3"
+      ],
+      "date": "2026-12-29T16:44:17Z",
+      "message": "fix(guardian): preserve safe active fallback without sidecar",
+      "guardian_files": 458,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "fix/guardian-mt5-utc-clock-calibration-20261204",
+      "sha": "76c42acf108fd6b8c1c7892ba7a4126e7a076176",
+      "tree_sha": "fb37921c65d98842464bb1e2a703bb2bb9b8ffb1",
+      "parents": [
+        "e29d2232db45966af5efb2c03bf35ef87ff3b415"
+      ],
+      "date": "2026-12-04T14:11:04Z",
+      "message": "docs: record UTC timestamp correction and revised backtest gate",
+      "guardian_files": 382,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "fix/guardian-only-ok-feed-consumption-20261216",
+      "sha": "2d7d6fac931e85c3665f05dee029141b5a0fbde8",
+      "tree_sha": "0a8128952bda0b24516d6b118cddd4ff4fc35970",
+      "parents": [
+        "53748a9e26b7c7c44371b4a9a6f41e3f8b54c822"
+      ],
+      "date": "2026-12-14T15:57:16Z",
+      "message": "fix(ci): complete hash-pinned pytest closure for Python 3.10 and install test-linux via -r requirements file",
+      "guardian_files": 232,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "fix/phase12-attestation-gate-20261230",
+      "sha": "ee3e1314931d97d8af4233a8804b9175c45a2329",
+      "tree_sha": "026099bf006e739494c5bf1e96452f2e0751715f",
+      "parents": [
+        "973901e653ed38ff7ea4f11f47eddd97b25d6ddd"
+      ],
+      "date": "2026-12-29T20:55:29Z",
+      "message": "docs(guardian): record phase12 attestation gate blockers",
+      "guardian_files": 472,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "fix/walk-forward-oos-overlap-20261204",
+      "sha": "1fc50b0b6ab076b7baf03a134a8f6efdaa481540",
+      "tree_sha": "ea96e237b85bbf4d94f0cf28e3535ca7cc6ca104",
+      "parents": [
+        "37e63d015b95cd7e7fc412d08e1ec866dc207b56"
+      ],
+      "date": "2026-12-04T19:00:09Z",
+      "message": "Test non-overlapping walk-forward OOS windows",
+      "guardian_files": 399,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "fix/xauusd-guardian-w1-timezone",
+      "sha": "76d468eda3e15e2c7d87a4fdcfe0f7b45c620b45",
+      "tree_sha": "ef47c508a3611a75fa80d037883731ccc5dc843b",
+      "parents": [
+        "b954944790fef3b9e97e708e0294ae9f6a62d3f1"
+      ],
+      "date": "2026-11-08T17:35:09Z",
+      "message": "test(guardian): reject invalid now timezone offsets",
+      "guardian_files": 137,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "infra/guardian-f5-trusted-inspector-20261217",
+      "sha": "2ff93a7ec7bee7cf34a5c74013126341b71c6fe1",
+      "tree_sha": "6bff2b810ec917a9c2fdabff03e50243dada9830",
+      "parents": [
+        "ddd251f9207dfdea29a01ee0e7dd222d91d53e01"
+      ],
+      "date": "2026-12-30T16:14:21Z",
+      "message": "fix(inspector): make combined failure probe fail-closed after restart",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "inspector/guardian-phase7-final-20261129",
+      "sha": "2b545ae1b1acc00a8cd97103a87a8cc19bb2d11c",
+      "tree_sha": "3a7cb9ea6b1277e24b721dca1c3bff379584c1b5",
+      "parents": [
+        "d36826eca589056e77ca09242693dae55bcc6884"
+      ],
+      "date": "2026-11-29T17:51:50Z",
+      "message": "fix(inspector): recognize pytest failed-test summary as mutation evidence",
+      "guardian_files": 286,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "inspector/guardian-phase7-harness-20261129",
+      "sha": "8a4daad5c0238585dec3238f0a4ff4c5bacf5a43",
+      "tree_sha": "5fdf80c1cbfc43d41f80e9a3b5012ce3bc325a99",
+      "parents": [
+        "018c6434c5720892013a9e9659bd9f49569d7399"
+      ],
+      "date": "2026-11-29T17:26:50Z",
+      "message": "fix(inspector): use isolated interpreter and require mutation test failure evidence",
+      "guardian_files": 283,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "inspector/guardian-phase8-20261129",
+      "sha": "7faae359f1968365b5e35e49403a66baa19bbda0",
+      "tree_sha": "828ab2c46510a6df3dba2c3e4d145256444c22e1",
+      "parents": [
+        "3c67a36572a6f114d345c10801f55ba7cc7dae50"
+      ],
+      "date": "2026-11-29T17:59:56Z",
+      "message": "test(guardian): inspect Phase 8 cross-component scope binding",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "integration/d008-offline-closure-20261122",
+      "sha": "cc106b557586e3e4cd867897c642ae7dc7d3fd16",
+      "tree_sha": "81bca31853673e663843530cd1611000d25a925d",
+      "parents": [
+        "74ae61637ca25fc214a7b59cf007c0928aaf5fa6"
+      ],
+      "date": "2026-11-22T18:58:00Z",
+      "message": "test(ci): keep A4 tests unittest-compatible with synthetic data",
+      "guardian_files": 241,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "integration/mission23-build-20261229",
+      "sha": "da0f6d2c1f9080cced5d06c2ad499901eb49710a",
+      "tree_sha": "c38f1dc82393a9f7dbfc80383d004b5aa797550e",
+      "parents": [
+        "7c4e7b8c4010072a2d60d58ad66630ba859fcde2"
+      ],
+      "date": "2026-12-29T16:24:35Z",
+      "message": "feat(ml012): port runner and regression suite onto integration baseline",
+      "guardian_files": 8,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "integration/mission23-canonical-source-map-20261229",
+      "sha": "c59b11fb9183f9a409ac087969324bcb41cab938",
+      "tree_sha": "5ffa5c71f8f126dba10aaf8d57f4783dacc41a4f",
+      "parents": [
+        "7c4e7b8c4010072a2d60d58ad66630ba859fcde2"
+      ],
+      "date": "2026-12-29T16:23:42Z",
+      "message": "docs(mission-23): record canonical source map and integration decision",
+      "guardian_files": 11,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "integration/mission23-unified-20261229",
+      "sha": "19a19fde3615b3be49de20bfcbc09e05b2787ecb",
+      "tree_sha": "2a5fd810d6bf55e371d66794a1b170989eac6b7d",
+      "parents": [
+        "93d9046c825cda1367c4f503c14f6af4bc400acd"
+      ],
+      "date": "2026-12-17T09:31:00Z",
+      "message": "docs(f5): publish master execution mission and GitHub evidence handoff",
+      "guardian_files": 458,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "integration/pr44-pr46-delivery-20261227",
+      "sha": "7c4e7b8c4010072a2d60d58ad66630ba859fcde2",
+      "tree_sha": "effcb4fad378500f8bdf44f91aaa98dbe7f45e81",
+      "parents": [
+        "19539773d9b714effc8e3bdc8ee94fe656ef2402"
+      ],
+      "date": "2026-12-27T18:35:52Z",
+      "message": "test: integrate ledger quality UI security and validation",
+      "guardian_files": 8,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "main",
+      "sha": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+      "tree_sha": "1d5a7df7399b47e27211657ce2c85fc53534d13e",
+      "parents": [
+        "1dad9588083f210fca868f49358aff44826e6f2f"
+      ],
+      "date": "2026-11-22T15:40:17Z",
+      "message": "guardian: preregister Phase 6 backtest plan",
+      "guardian_files": 1,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": false,
+      "guardian_has_AGENTS": false,
+      "guardian_has_HANDOFF": false,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "security/guardian-f1-inspector-harness-20261126",
+      "sha": "203783d4909956f5b22b02a097eaa03766fc63b6",
+      "tree_sha": "f40af40b5087c8be0ccc3b2a79d80df436a311bb",
+      "parents": [
+        "5ee7e9c49f0ba8e3dec11dea2c82c5fe22da8148"
+      ],
+      "date": "2026-11-26T20:02:29Z",
+      "message": "fix(security): repair frozen manifest result serialization",
+      "guardian_files": 252,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "tools/guardian-phase6-inspector-20261129",
+      "sha": "1ecaf882fccd4e2c752bd21052f81e61aceeb361",
+      "tree_sha": "6d19234fba1f986e5244cb2fc3c09dd9c8a1eb2d",
+      "parents": [
+        "9deca65b912e08fb50f4d2172ee728349a9a4d4f"
+      ],
+      "date": "2026-11-29T17:49:17Z",
+      "message": "fix(inspector): recognize pytest single-failure mutation output",
+      "guardian_files": 276,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "tools/guardian-phase8-inspector-20261129",
+      "sha": "d4e5d540fdcdfc361383e11f7b227a3d458f27e2",
+      "tree_sha": "cc1b3e7d874563d44b8adf32100acf2eb2fe8daa",
+      "parents": [
+        "7faae359f1968365b5e35e49403a66baa19bbda0"
+      ],
+      "date": "2026-11-29T18:01:40Z",
+      "message": "fix(inspector): keep pytest and compileall writes outside frozen source",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "tools/guardian-phase8-inspector-20261201-v2",
+      "sha": "5c77f3dac00b1d584fcfc3383f0301ad06292638",
+      "tree_sha": "b8f67451c46a5146df2df3f64b91aee1dd8685bc",
+      "parents": [
+        "3ef71ea1ed17aa6d9c23c489cb99738322a27908"
+      ],
+      "date": "2026-12-01T06:21:15Z",
+      "message": "fix(inspector): preserve Windows architecture environment",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "tools/guardian-phase8-inspector-20261201",
+      "sha": "7771637cbb01577f9f19de34c0d5b7b4c6202a85",
+      "tree_sha": "c0f29e5add9db6bd7ccfd33422b26461f1039bc7",
+      "parents": [
+        "00551200ea912ff947c56c0a2dbc8d702da3433d"
+      ],
+      "date": "2026-12-01T06:05:47Z",
+      "message": "fix(inspector): keep evidence files runner-readable",
+      "guardian_files": 291,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "tools/guardian-phase8-inspector-20261202",
+      "sha": "cbadf995ca1f5829cd329784d08bbff453597dbf",
+      "tree_sha": "5d3eb0521397ba7645d29fd4b3d77df4ce29d76e",
+      "parents": [
+        "c947bcad376bf2d99d0df10c3f3369776b266229"
+      ],
+      "date": "2026-12-02T12:17:03Z",
+      "message": "fix(phase8-inspector): emit test counts and isolate caches",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "trusted/phase12-inspector-harness-fix-20261203",
+      "sha": "e6256873c4f2aea5e7277dbfa7c21c0e836a9f7a",
+      "tree_sha": "4674476c60f8513e49423242504899f9f6b743cd",
+      "parents": [
+        "b74684e4f14173a40483616d6d5a590dedac3062"
+      ],
+      "date": "2026-12-03T19:30:33Z",
+      "message": "Fix candidate workflow root resolution in Phase 12 Inspector",
+      "guardian_files": 329,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/P0-5-agents-skill-20261206",
+      "sha": "3cced9c3cab84eb984840f2f2e9fcf40610b6af0",
+      "tree_sha": "a3e5d9bbd8a0f52811750bb23e8a808d1ff6e8e7",
+      "parents": [
+        "87cd2e26eec8057cfacc1905e28cfe9b76545556"
+      ],
+      "date": "2026-12-06T19:46:09Z",
+      "message": "docs: add project gaps register (12 items) — 4f6d9e1a4c2f",
+      "guardian_files": 468,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/a4-synthetic-fixture-20261126",
+      "sha": "29ba5fcc834eb669cbee62284daa0ccb02f71314",
+      "tree_sha": "3df9b194458b519c2897b33d307e954fd21e22b6",
+      "parents": [
+        "dfa5c96b0ade253f8ab396e8376439fd53a9234b"
+      ],
+      "date": "2026-11-26T13:33:58Z",
+      "message": "test(ci): make A4 pipeline independent of local market data",
+      "guardian_files": 232,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-dataset-aromarkets-20261204",
+      "sha": "75ae3e3a5c525f342308b374f96c916fb4f564d9",
+      "tree_sha": "571e36e23a78fc07c80dfd2f7a81e855cb0b80be",
+      "parents": [
+        "8199b00a53b46fd55b5b852a0733e6503c39a772"
+      ],
+      "date": "2026-12-07T17:39:52Z",
+      "message": "docs(agent-log): record the review-package, walk-forward and security-report session",
+      "guardian_files": 434,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f1-independent-ci-20261126",
+      "sha": "e4c225b95c14b87391ab611af28ee33923003daf",
+      "tree_sha": "74edc272ab11c9fd7df62cdd87d941679c96c479",
+      "parents": [
+        "1cee6409d6bdf0355e80e7e93ba83e3d49efd1e5"
+      ],
+      "date": "2026-11-26T20:55:49Z",
+      "message": "docs(phase5): accept F1 independent inspection evidence",
+      "guardian_files": 253,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f4-inspector-harness-fix-20261127",
+      "sha": "50c4e4e12ada513e3eebb41b6c3f7a769e2f51e9",
+      "tree_sha": "715679f3685442349308a27e4b3d8711d3604eae",
+      "parents": [
+        "75681014165316004d05b472d6d18e2ca159ea1d"
+      ],
+      "date": "2026-11-26T22:23:06Z",
+      "message": "Fix restricted inspector bootstrap interpreter",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f4-inspector-python-acl-20261127",
+      "sha": "ce48e5994970d133f38633b171ce1b2037445a57",
+      "tree_sha": "9f2643afc4dc6c730c09022b34133262bd53f170",
+      "parents": [
+        "402329d50982ae55cf729b1827b2953fa82e9877"
+      ],
+      "date": "2026-11-27T19:36:21Z",
+      "message": "fix(guardian-inspector): keep SystemRoot when building the child environment",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f5-inspector-harness-20261127",
+      "sha": "e5c9f39ddf3fd5b3dc736c997987bbd0c79f3033",
+      "tree_sha": "0ab98cc4564c82684660c2dfd99ff86a08633f80",
+      "parents": [
+        "b307971b3b1cb7b51ccaeb56c40ca6f3bfe63c27"
+      ],
+      "date": "2026-11-27T20:44:49Z",
+      "message": "F5 inspector: record exact source path and test content before execution",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f6-inspector-20261129",
+      "sha": "83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8",
+      "tree_sha": "457643544c920789a940aad2ecbb2474fa64325f",
+      "parents": [
+        "45e53271c82a2f168b17ac10cb9d2e8c94e28526"
+      ],
+      "date": "2026-11-29T15:27:16Z",
+      "message": "F6: make mutation control execute the mutated boundary",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f7-inspector-20261129",
+      "sha": "c0a2a6ca71fa7e9463ced183e44443e31bf36c1e",
+      "tree_sha": "5dbb1d24c53fd476a550153b47df9659bea55881",
+      "parents": [
+        "83d12a57eb4b7a637a6395b8eb53d1fdfa00f1f8"
+      ],
+      "date": "2026-11-29T15:43:06Z",
+      "message": "F7: add independent redaction and audit inspector",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f8-independent-harness-20261129",
+      "sha": "b6028bc8ea12b388fb7d305cee2b6bcd53f9ad01",
+      "tree_sha": "375e13011a651c33a886e5efbba137c3d9353675",
+      "parents": [
+        "c8ff551f15b07043a3e2628600d4993c778994de"
+      ],
+      "date": "2026-11-29T16:02:08Z",
+      "message": "F8: scope static gate to prohibited order APIs, not risk-model variable names",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-f8-inspector-20261129",
+      "sha": "ae463a143c07213df4524dd2bb8dba399903ef6d",
+      "tree_sha": "f4fea558964440c77e4eb6cfa9668b4b9ee65b33",
+      "parents": [
+        "ce544712d98b655fa522d4943575a204b7a9680a"
+      ],
+      "date": "2026-11-29T16:05:55Z",
+      "message": "F8: fix inspector harness syntax error",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-indicator-function-port-20261210",
+      "sha": "b1411af7601ea49a6b2a84f5b5bb4c9563d2e9fa",
+      "tree_sha": "4d90d1c7c139a10e1dd25fa6cb3e7b34525895b3",
+      "parents": [
+        "c89c6db23327b09a8e260d39d8221a18a3430486"
+      ],
+      "date": "2026-12-10T15:52:35Z",
+      "message": "feat(guardian): add pure indicator and backtest function primitives",
+      "guardian_files": 262,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-indicator-port-phase11-accepted-20261210",
+      "sha": "6ff17b4c351b43f07eac8d95218d14c2e9b19092",
+      "tree_sha": "22fa21bb8eb4d3e8e4ab6fe544f7b1b41a319789",
+      "parents": [
+        "9d9193dddf449cd2112ec3d3e9ef420177491aa4"
+      ],
+      "date": "2026-12-12T20:27:49Z",
+      "message": "docs(evidence): record full Guardian CI snapshot",
+      "guardian_files": 420,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-entry-20261123",
+      "sha": "58878fd86af837f37a4c6e1947d1d6f94eee64ff",
+      "tree_sha": "c2ff7a55514cfd3a430fc123e6a4fa1827195cd5",
+      "parents": [
+        "33233c63dd1a2ab2bd93f78a7b6defb7e7345c77"
+      ],
+      "date": "2026-11-24T19:55:32Z",
+      "message": "docs(guardian): log external F1 evidence intake without acceptance",
+      "guardian_files": 252,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f2-policy-20261127",
+      "sha": "841ab0c3b03bbfb3258603aee95774919db69429",
+      "tree_sha": "6af0a5f28a35962dd09fc2fa46c2b090853f6b2f",
+      "parents": [
+        "4225dcf543575cdeeb1973d140ea2be68c698178"
+      ],
+      "date": "2026-11-26T21:18:38Z",
+      "message": "Record D-037 formal independent F2 acceptance",
+      "guardian_files": 256,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f3-risk-20261127",
+      "sha": "9a4113be8a5b16ebd141c2b429f40f6946c0688f",
+      "tree_sha": "269470949d9b4dd1691a1de7b830df7ca20dec93",
+      "parents": [
+        "3f02fc28cc8dfb3685d75e037588493cbbf998c6"
+      ],
+      "date": "2026-11-26T21:38:32Z",
+      "message": "docs(guardian): record independent F3 acceptance D-039",
+      "guardian_files": 259,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f4-ipc-20261127",
+      "sha": "c80765299e2630fea0e3478938bd581ed39e1ac7",
+      "tree_sha": "dec53167aa65e96f8e97ad4179875670ed15c788",
+      "parents": [
+        "a3ac3dcfe84e49b89f7a06c36274ecb3d5cf8be7"
+      ],
+      "date": "2026-11-26T22:39:44Z",
+      "message": "ci(guardian): pin F4 Inspector helper without early exit",
+      "guardian_files": 267,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f4-worker-20261127",
+      "sha": "c2bf2d455dc8ea7351260f3fdb88778404f2d274",
+      "tree_sha": "b295375bf885f9b0b9d2cdef74fa490c9dacc299",
+      "parents": [
+        "4e43e360351b5886720825234941cb454d6374ff"
+      ],
+      "date": "2026-11-27T19:53:53Z",
+      "message": "docs(guardian): record F4 independent acceptance (D-041)",
+      "guardian_files": 266,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f5-kill-switch-20261127",
+      "sha": "43a3211c0c1d235ef97ab313c5b15d56e260064d",
+      "tree_sha": "cd285651cf15c345fb17d07cf04d90aebb427aad",
+      "parents": [
+        "98225c12575042acbbaea874e62ad9ba9e624062"
+      ],
+      "date": "2026-11-29T15:29:45Z",
+      "message": "F6: register independent inspector workflow on integration base",
+      "guardian_files": 269,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f6-execution-disabled-20261129",
+      "sha": "1e38d3824fdcb70d2e39b9cdf9229f9de227e9e6",
+      "tree_sha": "db7c087e2a3c0d405e9fbbd3dd8992819e486b80",
+      "parents": [
+        "e01ea9c46d49a0cb0c1dd81cac22447e2635f949"
+      ],
+      "date": "2026-11-29T15:43:28Z",
+      "message": "F7: register independent inspector workflow on integration base",
+      "guardian_files": 271,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f7-audit-redaction-20261129",
+      "sha": "9a0c1d31a9577101e579fbe6240029105a53a682",
+      "tree_sha": "662043a5d08db318ad16520f522fc54a880f1613",
+      "parents": [
+        "cbf367ae07dbf95d22619be9fca3c46a37f6f823"
+      ],
+      "date": "2026-11-29T16:10:56Z",
+      "message": "F8: pin independently verified final harness on base",
+      "guardian_files": 274,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-f8-final-verification-20261129",
+      "sha": "9507bdcc78cb490fb09bcc5f62da15dc163a772e",
+      "tree_sha": "05cf32074f0c2ac70964491681bd7f66679eb28b",
+      "parents": [
+        "a79b7df0347028132d574dc2f1640765dac56f43"
+      ],
+      "date": "2026-11-29T16:11:02Z",
+      "message": "F8: trigger acceptance after harness pin verification fix",
+      "guardian_files": 275,
+      "guardian_typo_files": 4,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase5-final-closure-20261129",
+      "sha": "1e0c761e419acb1bad4ebe43d0eb01432f09d514",
+      "tree_sha": "1364adbdefe4e90e0b8a04fe7fa11bdaf4fa7f44",
+      "parents": [
+        "ea90e919f53d9ffe46b0c3e964df59c971a3be2c"
+      ],
+      "date": "2026-11-29T16:13:32Z",
+      "message": "F8: synchronize pinned harness checkout and identity verification",
+      "guardian_files": 275,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase6-backtest-20261130",
+      "sha": "cebb6e7566287c7371329d26e7475e3cc0c84239",
+      "tree_sha": "2500ea62c9e53a0fae0905559bb8327403246079",
+      "parents": [
+        "e8e5c8f4923ee3ba12b00b19e844d917053917b1"
+      ],
+      "date": "2026-11-30T19:11:52Z",
+      "message": "test(phase6): pin protective exit execution branches",
+      "guardian_files": 280,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase6-backtest-plan-20261129",
+      "sha": "dffddbab95e47909a3b08ad802dd81162f2a060e",
+      "tree_sha": "3241d66f658ebb3eef75328730f418f88d00fe64",
+      "parents": [
+        "b64c506ad18412876d7c2bb0e1c2f4034d88a0cc"
+      ],
+      "date": "2026-11-29T17:01:34Z",
+      "message": "docs(guardian): mark Phase 6 accepted and Phase 7 ready",
+      "guardian_files": 279,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase6-inspector-20261130",
+      "sha": "a3bdcf0044007a6a2046ef6778034ff90441e541",
+      "tree_sha": "3ca1697579b03585499d70da3335a6bb7b31652b",
+      "parents": [
+        "6d21f583f5c124d7dba28c8a2e49255f0ad589af"
+      ],
+      "date": "2026-12-01T15:28:49Z",
+      "message": "fix(phase6): force UTF-8 output on Windows Inspector runner",
+      "guardian_files": 280,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase7-monitoring-20261129",
+      "sha": "66509a1861744230e8b3034c3fcafea6119d8fc7",
+      "tree_sha": "06dce06b2d810fdc24e15576c88004621787e42f",
+      "parents": [
+        "76cac380d7818ce1bf0a6990764ed4f8cf9e5d96"
+      ],
+      "date": "2026-11-29T17:49:25Z",
+      "message": "fix(inspector): accept exact pytest mutation failure evidence",
+      "guardian_files": 290,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase8-inspector-hardening-20261202",
+      "sha": "cb10408d7d6360b746e4b5f60c2d79e5f5409c74",
+      "tree_sha": "80faf46b650e61e381d7482d92b80b676ebeff04",
+      "parents": [
+        "20ecd7ea9bf07be9078d7fda8f39047898d1fb3a"
+      ],
+      "date": "2026-12-02T13:03:32Z",
+      "message": "Pass distinct Inspector identity into pinned evidence",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase8-integration-20261129",
+      "sha": "517e644e431da4e8489a437665f3393576285465",
+      "tree_sha": "01664df3b7a82e2cc470c5a4af05c276eb8940da",
+      "parents": [
+        "08434b4ab17284ff48981100df0ab0f6b5df9b10"
+      ],
+      "date": "2026-12-02T13:26:05Z",
+      "message": "docs(guardian): record Phase 8 acceptance D-052",
+      "guardian_files": 292,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase9-independent-audit-20261202",
+      "sha": "9eadf40780161ddd43b88b74cb598a38f8a91257",
+      "tree_sha": "ebdf398f0ba20d63e584ae33b6e4a24eef7a5363",
+      "parents": [
+        "5c374d4361aac00aac015b56fef2153ba1020ecd"
+      ],
+      "date": "2026-12-02T14:08:39Z",
+      "message": "docs(guardian): record final Phase 9 rerun artifact hashes",
+      "guardian_files": 292,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase9-independent-audit-20261203",
+      "sha": "9f7dbc3ce34506b95e0d22154e09af400aa8dc99",
+      "tree_sha": "cbe1cf41ebbecbddeeab76aa2762de99cb1fb547",
+      "parents": [
+        "7b6b4fc59a24b367c62d3b24c3d658bb224f8be7"
+      ],
+      "date": "2026-12-09T05:49:06Z",
+      "message": "fix(phase9): normalize audit regex escapes and evidence newlines",
+      "guardian_files": 293,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase9-inspector-20261202",
+      "sha": "43ccd4184bfc6d66e2b1c1b8f1a8e5474ed44ab3",
+      "tree_sha": "33a7986e38e26adc5bf220fb2a4e9992bc3acab3",
+      "parents": [
+        "3a0085f3f4b0b9d8705d719d5c07c2f2c41ee2e8"
+      ],
+      "date": "2026-12-02T13:48:27Z",
+      "message": "fix(inspector): consume read-only runner evidence manifest",
+      "guardian_files": 289,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase10-inspector-20261202",
+      "sha": "b89b0d323a2ec47cc2f678abc568e86904a88fed",
+      "tree_sha": "0ee149a0b4ab7df2b9b863676782ba492f8d2f5b",
+      "parents": [
+        "2bfbb7faf83f0640798325b9c58de4815b212d4d"
+      ],
+      "date": "2026-12-02T14:56:59Z",
+      "message": "Extend Phase 10 Inspector to verify D-054 acceptance record",
+      "guardian_files": 292,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase10-remediation-20261202",
+      "sha": "83509a0a01e38f054b2942b6fa666b68a0505f38",
+      "tree_sha": "9e1f14a2abfaf03eaacd1495a4acdcea29c5bb80",
+      "parents": [
+        "a7ce3e055e7b4629ee001f7306b0efeda3a33b27"
+      ],
+      "date": "2026-12-02T14:58:14Z",
+      "message": "Phase 10: align project state summary with D-054",
+      "guardian_files": 292,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase11-demo-readiness-20261202",
+      "sha": "de756d3b8a8d028723527977af496ea652164ebd",
+      "tree_sha": "cd9c0e08b7d0b6bbed016d755804900d10d066fe",
+      "parents": [
+        "4e8a98063f08322bb7e7b3d1d372eefb2cd6acf5"
+      ],
+      "date": "2026-12-03T19:30:41Z",
+      "message": "Pin corrected independent Phase 12 Inspector harness",
+      "guardian_files": 295,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase12-inspector-harness-20261203",
+      "sha": "04d864150afc81d47e49c0d49d0aa26c1a6dccef",
+      "tree_sha": "3d2b662249c7a03fab9f8129669a4b8bb23c3f6b",
+      "parents": [
+        "895c96139350a97cf7655711d53c387bdf88053c"
+      ],
+      "date": "2026-12-03T16:05:45Z",
+      "message": "fix(guardian): verify inspector child processes are terminated",
+      "guardian_files": 295,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-phase12-prep-20261202",
+      "sha": "56a9cb6f8fd9e2b1e57da70e4b6adaf4578a6c25",
+      "tree_sha": "6a9851b12c06d32f889ea2f81155ed54969704f4",
+      "parents": [
+        "b5770dad3b9cdb2544fca8c503d1231a1f66c6dc"
+      ],
+      "date": "2026-12-04T09:32:56Z",
+      "message": "feat(guardian): collect the XAUUSD. DEMO specification and investigate the server clock",
+      "guardian_files": 360,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/guardian-risk-research-second-brain-audit",
+      "sha": "04e95c4340783bb5d7c10cc283306cd75b4bb429",
+      "tree_sha": "d154f90a5492053dbf701925cdbfdfcbddb52fb7",
+      "parents": [
+        "2123de7684b1cecedfde92825c25cce6c7db611d"
+      ],
+      "date": "2026-11-21T18:08:52Z",
+      "message": "docs: update risk and cost-stress implementation status",
+      "guardian_files": 235,
+      "guardian_typo_files": 0,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/phase12-inspector-trust-boundary-20261210",
+      "sha": "e1527121cd89977a2882ed91b756cd3a04e3eb98",
+      "tree_sha": "3b33f7914b2f4005835c57a652e7b33fb5cadfe5",
+      "parents": [
+        "245e47b19ebe80143cacb5c0b5a9505c588fa35d"
+      ],
+      "date": "2026-12-10T11:22:02Z",
+      "message": "docs(log): record Phase 12 Inspector trust-boundary work",
+      "guardian_files": 362,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": true,
+      "truncated": false
+    },
+    {
+      "name": "work/phase12-trusted-attestation-20261217",
+      "sha": "71b032dbe43132690d1af8a75e0fed2949a7ea3f",
+      "tree_sha": "b7ea49899289553b878ecb9236defe041f68a986",
+      "parents": [
+        "519bc97d61df378114931e9d1251316859f37136"
+      ],
+      "date": "2026-12-16T21:32:55Z",
+      "message": "docs(guardian): specify trusted Phase 12 attestation verification boundary",
+      "guardian_files": 459,
+      "guardian_typo_files": 3,
+      "guardian_has_PROJECT_STATE": true,
+      "guardian_has_AGENTS": true,
+      "guardian_has_HANDOFF": true,
+      "in_pr": false,
+      "truncated": false
+    }
+  ],
+  "main_vs_mission_compare": {
+    "base": "c667cdb5ed3ad2707a6205bb2c672c93f409c00e",
+    "head": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+    "status": "diverged",
+    "ahead_by": 1111,
+    "behind_by": 1,
+    "merge_base": "1dad9588083f210fca868f49358aff44826e6f2f"
+  }
+}

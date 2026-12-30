@@ -1,0 +1,57 @@
+diff --git "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/DECISIONS_LOG.md" "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/DECISIONS_LOG.md"
+index eb343092..1d89d7c2 100644
+--- "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/DECISIONS_LOG.md"
++++ "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/DECISIONS_LOG.md"
+@@ -902,3 +902,11 @@ The audit's separate schema-version note (`preflight.py` evidence schema version
+ 5. Exact-head CI is evidence only. Independent Inspector review and formal acceptance remain separate.
+ 
+ **Scope note:** This closes one documented API divergence only. It does not complete the Pine port or authorize use of the draft indicators in production.
++
++## D-060 — Missing F5 sidecar is ambiguous and fail-closed
++
++**Decision:** A canonical `CLEAR` record is trusted only when the persistent sidecar exists and matches it exactly. If the sidecar is missing, the effective state is `ACTIVE`; readers must not fall back to a standalone canonical record. This closes the restart path where deleting the sidecar could expose an old `CLEAR` state.
++
++**Regression:** `test_missing_marker_after_clear_fails_closed_in_fresh_store` activates and explicitly recovers the switch, deletes the sidecar, then verifies that a newly constructed store reports `ACTIVE`.
++
++**Boundary:** No automatic recovery, MT5/broker access, account read, order construction/submission, DEMO/LIVE permission, approval change, or merge is included. This is a fail-closed safety correction only. Exact-head CI and independent inspection remain required before acceptance.
+diff --git "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/src/guardian/firewall/kill_switch.py" "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/src/guardian/firewall/kill_switch.py"
+index efc335d5..b52f521e 100644
+--- "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/src/guardian/firewall/kill_switch.py"
++++ "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/src/guardian/firewall/kill_switch.py"
+@@ -148,7 +148,11 @@ def read(self) -> KillSwitchState:
+         try:
+             marker = self._marker_path.read_bytes()
+         except FileNotFoundError:
+-            return _safe_read(self.path)
++            # A standalone canonical ACTIVE record is safe to honor because it
++            # can only deny. A standalone CLEAR record is ambiguous and must
++            # never be trusted after sidecar loss, including after restart.
++            canonical = _safe_read(self.path)
++            return canonical if canonical.active else _invalid()
+         except Exception:
+             return _invalid()
+         marker_state = _parse(marker)
+diff --git "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/tests/unit/test_firewall_kill_switch.py" "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/tests/unit/test_firewall_kill_switch.py"
+index 9a5c1391..f0a44ee2 100644
+--- "a/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/tests/unit/test_firewall_kill_switch.py"
++++ "b/\330\247\333\214\330\254\331\206\330\252/xauusd-guardian/tests/unit/test_firewall_kill_switch.py"
+@@ -288,3 +288,19 @@ def fail_marker_open(file, flags, *args, **kwargs):
+     with pytest.raises(KillSwitchError, match="both failed"):
+         store.activate()
+     assert store.is_active()
++
++def test_missing_marker_after_clear_fails_closed_in_fresh_store(tmp_path: Path):
++    path = tmp_path / "kill-switch.json"
++    store = KillSwitchStore(path)
++    active = store.activate()
++    cleared = store.recover(expected_generation=active.generation)
++    assert cleared.active is False
++
++    marker = path.with_name(f".{path.name}.active")
++    assert marker.exists()
++    marker.unlink()
++
++    # A fresh process/store must not infer CLEAR from the canonical file alone.
++    fresh = KillSwitchStore(path)
++    assert fresh.read().active is True
++    assert fresh.is_active() is True

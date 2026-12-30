@@ -1,0 +1,130 @@
+{
+  "generated_utc": "2026-12-30T20:00:09Z",
+  "source": "live gh api pulls/<n>/files (paginated, concatenated-array parsed) vs candidate tree 783 paths",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "pr_file_summary": {
+    "38": {
+      "files": 268,
+      "guardian_files": 234,
+      "in_candidate_tree": 255
+    },
+    "39": {
+      "files": 314,
+      "guardian_files": 231,
+      "in_candidate_tree": 277
+    },
+    "40": {
+      "files": 6,
+      "guardian_files": 5,
+      "in_candidate_tree": 6
+    },
+    "41": {
+      "files": 4,
+      "guardian_files": 0,
+      "in_candidate_tree": 2
+    },
+    "43": {
+      "files": 897,
+      "guardian_files": 290,
+      "in_candidate_tree": 268
+    },
+    "44": {
+      "files": 62,
+      "guardian_files": 7,
+      "in_candidate_tree": 31
+    },
+    "45": {
+      "files": 58,
+      "guardian_files": 24,
+      "in_candidate_tree": 26
+    },
+    "46": {
+      "files": 111,
+      "guardian_files": 71,
+      "in_candidate_tree": 32
+    },
+    "47": {
+      "files": 43,
+      "guardian_files": 0,
+      "in_candidate_tree": 19
+    }
+  },
+  "top_pairwise_overlaps": [
+    {
+      "a": 38,
+      "b": 39,
+      "overlap": 265
+    },
+    {
+      "a": 39,
+      "b": 43,
+      "overlap": 248
+    },
+    {
+      "a": 38,
+      "b": 43,
+      "overlap": 244
+    },
+    {
+      "a": 39,
+      "b": 46,
+      "overlap": 25
+    },
+    {
+      "a": 44,
+      "b": 45,
+      "overlap": 23
+    },
+    {
+      "a": 39,
+      "b": 44,
+      "overlap": 21
+    },
+    {
+      "a": 44,
+      "b": 46,
+      "overlap": 19
+    },
+    {
+      "a": 45,
+      "b": 46,
+      "overlap": 17
+    },
+    {
+      "a": 39,
+      "b": 45,
+      "overlap": 15
+    },
+    {
+      "a": 43,
+      "b": 46,
+      "overlap": 15
+    },
+    {
+      "a": 43,
+      "b": 44,
+      "overlap": 13
+    },
+    {
+      "a": 46,
+      "b": 47,
+      "overlap": 12
+    },
+    {
+      "a": 38,
+      "b": 44,
+      "overlap": 10
+    },
+    {
+      "a": 38,
+      "b": 46,
+      "overlap": 10
+    },
+    {
+      "a": 45,
+      "b": 47,
+      "overlap": 10
+    }
+  ],
+  "guardian_subtree_sha": "c992f946cb8255648e62760f02809a6115741f8e"
+}

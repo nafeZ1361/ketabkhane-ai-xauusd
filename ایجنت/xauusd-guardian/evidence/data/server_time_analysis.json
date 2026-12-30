@@ -1,0 +1,536 @@
+{
+  "analysed_utc": "2026-12-04T09:00:53Z",
+  "input": {
+    "days": 2576,
+    "path": "data\\raw\\XAUUSD_M1_201610030100_202610092354.csv",
+    "sha256": "e539f77788859c25f6d8b53606f89e7e3531af1c46ff53207d9f0831dc2acb9e"
+  },
+  "limits": [
+    "the export carries no offset, so only the shape of its clock is observable",
+    "a live probe measures the offset now, not the offset during 2016-2026",
+    "broker documentation for the correct server would be the authoritative source"
+  ],
+  "live_probe": {
+    "offset_hours": 2.0,
+    "offset_seconds": 7200,
+    "probe_utc": "2026-12-04T09:00:41Z",
+    "raw_difference_seconds": 7170,
+    "server_epoch": 1796382011,
+    "symbol": "XAUUSD.",
+    "tick_ask": 3642.85,
+    "tick_bid": 3642.66,
+    "utc_epoch": 1796374841
+  },
+  "modal_first_hour": 1,
+  "schema": "guardian.server_time_analysis.v1",
+  "seam_analysis": {
+    "rule": null,
+    "rules_seen": [
+      "US"
+    ],
+    "seam_count": 35,
+    "seams": [
+      {
+        "days": 5,
+        "end": "2016-11-04",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2016-10-30"
+          },
+          {
+            "rule": "US",
+            "switch": "2016-11-06"
+          }
+        ],
+        "start": "2016-10-31"
+      },
+      {
+        "days": 10,
+        "end": "2017-03-24",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2017-03-12"
+          }
+        ],
+        "start": "2017-03-13"
+      },
+      {
+        "days": 1,
+        "end": "2017-06-15",
+        "first_hour": 4,
+        "labels": [],
+        "matches": [],
+        "start": "2017-06-15"
+      },
+      {
+        "days": 1,
+        "end": "2017-06-27",
+        "first_hour": 11,
+        "labels": [],
+        "matches": [],
+        "start": "2017-06-27"
+      },
+      {
+        "days": 1,
+        "end": "2017-07-05",
+        "first_hour": 12,
+        "labels": [],
+        "matches": [],
+        "start": "2017-07-05"
+      },
+      {
+        "days": 1,
+        "end": "2017-07-13",
+        "first_hour": 4,
+        "labels": [],
+        "matches": [],
+        "start": "2017-07-13"
+      },
+      {
+        "days": 1,
+        "end": "2017-08-03",
+        "first_hour": 17,
+        "labels": [],
+        "matches": [],
+        "start": "2017-08-03"
+      },
+      {
+        "days": 1,
+        "end": "2017-08-11",
+        "first_hour": 16,
+        "labels": [],
+        "matches": [],
+        "start": "2017-08-11"
+      },
+      {
+        "days": 1,
+        "end": "2017-08-17",
+        "first_hour": 2,
+        "labels": [],
+        "matches": [],
+        "start": "2017-08-17"
+      },
+      {
+        "days": 1,
+        "end": "2017-08-31",
+        "first_hour": 4,
+        "labels": [],
+        "matches": [],
+        "start": "2017-08-31"
+      },
+      {
+        "days": 1,
+        "end": "2017-09-13",
+        "first_hour": 10,
+        "labels": [],
+        "matches": [],
+        "start": "2017-09-13"
+      },
+      {
+        "days": 1,
+        "end": "2017-11-03",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2017-10-29"
+          },
+          {
+            "rule": "US",
+            "switch": "2017-11-05"
+          }
+        ],
+        "start": "2017-11-03"
+      },
+      {
+        "days": 1,
+        "end": "2017-12-26",
+        "first_hour": 9,
+        "labels": [],
+        "matches": [],
+        "start": "2017-12-26"
+      },
+      {
+        "days": 1,
+        "end": "2018-01-02",
+        "first_hour": 9,
+        "labels": [],
+        "matches": [],
+        "start": "2018-01-02"
+      },
+      {
+        "days": 10,
+        "end": "2018-03-23",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2018-03-11"
+          }
+        ],
+        "start": "2018-03-12"
+      },
+      {
+        "days": 5,
+        "end": "2018-11-02",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2018-10-28"
+          },
+          {
+            "rule": "US",
+            "switch": "2018-11-04"
+          }
+        ],
+        "start": "2018-10-29"
+      },
+      {
+        "days": 15,
+        "end": "2019-03-29",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2019-03-10"
+          }
+        ],
+        "start": "2019-03-11"
+      },
+      {
+        "days": 1,
+        "end": "2019-09-26",
+        "first_hour": 8,
+        "labels": [],
+        "matches": [],
+        "start": "2019-09-26"
+      },
+      {
+        "days": 1,
+        "end": "2019-10-07",
+        "first_hour": 15,
+        "labels": [],
+        "matches": [],
+        "start": "2019-10-07"
+      },
+      {
+        "days": 5,
+        "end": "2019-11-01",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2019-10-27"
+          },
+          {
+            "rule": "US",
+            "switch": "2019-11-03"
+          }
+        ],
+        "start": "2019-10-28"
+      },
+      {
+        "days": 3,
+        "end": "2020-03-11",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2020-03-08"
+          }
+        ],
+        "start": "2020-03-09"
+      },
+      {
+        "days": 11,
+        "end": "2020-03-27",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2020-03-08"
+          }
+        ],
+        "start": "2020-03-13"
+      },
+      {
+        "days": 5,
+        "end": "2020-10-30",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2020-10-25"
+          },
+          {
+            "rule": "US",
+            "switch": "2020-11-01"
+          }
+        ],
+        "start": "2020-10-26"
+      },
+      {
+        "days": 10,
+        "end": "2021-03-26",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2021-03-14"
+          }
+        ],
+        "start": "2021-03-15"
+      },
+      {
+        "days": 5,
+        "end": "2021-11-05",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2021-10-31"
+          },
+          {
+            "rule": "US",
+            "switch": "2021-11-07"
+          }
+        ],
+        "start": "2021-11-01"
+      },
+      {
+        "days": 10,
+        "end": "2022-03-25",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2022-03-13"
+          }
+        ],
+        "start": "2022-03-14"
+      },
+      {
+        "days": 5,
+        "end": "2022-11-04",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2022-10-30"
+          },
+          {
+            "rule": "US",
+            "switch": "2022-11-06"
+          }
+        ],
+        "start": "2022-10-31"
+      },
+      {
+        "days": 1,
+        "end": "2023-01-02",
+        "first_hour": 23,
+        "labels": [],
+        "matches": [],
+        "start": "2023-01-02"
+      },
+      {
+        "days": 10,
+        "end": "2023-03-24",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2023-03-12"
+          }
+        ],
+        "start": "2023-03-13"
+      },
+      {
+        "days": 5,
+        "end": "2023-11-03",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2023-10-29"
+          },
+          {
+            "rule": "US",
+            "switch": "2023-11-05"
+          }
+        ],
+        "start": "2023-10-30"
+      },
+      {
+        "days": 14,
+        "end": "2024-03-28",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2024-03-10"
+          }
+        ],
+        "start": "2024-03-11"
+      },
+      {
+        "days": 5,
+        "end": "2024-11-01",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2024-10-27"
+          },
+          {
+            "rule": "US",
+            "switch": "2024-11-03"
+          }
+        ],
+        "start": "2024-10-28"
+      },
+      {
+        "days": 15,
+        "end": "2025-03-28",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2025-03-09"
+          }
+        ],
+        "start": "2025-03-10"
+      },
+      {
+        "days": 5,
+        "end": "2025-10-31",
+        "first_hour": 0,
+        "labels": [
+          "EU",
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "EU",
+            "switch": "2025-10-26"
+          },
+          {
+            "rule": "US",
+            "switch": "2025-11-02"
+          }
+        ],
+        "start": "2025-10-27"
+      },
+      {
+        "days": 15,
+        "end": "2026-03-27",
+        "first_hour": 0,
+        "labels": [
+          "US"
+        ],
+        "matches": [
+          {
+            "rule": "US",
+            "switch": "2026-03-08"
+          }
+        ],
+        "start": "2026-03-09"
+      }
+    ],
+    "unmatched": 24,
+    "verdict": "MIXED"
+  },
+  "session_anchor_model": {
+    "agreement": 0.998059,
+    "days": 2576,
+    "expected_early_hour": 0,
+    "modal_hour": 1,
+    "model": "session anchored on US-Eastern clock; server clock on the EU rule",
+    "other_days": 2402,
+    "other_days_early": 0,
+    "verdict": "SUPPORTED",
+    "window_days": 174,
+    "window_days_early": 169,
+    "window_days_not_early": 5
+  },
+  "timezone": {
+    "disallowed_until_resolved": [
+      "converting bar timestamps to UTC",
+      "evidence-grade reference backtests",
+      "any result whose validity depends on the session boundary"
+    ],
+    "reason": "seams match different calendars, but they coincide exactly with the windows where a US-anchored session and an EU server clock disagree; that model explains 99.806% of observed days, which supports the EU server rule without proving it - no broker document was available and the file carries no offset",
+    "state": "PLAUSIBLE_UNVERIFIED"
+  }
+}

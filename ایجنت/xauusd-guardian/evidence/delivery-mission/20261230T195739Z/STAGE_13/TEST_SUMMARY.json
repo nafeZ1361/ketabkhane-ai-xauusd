@@ -1,0 +1,12 @@
+{
+  "stage": "STAGE_13",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "verdict": "BLOCKED",
+  "executed": 0,
+  "passed": 0,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "status": "NOT_RUN",
+  "reason": "read-only turn; candidate source absent on active branch; Windows/Python 3.11.8 target runner unavailable; EXECUTION_AUTHORITY=NONE"
+}

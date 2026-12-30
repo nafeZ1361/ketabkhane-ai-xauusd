@@ -1,0 +1,10 @@
+{
+  "run_id": "20261230T200801Z",
+  "generated_utc": "2026-12-30T20:08:01Z",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "owner_confirmation_received": "تایید میکنم",
+  "mode": "owner-confirmed execution in /tmp scratch copies only; session branch fixed; no repo branch/commit/push changes",
+  "os": "Linux 6.1.158+ x86_64",
+  "python": "3.11.2",
+  "pytest": "9.2.0 (/tmp venv)"
+}

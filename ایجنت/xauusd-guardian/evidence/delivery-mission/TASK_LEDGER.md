@@ -1,0 +1,36 @@
+# TASK_LEDGER — XAUUSD GUARDIAN delivery mission (single persistent ledger, §19.1)
+
+| شناسه وظیفه | صحنه | توضیحات | اولویت | وضعیت | SHA دقیق | شواهد | داور | کار باقی مانده |
+|---|---|---|---|---|---|---|---|---|
+| G-000 | 0 | Reconnaissance + Stage 0 evidence bundle | P0 | BLOCKED (CANONICAL_SOURCE_BLOCKED) | active `c667cdb5…`; candidate `409a5fcf…` | `20261230T194045Z/` (manifest) | NOT_VERIFIED (no Trusted Inspector) | Owner decisions §Stage1 |
+| G-001 | 1 | Canonical decision + integration plan (read-only) | P0 | BLOCKED | `409a5fcf…` / `ee3e1314…` | CANONICAL_DECISION.md, INTEGRATION_PLAN.md, FILE_PROVENANCE.json | NOT_VERIFIED | Confirm SHA + authorize branch import |
+| G-002 | 2 | Architecture as-built (static) | P0 | NOT_VERIFIED | `409a5fcf…` | ARCHITECTURE_AS_BUILT.md, ARCHITECTURE_GAPS.md | NOT_VERIFIED | Exact-HEAD execution after G-001 |
+| G-003 | 3 | F1–F8 + F5 matrix (static) | P0 | NOT_VERIFIED | `409a5fcf…`; PR#40 `b7672d9f…` | FIREWALL_REASSESSMENT.md, F5_FAILURE_MATRIX.md, SECURITY_FINDINGS.md | NOT_VERIFIED | Run F5 adversarial suite on frozen candidate |
+| G-004 | 4 | Trusted Inspector architecture | P0 | BLOCKED (fail-closed correct) | `409a5fcf…` | INSPECTOR_TRUST_ARCHITECTURE.md, ATTESTATION_TEST_MATRIX.md | NOT_VERIFIED | Implement signed-attestation verifier (Stage 4 design) |
+| G-005 | 5 | PR reconciliation #38–#47 | P1 | BLOCKED (pending G-001) | see PR_MATRIX.json | PR_RECONCILIATION.md, INTEGRATION_PLAN.md | NOT_VERIFIED | Cherry-pick plan execution after freeze |
+| G-006 | 6–13 | Ledger/data/tz/backtest/ML/capabilities/offline/CI/docs (read-only assessment) | P1/P2 | BLOCKED / NOT_VERIFIED (per-stage) | `409a5fcf…` | STAGE_06…STAGE_13/ bundles | NOT_VERIFIED | Execute on frozen candidate after G-001 decisions |
+| G-007 | 14 | D1 final verdict | P0 | BLOCKED | `409a5fcf…` (ref) / `c667cdb5…` (active) | FINAL_D1_REPORT.md, STAGE_14/ | NOT_VERIFIED | Owner decisions + exact-HEAD execution + Inspector + publication |
+
+Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+exit-code+artifact+digest.
+
+## Recheck 2026-12-30T19:57:39Z (run 20261230T195739Z, read-only)
+- G-006 (Stages 6–13): re-assessed read-only — Stage 6 BLOCKED, Stage 7 BLOCKED, Stage 8 BLOCKED, Stage 9 NOT_VERIFIED, Stage 10 NOT_VERIFIED, Stage 11 NOT_VERIFIED, Stage 12 BLOCKED, Stage 13 BLOCKED (mirrors 52/52 VERIFIED on candidate; publication BLOCKED_FOR_PUBLICATION). Evidence: run `20261230T195739Z/STAGE_06…STAGE_13/`. Remaining: owner decisions → frozen exact-HEAD execution.
+- G-007 (Stage 14): verdict remains BLOCKED. Evidence: `20261230T195739Z/FINAL_D1_REPORT.md` + `STAGE_14/`. Heads unchanged (`409a5fcf…`, `ee3e1314…`); previous manifest 18/18 OK.
+
+## Continuation 2026-12-30T20:00:09Z (run 20261230T200009Z, read-only)
+- G-001/G-005 advanced (documentation-level): MODULE_COMPLETENESS_MATRIX.json + OVERLAP_MATRIX.json + INTEGRATION_DECISION.md + PR40_DELTA.md produced under CONTINUATION/. Decisions: #40 REWORK priority-1; #45 BLOCKED (dirty); #46/#47 EXCLUDE; #38/#39/#41/#43/#44 DEFER; typo-path 4 files BLOCKED. Gate 1/5 remain BLOCKED pending owner decisions. Evidence: `20261230T200009Z/CONTINUATION/`.
+
+## Execution (read-only perimeter) 2026-12-30T20:03:07Z (run 20261230T200307Z)
+- PR40 patch line-analysis, broker-spec content review, CI exact commands, migration inventory → `20261230T200307Z/EXECUTION_READONLY/`. Stage 7 BLOCKED refined (dated artifacts exist; instantaneous +2h only, sessions MQL5-only). Gates unchanged BLOCKED.
+
+## Full execution turn 2026-12-30T20:06:20Z (run 20261230T200620Z/FULL_EXECUTION)
+- Candidate targeted pytest (9 files) exit 0; worker collection ERROR exit 2 = DEF-EXEC-01 (PROCESS_INFORMATION Windows-guarded, launcher imports unconditionally); candidate compileall exit 0; mainline copy unittest 120 ran errors=2 exit 1. All in /tmp scratch; repo untouched. Stages 0–14 dispositioned in FINDINGS.md; D1 remains BLOCKED pending owner canonical decisions + Windows/3.11.8 exact-head + Trusted Inspector + publication.
+
+## Owner-confirmed execution 2026-12-30T20:08:01Z (run 20261230T200801Z/OWNER_CONFIRMED)
+- Owner «تایید میکنم» recorded: canonical SHA 409a5fcf… confirmed. PR40 3-file delta applied+tested in scratch (exit2 collection ERROR = DEF-EXEC-01); prototype stub patch proposed (def_exec_01_proposed.patch) → 10-file suite exit 0. Typo disposition delegated w/o option. Freeze-branch/push impossible in fixed session branch; Windows exact-head + Inspector + publication still BLOCKED.
+
+## Same-repo replacement 2026-12-30T20:12:06Z (run 20261230T201206Z/REPO_REPLACEMENT)
+- Owner typo response «اصلاح عا را روی عمون مخزن جایگزین کن» → correct-path Guardian subtree (409a5fcf…, 472 files) materialized in working tree; typo path excluded. PR40 proven already-integrated (no wholesale load). DEF-EXEC-01 stub applied. Repo targeted tests exit 0. NOT committed/pushed yet.
+
+## Repo run 2026-12-30T20:14:22Z (run 20261230T201422Z/REPO_RUN)
+- Guardian project executed on repo working tree: full pytest suite exit 0 (1265 passed/2 skipped/0 failed), compileall exit 0, phase12_gate exit 2 BLOCKED (6 blockers), preflight exit 1 (terminal_exe FAIL on Linux, no MT5). Not committed/pushed.

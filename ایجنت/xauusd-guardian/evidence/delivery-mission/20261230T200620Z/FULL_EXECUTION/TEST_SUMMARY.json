@@ -1,0 +1,24 @@
+{
+  "candidate_targeted_pytest": {
+    "files": 9,
+    "passed_dot_count": 241,
+    "exit_code": 0,
+    "note": "dots counted from raw log progress lines; pytest summary line suppressed by -q addopts"
+  },
+  "candidate_worker_collection": {
+    "file": "tests/unit/test_firewall_worker.py",
+    "status": "ERROR",
+    "exit_code": 2,
+    "cause": "PROCESS_INFORMATION defined under Windows-only guard in worker_security.py; launcher.py imports it unconditionally -> ImportError on Linux"
+  },
+  "candidate_compileall": {
+    "exit_code": 0
+  },
+  "mainline_unittest": {
+    "ran": 120,
+    "errors": 2,
+    "failures": 0,
+    "exit_code": 1,
+    "cause": "data/sample_300k.tsv absent (gitignored) -> SchemaError in 2 A4 tests"
+  }
+}
