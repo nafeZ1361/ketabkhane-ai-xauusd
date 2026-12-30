@@ -1063,3 +1063,14 @@ Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-
 - Exact branch push run \`52841059372\` on source head \`297166a...\` remained IN_PROGRESS at the time of this record.
 - No merge to \`main\`, no Inspector PASS, no market-data/profitability validation, and no execution authority change. D1 remains BLOCKED.
 
+## D-074 — D-072 exact-source-head Windows Guardian CI evidence (2026-12-31)
+
+**Status:** PASS for Guardian CI execution on the exact PR source head; numeric pytest count NOT_VERIFIED; independent review PENDING.
+
+- Exact source commit checked out: \`297166a1f3c0772a20e914e820ea40740e262490\`.
+- Guardian CI push run \`52841059372\`, job \`163574543084\`: SUCCESS.
+- Runner: Windows Server 2025; CPython 3.11.8 x64.
+- Tests step: SUCCESS. Compile step: SUCCESS (\`python -m compileall -q src scripts tests\`).
+- The retained log contains pytest progress and duration output but no numeric summary line; full-suite count is NOT_VERIFIED.
+- This is engineering CI evidence only. It does not provide independent Inspector acceptance, validate market-data timezone/provenance, establish profitability, or grant DEMO/LIVE authority.
+- No merge to \`main\`, MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.

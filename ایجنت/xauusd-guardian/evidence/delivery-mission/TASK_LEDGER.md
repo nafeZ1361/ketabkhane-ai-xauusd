@@ -66,3 +66,9 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 - Root CI run \`52841068518\`: Python 3.10 and 3.12 each 120 passed / 0 failed / 0 errors; these are root project tests, not Guardian tests.
 - Evidence: \`evidence/d073_d072_pr_merge_ci_20261231.md\`. Exact branch push run \`52841059372\` was still IN_PROGRESS; independent Inspector remains NOT_VERIFIED. D1 BLOCKED.
 
+## D-072 exact-source-head Guardian CI follow-up 2026-12-31 (D-074)
+- Exact source commit: \`297166a1f3c0772a20e914e820ea40740e262490\`.
+- Guardian CI push run \`52841059372\`, job \`163574543084\`: SUCCESS on Windows Server 2025 / CPython 3.11.8 x64; Tests and Compile steps success.
+- Numeric pytest summary is absent from the retained log; full-suite count NOT_VERIFIED.
+- Evidence: \`evidence/d074_d072_exact_head_windows_ci_20261231.md\`. Independent Inspector remains NOT_VERIFIED; D1 remains BLOCKED.
+
