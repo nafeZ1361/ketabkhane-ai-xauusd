@@ -80,13 +80,16 @@ def test_news_unreadable_event_is_not_verified_not_pass():
 
 # --- G5: OrderCheck passes only on DONE -----------------------------------
 def check_ok(retcode):
-    return retcode == "DONE"
+    # MQL5 OrderCheck's documented successful check result is numeric 0.
+    # TRADE_RETCODE_DONE (10009) is an OrderSend execution result.
+    return retcode == 0
 
 
-def test_ordercheck_done_only():
-    assert check_ok("DONE") is True
-    assert check_ok("PLACED") is False
-    assert check_ok("REJECT") is False
+def test_ordercheck_accepts_only_zero_success_code():
+    assert check_ok(0) is True
+    assert check_ok(10009) is False  # TRADE_RETCODE_DONE is not OrderCheck success
+    assert check_ok(10008) is False  # PLACED is not OrderCheck success
+    assert check_ok(10006) is False
 
 
 # --- G3: pending-origin trusted transfer ----------------------------------
@@ -174,10 +177,18 @@ def test_static_news_unreadable_not_verified():
     assert "ignore single bad record" not in s
 
 
-def test_static_ordercheck_done_only():
+def test_static_ordercheck_zero_only():
     s = src()
-    assert "chk.retcode != TRADE_RETCODE_DONE)" in s
+    assert "if(chk.retcode != 0)" in s
+    assert "chk.retcode != TRADE_RETCODE_DONE" not in s
     assert "chk.retcode != TRADE_RETCODE_PLACED" not in s
+
+
+def test_static_pending_uses_return_filling():
+    s = src()
+    block = s[s.index("bool OpenPendingOrder("):s.index("// Partial close addressed")]
+    assert "req.type_filling = ORDER_FILLING_RETURN;" in block
+    assert "req.type_filling = SelectFilling(spec);" not in block
 
 
 def test_static_pending_trusted_transfer():
