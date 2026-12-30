@@ -87,4 +87,14 @@ $ python -m pytest tests/
 
 ## تحلیل شکاف رند چهارم
 
-۱۳ تست جدید در `tests/test_gap_round4.py`: هم‌ترازی زمانی همبستگی (نه اندکسی)، رویداد خبری خوانا‌نشده ⇒ NOT_VERIFIED، OrderCheck فقط DONE، انتقال مطمئن Pending به پوزیشن، Prune به‌روش collect-first (با اثبات پرش روش قدیمی)، و برابری کامل SHA256SUMS با درخت فایل‌ها. جزئیات و محدودیت‌ها: `GAP_ANALYSIS_ROUND4.md`.
+۱۳ تست جدید در `tests/test_gap_round4.py`: هم‌ترازی زمانی همبستگی (نه اندکسی)، رویداد خبری خوانا‌نشده ⇒ NOT_VERIFIED، OrderCheck فقط retcode=0 (مستند MQL5)، نه DONE/PLACED، انتقال مطمئن Pending به پوزیشن، Prune به‌روش collect-first (با اثبات پرش روش قدیمی)، و برابری کامل SHA256SUMS با درخت فایل‌ها. جزئیات و محدودیت‌ها: `GAP_ANALYSIS_ROUND4.md`.
+
+
+## اصلاحیه پس از ممیزی مستقل کامیت f7ca293
+
+در بازبینی مستند رسمی MQL5 مشخص شد `MqlTradeCheckResult.retcode` برای `OrderCheck`
+موفق برابر `0` است؛ `TRADE_RETCODE_DONE` مقدار 10009 مربوط به پاسخ اجرای درخواست
+است. شرط و تست رند چهارم که فقط DONE را می‌پذیرفتند اشتباه بودند و اصلاح شدند.
+همچنین `OpenPendingOrder` اکنون `ORDER_FILLING_RETURN` را صریحاً انتخاب می‌کند.
+این اصلاحات هنوز نیازمند اجرای مجدد CI و کامپایل واقعی MetaEditor هستند؛ تا آن زمان
+کامپایل `NOT_VERIFIED` و آمادگی معامله `NOT_READY` باقی می‌ماند.
