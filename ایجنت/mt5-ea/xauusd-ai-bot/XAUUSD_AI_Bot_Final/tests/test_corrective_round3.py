@@ -112,6 +112,21 @@ def test_partial_execution_less_than_planned_proves_no_stage():
     assert reconcile(0.04, 0.03, stored=0) == 0
 
 
+def test_partial_fill_retry_requests_only_unfilled_stage_remainder():
+    # 0.10 initial volume, stage-1 cumulative target 0.05. First send closes
+    # only 0.02; after cooldown the EA must request 0.03, not repeat 0.05.
+    init_vol, current_vol, desired_cumulative = 0.10, 0.08, 0.05
+    already_closed = init_vol - current_vol
+    incremental_target = desired_cumulative - already_closed
+    retry_close = planned_close(current_vol, incremental_target, 0.01, 0.01)
+    assert already_closed == pytest.approx(0.02)
+    assert incremental_target == pytest.approx(0.03)
+    assert retry_close == pytest.approx(0.03)
+    assert current_vol - retry_close == pytest.approx(0.05)
+    source = (Path(__file__).resolve().parent.parent / "src" / "XAUUSD_AI_Bot_Final.mq5").read_text(encoding="utf-8")
+    assert "incrementalTarget = desiredCumClose - alreadyClosed" in source
+
+
 def test_external_volume_increase_proves_no_stage():
     assert reconcile(0.04, 0.05, stored=0) == 0
     assert reconcile(0.04, 0.08, stored=0) == 0
