@@ -106,7 +106,10 @@ class TestTVIndicators(unittest.TestCase):
         candles = _make_dummy_candles(35, trend=-1.0)
         ht = calculate_halftrend(candles)
         self.assertEqual(len(ht), 35)
-        self.assertIn(ht[-1].trend, [-1, 1])
+        # No flip trigger on this series: indeterminate (0), never a
+        # bearish-by-construction default (audit F16).
+        self.assertEqual(ht[0].trend, 0)
+        self.assertIn(ht[-1].trend, [-1, 0, 1])
         self.assertIsInstance(ht[-1].buy_signal, bool)
         self.assertIsInstance(ht[-1].sell_signal, bool)
 

@@ -1,12 +1,16 @@
-"""Machine Learning Regime Classifier and Decision Tree for XAUUSD.
+"""Heuristic regime classifier for XAUUSD (fixed decision tree — no learned parameters).
 
 Classifies market state into:
 - BULL_TREND
 - BEAR_TREND
 - CHOPPY_RANGE
 - VOLATILITY_SHOCK
+- UNKNOWN (insufficient history; fail-closed, audit F12)
 
-Provides probabilistic confidence, risk multipliers, and strategy gating.
+The thresholds and confidence formulas are fixed heuristics, not trained
+or calibrated probabilities. Until at least ``MIN_HISTORY`` bars are
+available, no regime is asserted: ``extract_features`` returns ``None``
+and ``evaluate_series`` emits ``UNKNOWN`` with zero risk allowance.
 """
 from __future__ import annotations
 import math
@@ -21,6 +25,10 @@ class MarketRegime(str, Enum):
     BEAR_TREND = "BEAR_TREND"
     CHOPPY_RANGE = "CHOPPY_RANGE"
     VOLATILITY_SHOCK = "VOLATILITY_SHOCK"
+    UNKNOWN = "UNKNOWN"
+
+
+MIN_HISTORY = 20
 
 
 @dataclass(frozen=True)
@@ -49,13 +57,31 @@ class RegimeDecisionEngine:
         trend_slope_threshold: float = 0.0015,
         chop_autocorr_threshold: float = -0.15,
     ) -> None:
+        for name, value in (
+            ("shock_vol_threshold", shock_vol_threshold),
+            ("trend_slope_threshold", trend_slope_threshold),
+            ("chop_autocorr_threshold", chop_autocorr_threshold),
+        ):
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be finite")
+        if shock_vol_threshold <= 0 or trend_slope_threshold < 0:
+            raise ValueError("volatility/slope thresholds must be non-negative")
         self.shock_vol_threshold = shock_vol_threshold
         self.trend_slope_threshold = trend_slope_threshold
         self.chop_autocorr_threshold = chop_autocorr_threshold
 
-    def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures:
-        if index < 20 or not candles:
-            return RegimeFeatures(1.0, 0.0, 1.0, 0.0)
+    def extract_features(self, candles: Sequence[Candle], index: int) -> RegimeFeatures | None:
+        """Features at ``index``, or ``None`` when history is insufficient.
+
+        ``None`` (not fabricated default features) is the fail-closed
+        warmup signal — callers must not classify it as a market regime.
+        """
+        if not candles:
+            return None
+        if index < 0 or index >= len(candles):
+            raise IndexError(f"index {index} out of range for {len(candles)} candles")
+        if index < MIN_HISTORY:
+            return None
 
         # 1. Volatility ratio (short vs long ATR)
         sub_short = candles[max(0, index - 14): index + 1]
@@ -113,6 +139,16 @@ class RegimeDecisionEngine:
         )
 
     def classify(self, features: RegimeFeatures) -> RegimeClassification:
+        if not all(
+            math.isfinite(v)
+            for v in (
+                features.volatility_ratio,
+                features.slope_norm,
+                features.range_compression,
+                features.autocorr_lag1,
+            )
+        ):
+            raise ValueError("regime features must be finite")
         # Node 1: Volatility Shock check (High risk flash event / NFP / CPI)
         if features.volatility_ratio >= self.shock_vol_threshold:
             conf = min(0.99, 0.70 + (features.volatility_ratio - self.shock_vol_threshold) * 0.2)
@@ -155,10 +191,25 @@ class RegimeDecisionEngine:
         )
 
     def evaluate_series(self, candles: Sequence[Candle]) -> list[RegimeClassification]:
-        """Classifies each candle sequentially with non-repainting historical memory."""
+        """Classifies each candle sequentially with non-repainting historical memory.
+
+        Warmup bars (``index < MIN_HISTORY``) are explicit ``UNKNOWN`` with
+        zero risk allowance and the ``INSUFFICIENT_HISTORY`` gate; their
+        placeholder features carry no regime meaning.
+        """
         results: list[RegimeClassification] = []
         for i in range(len(candles)):
             feat = self.extract_features(candles, i)
-            clf = self.classify(feat)
-            results.append(clf)
+            if feat is None:
+                results.append(
+                    RegimeClassification(
+                        regime=MarketRegime.UNKNOWN,
+                        confidence=0.0,
+                        risk_multiplier=0.0,
+                        action_gate="INSUFFICIENT_HISTORY",
+                        features=RegimeFeatures(1.0, 0.0, 1.0, 0.0),
+                    )
+                )
+                continue
+            results.append(self.classify(feat))
         return results

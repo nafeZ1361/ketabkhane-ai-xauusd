@@ -65,7 +65,8 @@ class StreamingBacktester:
         trend_value = self.trend.push(candle.close) if self.trend else None
         if None not in (fast, slow, self.prev_fast, self.prev_slow):
             if self.prev_fast <= self.prev_slow and fast > slow:
-                if trend_value is None or candle.close > trend_value:
+                # Fail closed during trend warmup (mirrors strategies.signals).
+                if self.trend is None or (trend_value is not None and candle.close > trend_value):
                     self.pending = 1
             elif self.prev_fast >= self.prev_slow and fast < slow:
                 self.pending = -1

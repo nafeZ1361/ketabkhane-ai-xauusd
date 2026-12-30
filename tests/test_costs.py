@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from datetime import datetime, timedelta
@@ -24,9 +25,10 @@ def series(closes):
 
 class CostTests(unittest.TestCase):
     def profile(self, **overrides):
+        evidence_root = overrides.pop("evidence_root", None)
         data = dict(BASE)
         data.update(overrides)
-        return BrokerProfile.from_dict(data)
+        return BrokerProfile.from_dict(data, evidence_root=evidence_root)
 
     def test_cost_per_trade(self):
         self.assertAlmostEqual(self.profile().cost_per_trade(), 2.7)
@@ -36,7 +38,22 @@ class CostTests(unittest.TestCase):
 
     def test_labels(self):
         self.assertEqual(self.profile().label, LABEL_PROVISIONAL)
-        self.assertEqual(self.profile(verified=True).label, LABEL_VERIFIED)
+        # A bare self-declared flag is not provenance (audit F8/Q2).
+        with self.assertRaises(UnknownSpecError):
+            self.profile(verified=True)
+        # A fabricated reference string is not provenance either: the
+        # digest must match real evidence-file bytes under an allowed root.
+        with TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "evidence.txt"
+            evidence.write_bytes(b"broker spec screenshot transcription\n")
+            digest = hashlib.sha256(evidence.read_bytes()).hexdigest()
+            with self.assertRaises(UnknownSpecError):
+                self.profile(verified=True, verification_ref="evidence.txt@sha256:" + "0" * 64,
+                             evidence_root=tmp)
+            verified = self.profile(
+                verified=True, verification_ref=f"evidence.txt@sha256:{digest}",
+                evidence_root=tmp)
+            self.assertEqual(verified.label, LABEL_VERIFIED)
 
     def test_missing_field_is_rejected(self):
         data = dict(BASE)
