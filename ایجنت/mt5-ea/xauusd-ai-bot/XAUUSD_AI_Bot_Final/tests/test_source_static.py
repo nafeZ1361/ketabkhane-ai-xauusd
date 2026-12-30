@@ -25,8 +25,9 @@ def test_every_send_path_uses_ordercheck():
 
 def test_retcode_verified_ambiguous_not_success():
     s = src()
-    assert "VerifySendResult" in s
-    assert "AMBIGUOUS" in s or "not success" in s.lower() or "NOT success" in s
+    assert "InterpretSendResult" in s
+    assert "SEND_AMBIGUOUS" in s
+    assert "PLACED is NOT execution proof" in s
 
 
 def test_lot_calc_uses_ordercalcprofit_and_rejects():
@@ -64,7 +65,7 @@ def test_final_deal_accounting_includes_costs_and_guard():
     s = src()
     assert "DEAL_COMMISSION" in s and "DEAL_SWAP" in s and "DEAL_FEE" in s
     assert "Closed\" + (string)posId" in s
-    assert "PositionSelectByTicket(posId)" in s  # partial-close guard
+    assert "SelectPositionByIdentifier(posId)" in s  # partial-close guard by identifier
 
 
 def test_filters_fail_closed_tri_state():

@@ -26,3 +26,11 @@
 - هیچ فایلی از پروژه Guardian تغییر نکرد؛ هیچ کامیت/تغییری روی `main` ایجاد نشد.
 - هیچ فایل EX5 تولید یا جعل نشد (`COMPILE_STATUS = NOT_VERIFIED`).
 - هیچ بهینه‌سازی پارامتر برای زیباسازی نتیجه انجام نشد؛ هیچ بک‌تستی جعل نشد.
+
+## اصلاحات PR #47 (دور دوم — روی همین پیاده‌سازی مستقل)
+
+- CalcLots: جهت OrderCalcProfit از مخالف به نوع خود پوزیشن اصلاح شد (علت رد همه معاملات معتبر در نسخه قبلی این بسته).
+- VerifySendResult حذف؛ InterpretSendResult به‌ازای نوع عملیات + تأیید حجم واقعی ترمینال برای DONE_PARTIAL + Cooldown ضدتکرار و Reconcile پس از Restart در Partial Close.
+- Circuit Breaker و همه کلیدهای پایدار از Ticket به POSITION_IDENTIFIER مهاجرت کردند.
+- News Filter: پاسخ صفر تقویم هنگام فعال بودن ⇒ FILTER_NOT_VERIFIED (مسدودی ورود، بدون ادعای Fail-Closed کامل).
+- CI: تست A4 هنگام نبود داده بازار (وضعیت پیش‌موجود در main) از فیکسچر ردیابی‌شده استفاده می‌کند؛ بدون Skip/حذف/داده جعلی. جزئیات در CORRECTIVE_FIXES_PR47.md.

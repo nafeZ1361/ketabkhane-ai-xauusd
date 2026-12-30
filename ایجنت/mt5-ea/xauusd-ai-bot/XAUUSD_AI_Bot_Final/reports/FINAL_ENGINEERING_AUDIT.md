@@ -72,3 +72,7 @@ OnTradeTransaction ── فقط معامله نهایی پوزیشن ── Net
 | `ENGINEERING_COMPLETION` | سورس مستقل کامل + تست مدل/ایستا PASS + مستندات کامل؛ **اما کامپایل اثبات نشده** ⇒ تکمیل مهندسی مشروط به کامپایل در MetaEditor |
 | `TEST_VALIDATION` | ۳۵/۳۵ تست مدل مرجع و ایستا PASS؛ تست‌های اجرای MQL5/Tester: `BLOCKED` |
 | `TRADING_READINESS` | **آماده معامله نیست** (`NOT_READY`) — کامپایل، بک‌تست معتبر و اعتبارسنجی عملکرد انجام نشده‌اند |
+
+## الحاقیه PR #47 (اصلاحات بحرانی)
+
+چهار ایراد بحرانی این دور (جهت OrderCalcProfit، تفسیر PLACED/DONE_PARTIAL به‌ازای عملیات، هویت POSITION_IDENTIFIER در Circuit Breaker، و وضعیت NOT_VERIFIED فیلتر خبر) اصلاح و با ۲۸ تست رگرسیون جدید قفل شدند؛ همچنین علت CI پایه main و راه‌حل فیکسچر مستند شد. متن کامل: `CORRECTIVE_FIXES_PR47.md`. با وجود اصلاحات، `COMPILE_STATUS = NOT_VERIFIED` و `TRADING_READINESS = NOT_READY` بدون تغییر باقی است.

@@ -27,7 +27,7 @@ XAUUSD_AI_Bot_Final/
 │   ├── TEST_REPORT.md              # all 34 mandated scenarios with honest statuses
 │   ├── STRATEGY_VALIDATION.md      # NOT_VERIFIED: no tester/data here; protocol to run
 │   └── KNOWN_LIMITATIONS.md
-├── tests/                          # python reference-model + static source tests (35, all PASS)
+├── tests/                          # python reference-model + static source tests (63, all PASS)
 ├── SHA256SUMS.txt
 └── README.md
 ```
@@ -48,7 +48,7 @@ All signals use **closed bars only**; the breakout range excludes the signal bar
 1. Open MetaEditor (MT5), compile `src/XAUUSD_AI_Bot_Final.mq5`, fix any errors/warnings,
    archive the compile log, and place the produced `.ex5` in `compiled/`.
 2. Run the Python tests (reference model + static checks — they do **not** execute MQL5):
-   `python -m pytest tests/ -q` → expect `35 passed`.
+   `python -m pytest tests/ -q` → expect `63 passed`.
 3. In Strategy Tester: use real-tick modelling, realistic spread/commission/swap, symbol
    XAUUSD, and record the full report — separate engineering correctness from profitability.
 4. Only then consider enabling `InpEnableLiveTrading` — and only on an account/environment

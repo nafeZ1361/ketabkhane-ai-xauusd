@@ -176,7 +176,11 @@ enum FilterResult
   {
    FILTER_OFF = 0,
    FILTER_PASS = 1,
-   FILTER_BLOCK = 2   // includes: data missing/invalid while filter is enabled
+   FILTER_BLOCK = 2,  // data missing/invalid while filter is enabled
+   FILTER_NOT_VERIFIED = 3 // enabled, but the API cannot prove data validity
+                           // (e.g. news calendar returning 0 events): entries
+                           // are blocked AND the filter status is NOT_VERIFIED.
+                           // Complete fail-closed is NOT claimed for such filters.
   };
 
 //+------------------------------------------------------------------+
@@ -265,10 +269,14 @@ bool CalcLots(const ENUM_ORDER_TYPE orderType, const double entryPrice,
      }
 
    //--- loss per 1.0 lot via OrderCalcProfit with one volume step
+   // DIRECTION (critical): the POSITION's own type must be passed.
+   // BUY opened at entryPrice and closed at a LOWER stopLossPrice returns
+   // a NEGATIVE profit (the loss); SELL closed at a HIGHER stop returns
+   // negative too. Passing the opposite type inverts the sign and would
+   // reject every valid trade (profitAtSL >= 0 check below).
    double testVol = spec.volStep;
    double profitAtSL = 0.0;
-   ENUM_ORDER_TYPE closeType = (orderType == ORDER_TYPE_BUY) ? ORDER_TYPE_SELL : ORDER_TYPE_BUY;
-   if(!OrderCalcProfit(closeType, _Symbol, testVol, entryPrice, stopLossPrice, profitAtSL))
+   if(!OrderCalcProfit(orderType, _Symbol, testVol, entryPrice, stopLossPrice, profitAtSL))
      {
       //--- fallback tick math (same-currency only)
       if(spec.profitCurrency != spec.accountCurrency)
@@ -339,6 +347,36 @@ bool IsOurPosition(const ulong ticket)
    if(!PositionSelectByTicket(ticket)) return false;
    return (PositionGetInteger(POSITION_MAGIC) == InpMagicNumber &&
            PositionGetString(POSITION_SYMBOL) == _Symbol);
+  }
+
+// Select a position by its STABLE identifier (POSITION_IDENTIFIER).
+// The position TICKET can change after a partial close/modification;
+// the identifier does not. All persisted bookkeeping keys use it.
+bool SelectPositionByIdentifier(const ulong identifier)
+  {
+   if(identifier == 0) return false;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong t = PositionGetTicket(i);
+      if(t == 0 || !PositionSelectByTicket(t)) continue;
+      if((ulong)PositionGetInteger(POSITION_IDENTIFIER) == identifier) return true;
+     }
+   return false;
+  }
+
+double OurVolumeForDirection(const ENUM_ORDER_TYPE dir)
+  {
+   double total = 0.0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong t = PositionGetTicket(i);
+      if(t == 0 || !IsOurPosition(t)) continue;
+      ENUM_POSITION_TYPE pt = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
+      if((dir == ORDER_TYPE_BUY && pt == POSITION_TYPE_BUY) ||
+         (dir == ORDER_TYPE_SELL && pt == POSITION_TYPE_SELL))
+         total += PositionGetDouble(POSITION_VOLUME);
+     }
+   return total;
   }
 
 bool IsOurPending(const ulong ticket)
@@ -486,41 +524,80 @@ bool IsHalted(string &reason)
    return false;
   }
 
-// Per-position bookkeeping, persisted by POSITION ticket.
-string PosKey(const ulong ticket, const string suffix)
+// Per-position bookkeeping, persisted by POSITION_IDENTIFIER (stable
+// across partial closes, unlike the position ticket).
+string PosKey(const ulong identifier, const string suffix)
   {
-   return "POS" + (string)ticket + "_" + suffix;
+   return "POS" + (string)identifier + "_" + suffix;
   }
-bool PosGVSet(const ulong ticket, const string suffix, const double v) { return GVSet(PosKey(ticket, suffix), v); }
-bool PosGVGet(const ulong ticket, const string suffix, double &v)      { return GVGet(PosKey(ticket, suffix), v); }
+bool PosGVSet(const ulong identifier, const string suffix, const double v) { return GVSet(PosKey(identifier, suffix), v); }
+bool PosGVGet(const ulong identifier, const string suffix, double &v)      { return GVGet(PosKey(identifier, suffix), v); }
 
-void RegisterPositionIfNew(const ulong ticket)
+void ReconcileStageFromVolume(const ulong identifier); // fwd decl
+
+void RegisterPositionIfNew(const ulong identifier) // POSITION_IDENTIFIER
   {
-   if(!PositionSelectByTicket(ticket)) return;
+   if(!SelectPositionByIdentifier(identifier)) return;
    double initRisk, initVol, stage;
-   bool knownRisk = PosGVGet(ticket, "InitRisk", initRisk);
-   bool knownVol  = PosGVGet(ticket, "InitVol", initVol);
-   bool knownStg  = PosGVGet(ticket, "Stage", stage);
-   if(knownRisk && knownVol && knownStg) return;
+   bool knownRisk = PosGVGet(identifier, "InitRisk", initRisk);
+   bool knownVol  = PosGVGet(identifier, "InitVol", initVol);
+   bool knownStg  = PosGVGet(identifier, "Stage", stage);
+   if(knownRisk && knownVol && knownStg)
+     {
+      ReconcileStageFromVolume(identifier); // restart: trust terminal volume too
+      return;
+     }
 
    double vol   = PositionGetDouble(POSITION_VOLUME);
    double openP = PositionGetDouble(POSITION_PRICE_OPEN);
    double sl    = PositionGetDouble(POSITION_SL);
    ENUM_POSITION_TYPE ptype = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
    double riskDist = MathAbs(openP - sl);
-   if(!knownVol)  { initVol = vol; PosGVSet(ticket, "InitVol", initVol); }
+   if(!knownVol)  { initVol = vol; PosGVSet(identifier, "InitVol", initVol); }
    if(!knownRisk)
      {
       // Recovered after restart: derive risk distance from current SL.
       // If SL is absent the risk distance stays UNKNOWN (0) and R-based
       // actions (BE/trailing/partial) are skipped for this position;
       // only a protective SL derived from ATR may be set by caller.
-      PosGVSet(ticket, "InitRisk", riskDist);
+      PosGVSet(identifier, "InitRisk", riskDist);
       initRisk = riskDist;
      }
-   if(!knownStg) PosGVSet(ticket, "Stage", 0.0);
-   Print(TAG, " position registered ticket=", ticket, " vol=", vol,
+   if(!knownStg) PosGVSet(identifier, "Stage", 0.0);
+   Print(TAG, " position registered identifier=", identifier, " vol=", vol,
          " initRiskDist=", initRisk, " recovered=", (!knownRisk || !knownVol));
+   ReconcileStageFromVolume(identifier);
+  }
+
+// After a restart (or an ambiguous/partial send), infer how many partial
+// stages the TERMINAL volume proves have happened, and never move the
+// persisted stage backwards. Volume is the ground truth; the stage flag
+// alone is not trusted.
+void ReconcileStageFromVolume(const ulong identifier)
+  {
+   if(!SelectPositionByIdentifier(identifier)) return;
+   double initVol = 0.0, stageD = 0.0;
+   if(!PosGVGet(identifier, "InitVol", initVol) || initVol <= 0.0) return;
+   if(!PosGVGet(identifier, "Stage", stageD)) stageD = 0.0;
+   int stage = (int)MathRound(stageD);
+   SymSpec spec;
+   double step = 0.01;
+   if(GetSymSpec(spec)) step = spec.volStep;
+   double curVol = PositionGetDouble(POSITION_VOLUME);
+   double frac1 = MathMax(0.0, MathMin(1.0, InpPartial1Fraction));
+   double frac2 = MathMax(0.0, MathMin(1.0, InpPartial2Fraction));
+   double after1 = initVol * (1.0 - frac1);
+   double after2 = initVol * (1.0 - frac1) * (1.0 - frac2);
+   if(after2 < 0.0) after2 = 0.0;
+   int inferred = stage;
+   if(curVol <= after2 + step) inferred = 2;
+   else if(curVol <= after1 + step) inferred = MathMax(inferred, 1);
+   if(inferred > stage)
+     {
+      PosGVSet(identifier, "Stage", (double)inferred);
+      Print(TAG, " stage RECONCILED identifier=", identifier, " ", stage, "->", inferred,
+            " (terminalVol=", curVol, " initVol=", initVol, ")");
+     }
   }
 
 void PruneBookkeeping()
@@ -535,9 +612,9 @@ void PruneBookkeeping()
       string rest = StringSubstr(name, StringLen(g_prefix) + 3); // after POS
       int us = StringFind(rest, "_");
       if(us <= 0) continue;
-      ulong ticket = (ulong)StringToInteger(StringSubstr(rest, 0, us));
-      if(ticket == 0) continue;
-      if(!PositionSelectByTicket(ticket))
+      ulong identifier = (ulong)StringToInteger(StringSubstr(rest, 0, us));
+      if(identifier == 0) continue;
+      if(!SelectPositionByIdentifier(identifier))
          GlobalVariableDel(name);
      }
   }
@@ -625,14 +702,17 @@ FilterResult NewsFilter()
    datetime to   = now + InpNewsMinutesAfter * 60;
    MqlCalendarValue values[];
    int count = CalendarValueHistory(values, from, to, NULL, NULL);
-   if(count < 0) return FILTER_BLOCK; // calendar query failed -> fail closed (enabled filter)
-   // NOTE (known limitation): on some builds an unavailable calendar
-   // also returns 0. "0 events" is therefore treated as PASS with a
-   // warning log, NOT as proof that no event exists. See limitations.
+   if(count < 0) return FILTER_BLOCK; // calendar query failed -> block (enabled filter)
+   // API LIMITATION (documented, NOT_VERIFIED): CalendarValueHistory
+   // returning 0 cannot be distinguished on all builds from "calendar
+   // unavailable / no permission". Zero events is therefore NOT accepted
+   // as proof that no event exists: while this filter is enabled the
+   // entry is blocked and the filter status is reported NOT_VERIFIED.
+   // Complete fail-closed behaviour is NOT claimed for the news filter.
    if(count == 0)
      {
-      Print(TAG, " WARNING news filter: calendar returned 0 events in window; cannot distinguish 'none' from 'unavailable'");
-      return FILTER_PASS;
+      Print(TAG, " NEWS FILTER NOT_VERIFIED: calendar returned 0 events; cannot distinguish 'none scheduled' from 'calendar unavailable' -> entry blocked");
+      return FILTER_NOT_VERIFIED;
      }
    for(int i = 0; i < count; i++)
      {
@@ -757,14 +837,54 @@ bool CheckTradeRequest(const MqlTradeRequest &req, const string what)
    return true;
   }
 
-bool VerifySendResult(const MqlTradeResult &res, const string what)
+// Per-operation interpretation of trade-server retcodes. PLACED is NOT
+// treated as definite market execution or as a completed partial close;
+// it is success ONLY for placing a pending order (with an order ticket).
+// DONE_PARTIAL is success for nothing by itself: callers must verify the
+// ACTUAL executed/remaining volume in the terminal before recording it.
+enum SendOutcome
   {
-   if(res.retcode == TRADE_RETCODE_DONE || res.retcode == TRADE_RETCODE_PLACED)
-      return true;
-   // Anything else (incl. ambiguous 0 / timeout codes) is NOT success.
-   Print(TAG, " OrderSend FAILED/AMBIGUOUS ", what, " retcode=", res.retcode,
+   SEND_FAILED = 0,
+   SEND_SUCCESS = 1,            // retcode satisfies this operation AND (where required) volume verified by caller
+   SEND_PARTIAL_EXECUTED = 2,   // DONE_PARTIAL: some volume executed, amount to be verified by caller
+   SEND_PARTIAL_UNVERIFIED = 3, // some volume may have executed but verified amount < requested: caller must NOT advance stages blindly
+   SEND_AMBIGUOUS = 4           // PLACED (non-pending), retcode 0/timeout/unknown: outcome unknown, never success
+  };
+enum TradeOpKind
+  {
+   OP_MARKET_OPEN = 0,
+   OP_PENDING_PLACE = 1,
+   OP_CLOSE_FULL = 2,
+   OP_PARTIAL_CLOSE = 3,
+   OP_SLTP_MODIFY = 4
+  };
+
+SendOutcome InterpretSendResult(const MqlTradeResult &res, const TradeOpKind kind, const string what)
+  {
+   if(res.retcode == TRADE_RETCODE_DONE)
+      return SEND_SUCCESS;
+   if(res.retcode == TRADE_RETCODE_DONE_PARTIAL)
+     {
+      if(kind == OP_MARKET_OPEN || kind == OP_PARTIAL_CLOSE)
+         return SEND_PARTIAL_EXECUTED; // caller MUST verify actual volume
+      Print(TAG, " DONE_PARTIAL unexpected for ", what, " kind=", (int)kind, " -> AMBIGUOUS");
+      return SEND_AMBIGUOUS;
+     }
+   if(res.retcode == TRADE_RETCODE_PLACED)
+     {
+      if(kind == OP_PENDING_PLACE && res.order != 0)
+         return SEND_SUCCESS; // placing a pending order IS the operation
+      Print(TAG, " PLACED is NOT execution proof for ", what, " kind=", (int)kind, " -> AMBIGUOUS");
+      return SEND_AMBIGUOUS;
+     }
+   if(res.retcode == 0)
+     {
+      Print(TAG, " AMBIGUOUS retcode 0/timeout for ", what, " -> NOT success");
+      return SEND_AMBIGUOUS;
+     }
+   Print(TAG, " OrderSend FAILED ", what, " retcode=", res.retcode,
          " (", res.comment, ") deal=", res.deal, " order=", res.order);
-   return false;
+   return SEND_FAILED;
   }
 
 bool OpenMarketPosition(const ENUM_ORDER_TYPE type, const double entryRef,
@@ -798,25 +918,34 @@ bool OpenMarketPosition(const ENUM_ORDER_TYPE type, const double entryRef,
    req.comment = "XAIBF market";
 
    if(!CheckTradeRequest(req, "market open")) return false;
+   double volBefore = OurVolumeForDirection(type);
    if(!OrderSend(req, res)) { Print(TAG, " Open: OrderSend API failed err=", GetLastError()); return false; }
-   if(!VerifySendResult(res, "market open")) return false;
-
-   Print(TAG, " OPENED ", EnumToString(type), " vol=", lots, " price=", price,
-         " sl=", slPrice, " tp=", tpPrice, " order=", res.order, " deal=", res.deal);
-   if(res.order > 0)
+   SendOutcome oc = InterpretSendResult(res, OP_MARKET_OPEN, "market open");
+   if(oc == SEND_FAILED || oc == SEND_AMBIGUOUS)
      {
-      // register by position ticket when resolvable
-      if(PositionSelectByTicket(res.order))
-         RegisterPositionIfNew(res.order);
-      else
-        {
-         // netting accounts: position ticket == symbol; register via scan
-         for(int i = PositionsTotal() - 1; i >= 0; i--)
-           {
-            ulong t = PositionGetTicket(i);
-            if(t != 0 && IsOurPosition(t)) RegisterPositionIfNew(t);
-           }
-        }
+      // PLACED / retcode 0 / timeout: NOT success. If a position does
+      // appear later it will be discovered and registered by the scan
+      // in ManageOpenPositions; nothing is recorded as executed here.
+      Print(TAG, " Open NOT confirmed (outcome=", (int)oc, ") retcode=", res.retcode);
+      return false;
+     }
+   // DONE or DONE_PARTIAL: trust only the terminal's actual volume.
+   double actualVol = OurVolumeForDirection(type) - volBefore;
+   if(actualVol <= 0.0)
+     {
+      Print(TAG, " Open NOT confirmed: no position volume increase after retcode=", res.retcode);
+      return false;
+     }
+   if(actualVol < lots - 1e-9)
+      Print(TAG, " WARNING partial market fill: requested=", lots, " actual=", actualVol);
+   Print(TAG, " OPENED ", EnumToString(type), " requestedVol=", lots, " actualVol=", actualVol,
+         " price=", price, " sl=", slPrice, " tp=", tpPrice, " order=", res.order, " deal=", res.deal);
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      ulong t = PositionGetTicket(i);
+      if(t == 0 || !IsOurPosition(t)) continue;
+      ulong ident = (ulong)PositionGetInteger(POSITION_IDENTIFIER);
+      if(ident != 0) RegisterPositionIfNew(ident);
      }
    return true;
   }
@@ -839,20 +968,31 @@ bool OpenPendingOrder(const ENUM_ORDER_TYPE type, const double triggerPrice,
    req.comment = "XAIBF pending";
    if(!CheckTradeRequest(req, "pending open")) return false;
    if(!OrderSend(req, res)) { Print(TAG, " Pending: OrderSend API failed err=", GetLastError()); return false; }
-   if(!VerifySendResult(res, "pending open")) return false;
+   if(InterpretSendResult(res, OP_PENDING_PLACE, "pending open") != SEND_SUCCESS)
+     { Print(TAG, " Pending NOT placed/confirmed retcode=", res.retcode); return false; }
    Print(TAG, " PENDING placed ", EnumToString(type), " vol=", lots,
          " trigger=", triggerPrice, " order=", res.order);
    return true;
   }
 
-bool CloseByTicketPartial(const ulong posTicket, const double closeVolume, const string why)
+// Partial close addressed by POSITION_IDENTIFIER. Returns:
+//  SEND_SUCCESS            - verified: actual closed volume >= requested
+//  SEND_PARTIAL_UNVERIFIED  - DONE_PARTIAL / less volume actually closed:
+//                             caller must NOT advance the stage blindly;
+//                             a persisted cooldown prevents ticket-loop retries
+//  SEND_AMBIGUOUS/FAILED   - nothing may be recorded as closed
+SendOutcome CloseByIdentifierPartial(const ulong identifier, const double closeVolume,
+                                     const string why, double &actualClosedOut)
   {
-   if(!PositionSelectByTicket(posTicket)) return false;
+   actualClosedOut = 0.0;
+   if(!SelectPositionByIdentifier(identifier)) return SEND_FAILED;
+   ulong posTicket = (ulong)PositionGetInteger(POSITION_TICKET); // current ticket for the request
+   double volBefore = PositionGetDouble(POSITION_VOLUME);
    ENUM_POSITION_TYPE ptype = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
    SymSpec spec;
-   if(!GetSymSpec(spec)) return false;
+   if(!GetSymSpec(spec)) return SEND_FAILED;
    MqlTick tick;
-   if(!GetTickChecked(tick)) return false;
+   if(!GetTickChecked(tick)) return SEND_FAILED;
    MqlTradeRequest req; MqlTradeResult res;
    ZeroMemory(req); ZeroMemory(res);
    req.action = TRADE_ACTION_DEAL;
@@ -865,11 +1005,31 @@ bool CloseByTicketPartial(const ulong posTicket, const double closeVolume, const
    req.deviation = 10;
    req.type_filling = SelectFilling(spec);
    req.comment = why;
-   if(!CheckTradeRequest(req, "close/partial")) return false;
-   if(!OrderSend(req, res)) { Print(TAG, " Close: OrderSend API failed err=", GetLastError()); return false; }
-   if(!VerifySendResult(res, "close/partial")) return false;
-   Print(TAG, " CLOSED(part) ticket=", posTicket, " vol=", closeVolume, " deal=", res.deal, " why=", why);
-   return true;
+   if(!CheckTradeRequest(req, "close/partial")) return SEND_FAILED;
+   if(!OrderSend(req, res)) { Print(TAG, " Close: OrderSend API failed err=", GetLastError()); return SEND_FAILED; }
+   SendOutcome oc = InterpretSendResult(res, OP_PARTIAL_CLOSE, "close/partial");
+   // Ground truth = terminal volume for this identifier (ticket may have changed)
+   double volAfter = 0.0;
+   if(SelectPositionByIdentifier(identifier))
+      volAfter = PositionGetDouble(POSITION_VOLUME);
+   actualClosedOut = NormalizeDouble(volBefore - volAfter, VolumeDigits(spec.volStep));
+   if(actualClosedOut < 0.0) actualClosedOut = 0.0;
+   if(oc == SEND_SUCCESS || oc == SEND_PARTIAL_EXECUTED)
+     {
+      if(actualClosedOut >= closeVolume - 1e-9)
+        {
+         Print(TAG, " CLOSED(part) VERIFIED identifier=", identifier, " requested=", closeVolume,
+               " actualClosed=", actualClosedOut, " remaining=", volAfter, " deal=", res.deal, " why=", why);
+         return SEND_SUCCESS;
+        }
+      Print(TAG, " CLOSE PARTIAL UNVERIFIED identifier=", identifier, " requested=", closeVolume,
+            " actualClosed=", actualClosedOut, " retcode=", res.retcode,
+            " -> stage NOT advanced; cooldown applies (no blind retry)");
+      return SEND_PARTIAL_UNVERIFIED;
+     }
+   Print(TAG, " CLOSE NOT executed identifier=", identifier, " outcome=", (int)oc,
+         " actualClosed=", actualClosedOut, " retcode=", res.retcode);
+   return oc;
   }
 
 // Plan a partial close. Returns false when the plan would violate the
@@ -893,9 +1053,10 @@ bool PlanPartialClose(const double currentVol, const double targetCloseVol,
    return true;
   }
 
-bool ModifySLTP(const ulong posTicket, const double newSL, const double newTP)
+bool ModifySLTP(const ulong identifier, const double newSL, const double newTP)
   {
-   if(!PositionSelectByTicket(posTicket)) return false;
+   if(!SelectPositionByIdentifier(identifier)) return false;
+   ulong posTicket = (ulong)PositionGetInteger(POSITION_TICKET);
    MqlTradeRequest req; MqlTradeResult res;
    ZeroMemory(req); ZeroMemory(res);
    req.action = TRADE_ACTION_SLTP;
@@ -906,7 +1067,8 @@ bool ModifySLTP(const ulong posTicket, const double newSL, const double newTP)
    req.tp = newTP;
    if(!CheckTradeRequest(req, "SLTP modify")) return false;
    if(!OrderSend(req, res)) { Print(TAG, " SLTP: OrderSend API failed err=", GetLastError()); return false; }
-   if(!VerifySendResult(res, "SLTP modify")) return false;
+   if(InterpretSendResult(res, OP_SLTP_MODIFY, "SLTP modify") != SEND_SUCCESS)
+     { Print(TAG, " SLTP NOT confirmed (PLACED/partial/ambiguous is not success) retcode=", res.retcode); return false; }
    return true;
   }
 
@@ -927,8 +1089,11 @@ void ManageOpenPositions()
      {
       ulong ticket = PositionGetTicket(i);
       if(ticket == 0 || !IsOurPosition(ticket)) continue;
-      RegisterPositionIfNew(ticket);
-      if(!PositionSelectByTicket(ticket)) continue;
+      ulong identifier = (ulong)PositionGetInteger(POSITION_IDENTIFIER);
+      if(identifier == 0) continue;
+      RegisterPositionIfNew(identifier);
+      ReconcileStageFromVolume(identifier);
+      if(!SelectPositionByIdentifier(identifier)) continue;
 
       ENUM_POSITION_TYPE ptype = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
       double vol   = PositionGetDouble(POSITION_VOLUME);
@@ -939,55 +1104,70 @@ void ManageOpenPositions()
       double profitDist = (ptype == POSITION_TYPE_BUY) ? (curPx - openP) : (openP - curPx);
 
       double initRiskDist = 0.0, initVol = vol, stageD = 0.0;
-      PosGVGet(ticket, "InitRisk", initRiskDist);
-      PosGVGet(ticket, "InitVol", initVol);
-      PosGVGet(ticket, "Stage", stageD);
+      PosGVGet(identifier, "InitRisk", initRiskDist);
+      PosGVGet(identifier, "InitVol", initVol);
+      PosGVGet(identifier, "Stage", stageD);
       int stage = (int)MathRound(stageD);
       bool riskKnown = (initRiskDist > 0.0);
 
-      //--- Partial close (before SL moves; uses persisted stage) ---
+      //--- Partial close (before SL moves; persisted stage + volume reconcile) ---
+      // Stage advances ONLY after CloseByIdentifierPartial VERIFIES the
+      // actually-closed volume in the terminal. Any ambiguous/partial/
+      // unverified result starts a persisted 5-minute cooldown so the
+      // request is never retried blindly on the next tick; after the
+      // cooldown, ReconcileStageFromVolume re-derives the stage from the
+      // real remaining volume before any new request is planned.
       if(InpUsePartialClose && riskKnown && haveATR && atr > 0.0)
         {
-         // freeze-level guard: do not modify while frozen
+         double cooldownD = 0.0;
+         PosGVGet(identifier, "PartialCooldownUntil", cooldownD);
+         bool inCooldown = (TimeTradeServer() > 0 && (datetime)cooldownD > TimeTradeServer());
          bool frozen = (spec.freezeLevelPts > 0.0 &&
                         MathAbs(curPx - sl) / spec.point <= spec.freezeLevelPts);
-         if(!frozen)
+         if(!frozen && !inCooldown)
            {
-            if(stage == 0 && profitDist >= InpPartial1TriggerR * initRiskDist)
+            bool stageDue = (stage == 0 && profitDist >= InpPartial1TriggerR * initRiskDist) ||
+                            (stage == 1 && profitDist >= InpPartial2TriggerR * initRiskDist);
+            if(stageDue)
               {
-               double target = initVol * InpPartial1Fraction;
+               // Desired CUMULATIVE closed volume for this stage, minus what
+               // the terminal proves is already closed -> idempotent retries.
+               double fracCum = (stage == 0)
+                  ? InpPartial1Fraction
+                  : InpPartial1Fraction + (1.0 - InpPartial1Fraction) * InpPartial2Fraction;
+               double desiredCumClose = initVol * fracCum;
+               double alreadyClosed = MathMax(0.0, initVol - vol);
+               double incrementalTarget = desiredCumClose - alreadyClosed;
                double closeVol = 0.0;
-               if(PlanPartialClose(vol, target, spec, closeVol))
+               if(PlanPartialClose(vol, incrementalTarget, spec, closeVol))
                  {
-                  if(CloseByTicketPartial(ticket, closeVol, "XAIBF partial1"))
-                     PosGVSet(ticket, "Stage", 1.0); // advance ONLY on verified success
+                  double actualClosed = 0.0;
+                  SendOutcome oc = CloseByIdentifierPartial(identifier, closeVol,
+                                       (stage == 0 ? "XAIBF partial1" : "XAIBF partial2"),
+                                       actualClosed);
+                  if(oc == SEND_SUCCESS)
+                    {
+                     PosGVSet(identifier, "Stage", (double)(stage + 1));
+                     PosGVSet(identifier, "PartialCooldownUntil", 0.0);
+                    }
                   else
-                     Print(TAG, " partial1 FAILED ticket=", ticket, " stage NOT advanced (will retry)");
+                    {
+                     PosGVSet(identifier, "PartialCooldownUntil",
+                              (double)(TimeTradeServer() + 300)); // 5 min, persisted
+                     Print(TAG, " partial stage NOT advanced identifier=", identifier,
+                           " stage=", stage, " outcome=", (int)oc,
+                           " actualClosed=", actualClosed, " -> cooldown 5min, then reconcile");
+                    }
                  }
                else
-                  Print(TAG, " partial1 SKIPPED (volume plan invalid for vol=", vol,
-                        " target=", target, ") -- documented safe skip, stage kept");
-              }
-            else if(stage == 1 && profitDist >= InpPartial2TriggerR * initRiskDist)
-              {
-               double target = initVol * (1.0 - InpPartial1Fraction) * InpPartial2Fraction;
-               if(target <= 0.0) target = vol * InpPartial2Fraction;
-               double closeVol = 0.0;
-               if(PlanPartialClose(vol, target, spec, closeVol))
-                 {
-                  if(CloseByTicketPartial(ticket, closeVol, "XAIBF partial2"))
-                     PosGVSet(ticket, "Stage", 2.0);
-                  else
-                     Print(TAG, " partial2 FAILED ticket=", ticket, " stage NOT advanced (will retry)");
-                 }
-               else
-                  Print(TAG, " partial2 SKIPPED (volume plan invalid) -- safe skip");
+                  Print(TAG, " partial SKIPPED (volume plan invalid) identifier=", identifier,
+                        " vol=", vol, " incrementalTarget=", incrementalTarget, " -- safe skip");
               }
            }
         }
 
-      // re-read after possible partial close
-      if(!PositionSelectByTicket(ticket)) continue;
+      // re-read after possible partial close (ticket may have changed)
+      if(!SelectPositionByIdentifier(identifier)) continue;
       sl = PositionGetDouble(POSITION_SL);
       tp = PositionGetDouble(POSITION_TP);
       vol = PositionGetDouble(POSITION_VOLUME);
@@ -1027,10 +1207,10 @@ void ManageOpenPositions()
                            MathAbs(curPx - sl) / spec.point <= spec.freezeLevelPts);
             if(!frozen)
               {
-               if(ModifySLTP(ticket, newSL, tp))
-                  Print(TAG, " SL moved ticket=", ticket, " newSL=", newSL);
+               if(ModifySLTP(identifier, newSL, tp))
+                  Print(TAG, " SL moved identifier=", identifier, " newSL=", newSL);
                else
-                  Print(TAG, " SL modify FAILED ticket=", ticket, " oldSL=", sl);
+                  Print(TAG, " SL modify FAILED identifier=", identifier, " oldSL=", sl);
               }
            }
         }
@@ -1062,7 +1242,9 @@ void EvaluateEntry()
    // fail-closed protective filters
    if(SpreadFilter(spec) == FILTER_BLOCK)   { Print(TAG, " ENTRY BLOCKED: spread filter"); return; }
    if(CorrelationFilter() == FILTER_BLOCK)  { Print(TAG, " ENTRY BLOCKED: correlation filter (enabled but data invalid/insufficient/threshold)"); return; }
-   if(NewsFilter() == FILTER_BLOCK)         { Print(TAG, " ENTRY BLOCKED: news filter"); return; }
+   FilterResult newsRes = NewsFilter();
+   if(newsRes == FILTER_BLOCK)         { Print(TAG, " ENTRY BLOCKED: news filter"); return; }
+   if(newsRes == FILTER_NOT_VERIFIED)  { Print(TAG, " ENTRY BLOCKED: news filter NOT_VERIFIED (calendar validity unprovable; 0 events not accepted as proof)"); return; }
    if(SessionFilter() == FILTER_BLOCK)      { Print(TAG, " ENTRY BLOCKED: session filter"); return; }
 
    SignalResult sig = EvaluateSignal();
@@ -1208,8 +1390,10 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
    double guard;
    if(GVGet("Closed" + (string)posId, guard)) return; // already accounted
 
-   // position still open? (partial close) -> NOT final, ignore for streak
-   if(PositionSelectByTicket(posId)) return;
+   // Position identity is POSITION_IDENTIFIER == DEAL_POSITION_ID (stable).
+   // The position TICKET may differ (it changes after partial closes), so
+   // never test PositionSelectByTicket(posId) here.
+   if(SelectPositionByIdentifier(posId)) return; // still open (e.g. partial) -> NOT final
 
    // final net P/L across every deal of this position
    if(!HistorySelectByPosition(posId)) return;
@@ -1226,7 +1410,7 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,
    net = gross + comm + swap + fee;
    GVSet("Closed" + (string)posId, 1.0);
 
-   Print(TAG, " FINAL position result posId=", posId,
+   Print(TAG, " FINAL position result positionIdentifier=", posId,
          " gross=", DoubleToString(gross, 2),
          " commission=", DoubleToString(comm, 2),
          " swap=", DoubleToString(swap, 2),
@@ -1279,7 +1463,7 @@ int OnInit()
    if(!GetSymSpec(spec))
      { Print(TAG, " INIT FAILED: symbol specs invalid for ", _Symbol); return INIT_FAILED; }
 
-   // hedging vs netting is logged; management is by ticket so both work,
+   // hedging vs netting is logged; management keys positions by POSITION_IDENTIFIER so both work,
    // but netting accounts merge same-symbol positions (documented).
    long marginMode = AccountInfoInteger(ACCOUNT_MARGIN_MODE);
    Print(TAG, " OnInit symbol=", _Symbol,
@@ -1305,7 +1489,11 @@ int OnInit()
    for(int i = PositionsTotal() - 1; i >= 0; i--)
      {
       ulong t = PositionGetTicket(i);
-      if(t != 0 && IsOurPosition(t)) RegisterPositionIfNew(t);
+      if(t != 0 && IsOurPosition(t))
+        {
+         ulong ident = (ulong)PositionGetInteger(POSITION_IDENTIFIER);
+         if(ident != 0) RegisterPositionIfNew(ident);
+        }
      }
    Print(TAG, " OnInit done. stateRestored=", restored,
          " peakEquity=", g_peakEquity, " dayStartEquity=", g_dayStartEquity,
