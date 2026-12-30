@@ -1,0 +1,17 @@
+{
+  "commit1": "9cf650f35c3de1811b7f75710986b33d8040d9c8",
+  "remote_head_at_verify": "9cf650f35c3de1811b7f75710986b33d8040d9c8",
+  "ls_remote_matches_commit1": true,
+  "api_branch_head": "9cf650f35c3de1811b7f75710986b33d8040d9c8",
+  "api_matches": true,
+  "workflow_runs_for_branch": [],
+  "files_in_commit1": 659,
+  "hygiene_tracked": 804,
+  "hygiene_violations": 0,
+  "full_guardian_suite_precommit": {
+    "exit": 0,
+    "passed": 1265,
+    "skipped": 2,
+    "failed": 0
+  }
+}

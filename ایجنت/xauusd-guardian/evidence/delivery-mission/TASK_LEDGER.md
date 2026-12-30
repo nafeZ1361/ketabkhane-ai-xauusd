@@ -34,3 +34,6 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 
 ## Repo run 2026-12-30T20:14:22Z (run 20261230T201422Z/REPO_RUN)
 - Guardian project executed on repo working tree: full pytest suite exit 0 (1265 passed/2 skipped/0 failed), compileall exit 0, phase12_gate exit 2 BLOCKED (6 blockers), preflight exit 1 (terminal_exe FAIL on Linux, no MT5). Not committed/pushed.
+
+## Registration 20261230T201629Z (run 20261230T201629Z/POST_PUSH)
+- Commit1 9cf650f35c3de1811b7f75710986b33d8040d9c8 (659 files) pushed to arena/0facbec5-ketabkhane-ai-xauusd; ls-remote + API recovery verified exact match. This verification bundle follows in commit2. D1 remains BLOCKED (Windows exact-head, Trusted Inspector, canonical-line PR).
