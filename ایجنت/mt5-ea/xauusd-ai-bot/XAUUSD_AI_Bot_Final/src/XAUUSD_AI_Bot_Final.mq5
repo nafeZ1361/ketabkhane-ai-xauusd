@@ -1011,7 +1011,9 @@ bool CheckTradeRequest(const MqlTradeRequest &req, const string what)
       Print(TAG, " OrderCheck API FAILED for ", what, " err=", GetLastError());
       return false;
      }
-   if(chk.retcode != TRADE_RETCODE_DONE) // OrderCheck passes only on DONE
+   // MQL5 OrderCheck success is retcode 0 ("Done"); TRADE_RETCODE_DONE
+   // (10009) belongs to an executed trade-server request, not this pre-check.
+   if(chk.retcode != 0)
      {
       Print(TAG, " OrderCheck REJECTED ", what, " retcode=", chk.retcode,
             " comment=", chk.comment, " margin=", chk.margin,
@@ -1148,7 +1150,7 @@ bool OpenPendingOrder(const ENUM_ORDER_TYPE type, const double triggerPrice,
    req.price = triggerPrice;
    req.sl = slPrice;
    req.tp = tpPrice;
-   req.type_filling = SelectFilling(spec);
+   req.type_filling = ORDER_FILLING_RETURN; // required for pending orders
    req.comment = "XAIBF pending";
    if(!CheckTradeRequest(req, "pending open")) return false;
    if(!OrderSend(req, res)) { Print(TAG, " Pending: OrderSend API failed err=", GetLastError()); return false; }
