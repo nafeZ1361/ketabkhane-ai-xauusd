@@ -311,9 +311,9 @@ def test_static_namespace_components_and_migration():
     s = src()
     for token in ["ACCOUNT_LOGIN", "ACCOUNT_SERVER", "_Symbol",
                   "InpSignalTimeframe", "InpMagicNumber", "InpInstanceSuffix",
-                  "BuildNamespacePrefix", "MigrateLegacyGVKeys"]:
+                  "BuildNamespacePrefix", "DetectLegacyGVKeys"]:
         assert token in s, token
-    assert "legacy keys retained, not deleted" in s
+    assert "old keys intact" in s or "old keys retained" in s
     assert 'g_prefix = TAG + "_" + (string)InpMagicNumber + "_";' not in s
 
 
