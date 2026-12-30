@@ -1,0 +1,13 @@
+{
+  "pr": 48,
+  "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/48",
+  "state": "open",
+  "head_sha": "6ff6b9e98da01abf03736c10a6fb2237f639fff3",
+  "mergeable": true,
+  "mergeable_state": "blocked",
+  "ci_run": "52833294385",
+  "ci_jobs": {
+    "test_py310": "pass (33s) job 163548182784",
+    "test_py312": "pass (26s) job 163548183150"
+  }
+}

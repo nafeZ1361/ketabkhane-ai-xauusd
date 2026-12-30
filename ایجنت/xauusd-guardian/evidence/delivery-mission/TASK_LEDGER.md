@@ -40,3 +40,6 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 
 ## PR created 20261230T201955Z (run 20261230T201955Z/POST_PR)
 - PR #48 arena/0facbec5 → main (review only, owner-confirmed; no merge). Head ea33782 checks: run 52832051735 both jobs FAILED at "Run test suite" (root workflow/mainline); logs EOF. D1 BLOCKED remains.
+
+## Root fix 20261230T202642Z (run 20261230T202642Z/ROOT_FIX)
+- tests/test_a4_pipeline.py: synthetic deterministic data (PR#9 port), commit 6ff6b9e. Local pytest 120 passed, quality PASS 95.77%. GitHub run 52833294385 both jobs pass on PR #48; mergeState BLOCKED (reviews/owner merge authorization). D1 still BLOCKED (Windows Guardian exact-head + Inspector).
