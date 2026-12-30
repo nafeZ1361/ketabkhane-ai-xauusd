@@ -391,3 +391,62 @@ def test_end_of_data_exit_records_actual_bars_held(monkeypatch) -> None:
     trade = next(t for t in result.trades if t.exit_reason == "END_OF_DATA")
     assert trade.bars_held == len(bars) - 1 - 51
 
+def test_long_opening_gap_through_target_precedes_later_stop_touch(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars([100.0] * 70)
+    entry = bars[51]
+    bars[51] = MarketBar(
+        symbol=entry.symbol, timeframe=entry.timeframe, time_utc=entry.time_utc,
+        open=105.0, high=106.0, low=97.0, close=100.0,
+        spread_points=entry.spread_points, tick_volume=entry.tick_volume,
+        real_volume=entry.real_volume,
+    )
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.LONG)
+    ])
+    result = backtest.run_backtest(
+        bars,
+        make_spec(
+            stop_atr_period=14,
+            stop_atr_multiple=Decimal("1"),
+            take_profit_atr_multiple=Decimal("2"),
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.stop_price == Decimal("98.0")
+    assert trade.take_profit_price == Decimal("104.0")
+    assert trade.exit_reason == "TAKE_PROFIT"
+    assert trade.exit_price == Decimal("104.99")
+    assert trade.exit_time_utc == bars[51].time_utc
+
+
+def test_short_opening_gap_through_target_precedes_later_stop_touch(monkeypatch) -> None:
+    from guardian.domain import backtest
+
+    bars = make_bars([100.0] * 70)
+    entry = bars[51]
+    bars[51] = MarketBar(
+        symbol=entry.symbol, timeframe=entry.timeframe, time_utc=entry.time_utc,
+        open=95.0, high=103.0, low=94.0, close=100.0,
+        spread_points=entry.spread_points, tick_volume=entry.tick_volume,
+        real_volume=entry.real_volume,
+    )
+    monkeypatch.setattr(backtest, "evaluate_ema", lambda data, strategy_id=None, now=None: [
+        _forced_signal(data[50], Direction.SHORT)
+    ])
+    result = backtest.run_backtest(
+        bars,
+        make_spec(
+            stop_atr_period=14,
+            stop_atr_multiple=Decimal("1"),
+            take_profit_atr_multiple=Decimal("2"),
+        ),
+    )
+    trade = result.trades[0]
+    assert trade.stop_price == Decimal("102.0")
+    assert trade.take_profit_price == Decimal("96.0")
+    assert trade.exit_reason == "TAKE_PROFIT"
+    assert trade.exit_price == Decimal("95.01")
+    assert trade.exit_time_utc == bars[51].time_utc
+

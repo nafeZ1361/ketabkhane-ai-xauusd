@@ -505,19 +505,19 @@ def run_backtest(bars: Sequence[MarketBar], spec: BacktestSpec) -> BacktestResul
         if side is Direction.LONG:
             if opening <= stop:
                 return "STOP_LOSS", sell_at(opening)
-            if low <= stop:
-                return "STOP_LOSS", sell_at(stop)
             if opening >= target:
                 return "TAKE_PROFIT", sell_at(opening)
+            if low <= stop:
+                return "STOP_LOSS", sell_at(stop)
             if high >= target:
                 return "TAKE_PROFIT", sell_at(target)
             return None
         if opening >= stop:
             return "STOP_LOSS", buy_at(opening)
-        if high >= stop:
-            return "STOP_LOSS", buy_at(stop)
         if opening <= target:
             return "TAKE_PROFIT", buy_at(opening)
+        if high >= stop:
+            return "STOP_LOSS", buy_at(stop)
         if low <= target:
             return "TAKE_PROFIT", buy_at(target)
         return None

@@ -53,3 +53,10 @@ Status vocabulary per mission §2.4. No task is marked PASS without SHA+command+
 - Evidence: \`evidence/d071_backtest_entry_bar_duration_20261231.md\`; patch SHA-256 \`b50ef87ad562bd518f3a6cd683f7f9b5c17b8d022a8056b514df657d607215f1\`.
 - Scratch verification: CPython 3.13.5/Linux, focused test file **29 passed** (exit 0), compileall exit 0. Exact-head Windows/Python 3.11.8 CI, full suite, and independent review remain pending. D1 remains BLOCKED.
 
+## Backtest gap-order remediation 2026-12-31 (D-072)
+- G-006 / Stage 9: **IN_PROGRESS**. Independent review found that a take-profit opening gap could be incorrectly overridden by a later stop touch in the same candle because the resolver inspected the full stop-side range first.
+- Remediation: resolve opening-gap stop first, opening-gap target second, then remaining OHLC range with conservative stop-first handling for ambiguous same-candle stop/target touches.
+- Two regression tests added for long and short opening gaps through target followed by later stop-side range touches.
+- Evidence: \`evidence/d072_backtest_gap_priority_20261231.md\`; patch SHA-256 \`fe9761a4ac6ed4a56c530bf5b519433ecd0fd66fbc81d148f5c1cc9a0282bbc6\`.
+- Scratch verification: CPython 3.13.5/Linux, focused tests **31 passed** (exit 0), compileall exit 0. Exact-head Windows/Python 3.11.8 CI and independent review remain pending. D1 remains BLOCKED.
+

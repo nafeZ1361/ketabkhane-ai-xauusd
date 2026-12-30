@@ -1038,3 +1038,17 @@ Evidence: [Guardian CI run 52603263785](https://github.com/nafeZ1361/ketabkhane-
 
 **Limits:** This is not a full-suite result, not a Windows/Python 3.11.8 exact-HEAD result, not an independent Inspector result, and not market-data or profitability validation. No MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
 
+## D-072 — Resolve opening gaps before later intrabar stop/target touches (2026-12-31)
+
+**Status:** IMPLEMENTATION CANDIDATE; local focused tests PASS; exact-head Windows/Python 3.11.8 CI and independent review PENDING.
+
+**Finding:** During independent review of D-071, the intrabar resolver was found to check the candle's full stop-side range before checking whether the candle OPEN had already gapped through the take-profit level. For a long position, an open above target followed by a later low below stop was incorrectly classified as STOP_LOSS; the short-side inverse had the same ordering defect. The opening event is known to precede the later OHLC range, so this was not an ambiguous same-bar path.
+
+**Decision:** Preserve immediate opening-gap stop checks first. Then evaluate an opening gap through take-profit before inspecting the later candle range. If the open is between levels and both stop and target are touched within the candle's remaining OHLC range, preserve the conservative stop-first policy.
+
+**Regression coverage:** two tests cover long and short opening gaps through take-profit where the same candle later spans the stop. The tests assert the exit reason and opening-price fill adjusted for slippage.
+
+**Verification:** Applied to the exact PR #48 D-071 source/test files in a clean scratch package. Environment: Linux container, CPython 3.13.5, pytest 9.0.2. \`PYTHONPATH=src python -m pytest -q tests/unit/test_backtest.py\` → **31 passed**, exit 0. \`PYTHONPATH=src python -m compileall -q src scripts tests\` → exit 0. D-072 patch SHA-256: \`fe9761a4ac6ed4a56c530bf5b519433ecd0fd66fbc81d148f5c1cc9a0282bbc6\`.
+
+**Limits:** No full-suite result or Windows/Python 3.11.8 result is claimed for this commit yet. Independent review remains pending. This is a deterministic OHLC research-model correction, not market-data validation or profitability evidence. No MT5 connection, account read, order operation, DEMO/LIVE execution, or authority change.
+
