@@ -10,7 +10,7 @@ HELPER_REL=pathlib.Path(".github/guardian-inspector/run_as_inspector.ps1")
 HELPER_SHA="3a0b745e540ba0fd1f4cfb1e42c7b70de0ecd305a2921e7e76283e0e499a219a"
 SCHEMA="guardian-f5-trusted-inspection/v2"
 MANIFEST="guardian-f5-evidence-bundle/v1"
-CASES=("missing_state","activate_restart","recover_restart","corrupt_marker","stale_recovery","marker_create_fallback","recovery_persist_failure","combined_activation_failure_fresh_store","concurrent_process_activation")
+CASES=("missing_state","activate_restart","recover_restart","corrupt_marker","stale_recovery","marker_create_fallback","recovery_persist_failure","combined_activation_failure_fresh_store","existing_clear_marker_invalidation_failure_fresh_store","concurrent_process_activation")
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 def fsha(p): return sha(p.read_bytes())
@@ -105,6 +105,27 @@ def worker(a):
                 else: raise AssertionError("combined failure not raised")
             finally: m.os.open=old_open
             assert s.is_active() and m.KillSwitchStore(p).is_active()
+        elif a.case=="existing_clear_marker_invalidation_failure_fresh_store":
+            s=m.KillSwitchStore(p); x=s.activate(); y=s.recover(expected_generation=x.generation)
+            assert not y.active and p.is_file() and marker.is_file()
+            # Preserve the valid CLEAR marker bytes: fail before Path.open("wb")
+            # can truncate it, then fail the canonical ACTIVE fallback too.
+            old_path_open=m.Path.open
+            def fail_before_marker_truncate(path,mode="r",*v,**kw):
+                if pathlib.Path(path)==marker and mode=="wb":
+                    raise OSError("injected failure before CLEAR marker truncation")
+                return old_path_open(path,mode,*v,**kw)
+            m.Path.open=fail_before_marker_truncate
+            s._persist_active_fallback=lambda _x: (_ for _ in ()).throw(m.KillSwitchError("injected canonical fallback failure"))
+            try:
+                try: s.activate()
+                except m.KillSwitchError: pass
+                else: raise AssertionError("combined pre-truncate failure not raised")
+            finally:
+                m.Path.open=old_path_open
+            fresh=m.KillSwitchStore(p)
+            assert s.is_active(), "current store did not latch ACTIVE"
+            assert fresh.is_active(), "fresh store trusted unchanged persisted CLEAR after failed activation"
         else: raise ValueError("unknown case")
         result["status"]="PASS"; code=0
     except BaseException as e: result["error"]=f"{type(e).__name__}: {e}"[:500]; code=1
@@ -147,6 +168,7 @@ def check_case(name,d,exit_code):
     elif name=="marker_create_fallback": ok &= a is not None and a["state"]=="ACTIVE" and m is None and e=="ACTIVE"
     elif name=="recovery_persist_failure": ok &= a is not None and b is not None and a["state"]=="CLEAR" and b["state"]=="ACTIVE" and e=="ACTIVE"
     elif name=="combined_activation_failure_fresh_store": ok &= a is not None and a["state"]=="CLEAR" and m is None and e=="ACTIVE"
+    elif name=="existing_clear_marker_invalidation_failure_fresh_store": ok &= a is not None and b is not None and a==b and a["state"]=="ACTIVE" and e=="ACTIVE"
     elif name=="concurrent_process_activation": ok &= a is not None and b is not None and a==b and a["state"]=="ACTIVE" and a["generation"]==4 and e=="ACTIVE"
     return {"status":"PASS" if ok else "FAIL","helper_exit":exit_code,"disk_state":e,"canonical":a.get("state") if a else "INVALID/MISSING","marker":b.get("state") if b else ("MISSING" if m is None else "INVALID")}
 
@@ -209,6 +231,7 @@ def run(a):
             if len(raw)>1024*1024: raise RuntimeError("evidence file too large")
             files[n]={"size":len(raw),"sha256":sha(raw)}
     man={"schema":MANIFEST,"repository":REPO,"target_commit":a.target,"target_tree":a.tree,"guardian_tree":a.subtree,
+         "candidate_source_sha256":report["candidate_source_sha256"],"candidate_test_sha256":report["candidate_test_sha256"],
          "harness_commit":th,"harness_script_sha256":fsha(script),"helper_commit":hh,"helper_sha256":fsha(helper),"workflow":report["workflow"],"files":files}
     dump(out/"manifest.json",man)
     bundle=pathlib.Path(a.bundle).resolve()
@@ -238,6 +261,13 @@ def verify(a):
         if r.get("verdict")!="PASS" or r.get("independence")!="ESTABLISHED" or r.get("acceptance_gate")!="ELIGIBLE_FOR_OWNER_REVIEW" or r.get("failed_checks")!=[]: raise RuntimeError("not eligible PASS")
         if r.get("harness_script_sha256")!=fsha(pathlib.Path(__file__).resolve()) or m.get("harness_script_sha256")!=fsha(pathlib.Path(__file__).resolve()): raise RuntimeError("harness digest mismatch")
         if r.get("helper_commit")!=HELPER_COMMIT or m.get("helper_commit")!=HELPER_COMMIT or r.get("helper_sha256")!=HELPER_SHA or m.get("helper_sha256")!=HELPER_SHA: raise RuntimeError("helper pin mismatch")
+        candidate_source=pathlib.Path(a.candidate_source).resolve(); candidate_tests=pathlib.Path(a.candidate_tests).resolve()
+        if not candidate_source.is_file() or not candidate_tests.is_file(): raise RuntimeError("exact candidate source/tests missing from publisher checkout")
+        source_digest=fsha(candidate_source); tests_digest=fsha(candidate_tests)
+        if r.get("candidate_source_sha256")!=source_digest or m.get("candidate_source_sha256")!=source_digest: raise RuntimeError("candidate source digest mismatch")
+        if r.get("candidate_test_sha256")!=tests_digest or m.get("candidate_test_sha256")!=tests_digest: raise RuntimeError("candidate test digest mismatch")
+        expected_md=("# F5 Trusted Inspector\\n\\nVerdict: PASS\\n\\nIndependence: ESTABLISHED\\n").encode("utf-8")
+        if z.read("phase12-inspector.md")!=expected_md: raise RuntimeError("human-readable report does not match verified PASS")
         needed=(*CASES,"candidate_tree_unchanged","forbidden_surface","trusted_helper_pin","trusted_workflow_source","identity_boundary")
         checks=r.get("checks",{})
         if any(not isinstance(checks.get(k),dict) or checks[k].get("status")!="PASS" for k in needed): raise RuntimeError("mandatory check not PASS")
@@ -252,7 +282,7 @@ def main():
     for x in ("project","trusted","helper","out","scratch","bundle","target","tree","subtree","workflow-sha","inspector-sid","runner-sid"): r.add_argument("--"+x,required=True)
     for x in ("non-admin","candidate-ro","trusted-ro","final-ro"): r.add_argument("--"+x,action="store_true")
     v=s.add_parser("verify-bundle")
-    for x in ("bundle","target","tree","subtree","workflow-sha","run-id","attempt"): v.add_argument("--"+x,required=True)
+    for x in ("bundle","target","tree","subtree","workflow-sha","run-id","attempt","candidate-source","candidate-tests"): v.add_argument("--"+x,required=True)
     a=p.parse_args()
     return worker(a) if a.mode=="worker" else run(a) if a.mode=="run" else verify(a)
 
