@@ -1,6 +1,6 @@
 # PROJECT_STATE
 
-Last updated: 2026-12-31 (PR #48 exact HEAD `461750fc02676a17cf24ae36f31adf20746d2621`: Windows/Python 3.11.8 Guardian CI 1,277/0/0/0 on runs `53003459170` and `53003465225`; root matrix Python 3.10/3.12 120/120 each on `53003465365`. PR #41 Inspector hardening commits `107e320` and `d0ff352`; root CI `53006805746` both jobs SUCCESS. New F5 pre-truncate regression fails against exact candidate as expected; F5 and D1 remain BLOCKED. D-075 exact-head CI and independent review, broker timezone/data provenance, signed Inspector attestation, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
+Last updated: 2026-12-31 (PR #48 latest branch HEAD `f587d0b02620e0704329a20d286597aa36e2933f`; documentation/evidence commits only after source-tested SHA `461750fc02676a17cf24ae36f31adf20746d2621`. Exact source-head Windows/Python 3.11.8 Guardian CI: 1,277 passed, 0 failed/errors/skipped; root Python 3.10/3.12 matrix: 120 passed each. PR #41 Inspector commits `107e320` and `d0ff352`; root CI both jobs SUCCESS. Pre-truncate F5 regression reproduces a fresh-store CLEAR exposure; F5/D1 remain BLOCKED. Latest documentation-head CI pending; D-075, broker timezone/data provenance, signed Inspector attestation, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
 
 
 ## Current candidate delivery snapshot — 2026-12-31 (PR #48)
@@ -29,15 +29,6 @@ Last updated: 2026-12-31 (PR #48 exact HEAD `461750fc02676a17cf24ae36f31adf20746
 - Harness checks: Python syntax PASS; workflow YAML parse PASS; evidence-bundle positive fixture PASS; tampered candidate-source digest correctly rejected. These local checks do not substitute for execution of the custom GitHub workflow.
 - PR #41 remains Draft/open/unmerged. Its custom Inspector workflow is dispatchable only from protected `main`; no merge to `main` was authorized or performed, so no exact-candidate Inspector run or signed attestation exists. The workflow's restricted-user design is not yet proven to provide network isolation or enforceable resource limits.
 - Detailed evidence: `reports/PR41_INSPECTOR_REMEDIATION_2026-12-31.md` (SHA-256 `8c7b29ec8d0097fa3d256313107d2a4f195239d745108b2d3535c8c837515f36`).
-
-### New exact-head verification and F5 adversarial regression — 2026-12-31
-
-- Current PR #48 HEAD: `461750fc02676a17cf24ae36f31adf20746d2621`; exact-head Windows Guardian CI push run `53003459170`, job `164115170288`, and PR run `53003465225`, job `164115190220`: CPython 3.11.8 x64, **1,277 passed, 0 failed, 0 errors, 0 skipped**, compileall PASS. Root matrix run `53003465365`: Python 3.10 job `164115191027` and Python 3.12 job `164115191496`, each **120 passed**, quality gate PASS.
-- PR #41 root Inspector files were changed only after explicit owner approval. Commits: `107e32005738885c86e518ae41e09b63cbe1882c` and `d0ff352690f933df07fa78b85c5b81427cc7c9ca`. PR #41 CI run `53006805746`: Python 3.10 and 3.12 checks SUCCESS; numeric summaries not independently retrieved. Copilot review was requested; no review verdict is claimed.
-- The new pre-truncate test was run locally against exact `kill_switch.py` bytes from PR #48 HEAD. Nine behavioral cases PASS; `existing_clear_marker_invalidation_failure_fresh_store` FAILS by design, reproducing the F5 defect: after marker invalidation fails before truncation and canonical ACTIVE fallback also fails, a fresh store trusts the unchanged valid CLEAR marker.
-- Harness checks: Python syntax PASS; workflow YAML parse PASS; evidence-bundle positive fixture PASS; tampered candidate-source digest correctly rejected. These local checks do not substitute for execution of the custom GitHub workflow.
-- PR #41 remains Draft/open/unmerged. Its custom Inspector workflow is dispatchable only from protected `main`; no merge to `main` was authorized or performed, so no exact-candidate Inspector run or signed attestation exists. The workflow's restricted-user design is not yet proven to provide network isolation or enforceable resource limits.
-- Detailed evidence: `reports/PR41_INSPECTOR_REMEDIATION_2026-12-31.md` (SHA-256 `e0dc69ba36d506c01fb1b7eb0327e7d401178daeecb82a313216e55f0819690a`).
 
 ### Current acceptance disposition
 
