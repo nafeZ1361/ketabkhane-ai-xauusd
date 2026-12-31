@@ -28,7 +28,7 @@ Last updated: 2026-12-31 (PR #48 exact HEAD `461750fc02676a17cf24ae36f31adf20746
 - The new pre-truncate test was run locally against exact `kill_switch.py` bytes from PR #48 HEAD. Nine behavioral cases PASS; `existing_clear_marker_invalidation_failure_fresh_store` FAILS by design, reproducing the F5 defect: after marker invalidation fails before truncation and canonical ACTIVE fallback also fails, a fresh store trusts the unchanged valid CLEAR marker.
 - Harness checks: Python syntax PASS; workflow YAML parse PASS; evidence-bundle positive fixture PASS; tampered candidate-source digest correctly rejected. These local checks do not substitute for execution of the custom GitHub workflow.
 - PR #41 remains Draft/open/unmerged. Its custom Inspector workflow is dispatchable only from protected `main`; no merge to `main` was authorized or performed, so no exact-candidate Inspector run or signed attestation exists. The workflow's restricted-user design is not yet proven to provide network isolation or enforceable resource limits.
-- Detailed evidence: `reports/PR41_INSPECTOR_REMEDIATION_2026-12-31.md` (SHA-256 `7c1b3f35e49591c32ad1bb8ee513a464398c5112bbaa38a9e2721f7755ae439d`).
+- Detailed evidence: `reports/PR41_INSPECTOR_REMEDIATION_2026-12-31.md` (SHA-256 `8c7b29ec8d0097fa3d256313107d2a4f195239d745108b2d3535c8c837515f36`).
 
 ### New exact-head verification and F5 adversarial regression — 2026-12-31
 
