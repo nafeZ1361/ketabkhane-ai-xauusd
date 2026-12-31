@@ -3,6 +3,38 @@
 Last updated: 2026-12-31 (PR #48 D-071/D-072 Backtest fixes passed local 31-test focused suite and exact-source-head Windows/Python 3.11.8 Guardian CI; numeric full-suite count NOT_VERIFIED. D-075 now rejects ambiguous fall-back and nonexistent spring-forward broker wall times; local clock suite 34 passed on Linux/Python 3.13.5, compileall exit 0. D-075 exact-head CI and independent review pending. Timezone/data provenance, Phase 12/Trusted Inspector, total persistence failure, A-04 and numeric risk policy remain blocked; `EXECUTION_AUTHORITY = NONE`.)
 
 
+## Current candidate delivery snapshot — 2026-12-31 (PR #48)
+
+**Authority:** this section records the current candidate evidence and supersedes older summary statements below where they conflict. Historical phase acceptances remain historical and do not automatically accept a later candidate.
+
+- Repository: `nafeZ1361/ketabkhane-ai-xauusd`
+- Guardian path: `ایجنت/xauusd-guardian/`
+- Candidate PR: [#48](https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/48), OPEN, NOT MERGED; base `main` = `c667cdb5ed3ad2707a6205bb2c672c93f409c00e`.
+- Candidate branch: `arena/0facbec5-ketabkhane-ai-xauusd`
+- Source snapshot tested below: `fca4e44074dcbcb149e7b91499eb14a96655a007`
+- Tree SHA at that source snapshot: `953480f3a286956096227c8321f8a17036412e3c`
+
+### Exact-head verification
+
+- Windows Guardian CI push run **53002235802**, job **164111035980**, exact source SHA above: **1,277 tests; 0 failed; 0 errors; 0 skipped; compileall PASS**. CPython **3.11.8 x64**, Windows runner.
+- Windows Guardian CI pull-request run **53002246083**, job **164111070075**, exact source SHA above: **1,277 tests; 0 failed; 0 errors; 0 skipped; compileall PASS**. CPython **3.11.8 x64**, Windows runner.
+- PR-linked Python matrix run **53002246006**: Python 3.10 job **164111069605** and Python 3.12 job **164111070176** each reported **120 passed, 0 failures, 0 errors**, quality gate PASS. These are additional compatibility checks, not a replacement for the required Python 3.11.8 target.
+- CI proves the tested code snapshot and checks only. It does not prove independent inspection, phase acceptance, scientific validity, profitability, broker-data correctness, or trading authorization.
+
+### Current acceptance disposition
+
+- **D1: BLOCKED. This candidate is not engineering-complete.**
+- **F5 current-candidate override:** historical Phase 5/F5 acceptance recorded below applies only to its frozen historical target. The current candidate has a reproduced uncovered failure-before-truncate scenario: a valid matching CLEAR marker and canonical record remain unchanged when marker invalidation and canonical ACTIVE fallback both fail; the current process latches ACTIVE, but a fresh store reads CLEAR. Finding and scratch reproduction: `reports/F5_TOTAL_STORAGE_FAILURE_FOLLOWUP_2026-12-31.md`; report SHA-256 `9cce9dfed65914d27a7cd6852fd14f22c33d1e68ea841167060824304ebc9d30`. F5 is **FAIL / D1 BLOCKER for this candidate** until an independently enforced startup/authorization boundary or genuinely independent durable failure domain is designed, implemented and adversarially verified. A second file in the same failed storage domain is insufficient.
+- **Trusted Inspector:** `scripts/phase12_gate.py::inspector_pass()` remains intentionally fail-closed; signed provenance verification and independently isolated Inspector execution remain design-only / not implemented. No Trusted Inspector PASS or signed exact-candidate attestation is claimed. Keep `INSPECTOR_PASS_MISSING` blocked.
+- **Broker time/data:** timezone/DST and historical-data provenance gaps remain unresolved; do not use affected data for reference-backtest claims until independently evidenced.
+- **Owner-controlled gates:** A-04 account financial-data access is NOT GRANTED; numeric hybrid risk policy is NOT APPROVED; DEMO execution is NOT AUTHORIZED; LIVE remains FORBIDDEN.
+- **Safety:** `EXECUTION_AUTHORITY = NONE`. No MT5 connection, broker login, account financial read, order construction/submission, DEMO or LIVE execution was performed for this snapshot.
+- PR #48 remains OPEN and NOT MERGED. No change to `main` was made.
+
+**Closure order:** (1) establish an independent F5 startup/consumer fail-stop mechanism and test storage failure before truncate, total fallback failure, crash/restart and concurrent readers; (2) implement Trusted Inspector isolation and signed-provenance verification without executing candidate code in the trusted controller; (3) rerun exact-head tests and independent inspection on the final frozen candidate; (4) close broker time/data provenance and docs consistency. A-04, numeric risk approval and DEMO authorization are separate owner-controlled gates and must not be inferred from D1 engineering work.
+
+---
+
 ## Phase status
 
 | Phase | Status | Note |
