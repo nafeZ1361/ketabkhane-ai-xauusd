@@ -30,7 +30,8 @@ jobs:
         run: |
           $stdout = Join-Path $env:RUNNER_TEMP "pytest.stdout.log"
           $stderr = Join-Path $env:RUNNER_TEMP "pytest.stderr.log"
-          $p = Start-Process -FilePath "python" -ArgumentList "-m","pytest","-q","-x","--durations=20" -WorkingDirectory (Get-Location) -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $junit = Join-Path $env:RUNNER_TEMP "pytest-results.xml"
+          $p = Start-Process -FilePath "python" -ArgumentList @("-m","pytest","-q","-x","-ra","--durations=20","--junitxml=$junit") -WorkingDirectory (Get-Location) -NoNewWindow -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
           if (-not $p.WaitForExit(180000)) {
             Write-Host "pytest exceeded 180s; dumping diagnostics before termination."
             if (Test-Path $stdout) { Get-Content $stdout }
@@ -40,6 +41,12 @@ jobs:
           }
           if (Test-Path $stdout) { Get-Content $stdout }
           if (Test-Path $stderr) { Get-Content $stderr }
+          if (Test-Path $junit) {
+            python -c "import sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); print('PYTEST_XML_SUMMARY tests={} failures={} errors={} skipped={} time={}'.format(*(r.attrib.get(k,'0') for k in ('tests','failures','errors','skipped','time'))))" $junit
+            if ($LASTEXITCODE -ne 0) { throw "Unable to parse pytest JUnit summary" }
+          } else {
+            throw "pytest did not produce its JUnit result file"
+          }
           if ($p.ExitCode -ne 0) { exit $p.ExitCode }
 
       - name: Compile
