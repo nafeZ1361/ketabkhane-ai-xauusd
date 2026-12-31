@@ -42,7 +42,7 @@ jobs:
           if (Test-Path $stdout) { Get-Content $stdout }
           if (Test-Path $stderr) { Get-Content $stderr }
           if (Test-Path $junit) {
-            python -c "import sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); print('PYTEST_XML_SUMMARY tests={} failures={} errors={} skipped={} time={}'.format(*(r.attrib.get(k,'0') for k in ('tests','failures','errors','skipped','time'))))" $junit
+            python -c "import sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); suites=[r] if r.tag=='testsuite' else list(r.iter('testsuite')); assert suites; v={k:sum(int(s.attrib.get(k,0)) for s in suites) for k in ('tests','failures','errors','skipped')}; print('PYTEST_XML_SUMMARY tests={tests} failures={failures} errors={errors} skipped={skipped}'.format(**v))" $junit
             if ($LASTEXITCODE -ne 0) { throw "Unable to parse pytest JUnit summary" }
           } else {
             throw "pytest did not produce its JUnit result file"
