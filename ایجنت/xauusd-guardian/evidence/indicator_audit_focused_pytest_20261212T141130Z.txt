@@ -1,0 +1,9 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\icFixer.ir\Desktop\پروژه ایجنت\.work\wt-c6cfe80\ایجنت\xauusd-guardian
+configfile: pyproject.toml
+collected 10 items
+
+tests\unit\test_indicator_function_port.py ..........                    [100%]
+
+============================= 10 passed in 0.76s ==============================

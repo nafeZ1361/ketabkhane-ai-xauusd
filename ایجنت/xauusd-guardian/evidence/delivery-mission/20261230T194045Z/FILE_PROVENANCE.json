@@ -1,0 +1,2375 @@
+{
+  "generated_utc": "2026-12-30T19:40:45Z",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "candidate_tree": "ff075936de58aeab848bf7f05fae55305b0effc2",
+  "source": "live GitHub API git tree recursive",
+  "guardian_file_count": 472,
+  "typo_path_files": [
+    "ایجانت/agent-log/2026-12-11-guardian-completion-audit.md",
+    "ایجانت/xauusd-guardian/PHASE5_F5_KILL_SWITCH_PLAN.md",
+    "ایجانت/xauusd-guardian/src/guardian/firewall/kill_switch.py",
+    "ایجانت/xauusd-guardian/tests/unit/test_firewall_kill_switch.py"
+  ],
+  "files": [
+    {
+      "path": "ایجنت/xauusd-guardian/.gitignore",
+      "blob_sha": "84e0dbd900b24b79af1ce8a3d62e2e18aad295a8",
+      "size": 111
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/.work/guardian-completion/defect-patches.patch",
+      "blob_sha": "626910f3b98e30f6e42b1c83cb044896011517d5",
+      "size": 565
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/A04_MINIMUM_FIELD_PROPOSAL.md",
+      "blob_sha": "66144df552112ae82efc454c38ff54cbb9793977",
+      "size": 5099
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/AGENTS.md",
+      "blob_sha": "025db59a26c1c970386b46429cc5ff71b278ee97",
+      "size": 2886
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/CAPITAL_MANAGEMENT_ARCHITECTURE.md",
+      "blob_sha": "bcc4d1323c4ed52f25e2b7d3e3c1d94994b0731d",
+      "size": 12511
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/CHANGELOG.md",
+      "blob_sha": "32c66d302ace191f161f17e02ece378888d1b181",
+      "size": 5941
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
+      "blob_sha": "b27714234c46401ffa82e7a0da6db40be8ee92bf",
+      "size": 115919
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/GUARDIAN_INTELLIGENCE_GAP_AUDIT.md",
+      "blob_sha": "ee2c368a6f605d3a0cb77fb9fb62280c9e1e6bfe",
+      "size": 16032
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/GUARDIAN_INTELLIGENCE_TARGET.md",
+      "blob_sha": "f549bc46006c64b3e088a8119207f568519a2d58",
+      "size": 12118
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/GUARDIAN_TARGET_GAP_AUDIT_20261203.md",
+      "blob_sha": "318e71fe484c872a676d6c40d8644de73e60723b",
+      "size": 14461
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/00_READ_ME_FIRST.md",
+      "blob_sha": "4f350ba755069efb41aa893f1346965f27d0fafd",
+      "size": 4657
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/01_STATE_SNAPSHOT.md",
+      "blob_sha": "9ec44a1b99dfa76def2cbfdfdcb73239dcf85cbe",
+      "size": 10119
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/02_ROADMAP.md",
+      "blob_sha": "20f3caa6095bf09ffa5fdccf4f1fd356cd235390",
+      "size": 2720
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/03_AGENT_PROTOCOL.md",
+      "blob_sha": "6ba80b54ddd9fd7a22d3e72ca26ece7f7eb25391",
+      "size": 5521
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/04_PROMPT_TEMPLATES.md",
+      "blob_sha": "8e8000690d8fba40144beb647b984b3fea5f8cf2",
+      "size": 4896
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/EVIDENCE_MANIFEST.json",
+      "blob_sha": "15ca12caa41e8629527bf27f7e20e7e6ee44da30",
+      "size": 7670
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/MANIFEST.sha256",
+      "blob_sha": "7c550ac1585fd2a7a76071cc8828f1b4f7e5eadf",
+      "size": 1982
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/PHASE3-FINAL-HANDOFF.md",
+      "blob_sha": "b8454574af4f219ccb625e85f39b521f83ae451d",
+      "size": 12007
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-F1-INSPECTION.md",
+      "blob_sha": "c07ec316d2c5dce76d62d8690aa4eed0eefcf474",
+      "size": 18415
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-F1-OPTION3.md",
+      "blob_sha": "67b5f9e2b9ccf33e71f67f6ca68f69ff73602417",
+      "size": 4395
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-F1-REMEDIATION.md",
+      "blob_sha": "4ace4a45a68f06df470f24e4302521be1cb1908e",
+      "size": 7886
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-OPT3-INSPECTION.md",
+      "blob_sha": "745a56dca36b629ab751d0ef212fe470f60bd8e4",
+      "size": 14236
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-PHASE5-F1-REMEDIATION-20261124.md",
+      "blob_sha": "9c3d0fcc4ab7bdb0ac7fde4903e302da29493ccc",
+      "size": 2794
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-PHASE5-F1-REMEDIATION-ROUND2-20261124.md",
+      "blob_sha": "30a542fd54d9807c26bf62c61b4a63a01e3c8185",
+      "size": 2741
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S6-inspector.md",
+      "blob_sha": "40f2cd22f637e7316a7a4b3aae41453df6ccb197",
+      "size": 11967
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S6.fa.md",
+      "blob_sha": "992df0713dcbf41350cd68ba22b4bd4046aa8fab",
+      "size": 20668
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND2.md",
+      "blob_sha": "848d7e15a5aaefd271aec549fa857c0bed710e84",
+      "size": 15078
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND3.md",
+      "blob_sha": "df57de525fa6c4d5682dbdc215f68884e8600209",
+      "size": 11906
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND4.md",
+      "blob_sha": "ff6f37e27b55018991d4d08deb4c5aa71355dccb",
+      "size": 9810
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND5-REMEDIATION.md",
+      "blob_sha": "06eedba1dd28245653ce369f55d7275c6b750650",
+      "size": 5530
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND5.md",
+      "blob_sha": "3ced3adc7e2da5eb5e84916b75f18f7b3dcc3365",
+      "size": 20482
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND6.md",
+      "blob_sha": "76e99fed6e362d5c4e5b10e22a5650f68adf610c",
+      "size": 4031
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7-ROUND7.md",
+      "blob_sha": "532fa445730ea7b1af391e312dd5d959ee85550e",
+      "size": 7141
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S7.md",
+      "blob_sha": "7cb63d0613b411143f76daa8fdce92104fac2f75",
+      "size": 12323
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/STAGE-A-AUDIT.md",
+      "blob_sha": "110b2b869bdb9f5beee162a86271bded333bdd50",
+      "size": 6476
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/HANDOFF/artifacts/STAGE-C-PREFLIGHT.md",
+      "blob_sha": "5135c2b09b52a315767a48869572b151874b73c6",
+      "size": 4419
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/INDICATORS_INBOX/README.md",
+      "blob_sha": "f1c173e97cb35ff969c6a96cf66fbf3e76cce328",
+      "size": 287
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/INDICATORS_INBOX/candles_legacy.pine",
+      "blob_sha": "c7f2895aad56808544c14a5e497ab27033d53e09",
+      "size": 3805
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine",
+      "blob_sha": "4de526d6c4a00f6a0c34c0f14fb831781f5f3492",
+      "size": 209826
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/MASTER_DELIVERY_MISSION.md",
+      "blob_sha": "47094dc483ac1133a02f0ba96eb46bd5777b99d2",
+      "size": 57229
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/MONITORING_OPERATIONS.md",
+      "blob_sha": "cc3e53f93b0997a079d8cfe145854589437b633a",
+      "size": 2836
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/MONTE_CARLO.md",
+      "blob_sha": "6b8ef73b8cdefcbedd3193ffccd78cee2f0974aa",
+      "size": 3283
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE10_PLAN.md",
+      "blob_sha": "306d2128de27a4114aa55a49e7264e42ea4d3c94",
+      "size": 5199
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE11_CONTROL_EVIDENCE_MATRIX.md",
+      "blob_sha": "11ad97707022b5e81863c7d610de43e1a3ce40ad",
+      "size": 6172
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE11_PLAN.md",
+      "blob_sha": "7a5a8ebc62f09f953101232b31f2afca4349053b",
+      "size": 2920
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE11_READINESS_GAP_REGISTER.md",
+      "blob_sha": "84b3563a7fbff089e437ed807d09d59645b7a4a0",
+      "size": 17774
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE11_RECOVERY_RUNBOOK.md",
+      "blob_sha": "ce78de7eddafe0acf0eef6a0fa0670f51f3bf3cd",
+      "size": 3178
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_A04_HYBRID_MINIMUM_FIELD_PROPOSAL.md",
+      "blob_sha": "fcb259a3b3a91204eb53d3ec631d06e31ee9cf13",
+      "size": 6410
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_DEMO_EXECUTION_PLAN.md",
+      "blob_sha": "c15156ed57286492b690a3b574c3a6465c3bfbb6",
+      "size": 7703
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_EVENT_LEDGER_DESIGN.md",
+      "blob_sha": "b66e1c4ca9f413c254e5761856f491ac55c4006c",
+      "size": 2836
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_EXECUTION_BOUNDARY_CONTRACT.md",
+      "blob_sha": "02e71f4844af684581506b349d43a73844180ebd",
+      "size": 9329
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_EXPOSURE_RECONCILIATION_DESIGN.md",
+      "blob_sha": "cdb8b0af380c016a98ba0ba40abe1c0384c1270f",
+      "size": 3055
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_HYBRID_NUMERIC_POLICY_PROPOSAL.md",
+      "blob_sha": "856422b93a9d67208c2543b6621f7c066270f12d",
+      "size": 9568
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_HYBRID_RISK_DECISION.md",
+      "blob_sha": "6771b71ffb42817ffadda05452a8742927c80222",
+      "size": 6080
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_RISK_VALIDATOR_DESIGN.md",
+      "blob_sha": "6272f466953dd935402f7eb12c7c1e00b5331b5e",
+      "size": 6024
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE12_TRUSTED_INSPECTOR_ATTESTATION_CONTRACT.md",
+      "blob_sha": "cbb0efd5e735b01a1021b6fd09c12efa9abf875a",
+      "size": 5358
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE2_PLAN.md",
+      "blob_sha": "3ca97ef8c3bbcaff317dcf9ae9bc19f24ccbacd1",
+      "size": 13582
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE3_PLAN.md",
+      "blob_sha": "a03d522ea47352b87ad68f2aca16dfb9f255dacd",
+      "size": 6384
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE4_PLAN.md",
+      "blob_sha": "05b1d2dbf0d432e116dc65a75d5176003d1b5adf",
+      "size": 2100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F1_GITHUB_INSPECTOR_PLAN.md",
+      "blob_sha": "e3691ad028779d0d4a7fd4507601cf60efa5fc0b",
+      "size": 10921
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F2_POLICY_PLAN.md",
+      "blob_sha": "2263ab2b2b3e05e0370bed39f9792b3e04eb7eb6",
+      "size": 5041
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F3_RISK_PLAN.md",
+      "blob_sha": "300784f9e572eb001519910fed0194287d54afc5",
+      "size": 6945
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F4_WORKER_PLAN.md",
+      "blob_sha": "69871728915c91142288e15a76552287ce30787f",
+      "size": 3052
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F5_KILL_SWITCH_PLAN.md",
+      "blob_sha": "891d799f2f2b92aa544922087f57cd4a39a6a1a5",
+      "size": 2905
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F6_EXECUTION_DISABLED_PLAN.md",
+      "blob_sha": "2f6d80e0cf34f298dd0dbb07f3aae10fa35b4a9d",
+      "size": 2234
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F7_AUDIT_REDACTION_PLAN.md",
+      "blob_sha": "f74f53ae09279c0cf4f951c9f2030993be84ac9f",
+      "size": 2250
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_F8_FINAL_VERIFICATION_PLAN.md",
+      "blob_sha": "568375ed2e5a940b664f07ee0c2e74ae6d8b61dc",
+      "size": 2665
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE5_PLAN.md",
+      "blob_sha": "b69738309526d8de41f56a0de8ceb4d710676c1f",
+      "size": 14575
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE6_PLAN.md",
+      "blob_sha": "de7ac9aa68ecb9526352f89ddfbac9d393f45365",
+      "size": 8793
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE7_ACCEPTANCE_REPORT.md",
+      "blob_sha": "7887e90270bd8a5968e655f519b2f0457091fe5d",
+      "size": 4171
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE7_PLAN.md",
+      "blob_sha": "af36a1d804867bf53953a9306fe7b9e7016121fb",
+      "size": 6846
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE8_PLAN.md",
+      "blob_sha": "696857248322e3f0f43c038bf93492f909700d0a",
+      "size": 10674
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PHASE9_PLAN.md",
+      "blob_sha": "449f7032692ab34806031ca8aba4274281e40bb5",
+      "size": 1531
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PROJECT_COMPLETION_PLAN.md",
+      "blob_sha": "d73f12b4eeb43a4ecaebeceac43409bbbae33553",
+      "size": 6179
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/PROJECT_STATE.md",
+      "blob_sha": "9b8a6e59d435e57b3c6f46738e89960cdb978d83",
+      "size": 77995
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/README.md",
+      "blob_sha": "1daab85d993122c406767630a05233e041902063",
+      "size": 3795
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md",
+      "blob_sha": "c9e9507823da7f31a5216e6e6151b2f7dcf4b2b8",
+      "size": 18078
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/RISK_EXPERIMENT_LAB.md",
+      "blob_sha": "9421b163f1f4829c35227388941f12148dbd2827",
+      "size": 6637
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/RISK_MANIFEST_PHASE12.md",
+      "blob_sha": "8492507d2fb67fc93030b30cf1a682d20f620053",
+      "size": 5400
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/WHEELHOUSE.sha256",
+      "blob_sha": "cf597854766139f0a7be3b175a4f812ae9a260ad",
+      "size": 807
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-01.json",
+      "blob_sha": "f97aab5eab15ec5cc7383fe99496ef8ce32d69ef",
+      "size": 469
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-02.json",
+      "blob_sha": "0628489bb2115c30dcdce4ccf25b4714b6376e7a",
+      "size": 596
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-03.json",
+      "blob_sha": "0d4afe1b8f4aacedc255bbaf6db1733d4a94e694",
+      "size": 499
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-06.json",
+      "blob_sha": "5779e09265eb778cd6aba915917db7ca396b678f",
+      "size": 760
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-07.json",
+      "blob_sha": "fddd097fecd700fc8df05ec0a285d9d0f04a79d6",
+      "size": 624
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-08.json",
+      "blob_sha": "4ce407e855a6ace34c7bb1f6e5536ce2818ea6ec",
+      "size": 985
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/A-09.json",
+      "blob_sha": "a0d836d91aa220c61b49705696e90257955f5084",
+      "size": 1568
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/approvals/README.md",
+      "blob_sha": "0a2023b9e4e0706f5ef6355a5f9998604000708e",
+      "size": 1223
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/configs/config.toml",
+      "blob_sha": "0b9de083e42bb74c20c5045772d1f2121c5772d0",
+      "size": 1433
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/data/metadata/broker_source_manifest.json",
+      "blob_sha": "dd8a283123a1fad0df577ee93aef2f1d14c5cb87",
+      "size": 603
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/data/metadata/broker_spec_xauusd.json",
+      "blob_sha": "aa353226678b1e3b9a13faf2ea8a7c43bcda33ff",
+      "size": 17299
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/data/metadata/xauusd_m1_2016_2026.json",
+      "blob_sha": "167a899a1215aa65bf46cfed3be524fde4fcebf1",
+      "size": 5589
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/data/processed/.gitkeep",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/data/raw/.gitkeep",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/indicator-port/AUDIT_2026-12-12.md",
+      "blob_sha": "82eee18f3ce199c7352b2921fe5777ef704faa64",
+      "size": 29026
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/indicator-port/IMPLEMENTATION_MAP.md",
+      "blob_sha": "603d36556359e8c2364dbc0af60f1be2c62e4a83",
+      "size": 2879
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/indicator-port/PORT_PLAN.md",
+      "blob_sha": "c0fcf1f4a71dc29fd6f4df26dc5ee4d7c8e586f4",
+      "size": 3024
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/ml-v2/REVIEW_2026-12-12.md",
+      "blob_sha": "372bb9cb3d0955ebd40622eb1812063f009d87c5",
+      "size": 7080
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/operations/DEMO_READINESS_20261210.md",
+      "blob_sha": "db94a3d06605e0c4696de90b1d3325d9011da85a",
+      "size": 4086
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/operations/RUNBOOK.md",
+      "blob_sha": "e72bb44164dc42285149f41a4eb6fd4d9239f849",
+      "size": 4771
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/AUTOCLAW_PYTHON311_TEST_MISSION.md",
+      "blob_sha": "51fb218a6576b337325c2b789656d5bc53a958de",
+      "size": 19662
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/F5_FAILCLOSED_REGRESSION_REMEDIATION_20261217.md",
+      "blob_sha": "ca963426c041cfa4e9e1efc57d7271011f3806eb",
+      "size": 3368
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/F5_MASTER_EXECUTION_MISSION_20261217.md",
+      "blob_sha": "eb87b03ad20774280599b1e7ea686bc79c71f408",
+      "size": 20553
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/PYTHON311_FULL_TEST_REPORT.md",
+      "blob_sha": "98d7041fb531323fca3519996b28dadaccbc04f3",
+      "size": 30853
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/SHA256SUMS.txt",
+      "blob_sha": "2c312ea1b4360b62ebd726b49667160bb9a4dfc7",
+      "size": 3068
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/baseline_compileall.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/baseline_pytest_full.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/baseline_pytest_full.log",
+      "blob_sha": "4b12fd24c3a3a893151d6908bda2c831ad511122",
+      "size": 102040
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/baseline_pytest_qx.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/baseline_pytest_qx.log",
+      "blob_sha": "581ab50dff849d80c76e97a3d91408d1fa270d7b",
+      "size": 4991
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_check_encoding.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_check_encoding.log",
+      "blob_sha": "ca888f01c45836d2a6edf18ffa7d9a4f20d970fb",
+      "size": 23
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_check_repo_hygiene.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_check_repo_hygiene.log",
+      "blob_sha": "dd526a55aae8176b85abfbf5d2aaf68b04c4a4ba",
+      "size": 33
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_compileall.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_compileall.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_installed_packages.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_installed_packages.log",
+      "blob_sha": "2d2fbfb75ab03f2795289a11c3d0de915a2845f2",
+      "size": 378
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pip_check.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pip_check.log",
+      "blob_sha": "c688d8ccdad82420475fc31cb40020cccfeeef2b",
+      "size": 30
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pip_version.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pip_version.log",
+      "blob_sha": "89258e5961fd6836e75c625a9c8c7f189379f9f5",
+      "size": 151
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pytest_full.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_pytest_full.log",
+      "blob_sha": "f1baf670f60652316a047e449ea432412be34c47",
+      "size": 3587
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_python_version.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_python_version.log",
+      "blob_sha": "8b1598e092f45321ec4a96b2e3389620d3707f9b",
+      "size": 14
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_check.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_check.log",
+      "blob_sha": "e1b39c08fd969c01cfc8b2e3ed43d4247c821b05",
+      "size": 95
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_run1.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_run1.log",
+      "blob_sha": "3c0404eefa4771bc018007fb96875934ba9fda44",
+      "size": 232
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_run2.err.log",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_release_manifest_run2.log",
+      "blob_sha": "3c0404eefa4771bc018007fb96875934ba9fda44",
+      "size": 232
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_root_quality_gate.err.log",
+      "blob_sha": "64cb4a2906f199d331689e658fa1852c875c93d0",
+      "size": 296
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/docs/validation/logs/final_root_quality_gate.log",
+      "blob_sha": "2c3e709ba92e626f0098a4231befe5063cfb373a",
+      "size": 864
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/a2-fixed-endtoend-20261105T165458Z.txt",
+      "blob_sha": "89ac1e98acb4b6549a52f3288e9b599cfdc55d12",
+      "size": 276
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/a2-window-probe-20261105T165215Z.txt",
+      "blob_sha": "faf71b9600bc5928760fbd4d072a777191ab1a5c",
+      "size": 321
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/a2-window-probe2-20261105T165243Z.txt",
+      "blob_sha": "6f36a15a3675b6705699d714908b8b7eb308e772",
+      "size": 305
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/ao_ac_helper_ci_20261212.md",
+      "blob_sha": "9482d187f636d40b87cde6b6b9d0005063807c5f",
+      "size": 950
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/baseline-20261105T103857Z.txt",
+      "blob_sha": "4f2e6e8ae8fba4fb781da82d14a34bf10152fbac",
+      "size": 851
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/baseline-remediation-20261105T124924Z.txt",
+      "blob_sha": "fa8657261d1bb2b6a3bb243261261ae3860af328",
+      "size": 277
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T085515Z.json",
+      "blob_sha": "f28a65290b6c7b51430df1915eed6680a98baf4a",
+      "size": 2178
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T091444Z.json",
+      "blob_sha": "5adbef5bcc4071263337dffd2b86be5c035433ff",
+      "size": 2176
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T091833Z.json",
+      "blob_sha": "8c21e31a2b0c0f4217fa36912aa9055fd0a1c067",
+      "size": 2178
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/cci_helper_ci_20261212.md",
+      "blob_sha": "88987b011c37daad49a4b8d79294029b19a1d2ca",
+      "size": 999
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/chaikin_helper_ci_20261212.md",
+      "blob_sha": "8c1a271c290bae99bf3b254367a6806786aeea72",
+      "size": 945
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/choppiness_helper_ci_20261212.md",
+      "blob_sha": "26100304da29cc7be59d0742c04f49bb691ea3a2",
+      "size": 1310
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/collect-20261104T212634Z.txt",
+      "blob_sha": "7e473f66bf22bc9c7fc9a2ab173a8a75ca5dba25",
+      "size": 1063
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/collect-20261104T220059Z.txt",
+      "blob_sha": "fbe80428e3498dad61301e4c75b831ced7f0d739",
+      "size": 474
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/collect-20261104T220820Z.txt",
+      "blob_sha": "c7a37d8f06ae73616aef90962ca2bf9620fb5525",
+      "size": 1139
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/collect-20261104T222834Z.txt",
+      "blob_sha": "cb4cccc5cb9a974c50611771fa804aa3921c93b5",
+      "size": 1139
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/collect-20261105T104123Z.txt",
+      "blob_sha": "da35e47f4bc80681b9186fd8161f6570a3fa1170",
+      "size": 785
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/compare-20261105T173033Z.json",
+      "blob_sha": "24561bc230a18747f05c8f9dcf3a942d20c52898",
+      "size": 1789
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d008-closure-20261122T163504Z.txt",
+      "blob_sha": "fed8f8edfb5fbffbd002d673dded6c5555b9fdcc",
+      "size": 3088
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d008-closure-20261122T163504Z.txt.sha256",
+      "blob_sha": "58e56b5b0f2ccf08ed4e6e117da72ca72d0f7b24",
+      "size": 100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d008-integration-20261122T184709Z.txt",
+      "blob_sha": "5e1bfa1967535daa1ada8449c4f53f6cf8975d17",
+      "size": 984
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d008-integration-20261122T184709Z.txt.sha256",
+      "blob_sha": "dfacccc0a0912b6d6cff6f57e74891a1201bd5e2",
+      "size": 104
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d059_range_filter_test_hardening_ci_20261212.md",
+      "blob_sha": "5691492bfccdfd843d842c3ddeaacc611833cfdd",
+      "size": 1136
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d060_storage_ci_20261229.md",
+      "blob_sha": "41d4ad536746ed8989059e7499756d8b8efcaadc",
+      "size": 1938
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d060_storage_ci_20261229.md.sha256",
+      "blob_sha": "e95938e51eb0738f25afb793a2efb5234d654881",
+      "size": 94
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d064_killswitch_marker_loss_ci_20261229.md",
+      "blob_sha": "6a42d5beca5fb4f042893db3520634a12c399dd5",
+      "size": 1628
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d064_killswitch_marker_loss_ci_20261229.md.sha256",
+      "blob_sha": "41cee5271a00a63377f2d328ba66befa6d79191d",
+      "size": 109
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d066_persisted_killswitch_integration_ci_20261229.md",
+      "blob_sha": "9bfd070a3b0ff077d9a6cd5448cd90be4d250e9f",
+      "size": 1911
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/d066_persisted_killswitch_integration_ci_20261229.md.sha256",
+      "blob_sha": "383d68315d363f1239a033eef2ce096ffd3316fc",
+      "size": 119
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/data/server_time_analysis.json",
+      "blob_sha": "3de3b928fa4ecb685ffcc7b9294195d793dd1043",
+      "size": 11255
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/data/xauusd_m1_validation.json",
+      "blob_sha": "c668e0bb2226f1e0b4bff0da558dd71ee5ee48ef",
+      "size": 3432
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/donchian_helper_ci_20261212.md",
+      "blob_sha": "9d845be358528a615826d85aee8d7f078bd7f787",
+      "size": 884
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/dpo_helper_ci_20261212.md",
+      "blob_sha": "9479b8795317b658b29302cdcca13787cd6b2393",
+      "size": 971
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/external-inspector/PHASE5-F1-INSPECTION-e48729c-REGISTRATION.md",
+      "blob_sha": "8c56fc5a0e6443c6d770d25ea56fb73f62bd40ad",
+      "size": 3141
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T193704Z.txt",
+      "blob_sha": "5af5ab7da56aad1930098664dac7bb0de36b2a3c",
+      "size": 674
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T193704Z.txt.sha256",
+      "blob_sha": "8a2ea2f8cb1327934515d4ff0f12a28d7fae30a0",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T194038Z.txt",
+      "blob_sha": "8d585da44e57861d41e8dc43a3716e46f83c944d",
+      "size": 875
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T194038Z.txt.sha256",
+      "blob_sha": "837a8824c972006347ed5f9093772fa6202088b8",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T195437Z.txt",
+      "blob_sha": "e5970057362cc2a973b4c0195b3a47bc64476855",
+      "size": 2126
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/gate-verify-20261119T195437Z.txt.sha256",
+      "blob_sha": "53de869e9ea1ca4a268f0f1790db3b87aabd42e4",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/guardian_full_ci_20261212.md",
+      "blob_sha": "99a6a0ed0ee386940c82c00f77412a39bf6f4a1e",
+      "size": 1170
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/health-20261104T212634Z.json",
+      "blob_sha": "4db75df0d10a7c4a29f10373c8783a1f99eba327",
+      "size": 2006
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/health-20261104T220059Z.json",
+      "blob_sha": "16711f97933469812e49d3600b107ff4110e85eb",
+      "size": 512
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/health-20261104T220820Z.json",
+      "blob_sha": "f6c11c7c4cbe44387cb400baebe8e562087c8535",
+      "size": 2016
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/health-20261104T222834Z.json",
+      "blob_sha": "94808bb28806193e1052b96d6770fa5fef957a0d",
+      "size": 2016
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/indicator_audit_focused_pytest_20261212T141130Z.txt",
+      "blob_sha": "667ba598507e50de767a67c0ad21759572e56651",
+      "size": 451
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/indicator_audit_fullsuite_pytest_20261212T141130Z.txt",
+      "blob_sha": "abc1004c75cd716eca91c601f1d6a80a6ec38d9f",
+      "size": 1313
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/live-tick-age-20261105T152154Z.txt",
+      "blob_sha": "0d47df8b1bb4a706a2721c9f7cf863fb06e106c7",
+      "size": 433
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/live-tick-age-20261105T152210Z.txt",
+      "blob_sha": "550924e30c44c05e8a4c22b57b0b844555e9438f",
+      "size": 485
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase12/risk-manifest.json",
+      "blob_sha": "b8628052b1d4c16088b287de3c287ad8687dc0ee",
+      "size": 5034
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase12/risk-manifest.json.sha256",
+      "blob_sha": "2588049c592fc018d6397ac308309ab986a5bd6a",
+      "size": 85
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase2-clock-recheck-20261120T133632Z.txt",
+      "blob_sha": "31b0d5fd42b4af8457292cec2ba309134fd56470",
+      "size": 654
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase2-clock-recheck-20261120T133632Z.txt.sha256",
+      "blob_sha": "4f61c599dd5a2e56b2d20dbcb54499bca66d1d6f",
+      "size": 108
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase2-clock-recheck-20261121T171004Z.txt",
+      "blob_sha": "bd3c56da73280339b0092f2f3f45e964c61d312d",
+      "size": 956
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase2-clock-recheck-20261121T171004Z.txt.sha256",
+      "blob_sha": "029b32737fc07bdcc9d3605f62935bd94fece29c",
+      "size": 108
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-20261115T192506Z.txt",
+      "blob_sha": "2d65745a4d994af315f50fd28a77b3a4476039fb",
+      "size": 10908
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-20261115T192506Z.txt.sha256",
+      "blob_sha": "4c4d87bb880cd0cd98856adfcdcb2390e30243fd",
+      "size": 97
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-DOCS-20261116T164652Z.txt",
+      "blob_sha": "151eee37471d5620dc039cd5c187ed7705db8769",
+      "size": 1965
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-DOCS-20261116T164652Z.txt.sha256",
+      "blob_sha": "422818061c906df2d86c1595fff9bb07cfc5cd98",
+      "size": 102
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-DOCS-20261116T171500Z.txt",
+      "blob_sha": "b53c9638de124ecbde5d717d45731b137a907543",
+      "size": 1965
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-DOCS-20261116T171500Z.txt.sha256",
+      "blob_sha": "edbac096fd4ff31ec9d80c25188f1d93ff5357dc",
+      "size": 102
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-OPT3-20261115T201338Z.txt",
+      "blob_sha": "1eb290200a42b48f8b51165fc937ded4d3efc59e",
+      "size": 2260
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-F1-OPT3-20261115T201338Z.txt.sha256",
+      "blob_sha": "2a743af34e86016d6a86040688393834a89f6128",
+      "size": 102
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S1-20261105T200001Z.txt",
+      "blob_sha": "6075cbe64e1d82d5f445382f377c459739efd0d4",
+      "size": 441
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S2-20261105T200431Z.txt",
+      "blob_sha": "8e65d4d3706e360ebf168add47be18805e015003",
+      "size": 435
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S2-final-20261105T201904Z.txt",
+      "blob_sha": "ea95f311a335d9413bff09a27fda962220bc999d",
+      "size": 512
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S3-replay-20261105T202217Z.txt",
+      "blob_sha": "5789fe248086291f9c8b45e52cf02eea70500010",
+      "size": 433
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S3-replay-20261105T202235Z.txt",
+      "blob_sha": "f1c280d83fca138c4fcf5c5a9c93523d4fdb6f87",
+      "size": 193
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S4-20261105T203845Z.txt",
+      "blob_sha": "da5599eac8aae4ee2ac0dc3e50a3df6f068b6d59",
+      "size": 599
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261109T173019Z.txt",
+      "blob_sha": "abc1fdc91e5bb51735c6138f51d63b657963732f",
+      "size": 11990
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261109T173019Z.txt.sha256",
+      "blob_sha": "28a35e43a571e1ae9260a32435a897ae872de5fd",
+      "size": 100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T182517Z.txt",
+      "blob_sha": "1b8cc6056d15a2c0e78357fa690968668c0e8f99",
+      "size": 13782
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T182517Z.txt.sha256",
+      "blob_sha": "695f312e269d19825705906d5cbfb95525e002e0",
+      "size": 100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T191535Z.txt",
+      "blob_sha": "4c46578aa0b920b3a4c5eee2a84acfd44997e762",
+      "size": 15612
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T191535Z.txt.sha256",
+      "blob_sha": "f064f20a2443bd1e6356e752d125a33f61b8098b",
+      "size": 100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T203848Z.txt",
+      "blob_sha": "e64fc84b324152504b866bac56917d5fc4fc8c9e",
+      "size": 18070
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S6-20261112T203848Z.txt.sha256",
+      "blob_sha": "e0ae4f3db528d7c56d0f673f48750d379482cdb2",
+      "size": 100
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7-20261115T171715Z.txt",
+      "blob_sha": "a4e923e72927869eca2e23a347222eab66dc0069",
+      "size": 12577
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7-20261115T171715Z.txt.sha256",
+      "blob_sha": "63797b81b6af03fe750cc285643992fc7d0c0610",
+      "size": 97
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7R5-20261115T174829Z.txt",
+      "blob_sha": "c2b97aae8d3662f9cacb5ff2c49f754e68f26abd",
+      "size": 8317
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7R5-20261115T174829Z.txt.sha256",
+      "blob_sha": "3d1fbc5f76961aba6d1e4fb89999a5bbeda4eddf",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7R7-20261115T184319Z.txt",
+      "blob_sha": "85d38477e815d09548e9838c5af15b3b50749d38",
+      "size": 10145
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-S7R7-20261115T184319Z.txt.sha256",
+      "blob_sha": "c3616b7cad7b65f3cbdcd133c5b0e601ec3c1ce7",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-blockers-20261119T212810Z.txt",
+      "blob_sha": "0f9c2d6eba86f79ae2edbc477c2597f3c86dcedb",
+      "size": 833
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-blockers-20261119T212810Z.txt.sha256",
+      "blob_sha": "b80850b77a70b7b0363d98637f5b496c53e52b12",
+      "size": 103
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-bom-correction-20261119T212414Z.txt",
+      "blob_sha": "ab2593df0bd9bcef91727f8708d15c42fdaad146",
+      "size": 1453
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-bom-correction-20261119T212414Z.txt.sha256",
+      "blob_sha": "0be9a32e6b13d0180bba17965050237aa5ddb086",
+      "size": 109
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-docfix-20261120T1045Z.txt",
+      "blob_sha": "b021ebda49bc861b7a9a12c8438f61d2ebc351ce",
+      "size": 3650
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-docfix-20261120T1045Z.txt.sha256",
+      "blob_sha": "06c6c39d96c040bec5d75bfaab5ddc2ffb6be5f6",
+      "size": 99
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-remediation-20261119T211545Z.txt",
+      "blob_sha": "c21fd3ec8cac0f0caa2e121f4159da642e368046",
+      "size": 1209
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-remediation-20261119T211545Z.txt.sha256",
+      "blob_sha": "5f723e90b21c7c2ed110d83688ca52d1da09ada4",
+      "size": 106
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-w3-20261119T203654Z.txt",
+      "blob_sha": "ea037416bc0ab095070d0c6107f78c8f60057632",
+      "size": 784
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase3-w3-20261119T203654Z.txt.sha256",
+      "blob_sha": "adce2fbbb509925395ffc54f9da559f15c79af01",
+      "size": 97
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase5-F1-remediation-20261124T1741Z.txt",
+      "blob_sha": "95e1ee5d9b449e502cffdb31f183110f30f863fe",
+      "size": 3336
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase5-F1-remediation-20261124T1741Z.txt.sha256",
+      "blob_sha": "6ceb73a9a8bc6ed0e0d2762a0294809f63d04b4a",
+      "size": 107
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase5-F1-remediation-round2-20261124T1747Z.txt",
+      "blob_sha": "3614a5a532a228b430e83c50cfa64be60917b2a8",
+      "size": 3330
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phase5-F1-remediation-round2-20261124T1747Z.txt.sha256",
+      "blob_sha": "068bda4a676097d104e6d863ce09d236b18baec9",
+      "size": 114
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phaseA-20261105T172826Z.txt",
+      "blob_sha": "8dffc1a2d0bb1d939e1a463a4fe702a09c9f435c",
+      "size": 710
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/phaseA-final-20261105T173855Z.txt",
+      "blob_sha": "6f93d24db29a63570cb355d55245cefd4e13f4f3",
+      "size": 710
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/post-quarantine-20261105T173157Z.txt",
+      "blob_sha": "c27dc844eeb7c2ebc7f0198f3f1999a186a69d18",
+      "size": 710
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T163708Z.json",
+      "blob_sha": "e7c8b7411d401ddc3f15da0570d88d9a6c371d5a",
+      "size": 1495
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T163752Z.json",
+      "blob_sha": "4fa4c43ebf88f96a80d04ee3740c947bdb5d9655",
+      "size": 2154
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T172437Z.json",
+      "blob_sha": "c1709b4ba99f9271f52a01cde6fc11b77798670c",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T174616Z.json",
+      "blob_sha": "a0a702e76bf6c422991bad189d8163c3ddf9cef8",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T180251Z.json",
+      "blob_sha": "f991ba569f805e1506164f7134d06c748147a9e1",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T181349Z.json",
+      "blob_sha": "c378ffee718902b5ae41c35385c2a5d574dccdad",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261104T192250Z.json",
+      "blob_sha": "4a590857c0c8429be2ba68cd1af43b19fa86e58a",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/preflight-20261105T100859Z.json",
+      "blob_sha": "5014d9e965322baa29b22a9e829b02f2d0cf2ff1",
+      "size": 2802
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T163829Z.txt",
+      "blob_sha": "aa630a2bd43556614469cb2fdb99fcf3abe952b8",
+      "size": 171
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T172606Z.txt",
+      "blob_sha": "944bfd214793d92d157824459cf5cf831ffa171f",
+      "size": 251
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T192237Z.txt",
+      "blob_sha": "53c6a96bb0546f36b3eb8c2a4fa6373cd61fc21e",
+      "size": 251
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T212634Z.txt",
+      "blob_sha": "7d1d0e8688e3de8e30471f084b2879cc04c4649a",
+      "size": 333
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T220059Z.txt",
+      "blob_sha": "e7f8116b2bf3ce5c119d2444e12a25ea5356332f",
+      "size": 343
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T220820Z.txt",
+      "blob_sha": "cbfbafd630a092f3590690835e74cd6267364b30",
+      "size": 343
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261104T222834Z.txt",
+      "blob_sha": "1e07fe69c67be91c57883e9ac1f20526a197f584",
+      "size": 333
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/pytest-20261105T104123Z.txt",
+      "blob_sha": "502d4f65dcbd66a1d613e48aecb15ea954ced5b5",
+      "size": 333
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/quarantine-cycle-20261105T173116Z.txt",
+      "blob_sha": "5fbbec015a825e10a5678148b886b55850298a3a",
+      "size": 3892
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/quarantine-cycle-20261105T173135Z.txt",
+      "blob_sha": "e5c1457a067c8e7a8b70d62ff5702c1b8b222ca1",
+      "size": 3128
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/range_filter_branch_tests_ci_20261212.md",
+      "blob_sha": "e290805f95660feb0f5b5892df7340a395eb2d13",
+      "size": 918
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/range_filter_prefix_invariance_20261212.md",
+      "blob_sha": "9a3efd69598e1f45316c2d277c112ae4ff3a40d8",
+      "size": 817
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/range_filter_smoothing_ci_20261212.md",
+      "blob_sha": "46f15e1e13c011560f0ac9c9cfc13f162c2ccc63",
+      "size": 1182
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/recollect-20261105T172902Z.txt",
+      "blob_sha": "9f5ab84efa8e0d9c31573dd7863550759e85a10d",
+      "size": 498
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/recon-recollect-20261105T171557Z.txt",
+      "blob_sha": "4e2f22bec13e2461de9f07ea805d5bcb165a3138",
+      "size": 825
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/release_manifest_ci_20261212T123530Z.md",
+      "blob_sha": "16d67e6f0269adde1f9080f53636283275645ef1",
+      "size": 748
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/release_manifest_focused_pytest_20261212T112427Z.txt",
+      "blob_sha": "58ea1616ee154e78bac620c67b898c57e9548a2f",
+      "size": 450
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/release_manifest_fullsuite_pytest_20261212T112427Z.txt",
+      "blob_sha": "b4afb97a17e41fd10ce53f77cf9b335a4ebbe59a",
+      "size": 1313
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/release_manifest_matrix_20261212T112427Z.txt",
+      "blob_sha": "e8437ede2f1750470888d176b7c9025673842349",
+      "size": 1526
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/release_manifest_verification_20261212T112427Z.md",
+      "blob_sha": "49746e99a06cce1655cd3cf4a0983a3b1f25d217",
+      "size": 4031
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-20261105T152109Z.txt",
+      "blob_sha": "144a4f5d71c57df6a249e86a1eb4a62d4f54ea78",
+      "size": 307
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-final-20261105T164526Z.txt",
+      "blob_sha": "a23998d7f401d03d3ea56e322ea7a6e3f9f46c52",
+      "size": 624
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-final-20261105T164625Z.txt",
+      "blob_sha": "d6cdaa6fa120426c3c18f2cbad9f34e794d715ce",
+      "size": 646
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-final2-20261105T165510Z.txt",
+      "blob_sha": "6d53a81f95d2e9b44bbb2710d35703fa94440cc1",
+      "size": 647
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-final3-20261105T165651Z.txt",
+      "blob_sha": "2692bb97bda2a7e1e8ec14a52d996be0d49f9688",
+      "size": 647
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/remediation-final4-20261105T170215Z.txt",
+      "blob_sha": "2fdc5f196b8d81bdf2a77cc3cdeaa5c4692edcc5",
+      "size": 647
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/roc_helper_ci_20261212.md",
+      "blob_sha": "301bfd353f744cddf22457a55c4ba6aee02e3bdf",
+      "size": 949
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/stochastic_hardening_ci_20261212.md",
+      "blob_sha": "ecd796c7f115a056d53b35804f5e7cc792857f6d",
+      "size": 977
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/stochastic_helper_ci_20261212.md",
+      "blob_sha": "54fb3d24379549e689b117643ce6baaae7730a54",
+      "size": 937
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/ticks-20261105T104123Z.txt",
+      "blob_sha": "c13f48f3bc09af92e0c219d5b1a1c9213a357758",
+      "size": 570
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/ticks2m-20261105T114922Z.txt",
+      "blob_sha": "c48d5ba08808451461dd9da0ad29cdb275122963",
+      "size": 509
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/evidence/volatility_oscillator_ci_20261212.md",
+      "blob_sha": "af938191b30ae4db8a400393baa1102d325b5978",
+      "size": 948
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/0001_init.sql",
+      "blob_sha": "7003cfd10ae83f47e8495eadd89804da1f06ad41",
+      "size": 1797
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/0002_market_data.sql",
+      "blob_sha": "5205e5205601016d914115b770a82fbe357d2b1d",
+      "size": 2925
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/0003_signals.sql",
+      "blob_sha": "5675d3d2a9b2b499f0bfa3c6cdd192e0be67068e",
+      "size": 1705
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/0004_signal_lifecycle.sql",
+      "blob_sha": "a1d31f4fd8a580a7d5bde352d96fed945cbf939c",
+      "size": 852
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/0005_bar_revision_payloads.sql",
+      "blob_sha": "71519e51ee877e24a82731be6f4ecd5996da5985",
+      "size": 1497
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/rollback/0003_signals.down.sql",
+      "blob_sha": "51ca450dffab960aaffeda5889733aafab811d38",
+      "size": 662
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/migrations/rollback/0005_bar_revision_payloads.down.sql",
+      "blob_sha": "94bb48c4aa1ecbbe6d866a0bdbbebdbc45a7c240",
+      "size": 162
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/pyproject.toml",
+      "blob_sha": "864df9eb9aa5d6a32a324420ef884e6b0f980893",
+      "size": 467
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-D-003.md",
+      "blob_sha": "02ad76ef12646419cab33e24ebd1c55179724dbf",
+      "size": 6532
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-D003.md",
+      "blob_sha": "7b716099909d2e6ec08090650953d4e27919ec5d",
+      "size": 11205
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-F7F8.md",
+      "blob_sha": "70fc5b17f924381f7b10b6f850c234d80346f772",
+      "size": 9924
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-FINAL.md",
+      "blob_sha": "81f192f0579d6a49dae6e60f89675aaec1421e39",
+      "size": 8133
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE1-REMEDIATION.md",
+      "blob_sha": "8483d9cab8782f06bb2b37c82d145f77917fb152",
+      "size": 7124
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-CLOCK.md",
+      "blob_sha": "599aa985e1880a8e3efca66fabd9513bfa76ee3b",
+      "size": 21218
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-IMPL.md",
+      "blob_sha": "de936de00cb0c423e3018ddc923b14b6fa53d497",
+      "size": 11323
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN-R2.md",
+      "blob_sha": "c038aa019cf051fef076074a19940d9814e27a22",
+      "size": 16330
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN-R3.md",
+      "blob_sha": "f1ff6581b59f3458145f37626e6363d7de4b3170",
+      "size": 9476
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-PLAN.md",
+      "blob_sha": "5593373fb97fae9b026107c94e4fcb4280d4ada2",
+      "size": 12939
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-RECHECK.md",
+      "blob_sha": "7b69b3bc29754fd16a64feae0b64bdba46702cca",
+      "size": 621
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/AUDIT-PHASE2-WINDOW.md",
+      "blob_sha": "9d71135c00e33bba4160e9c661c56c260b0901b0",
+      "size": 11722
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/BACKTEST_ENGINE_AUDIT.md",
+      "blob_sha": "4999d611d95122d8dd061d86c59741f4fa7f3743",
+      "size": 5882
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/BROKER_SPECIFICATION_REPORT.md",
+      "blob_sha": "d126441c44892c81265c49a54139258c39dc9115",
+      "size": 7383
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/D-003_symbol_investigation.md",
+      "blob_sha": "fbf34a9e2959f720b61c1c2dab0567cd8f01f421",
+      "size": 12255
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/D008-OFFLINE-CLOSURE.md",
+      "blob_sha": "b5cb9909956fae2308dff72f2818dbf2e2ac832f",
+      "size": 11203
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/DATA_VALIDATION_XAUUSD_M1.md",
+      "blob_sha": "547a60ca05fae4e9591f1cf7911a619c454502eb",
+      "size": 5121
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/EXECUTION_LEDGER_20261210.md",
+      "blob_sha": "ddebc1a44085ff3b8d5abafec96b4856284efb75",
+      "size": 6539
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/FINAL_HANDOFF_REPORT.md",
+      "blob_sha": "61909bec7c4be24656ee5ec2237636db77700985",
+      "size": 8027
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md",
+      "blob_sha": "7058b0fa9b7ef1617638354fc6f6e68c0a7f001d",
+      "size": 4245
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md.sha256",
+      "blob_sha": "d6dcf29df730545f7fe7340f773b117a86276df3",
+      "size": 114
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/KILL_SWITCH_REMEDIATION_REPORT.md",
+      "blob_sha": "df42c9fc49e8af47905c08c1641fdb3b2c113d49",
+      "size": 3554
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/PHASE2-REMEDIATION-REPORT.md",
+      "blob_sha": "47a666445182ef141193f9afcad797312173cd3e",
+      "size": 19226
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/REPOSITORY_AUDIT_2026-12-29.md",
+      "blob_sha": "d15b90db2807ee3a48f87e7e1920ef2e572cf76b",
+      "size": 11544
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/reports/SESSION_HANDOFF.md",
+      "blob_sha": "34b0e6e06a064bcc19eb63e88c9da76db1d2a612",
+      "size": 10312
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/requirements-hashed.lock",
+      "blob_sha": "bc5f848289e7e48261008d4717c603dd9e6ba384",
+      "size": 912
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/requirements.lock",
+      "blob_sha": "9899d5eb557ec7f27eaf40231a4465609c0682e3",
+      "size": 576
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/analyze_server_time.py",
+      "blob_sha": "b7f8f98860496facea47228f54053b9adda78e0d",
+      "size": 6769
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/backtest.py",
+      "blob_sha": "1f484cfddd372dc421618772af7e095774807e14",
+      "size": 7833
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/bench_upsert.py",
+      "blob_sha": "fe6c35e1b32d66df1fcaee16aa97872f7e684170",
+      "size": 1154
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/build_release_manifest.py",
+      "blob_sha": "7217090ef9a6053fef97a424624fa42dec56b3e3",
+      "size": 4809
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/build_wheelhouse.py",
+      "blob_sha": "41a4cc55d9a7baf5b455127d535805423361d243",
+      "size": 10362
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/collect.py",
+      "blob_sha": "b82fe749e3aa584d5ac5077573496e5959fe09a2",
+      "size": 7621
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/collect_broker_spec.py",
+      "blob_sha": "55d547b0a3ab4194ffc3f195f3e1c33a9f0f330d",
+      "size": 13297
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/data_health.py",
+      "blob_sha": "ebb848221838eea6ad7a72931c3962d1ae6ec54d",
+      "size": 1576
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/monitor.py",
+      "blob_sha": "eebfd911bdcfd4790bf873bbb4cedaecdbbd8c94",
+      "size": 5350
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/montecarlo.py",
+      "blob_sha": "d6b72921a059256c55935b9462e6dc97bd12c10e",
+      "size": 7686
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_account_snapshot_contract.py",
+      "blob_sha": "9262da6f1dc6db4901cc15d0d0fd19a09adce8e4",
+      "size": 15021
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_boundary.py",
+      "blob_sha": "0bdea223ec21ea1d354fa786bb29ed4de94d124f",
+      "size": 14707
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_capital_management.py",
+      "blob_sha": "3f00f68570a5d12c49733f795f260bd3b6c090f8",
+      "size": 5332
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_event_ledger.py",
+      "blob_sha": "3f27e3896c60542f2f78f27b8321471c2ec1ee19",
+      "size": 13745
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_exposure_reconciliation.py",
+      "blob_sha": "7667ca4b1932cf6058e10163f3aec14f1624db33",
+      "size": 7970
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_gate.py",
+      "blob_sha": "7afe7753d16e94eb38796b5a4af1da11584b648c",
+      "size": 10871
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_manifest.py",
+      "blob_sha": "1de9a1e5e1b0b61f33715dcbeb514557413e013d",
+      "size": 9622
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_records.py",
+      "blob_sha": "7d241a4456d724e4113926894cf54643f42f845a",
+      "size": 13159
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/phase12_risk_contract.py",
+      "blob_sha": "f91169befca34bc31535167bcf40dd520e02a104",
+      "size": 22611
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/preflight.py",
+      "blob_sha": "e7cd52f78d88cf528304bab3cbc972e39213e4a2",
+      "size": 6482
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/quarantine.py",
+      "blob_sha": "4259ae952ed525f5f22474d1655c8e99c240d035",
+      "size": 2840
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/record_approval.py",
+      "blob_sha": "01460c4f02595cd80188abaf24874d99cb0451d4",
+      "size": 2292
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/replay_signals.py",
+      "blob_sha": "2650a8d32e9ea1e1eb8b0600e2f583b3eec204f3",
+      "size": 2651
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/research_edge.py",
+      "blob_sha": "c500be2bdb85da8f3b759a48ffae54a90f7f9720",
+      "size": 7209
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/signals.py",
+      "blob_sha": "f18484e44e45963ab09e7ad703e34f59da16035f",
+      "size": 3649
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/validate_m1.py",
+      "blob_sha": "c507afdd87b660ef05a07b6b420bca1e2fd54e40",
+      "size": 13824
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/scripts/worker_supervisor.py",
+      "blob_sha": "c0b1bd9715bc7d20caa56d0d3d277c4bce696960",
+      "size": 3066
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/__init__.py",
+      "blob_sha": "60a8f8b5d3a7efa66d3e2accb24b06c6ad0020fa",
+      "size": 353
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/adapters/mt5_market.py",
+      "blob_sha": "422b43ed4bc9aab1a7339c7db714e4e8626db43f",
+      "size": 9138
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/adapters/mt5_readonly.py",
+      "blob_sha": "1ce02540fc618c978c783485767ed1853a78ddfc",
+      "size": 10129
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/adapters/process_probe.py",
+      "blob_sha": "dab3c830ee8cb38e51ca092d632188876d33e1c3",
+      "size": 1848
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/application/market_data_service.py",
+      "blob_sha": "13ec3ed9f6cc9e0674e67c40b681aad05af0062b",
+      "size": 12949
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/application/signal_service.py",
+      "blob_sha": "94c21b56177fc0de9ebe918c1794ad16cdf8960e",
+      "size": 12977
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/application/symbol_service.py",
+      "blob_sha": "35557da0fe041b40027c980d8d35ecbb1f498c73",
+      "size": 6686
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/audit/evidence.py",
+      "blob_sha": "d8fa5872aec766eb023b9479eb244ecaa13d7a80",
+      "size": 1540
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/audit/trail.py",
+      "blob_sha": "25bf4b63027b58f19ee887ab68dd75736ab9a33e",
+      "size": 5930
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/config/settings.py",
+      "blob_sha": "684575518779be2902aac434370f664e8a8e9a77",
+      "size": 16358
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/contracts/firewall.py",
+      "blob_sha": "0b8966cec56aeac83e65e2f0b198e2619125928b",
+      "size": 12139
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/contracts/market.py",
+      "blob_sha": "67f3d19634a296385103ff758090d17013acd0db",
+      "size": 5808
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/contracts/schemas.py",
+      "blob_sha": "e11ae553ffc7172da2965523dab86f39a6a56b1a",
+      "size": 6447
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/contracts/signals.py",
+      "blob_sha": "77a29b63d1ef4b2f38ff0b1313ae037e42e630ec",
+      "size": 3293
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/backtest.py",
+      "blob_sha": "32634425aec945595c2cbb249ed8b5bf3aa58ebf",
+      "size": 30022
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/backtest_stops.py",
+      "blob_sha": "24d830563dbefd24714c061c30b3ca4eb89aab37",
+      "size": 10770
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/broker_spec.py",
+      "blob_sha": "05847f32a09ea8bd821053b0d0631456173ae912",
+      "size": 13311
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/__init__.py",
+      "blob_sha": "65b8d557fbc6bb3922f53946f1fee3764d52ecd5",
+      "size": 72
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/awesome_oscillator.py",
+      "blob_sha": "995cd55810ed4d425a34ac3d4dbb89b0e36e73b0",
+      "size": 3615
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/builder_signals.py",
+      "blob_sha": "7a13f4e208d5f6b1dbdc4e856604b7d50464e1f2",
+      "size": 1820
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/candles.py",
+      "blob_sha": "c5f16f7bd1a7dfe28753de6aecb698fd38057866",
+      "size": 4028
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/cci.py",
+      "blob_sha": "abf089d5ec845c2a7976eec55f8b77010588fa08",
+      "size": 2384
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/chaikin.py",
+      "blob_sha": "33b915823c8f3cfd8159f34f1735b8f2104170f8",
+      "size": 2717
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/choppiness.py",
+      "blob_sha": "32961c26b8a8be2b345bebc77da696510b1a2d54",
+      "size": 3150
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/custom_builder_core.py",
+      "blob_sha": "2d98c5fa4b8e781b0ac4d91ab1a28c022a5c7053",
+      "size": 6648
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/donchian.py",
+      "blob_sha": "3d2d5c241eb551c27330b0903209d848d2b17efc",
+      "size": 2085
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/dpo.py",
+      "blob_sha": "0fd0d62cdfbb0b00e3c7cab7ff6771e1c280c0e5",
+      "size": 2171
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/roc.py",
+      "blob_sha": "eb5a9c6231660481322323a6221476581271fec3",
+      "size": 1754
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/stochastic.py",
+      "blob_sha": "77fd11c9f847d581f2893e3c6bc9385d92fab24a",
+      "size": 4711
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/indicators/volatility_oscillator.py",
+      "blob_sha": "142cb29477e8809fcfd981e55c4efd785a01d40d",
+      "size": 1957
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/market/broker_clock.py",
+      "blob_sha": "590909cbfa130eaf7b2e11bb0a5c91a5663b5554",
+      "size": 2557
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/market/quality.py",
+      "blob_sha": "fb847dd85816549a1c6fae49f9cd76e3017db9c3",
+      "size": 7041
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/market/server_time_rules.py",
+      "blob_sha": "e4bfbf8e5d3e88334433ad5877d94a0da38744f8",
+      "size": 8807
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/market/session.py",
+      "blob_sha": "cc8e0b2d78456e1bf25c557a9849fae4bdb62f76",
+      "size": 4704
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/market/time_sync.py",
+      "blob_sha": "d065f18ae46b5fd3cb9f6241db4cc86521300f07",
+      "size": 1984
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/risk/__init__.py",
+      "blob_sha": "432ab8eeb57839e16d0d33126f27bb48a2b196e6",
+      "size": 392
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/risk/experiment.py",
+      "blob_sha": "bbbe72efc9251d5f3a905778bc53ac5cd3c48e12",
+      "size": 10590
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/risk/montecarlo.py",
+      "blob_sha": "805d2425930ddd5ed495d42d4ec242c3c56fd294",
+      "size": 12429
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/risk/sizing.py",
+      "blob_sha": "0b696d08354da2a458cfbad162785a269d42f1ef",
+      "size": 5319
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/strategy/__init__.py",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/strategy/ema_cross.py",
+      "blob_sha": "a70eecc4b1cf969186deb85a2f95bdba6ac7da9e",
+      "size": 4648
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/domain/symbols.py",
+      "blob_sha": "848199d898323d379d3a9ed28517ab5ac50e918e",
+      "size": 10546
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/ipc.py",
+      "blob_sha": "9125a22fd2717328acdfa8fb8426df8af77dbda1",
+      "size": 5305
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/kill_switch.py",
+      "blob_sha": "9862ea320918fdcaa9ab36106f004159e61a2120",
+      "size": 14428
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/launcher.py",
+      "blob_sha": "a817d4238f25e8392368c5094443454d3158c8f6",
+      "size": 6906
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/policy.py",
+      "blob_sha": "eda757df372d6b568b6881eb2f8385bdfd874c9b",
+      "size": 3425
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/risk.py",
+      "blob_sha": "d75e50ea21323aed50752fe83ea976acfa097321",
+      "size": 3811
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/supervisor.py",
+      "blob_sha": "2ebe202c4f223e5dc2dc0aee77d0306320f61f2e",
+      "size": 1743
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/worker.py",
+      "blob_sha": "8eed6d2ba2d7b741fe2844594f0987fd291c2d9c",
+      "size": 3160
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/worker_security.py",
+      "blob_sha": "dd6c3e5e1a43095f7dfacb5c335cf822f58775eb",
+      "size": 11862
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/firewall/worker_state.py",
+      "blob_sha": "36529eb4925e82d007e8bdfd0edd6fa9663994f5",
+      "size": 2335
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/integration.py",
+      "blob_sha": "3073d7fea6c42213895ffa71f472e5ade603d271",
+      "size": 27331
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/monitoring.py",
+      "blob_sha": "3070dd18ba14b5d75d1c3e260d136459fbf9dd12",
+      "size": 31962
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/observability/logging_setup.py",
+      "blob_sha": "5d60ecfbf151f29153f0b08455df4c7c776c96ca",
+      "size": 4059
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/reporting/ranking.py",
+      "blob_sha": "0a6fa5dbca47b4cbfd1062f4b5a914cadff8abd6",
+      "size": 680
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/storage/db.py",
+      "blob_sha": "529501b601ed69e2d0dd328731796e9df32f43d0",
+      "size": 33686
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/src/guardian/storage/market_store.py",
+      "blob_sha": "8dfb35baabb310d95d4e31c8282058dc57541d25",
+      "size": 18773
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/conftest.py",
+      "blob_sha": "3d2ac635e9af74850df2bd409991580bd200d1d8",
+      "size": 4417
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/fixtures/gold_candidates_20261104.json",
+      "blob_sha": "0720601a4ebb5dc22de9b7aff38c2a5097a1feaf",
+      "size": 3686
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/security/test_boundaries.py",
+      "blob_sha": "321b962bd36f2e465a5ca13142a820be96532185",
+      "size": 3826
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/phase12_support.py",
+      "blob_sha": "198a32ac001f9a557043c48dfc4b70f9773f1c98",
+      "size": 8149
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_audit_trail.py",
+      "blob_sha": "e30bb73719fc38a04d6fc13071a0235c430e539d",
+      "size": 3889
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_awesome_oscillator.py",
+      "blob_sha": "8ffc5ee8246c1f45159e700feb3060854df3a892",
+      "size": 2490
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_backtest.py",
+      "blob_sha": "537fb51412dc1489cfe9d089a0f206bef7435bcf",
+      "size": 10911
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_backtest_risk_layer.py",
+      "blob_sha": "9dd341599db3735e5138cef53c687bbc1db1ce37",
+      "size": 11074
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_backtest_stops.py",
+      "blob_sha": "36f79f178dc0d20e7b7285d3d8aedd76b0de462c",
+      "size": 3243
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_bar_revision_payloads.py",
+      "blob_sha": "9e9b5842c2cced969b7186b4e2a9b012d4f4e790",
+      "size": 5485
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_broker_clock.py",
+      "blob_sha": "97d030a12b1d2b4dc0615b2a7a3e9c1d847582d2",
+      "size": 1287
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_broker_spec.py",
+      "blob_sha": "c9e8588108a1e006df83409a71b81b46bdc7ce3d",
+      "size": 9624
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_build_release_manifest.py",
+      "blob_sha": "b4cf96f2a43e3bb45ffa9c6a1f65f54f0832ab33",
+      "size": 5673
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_candle_content_hash.py",
+      "blob_sha": "bfbf13c151276614c64d124e3e6d8207925931f3",
+      "size": 2309
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_cci_indicator.py",
+      "blob_sha": "60d71a9493f5f81994de8d96a2402e4e326541e0",
+      "size": 2497
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_chaikin_indicator.py",
+      "blob_sha": "a0acedc06473d8d9360a7ab79cce81c51d62ebc3",
+      "size": 3047
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_choppiness_indicator.py",
+      "blob_sha": "683c4be74c0516989a37e8c57a213312dfb4f8a7",
+      "size": 2350
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_collect_cli.py",
+      "blob_sha": "76f43f403919f0be3bb8513468824d0c82e51476",
+      "size": 3928
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_config.py",
+      "blob_sha": "b7bf9eab3374045d114ddcb246f390cfaa4f2b93",
+      "size": 6401
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_d008_wheelhouse.py",
+      "blob_sha": "328c1f0ede411a23169d1c3ae47bb8c2c20331f5",
+      "size": 4953
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_donchian_indicator.py",
+      "blob_sha": "3aebdac30c32b7c35c7b4f14a20126f5edcbe54f",
+      "size": 1893
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_dpo_indicator.py",
+      "blob_sha": "eef8917de8fb0bf8e2b33ad65c7192da39414ef2",
+      "size": 1926
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_duplicate_candles.py",
+      "blob_sha": "ee8705ac7e9e4ae4e55ed93c5fd2976eefb6bd62",
+      "size": 6752
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_ema_cross.py",
+      "blob_sha": "cc80a05b4ef4f468f1ae40de6bce036b4802b78a",
+      "size": 4265
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_contracts.py",
+      "blob_sha": "43241ddab1cad1a494ce1bb5d29c04469012dd72",
+      "size": 12832
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_execution_disabled.py",
+      "blob_sha": "1ef4daa8733fdbccd9ccfbc000029cafaeb2470b",
+      "size": 2056
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_ipc.py",
+      "blob_sha": "601a70fd61db61c93fc2abba679130f214e9b9c7",
+      "size": 2572
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_kill_switch.py",
+      "blob_sha": "5de8be093aaafe5c7e091059d25736ccd62e4277",
+      "size": 12353
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_policy.py",
+      "blob_sha": "4c12d4e0541df3bf883f1340370e13dd36904183",
+      "size": 4407
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_risk.py",
+      "blob_sha": "4a792978de0ace6e159b22c6d078c5960c6c97ba",
+      "size": 5299
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_firewall_worker.py",
+      "blob_sha": "2adf0bda3a80e85347378bb168aa7748923325fb",
+      "size": 1878
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_indicator_function_port.py",
+      "blob_sha": "9167f66d154d04e5934491a52643d3f6e9f579fb",
+      "size": 8303
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_integration.py",
+      "blob_sha": "89538c8bedc94ca67d8c184633ad6af710f9235b",
+      "size": 17987
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_logging_redaction.py",
+      "blob_sha": "bf74bea34a247892db4f91ecb7588d0014ed7449",
+      "size": 5947
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_adapter.py",
+      "blob_sha": "2f82b7630f790d86e9e8a8a2b9fb261a8b86863c",
+      "size": 12456
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_quality.py",
+      "blob_sha": "cf20364539c371f1a677a840330941d21364804b",
+      "size": 5756
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_service.py",
+      "blob_sha": "583cfeffe8258349a317a083e294b906f082e4a6",
+      "size": 9309
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_market_store.py",
+      "blob_sha": "e2c4ea17b5766acf6bbe969c583ea5eecf8426c2",
+      "size": 6911
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_migration_reversal.py",
+      "blob_sha": "b28f3f80f26f6f0ce5d9ba4c91d50f3a064515f2",
+      "size": 39352
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_monitoring.py",
+      "blob_sha": "e32867804338e6b19d0a1c083df8b36ff50b1b13",
+      "size": 23458
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_montecarlo.py",
+      "blob_sha": "436e1b985853f38a3afc0c7938f60a5d808200bd",
+      "size": 8410
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_account_snapshot_contract.py",
+      "blob_sha": "43422e9ac04405828138a41af4bd7cca24ab7465",
+      "size": 12564
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_attestation_fail_closed.py",
+      "blob_sha": "90bd75ed1f5a0001bbde57c0efbf715da6c08984",
+      "size": 3061
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_boundary.py",
+      "blob_sha": "8c5b4d49d33e9e08a962de4538b2f1bd75acd0cf",
+      "size": 22326
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_boundary_mutation.py",
+      "blob_sha": "fff26b41db74127e79ed47865ff2e6f736a9bdbb",
+      "size": 10582
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_capital_management.py",
+      "blob_sha": "5e53a7171f55d7923aaf003fc684e79fd51a2e1b",
+      "size": 4961
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_event_ledger.py",
+      "blob_sha": "b472486bf6004322c54f8b8933335e0b1a99db8f",
+      "size": 13126
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_exposure_reconciliation.py",
+      "blob_sha": "d2108420d025a3d3a1ce7e524965fb21af7cdef0",
+      "size": 10225
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_gate.py",
+      "blob_sha": "2a6f34cef53d0ce420198bb9bae83759d3c6b7e1",
+      "size": 14078
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_manifest.py",
+      "blob_sha": "fdb39eda36d64b7e465779e305e57a6a35feb580",
+      "size": 4622
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_records.py",
+      "blob_sha": "fab1c58ab5030f24b0ad14a8456b3f02b6e89c47",
+      "size": 12688
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_phase12_risk_contract.py",
+      "blob_sha": "14b7d6c5f320a6e269bf0030970ba7be13d77e74",
+      "size": 22164
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_quarantine.py",
+      "blob_sha": "03b8b3978cdddbc29b197963755327d22db31976",
+      "size": 5509
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_reporting.py",
+      "blob_sha": "5b08a6643000fb681bb938027dbb4b05f7a4da22",
+      "size": 1254
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_research_features.py",
+      "blob_sha": "f49e4f5821f754a3df55ab79218e64b9ab3ae227",
+      "size": 1414
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_risk_experiment.py",
+      "blob_sha": "a6858ccfa93395b559a96a91a341d8ff31ae3888",
+      "size": 6433
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_risk_sizing.py",
+      "blob_sha": "722880f07e596b2fbeedddc9fb0c6c0132a324cb",
+      "size": 7181
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_roc_indicator.py",
+      "blob_sha": "e59abef22c19c0084a7c289c520f84bbce3a5900",
+      "size": 1840
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_server_time_rules.py",
+      "blob_sha": "1b0a004851771d85269d5cc6406ed6c890f4a9b2",
+      "size": 6105
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_session_calendar.py",
+      "blob_sha": "517cd42488ade9e645e30c617e0a032ee5b22c02",
+      "size": 2518
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signal_migration.py",
+      "blob_sha": "8b53d1846b7362db6b24f806aeb3d0daef88bc01",
+      "size": 5282
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signal_service.py",
+      "blob_sha": "c9545b803be1ea759d47c7e432c097c69f0d78a9",
+      "size": 13453
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signals_cli.py",
+      "blob_sha": "44e299a65d0a0eae9c1043f291ff1f46c5d56d6e",
+      "size": 3884
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_signals_contract.py",
+      "blob_sha": "c9e14a5797fedc44a449f5f834a008b8c5265631",
+      "size": 2609
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_sqlite_pragmas.py",
+      "blob_sha": "373001e27f35c1d16cc53cc9caf536145ab455f3",
+      "size": 1102
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_stageB_leakage.py",
+      "blob_sha": "1c83e86eeb53185dd6adfd05f0600d69b57b2715",
+      "size": 3176
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_stochastic_indicator.py",
+      "blob_sha": "ad2dbbcce43c56875223d6edb234cb0f5f131cd1",
+      "size": 4467
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_storage.py",
+      "blob_sha": "d8b98ca80405d1db8dd61a936031c828e1254f2c",
+      "size": 2635
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_strategy_spec_execution.py",
+      "blob_sha": "4107e67619c06ef145be8e74eac9ba5be7997ed3",
+      "size": 4684
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_identity_v3.py",
+      "blob_sha": "133d19075aef898a7051ab524db72522ea19e522",
+      "size": 6622
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_investigation.py",
+      "blob_sha": "e0afb396891fcb3a45fc19ccbb62b41e8cae2350",
+      "size": 5469
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbol_service.py",
+      "blob_sha": "5d889bfffd5dc0eb78d87e9fe5a48cac0e93c829",
+      "size": 7920
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_symbols.py",
+      "blob_sha": "f9168be89d76c00337a27ccdb836b5627542e7c0",
+      "size": 3874
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_time_sync.py",
+      "blob_sha": "3346566cabd7ec820b423892d6dedd35818f7b9b",
+      "size": 2205
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_upsert_bars_golden.py",
+      "blob_sha": "c837c81bcfaf3d8695dd539dcae1849f39b18f85",
+      "size": 2396
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_validate_m1.py",
+      "blob_sha": "dd5dffd508575b3acc7e5b57e43d0fa5964e0031",
+      "size": 4238
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_volatility_oscillator.py",
+      "blob_sha": "e8de95cf84ce86ec22f255bcad4f870e72263d40",
+      "size": 2054
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_worker_state.py",
+      "blob_sha": "5ec02cc0410a7c0e72bd7a311c1faedfa5a8d625",
+      "size": 2407
+    },
+    {
+      "path": "ایجنت/xauusd-guardian/tests/unit/test_worker_supervisor.py",
+      "blob_sha": "edab10b88a2305369cdaabfd95a6ae0ce9313ec0",
+      "size": 3420
+    }
+  ]
+}

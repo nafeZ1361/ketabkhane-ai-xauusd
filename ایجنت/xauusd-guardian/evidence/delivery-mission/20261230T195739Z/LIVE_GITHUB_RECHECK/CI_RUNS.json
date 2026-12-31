@@ -1,0 +1,46 @@
+{
+  "generated_utc": "2026-12-30T19:57:39Z",
+  "runs": [
+    {
+      "id": 52825009021,
+      "workflow": "guardian-ci",
+      "sha": "409a5fcf27b1",
+      "branch": "docs/guardian-master-delivery-mission-20261230",
+      "conclusion": "success",
+      "created_at": "2026-12-30T19:36:40Z"
+    },
+    {
+      "id": 52820887262,
+      "workflow": "CI \u2014 Test & Evidence Gate",
+      "sha": "5919177fd34e",
+      "branch": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "conclusion": "success",
+      "created_at": "2026-12-30T19:12:43Z"
+    },
+    {
+      "id": 52809871491,
+      "workflow": "CI \u2014 Test & Evidence Gate",
+      "sha": "062e5b244d17",
+      "branch": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "conclusion": "success",
+      "created_at": "2026-12-30T18:09:39Z"
+    },
+    {
+      "id": 52808353496,
+      "workflow": "CI \u2014 Test & Evidence Gate",
+      "sha": "33e0b49b9da3",
+      "branch": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T18:01:03Z"
+    },
+    {
+      "id": 52808041712,
+      "workflow": "CI \u2014 Test & Evidence Gate",
+      "sha": "1bc21a0f9669",
+      "branch": "arena/76d86df6-ketabkhane-ai-xauusd",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T17:59:23Z"
+    }
+  ],
+  "note": "only run 52825009021 tests candidate 409a5fcf\u2026; CI green is not acceptance"
+}

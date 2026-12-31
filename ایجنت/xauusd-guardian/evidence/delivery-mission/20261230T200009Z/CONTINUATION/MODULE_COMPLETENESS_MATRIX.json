@@ -1,0 +1,260 @@
+{
+  "generated_utc": "2026-12-30T20:00:09Z",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "candidate_tree": "ff075936de58aeab848bf7f05fae55305b0effc2",
+  "guardian_subtree_sha": "c992f946cb8255648e62760f02809a6115741f8e",
+  "total_blobs": 783,
+  "note": "file-presence categorisation only; every category exact-HEAD execution = NOT_RUN (source absent on active branch; target runner unavailable). Presence is not completeness (mission Gate 2).",
+  "categories": [
+    {
+      "category": "guardian_docs_evidence",
+      "file_count": 222,
+      "examples": [
+        "ایجنت/xauusd-guardian/A04_MINIMUM_FIELD_PROPOSAL.md",
+        "ایجنت/xauusd-guardian/AGENTS.md",
+        "ایجنت/xauusd-guardian/CHANGELOG.md",
+        "ایجنت/xauusd-guardian/DECISIONS_LOG.md",
+        "ایجنت/xauusd-guardian/GUARDIAN_INTELLIGENCE_GAP_AUDIT.md",
+        "ایجنت/xauusd-guardian/GUARDIAN_INTELLIGENCE_TARGET.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_docs_evidence",
+      "file_count": 177,
+      "examples": [
+        ".github/workflows/guardian-phase11-readiness-evidence.yml",
+        "AGENTS.md",
+        "AI_MEMORY/00_START_HERE.md",
+        "AI_MEMORY/01_STATE.md",
+        "AI_MEMORY/02_LEDGER.md",
+        "README.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_other",
+      "file_count": 102,
+      "examples": [
+        "ایجنت/xauusd-guardian/.gitignore",
+        "ایجنت/xauusd-guardian/.work/guardian-completion/defect-patches.patch",
+        "ایجنت/xauusd-guardian/INDICATORS_INBOX/candles_legacy.pine",
+        "ایجنت/xauusd-guardian/INDICATORS_INBOX/diy_custom_strategy_builder_zp_v1.pine",
+        "ایجنت/xauusd-guardian/WHEELHOUSE.sha256",
+        "ایجنت/xauusd-guardian/approvals/A-01.json"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_tests",
+      "file_count": 80,
+      "examples": [
+        "ایجانت/xauusd-guardian/tests/unit/test_firewall_kill_switch.py",
+        "ایجنت/xauusd-guardian/tests/conftest.py",
+        "ایجنت/xauusd-guardian/tests/fixtures/gold_candidates_20261104.json",
+        "ایجنت/xauusd-guardian/tests/security/test_boundaries.py",
+        "ایجنت/xauusd-guardian/tests/unit/phase12_support.py",
+        "ایجنت/xauusd-guardian/tests/unit/test_audit_trail.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_other",
+      "file_count": 46,
+      "examples": [
+        ".gitattributes",
+        ".github/workflows/ci.yml",
+        ".github/workflows/gov-drift.yml",
+        ".github/workflows/guardian-ci.yml",
+        ".github/workflows/guardian-phase10-independent-remediation.yml",
+        ".github/workflows/guardian-phase9-independent-audit.yml"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_backtest_research",
+      "file_count": 26,
+      "examples": [
+        "legacy/source/backtest/backtester.py",
+        "legacy/source/backtest/hashem_backtest.py",
+        "legacy/source/backtest/indicators.py",
+        "legacy/source/backtest/optimizer.py",
+        "src/xauusd_research/__init__.py",
+        "src/xauusd_research/backtest.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_inspector",
+      "file_count": 23,
+      "examples": [
+        ".github/guardian-inspector/f1_inspector.py",
+        ".github/guardian-inspector/f2_inspector.py",
+        ".github/guardian-inspector/f3_inspector.py",
+        ".github/guardian-inspector/f4_inspector.py",
+        ".github/guardian-inspector/phase12_inspector.py",
+        ".github/guardian-inspector/phase7_inspector.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_tests",
+      "file_count": 22,
+      "examples": [
+        "tests/.gitkeep",
+        "tests/__init__.py",
+        "tests/fixtures/synthetic_500.csv",
+        "tests/test_a4_pipeline.py",
+        "tests/test_backtest.py",
+        "tests/test_cli.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_broker_clock_session",
+      "file_count": 19,
+      "examples": [
+        "ایجنت/xauusd-guardian/data/metadata/broker_source_manifest.json",
+        "ایجنت/xauusd-guardian/data/metadata/broker_spec_xauusd.json",
+        "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T085515Z.json",
+        "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T091444Z.json",
+        "ایجنت/xauusd-guardian/evidence/broker_spec_20261204T091833Z.json",
+        "ایجنت/xauusd-guardian/evidence/phase2-clock-recheck-20261120T133632Z.txt"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_risk_capital",
+      "file_count": 15,
+      "examples": [
+        "ایجنت/xauusd-guardian/CAPITAL_MANAGEMENT_ARCHITECTURE.md",
+        "ایجنت/xauusd-guardian/PHASE12_HYBRID_RISK_DECISION.md",
+        "ایجنت/xauusd-guardian/PHASE12_RISK_VALIDATOR_DESIGN.md",
+        "ایجنت/xauusd-guardian/PHASE5_F3_RISK_PLAN.md",
+        "ایجنت/xauusd-guardian/RISK_CONTRACT_FIXED_VOLUME_PROPOSAL.md",
+        "ایجنت/xauusd-guardian/RISK_EXPERIMENT_LAB.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_persistence_ledger",
+      "file_count": 9,
+      "examples": [
+        "ایجنت/xauusd-guardian/PHASE12_EVENT_LEDGER_DESIGN.md",
+        "ایجنت/xauusd-guardian/migrations/0001_init.sql",
+        "ایجنت/xauusd-guardian/migrations/0002_market_data.sql",
+        "ایجنت/xauusd-guardian/migrations/0003_signals.sql",
+        "ایجنت/xauusd-guardian/migrations/0004_signal_lifecycle.sql",
+        "ایجنت/xauusd-guardian/migrations/0005_bar_revision_payloads.sql"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_firewall_policy_ipc_worker",
+      "file_count": 9,
+      "examples": [
+        "ایجنت/xauusd-guardian/src/guardian/contracts/firewall.py",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/ipc.py",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/launcher.py",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/policy.py",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/risk.py",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/supervisor.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_broker_clock_session",
+      "file_count": 8,
+      "examples": [
+        "config/broker_profile.example.json",
+        "config/broker_profile.json",
+        "config/broker_profile_s20.json",
+        "config/broker_profile_s30.json",
+        "config/broker_profile_s42.json",
+        "docs/agent-log/2026-12-04-broker-spec-collection.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_inspector",
+      "file_count": 6,
+      "examples": [
+        "ایجنت/xauusd-guardian/HANDOFF/artifacts/REPORT-S6-inspector.md",
+        "ایجنت/xauusd-guardian/PHASE12_TRUSTED_INSPECTOR_ATTESTATION_CONTRACT.md",
+        "ایجنت/xauusd-guardian/PHASE5_F1_GITHUB_INSPECTOR_PLAN.md",
+        "ایجنت/xauusd-guardian/evidence/external-inspector/PHASE5-F1-INSPECTION-e48729c-REGISTRATION.md",
+        "ایجنت/xauusd-guardian/reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md",
+        "ایجنت/xauusd-guardian/reports/INSPECTOR_TRUST_BOUNDARY_FOLLOWUP_2026-12-29.md.sha256"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_firewall_kill_switch",
+      "file_count": 5,
+      "examples": [
+        "ایجانت/xauusd-guardian/PHASE5_F5_KILL_SWITCH_PLAN.md",
+        "ایجانت/xauusd-guardian/src/guardian/firewall/kill_switch.py",
+        "ایجنت/xauusd-guardian/PHASE5_F5_KILL_SWITCH_PLAN.md",
+        "ایجنت/xauusd-guardian/reports/KILL_SWITCH_REMEDIATION_REPORT.md",
+        "ایجنت/xauusd-guardian/src/guardian/firewall/kill_switch.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_ml",
+      "file_count": 4,
+      "examples": [
+        "docs/agent-log/2026-12-12-ml-v2-second-brain-review.md",
+        "docs/evidence/2026-12-12-ml-v2-second-brain-review.json",
+        "docs/evidence/tv_indicators_ml_feedback.md",
+        "ایجنت/agent-log/2026-12-12-ml-v2-second-brain-review.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_backtest_research",
+      "file_count": 4,
+      "examples": [
+        "ایجنت/xauusd-guardian/reports/BACKTEST_ENGINE_AUDIT.md",
+        "ایجنت/xauusd-guardian/scripts/backtest.py",
+        "ایجنت/xauusd-guardian/src/guardian/domain/backtest.py",
+        "ایجنت/xauusd-guardian/src/guardian/domain/backtest_stops.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_monitoring",
+      "file_count": 3,
+      "examples": [
+        "ایجنت/xauusd-guardian/MONITORING_OPERATIONS.md",
+        "ایجنت/xauusd-guardian/scripts/monitor.py",
+        "ایجنت/xauusd-guardian/src/guardian/monitoring.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_risk_capital",
+      "file_count": 1,
+      "examples": [
+        "config/risk.yaml"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "root_persistence_ledger",
+      "file_count": 1,
+      "examples": [
+        "validation/ledger.py"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    },
+    {
+      "category": "guardian_ml",
+      "file_count": 1,
+      "examples": [
+        "ایجنت/xauusd-guardian/docs/ml-v2/REVIEW_2026-12-12.md"
+      ],
+      "exact_head_execution": "NOT_RUN"
+    }
+  ]
+}

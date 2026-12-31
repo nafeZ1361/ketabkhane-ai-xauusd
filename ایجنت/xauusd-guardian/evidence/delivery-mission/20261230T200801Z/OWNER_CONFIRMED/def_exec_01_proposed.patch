@@ -1,0 +1,31 @@
+--- a/ایجنت/xauusd-guardian/src/guardian/firewall/worker_security.py
++++ b/ایجنت/xauusd-guardian/src/guardian/firewall/worker_security.py
+@@ -32,6 +32,28 @@
+ 
+     def is_launched_worker(launched_pid: int, reported_pid: int) -> bool:
+         return launched_pid == reported_pid
++
++    class PROCESS_INFORMATION(ctypes.Structure):
++        # Importability stub only: the Windows branch defines the real
++        # structure. Launch attempts on POSIX fail closed via the stubs above.
++        _fields_ = [
++            ("hProcess", wintypes.HANDLE),
++            ("hThread", wintypes.HANDLE),
++            ("dwProcessId", wintypes.DWORD),
++            ("dwThreadId", wintypes.DWORD),
++        ]
++
++    def close_process_handles(*args, **kwargs):
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def exit_code(*args, **kwargs):
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def terminate_process(*args, **kwargs):
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
++
++    def wait_process(*args, **kwargs):
++        raise WorkerSecurityError("F4 restricted worker requires Windows")
+ else:
+     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)

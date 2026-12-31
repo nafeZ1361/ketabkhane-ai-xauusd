@@ -1,0 +1,66 @@
+{
+  "generated_utc": "2026-12-30T19:57:39Z",
+  "source": "live gh api pulls/<n> + commits/<head>/check-runs",
+  "prs": [
+    {
+      "number": "#38",
+      "head_sha": "6cb17dd9e74a",
+      "base": "main@c667cdb5ed3a",
+      "state": "open",
+      "draft": "draft=False",
+      "mergeable": "mergeable=True/blocked",
+      "delta": "+23889/-82 files=268",
+      "checks": "checks 4/4 success"
+    },
+    {
+      "number": "#40",
+      "head_sha": "b7672d9f2148",
+      "base": "fix/guardian-f01-f06-remediation-20261215@c43d2c74cb63",
+      "state": "open",
+      "draft": "draft=True",
+      "mergeable": "mergeable=True/clean",
+      "delta": "+877/-29 files=6",
+      "checks": "checks 5/5 success"
+    },
+    {
+      "number": "#44",
+      "head_sha": "903ec736c2ba",
+      "base": "main@c667cdb5ed3a",
+      "state": "open",
+      "draft": "draft=False",
+      "mergeable": "mergeable=True/blocked",
+      "delta": "+2302/-123 files=62",
+      "checks": "checks 5/5 success"
+    },
+    {
+      "number": "#45",
+      "head_sha": "5d8060b974eb",
+      "base": "arena/32cb9841-ketabkhane-ai-xauusd@49a462422543",
+      "state": "open",
+      "draft": "draft=False",
+      "mergeable": "mergeable=False/dirty",
+      "delta": "+3501/-294 files=58",
+      "checks": "checks 0/0 (none recorded)"
+    },
+    {
+      "number": "#46",
+      "head_sha": "093f7a0bbd59",
+      "base": "main@c667cdb5ed3a",
+      "state": "open",
+      "draft": "draft=True",
+      "mergeable": "mergeable=True/blocked",
+      "delta": "+2919/-147 files=111",
+      "checks": "checks 0/3 (3 failures)"
+    },
+    {
+      "number": "#47",
+      "head_sha": "5919177fd34e",
+      "base": "main@c667cdb5ed3a",
+      "state": "open",
+      "draft": "draft=False",
+      "mergeable": "mergeable=True/blocked",
+      "delta": "+5350/-123 files=43",
+      "checks": "checks 2/2 success"
+    }
+  ]
+}

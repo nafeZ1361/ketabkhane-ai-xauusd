@@ -1,0 +1,12 @@
+{
+  "stage": "STAGE_12",
+  "candidate_sha": "409a5fcf27b1a8a85daa4afb06948aca9e4937a8",
+  "verdict": "BLOCKED",
+  "executed": 0,
+  "passed": 0,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "status": "NOT_RUN",
+  "reason": "candidate source absent on active branch (main-based, shallow); target Windows/Python 3.11.8 runner unavailable; EXECUTION_AUTHORITY=NONE"
+}

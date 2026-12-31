@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/tmp/maincopy/tests/test_a4_pipeline.py", line 15, in test_at_a4_03_ten_recorded
+    candles = list(islice(iter_candles(DATA), 20000))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/maincopy/src/xauusd_research/schema.py", line 109, in iter_candles
+    raise SchemaError(f"input file not found: {path}")
+xauusd_research.schema.SchemaError: input file not found: data/sample_300k.tsv
+
+======================================================================
+ERROR: test_at_a4_04_verdict_never_none (tests.test_a4_pipeline.A4PipelineTests.test_at_a4_04_verdict_never_none)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/maincopy/tests/test_a4_pipeline.py", line 22, in test_at_a4_04_verdict_never_none
+    candles = list(islice(iter_candles(DATA), 20000))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/maincopy/src/xauusd_research/schema.py", line 109, in iter_candles
+    raise SchemaError(f"input file not found: {path}")
+xauusd_research.schema.SchemaError: input file not found: data/sample_300k.tsv
+
+----------------------------------------------------------------------
+Ran 120 tests in 6.338s
+
+FAILED (errors=2)
+OK
+mode: memory  costs: NO_TRADING_COSTS  trades: 18  net_pnl: -0.26336  elapsed: 0.007s

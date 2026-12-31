@@ -1,0 +1,33 @@
+{
+  "number": 48,
+  "url": "https://github.com/nafeZ1361/ketabkhane-ai-xauusd/pull/48",
+  "state": "open",
+  "draft": false,
+  "base": "main",
+  "head": "arena/0facbec5-ketabkhane-ai-xauusd",
+  "head_sha": "ea33782599c3989397c8de3469dbb9e51a64b06f",
+  "mergeable": true,
+  "mergeable_state": "blocked",
+  "changed_files": 664,
+  "additions": 69190,
+  "deletions": 48,
+  "checks_run_52832051735": {
+    "test_py312": "failure (13s)",
+    "test_py310": "failure (22s)",
+    "failed_step_both": "Run test suite",
+    "skipped_steps": "Quality gate, Encoding guard",
+    "artifacts": [
+      {
+        "id": 18274457612,
+        "name": "ci-evidence-py3.12",
+        "bytes": 986
+      },
+      {
+        "id": 18273219590,
+        "name": "ci-evidence-py3.10",
+        "bytes": 986
+      }
+    ],
+    "log_download": "EOF from results receiver (recorded; step-level API evidence used)"
+  }
+}

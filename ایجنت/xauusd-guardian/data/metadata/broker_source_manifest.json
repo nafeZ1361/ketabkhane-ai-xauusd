@@ -1,0 +1,20 @@
+{
+  "artifacts": [
+    {
+      "bytes": 17299,
+      "path": "data/metadata/broker_spec_xauusd.json",
+      "sha256": "ef3f3bb199c1e8f0717381a95a1d2c75286e18bc31ddfb25a5bfdabf3f1f238c"
+    },
+    {
+      "bytes": 2178,
+      "path": "evidence/broker_spec_20261204T091833Z.json",
+      "sha256": "179d5092dc55f8d650c3d4edd68f01046d5055c57e8ab1d64de024cb61811581"
+    }
+  ],
+  "collected_utc": "2026-12-04T09:18:33Z",
+  "company": "Aron Markets Ltd",
+  "method": "read-only Python MetaTrader5 API",
+  "schema": "guardian.broker_source_manifest.v1",
+  "server": "AronMarkets-Demo",
+  "symbol": "XAUUSD."
+}

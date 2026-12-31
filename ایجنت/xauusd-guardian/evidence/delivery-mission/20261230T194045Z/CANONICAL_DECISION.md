@@ -1,0 +1,8 @@
+# CANONICAL_DECISION — Stage 1 (read-only)
+
+- Generated: 2026-12-30T19:40:45Z
+- Verdict: `BLOCKED` — technical reference identified, engineering freeze NOT authorized on active branch.
+- Technical line: merge-base `1dad9588083f210fca868f49358aff44826e6f2f` → `957bfca734d3` → `973901e653ed38ff7ea4f11f47eddd97b25d6ddd` (2026-12-29 audit) → `409a5fcf27b1a8a85daa4afb06948aca9e4937a8` (tree `ff075936de58aeab848bf7f05fae55305b0effc2`, `docs/guardian-master-delivery-mission-20261230`). Sibling `ee3e1314931d97d8af4233a8804b9175c45a2329` (attestation gate) shares parent `973901e6`, diverges by exactly 1 file.
+- Why this line (technical, not branch-name/CI): it is the only line containing all 11 §1.2 documents, `MASTER_DELIVERY_MISSION.md`, `.github/guardian-inspector/` harness set, guardian-ci workflows, and `PROJECT_STATE.md` with D-060/D-064/D-066/D-067/D-070 remediation records. CI green on `409a5fcf…` (run `52825009021`) is corroborating only, NOT the selection basis.
+- Why BLOCKED: session authority fixes branch `arena/0facbec5-ketabkhane-ai-xauusd` at `c667cdb5…` (main-based, shallow, Guardian source absent). §2.2 + `EXECUTION_AUTHORITY = NONE` forbid switch/merge/import without explicit owner authorization. Local clone has no parent objects (depth=1), so controlled integration cannot be tested here.
+- Owner decisions needed (exact): (1) confirm canonical SHA `409a5fcf27b1a8a85daa4afb06948aca9e4937a8` (or `ee3e1314…`) as freeze target; (2) authorize creation of a new working branch from that SHA for Stage 1 integration; (3) disposition of 3 typo-path files `ایجانت/xauusd-guardian/*` (provenance UNKNOWN).

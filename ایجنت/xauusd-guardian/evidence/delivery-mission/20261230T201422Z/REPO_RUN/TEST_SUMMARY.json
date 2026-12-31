@@ -1,0 +1,37 @@
+{
+  "full_suite": {
+    "collected_items": 1267,
+    "passed": 1265,
+    "skipped": 2,
+    "failed": 0,
+    "errors": 0,
+    "exit_code": 0
+  },
+  "compileall_exit_code": 0,
+  "phase12_gate": {
+    "exit_code": 2,
+    "status": "BLOCKED",
+    "blockers": [
+      "EXECUTION_AUTHORIZATION_MISSING",
+      "EXECUTION_AUTHORIZATION_UNUSABLE",
+      "ACCOUNT_DATA_AUTHORIZATION_MISSING",
+      "OWNER_AUTHENTICITY_VERIFIER_NOT_CONFIGURED",
+      "RISK_DATA_CONTRACT_MISSING",
+      "INSPECTOR_PASS_MISSING"
+    ]
+  },
+  "preflight": {
+    "exit_code": 1,
+    "checks": [
+      "PASS     python = 3.11.2  (/tmp/gvenv/bin/python)",
+      "PASS     config = schema=1 mode=DRY_RUN  (policy=xauusd_identity_v3)",
+      "FAIL     terminal_exe = C:\\Program Files\\Aron Markets MT5\\terminal64.exe  (approved executable missing)"
+    ]
+  },
+  "environment": {
+    "os": "Linux 6.1.158+ x86_64",
+    "python": "3.11.2",
+    "pytest": "9.2.0",
+    "target_windows_3118": "NOT_RUN"
+  }
+}
