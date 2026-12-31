@@ -60,6 +60,16 @@ This confirms the original F5 defect still exists in the Guardian candidate. The
 4. This harness remains a restricted-user runner process design, not a disposable VM/network sandbox. No claim is made that all malicious candidate behavior is contained against the hosted runner. Network isolation and enforceable CPU/memory/process limits still require verification or implementation.
 5. `scripts/phase12_gate.py::inspector_pass()` remains fail-closed. No signed evidence is currently consumed by the Guardian local gate.
 
+## Guardian consumer-boundary inspection
+
+The exact PR #48 candidate source was also inspected at the consumer boundary:
+
+- `guardian.integration.run_integration` reads the supplied `KillSwitchStore` before the backtest and re-reads it after the backtest. This is useful defense against ordinary concurrent state changes, but it relies on the same store files and does not provide an independent failure domain.
+- `scripts/worker_supervisor.py` supervises the restricted F4 no-execution worker and publishes authenticated heartbeat state. It does not gate entry to `run_integration` and is not an execution-authorization supervisor.
+- `scripts/phase12_gate.py::inspector_pass` still returns `False` unconditionally. No trusted external attestation is consumed by the local Phase 12 gate.
+
+**Architecture conclusion:** no existing independently enforced startup/consumer supervisor was identified in these inspected entry points. The F5 fix therefore cannot be represented as a same-directory marker or an in-process latch. A future design must make every protected consumer require a live, authenticated permit from an independently managed fail-stop supervisor, default to DENY after supervisor restart, and prove that direct invocation/bypass is impossible. This requires a separate design review and adversarial tests before implementation.
+
 ## Safety and authority
 
 - `EXECUTION_AUTHORITY = NONE` remains unchanged.
